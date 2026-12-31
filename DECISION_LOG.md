@@ -332,3 +332,24 @@ Template prompt singkat untuk chat baru maupun chat yang terputus disimpan di `S
 ## P. Koreksi tafsir ukuran 50% pada area printer
 
 Tafsir sebelumnya yang menyatakan lebar panel printer = 50% dibatalkan. Pemeriksaan gambar acuan menunjukkan area printer hampir selebar layar. Chat berikutnya wajib meminta penjelasan tentang bagian tepat yang dimaksud 50% sebelum menetapkan ukuran final; jangan menanyakan ulang hal yang sudah jelas selain ketidakpastian ini.
+
+
+## Q. Kertas sebagai aset gambar bergerak dengan Canvas — 31 Desember 2026
+
+### DITERIMA — kertas terpisah dan dapat bergerak
+
+Pengguna menyetujui kertas sebagai aset gambar/tekstur terpisah yang digerakkan melalui Canvas, bukan menyatu permanen dengan gambar latar dan bukan video/GIF. Tujuannya agar kertas dapat keluar dari mulut printer, bergerak, melengkung, dan tersambung secara alami.
+
+Ketentuan implementasi:
+- Muat/decode gambar kertas sebelum animasi dan simpan dalam cache terbatas.
+- Selama gerakan, gunakan ulang gambar yang sama dengan transformasi, posisi, dan clipping Canvas sederhana.
+- Jangan decode ulang, membuat bitmap besar, atau menyusun ulang tekstur pada setiap frame.
+- Jangan membuat ticker khusus kertas. Gunakan controller/timebase dan ticker tunggal yang telah ditetapkan.
+- Saat kertas dan seluruh scene diam, ticker berhenti; kertas tidak boleh memicu repaint/animasi periodik.
+- Jika komponen lain masih bergerak, gambar kertas boleh ikut digambar sebagai bitmap yang sudah siap pakai, tetapi tekstur dan bentuk statisnya tidak dihitung ulang.
+- Simpan/lapisi latar statis agar tidak perlu dibuat ulang ketika animasi aktif.
+- Hindari simulasi fisika penuh.
+
+### BATASAN — klaim performa harus dibuktikan di perangkat
+
+Cara ini dirancang agar ringan, tetapi tidak berarti tanpa biaya rendering. Selama bergerak, frame tetap perlu digambar. Kelancaran dan pemakaian CPU/memori wajib diukur melalui APK pada Redmi 13C; jangan mengklaim performa sudah terbukti sebelum pengujian tersebut.
