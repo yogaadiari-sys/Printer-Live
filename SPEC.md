@@ -19,6 +19,23 @@ Aplikasi bukan sekadar galeri gambar atau slideshow. Gerakan mekanis dan kemuncu
 
 Lokasi dan nama file Dropbox belum dianggap terverifikasi sampai diperiksa langsung. Jangan menciptakan path atau menyatakan aset sudah diimpor tanpa bukti.
 
+## 2.1 Tampilan aplikasi dan kesetiaan pada versi sebelumnya
+
+**Keputusan pengguna:** tampilan aplikasi baru harus mengikuti tampilan PFP Printer sebelumnya yang pernah dikembangkan. Pembangunan dari nol berarti kode dan bagian dalam aplikasi dibuat ulang; bukan berarti desain layar, susunan elemen, atau pengalaman pengguna boleh diganti sesuka hati.
+
+Aturan:
+- Pertahankan tampilan utama, gaya visual, susunan elemen, dan cara pengguna berinteraksi seperti versi sebelumnya sejauh dapat dibuktikan dari gambar/video/referensi yang tersedia.
+- Jangan membuat desain baru, memindahkan tombol, mengganti warna, font, latar, ukuran, jarak, atau susunan layar tanpa kebutuhan nyata dan persetujuan pengguna.
+- Tampilan printer virtual adalah bagian utama pengalaman aplikasi. Bentuk printer, kepala cetak, rel/penggeser kiri-kanan, batang penghubung, kertas, dan kartu harus mengikuti referensi visual sebelumnya.
+- Posisi standby kepala cetak dan bentuk mekanisme harus dicocokkan dengan referensi lama yang benar, bukan dibuat berdasarkan perkiraan.
+- Lampu di bawah kepala cetak mati ketika standby dan hanya menyala pada waktu pencetakan yang tepat.
+- Kertas keluar dari mulut printer, tersambung dengan bagian kertas yang terlihat, dan bergerak/melengkung secara alami selama proses cetak.
+- Jenis kartu, status cetak, dan kontrol aplikasi tetap menggunakan tampilan yang sama; perbedaan perilaku kartu tidak menjadi alasan membuat layar atau mesin baru.
+
+**Batas ingatan yang harus dijaga:** referensi proyek sebelumnya mengingatkan secara jelas tentang tampilan printer, kepala cetak, rel/penggeser, batang penghubung, lampu standby, kertas keluar, dan gerak curl. Susunan persis semua tombol, menu, tulisan, font, jarak, dan navigasi belum dapat dinyatakan terverifikasi hanya dari ingatan. Periksa screenshot/video atau referensi visual yang tersedia pada M1. Jika bukti tidak cukup untuk menentukan tampilan suatu bagian, tanyakan kepada pengguna sebelum mendesain ulang bagian itu.
+
+Jangan menganggap nama file seperti `14095.jpg`, `13899.webp`, atau `11021.mp4` sebagai bukti fungsi visual tertentu sebelum isi dan konteksnya diperiksa.
+
 ## 3. Jenis kartu dan cakupan cetak
 
 Arsitektur bersama harus mendukung:
@@ -346,11 +363,11 @@ Tes tersebut adalah tes logika lokal yang deterministik; jangan memerlukan GitHu
 
 
 
-## 14. Roadmap pembangunan ulang — rancangan dengan batas kerja yang jelas
+## 14. Roadmap resmi pembangunan ulang — batas kerja dan hubungan antar-tahap
 
 Roadmap ini memakai urutan M1 → M2 → M3 → M4 → M5 → M6. Setiap milestone menghasilkan sesuatu yang dibutuhkan milestone berikutnya. Tidak ada dua milestone yang boleh membangun bagian yang sama.
 
-**Status rancangan:** susunan dan batas kerja di bawah adalah rekomendasi teknis untuk dikonfirmasi pengguna sebelum dijadikan urutan final. Jangan menganggap usulan yang belum disetujui sebagai keputusan produk.
+**Status resmi:** pengguna menyetujui pembagian, urutan, dan batas kerja M1–M6 ini pada 31 Desember 2026. Semua chat wajib mengikuti roadmap ini. Perubahan urutan atau batas milestone memerlukan alasan nyata dan persetujuan pengguna.
 
 ### M1 — Kunci kebutuhan dan siapkan fondasi aplikasi
 
@@ -387,6 +404,7 @@ Cakupan kerja terpadu:
 - Menyelesaikan tampilan standby, gerakan printhead, cahaya, kertas keluar, sambungan kertas, dan curl.
 - Mendukung Free Classic, Small Rose, Small Ribbon, Gift Small, Gift Large+, dan dedication menggunakan profil kartu, bukan mesin terpisah.
 - Menggunakan satu contoh permintaan cetak untuk menjalankan preview dan membuat GIF.
+- Membangun kembali susunan tampilan utama dan gaya visual aplikasi lama berdasarkan screenshot/video/referensi yang berhasil diverifikasi; jangan mengganti desainnya dengan rancangan baru.
 
 **Batas agar tidak bertabrakan dengan M3:**
 - M2 hanya membuat dan membuktikan mesin yang mencetak satu permintaan.
@@ -435,8 +453,9 @@ Cakupan kerja terpadu:
 Cakupan kerja terpadu:
 - Menghubungkan sumber/platform yang telah dipastikan pada M1 ke bentuk data yang dipakai M3.
 - Menyatukan alur: event diterima → diperiksa → menjadi permintaan cetak → masuk antrean → dipilih satu consumer → dicetak oleh mesin M2 → selesai → printer kembali standby.
-- Menampilkan informasi/status yang memang dibutuhkan pengguna.
+- Menghubungkan status antrean dan proses cetak ke elemen tampilan lama yang sesuai.
 - Menangani koneksi terputus, event terlambat/duplikat, aplikasi kembali aktif, dan pekerjaan gagal.
+- Mempertahankan susunan dan gaya layar lama; tahap ini menghubungkan perilaku, bukan mendesain ulang antarmuka.
 - Memastikan semua jenis gift menggunakan alur yang sama.
 
 **Batas agar tidak bertabrakan:**

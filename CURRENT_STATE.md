@@ -69,6 +69,12 @@ Listing folder /PFP Printer Project pernah berhasil dibaca pada audit 31 Desembe
 
 Detail teknis dan kriteria penerimaan berada di SPEC.md; keputusan terdahulu berada di DECISION_LOG.md.
 
+## Tampilan aplikasi yang harus dipertahankan
+
+Pengguna telah menetapkan bahwa tampilan aplikasi baru harus mengikuti tampilan PFP Printer sebelumnya. Kode dibuat dari nol, tetapi desain dan pengalaman pengguna tidak boleh diganti sesuka hati.
+
+Detail yang masih diingat: tampilan utama simulasi printer kartu; printer, kepala cetak, rel/penggeser kiri-kanan, batang penghubung, lampu standby yang mati saat idle, serta kertas yang keluar dan melengkung. Susunan persis tombol, menu, teks, font, warna, jarak, dan navigasi harus dicocokkan dengan bukti visual lama pada M1. Jangan mengarang atau mendesain ulang bagian yang belum jelas.
+
 ## Status bisnis gift dan antrean
 
 **Sudah ditetapkan pengguna:**
@@ -88,11 +94,9 @@ Detail teknis dan kriteria penerimaan berada di SPEC.md; keputusan terdahulu ber
 
 Sebelum M3, verifikasi kontrak sumber event/katalog dan minta konfirmasi untuk keputusan material yang tetap ambigu. Jangan menyisipkan default tersembunyi ke perilaku produksi.
 
-## Roadmap dan status saat ini
+## Roadmap resmi dan status saat ini
 
-Urutan yang direkomendasikan: **M1 → M2 → M3 → M4 → M5 → M6**. Batas antar-tahap dibuat agar tidak ada dua tahap mengerjakan bagian yang sama dan agar masukan untuk tahap berikutnya diperiksa lebih awal.
-
-**Status rancangan:** pembagian tugas rinci berikut adalah rekomendasi teknis yang menunggu persetujuan pengguna. Sampai disetujui, jangan menganggap pembagian baru ini sebagai keputusan final.
+Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 → M3 → M4 → M5 → M6**. Pembagian ini adalah keputusan resmi, bukan lagi usulan. Semua chat wajib mengikuti urutan dan batas kerja dalam SPEC.md.
 
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
@@ -119,7 +123,7 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 ## Pekerjaan berikutnya yang paling berguna
 
-Lanjutkan M1, bukan M2–M6:
+Lanjutkan M1 sesuai roadmap yang sudah disetujui:
 
 1. Periksa isi paket aset v2 secara terarah; jangan gunakan paket v1 yang sudah superseded.
 2. Inventarisasi artwork dan video yang benar-benar diperlukan: dimensi, alpha, layer, layout/artboard, mapping template, dan sumber frame asli.

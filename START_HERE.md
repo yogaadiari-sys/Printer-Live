@@ -90,7 +90,6 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Pengguna telah memilih repository tetap **public** pada 31 Desember 2026. Pertahankan pilihan ini; jangan menanyakan ulang atau mengubah visibilitas tanpa instruksi baru.
 - Sebelum mengunggah aset Dropbox, pastikan aset tersebut memang boleh dipublikasikan. Aset yang jelas merupakan materi milik/pasokan pengguna dapat dipakai sesuai izin pengguna; jika ada tanda bahwa aset milik pihak ketiga atau dibatasi lisensinya, periksa dan minta konfirmasi sebelum mengunggah.
 - Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, GIF, log, atau artifact publik.
-- Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, GIF, log, atau artifact publik.
 - Jika signing secret kelak diperlukan untuk build, gunakan penyimpanan secret yang sesuai hanya setelah pengguna menyetujui alur rilisnya; jangan membuat workflow atau secret setup sekadar untuk persiapan.
 
 ## Alur kerja sederhana untuk setiap rangkaian perubahan
@@ -130,7 +129,7 @@ Aturan yang sudah dipastikan pengguna:
 - Nilai ambang koin dan mapping gift harus berasal dari tabel/ketentuan yang diverifikasi, bukan angka tebakan.
 - Event yang sama tidak boleh menghasilkan cetakan ganda.
 
-Urutan pengembangan wajib mengikuti enam milestone di `SPEC.md` dan status aktual di `CURRENT_STATE.md`. Jangan melompat implementasi ke milestone berikutnya hanya karena bagian tersebut terlihat menarik atau mudah dikerjakan. Pekerjaan persiapan boleh mencatat dependensi milestone mendatang, tetapi implementasi utamanya harus menyelesaikan milestone aktif terlebih dahulu.
+Urutan resmi yang disetujui pengguna adalah M1 → M2 → M3 → M4 → M5 → M6 dengan batas kerja dan hubungan antar-tahap pada `SPEC.md`. Jangan melompat milestone atau mengerjakan ulang bagian yang sudah diselesaikan tahap sebelumnya. Setiap chat harus memakai roadmap ini dan status aktual pada `CURRENT_STATE.md`.
 
 ### Aturan agar pekerjaan tidak dipecah berlebihan
 

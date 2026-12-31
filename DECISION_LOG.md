@@ -204,13 +204,13 @@ Semua chat proyek wajib menggunakan Bahasa Indonesia sehari-hari dan menganggap 
 
 ---
 
-## K. Rancangan pembagian milestone yang lebih jelas — 31 Desember 2026
+## K. Roadmap resmi dan batas antar-milestone — 31 Desember 2026
 
-### DIUSULKAN — kunci semua masukan lebih awal di M1
+### DITERIMA — kunci semua masukan lebih awal di M1
 
 M1 tidak hanya membuat kerangka aplikasi. M1 juga harus menemukan dan mengunci semua masukan yang dapat menghalangi M2–M4: sumber/master artwork, daftar profil kartu, bentuk data permintaan cetak, platform/sumber event, aturan coin/threshold/mapping/kuantitas, dasar perbandingan prioritas, pemecah seri, kebijakan job aktif, dan penanganan event tidak valid/antrean penuh. Jika ada bagian yang tidak dapat dipastikan, minta keputusan pengguna atau dapatkan persetujuan untuk menunda fitur tersebut. Tujuannya mencegah blocker baru muncul terlambat.
 
-### DIUSULKAN — pisahkan hasil kerja M2, M3, dan M4
+### DITERIMA — pisahkan hasil kerja M2, M3, dan M4
 
 - M2 membuat satu mesin yang mencetak satu permintaan (PrintJob) dan membuktikan hasil visual dengan data contoh. M2 tidak membuat antrean produksi, consumer produksi, atau koneksi platform live.
 - M3 membuat satu antrean produksi dan satu consumer yang memakai mesin cetak M2. M3 memakai data event contoh yang sudah dinormalkan; tidak memasang koneksi platform live.
@@ -218,7 +218,7 @@ M1 tidak hanya membuat kerangka aplikasi. M1 juga harus menemukan dan mengunci s
 
 Alat contoh untuk preview M2/M3 hanya boleh ada untuk tes, bukan menjadi sistem runtime kedua.
 
-### DIUSULKAN — urutan dependensi M1–M6
+### DITERIMA — urutan dependensi M1–M6
 
 M1 memberi aset, aturan, dan kontrak data kepada M2/M3/M4. M2 memberi mesin cetak kepada M3/M4. M3 memberi antrean prioritas kepada M4. M4 memberi aplikasi terhubung kepada M5. M5 memberi hasil yang sudah diperiksa kepada M6. Jangan memulai tahap berikutnya sebelum hasil yang dibutuhkan tersedia.
 
@@ -226,4 +226,24 @@ M1 memberi aset, aturan, dan kontrak data kepada M2/M3/M4. M2 memberi mesin ceta
 
 Satu milestone dikerjakan sebagai rangkaian utuh yang saling bergantung. Jangan membuat tugas terpisah per file/fungsi atau menghentikan pekerjaan untuk laporan administratif. Pecah hanya pada keputusan pengguna, pemeriksaan hasil visual, dependensi nyata, atau risiko yang memang perlu dipisahkan.
 
-**Status:** rancangan pembagian ini menunggu persetujuan pengguna sebelum dianggap sebagai roadmap final.
+**STATUS: DITERIMA PENGGUNA pada 31 Desember 2026.** Ini adalah roadmap resmi pembangunan ulang. Jangan mengubah urutan atau batasnya tanpa alasan nyata dan persetujuan pengguna.
+
+
+## L. Tampilan aplikasi lama sebagai acuan resmi
+
+### DITERIMA — tampilan aplikasi baru mengikuti tampilan aplikasi sebelumnya
+
+Pengguna meminta agar aplikasi hasil pembangunan ulang memiliki tampilan seperti PFP Printer sebelumnya yang belum selesai akibat masalah akses akun GitHub. Pembangunan dari nol hanya berlaku untuk source/implementasi; bukan izin untuk mendesain ulang tampilan atau pengalaman pengguna.
+
+Yang sudah diingat sebagai persyaratan visual:
+- Tampilan utama berpusat pada simulasi printer kartu PFP dan proses cetaknya.
+- Bentuk printer, kepala cetak, rel/penggeser kiri-kanan, dan batang penghubung mengikuti tampilan lama.
+- Lampu di bawah kepala cetak mati saat standby dan menyala hanya saat mencetak.
+- Kertas keluar dari mulut printer, tersambung, dan bergerak/melengkung secara alami.
+- Tampilan dan proses Free/Small/Gift Large+/Dedication tetap berada dalam satu pengalaman aplikasi.
+
+### BELUM DIVERIFIKASI — detail layar lama
+
+Susunan persis tombol, menu, tulisan, navigasi, font, warna, jarak, ukuran elemen, dan seluruh keadaan layar harus dicocokkan dengan screenshot/video/referensi lama pada M1. Jangan mengarang detail tersebut hanya dari ingatan. Jika referensi tidak cukup, tanyakan pengguna sebelum membuat perubahan visual yang berarti.
+
+Catatan historis tentang koordinat atau posisi lama tidak boleh langsung dipakai sebagai angka final sebelum skala dan artboard sumbernya dipastikan.
