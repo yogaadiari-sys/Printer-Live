@@ -107,12 +107,12 @@ List<TikTokEvent> decode(
       events.add(TikTokEvent(EventType.share, eventData, roomId));
     }
   } else if (method == 'WebcastMemberMessage') {
-    final action = decoded.data['action'] as int? ?? 0;
+    final action = eventData['action'] as int? ?? 0;
     if (action == 1) {
       events.add(TikTokEvent(EventType.join, eventData, roomId));
     }
   } else if (method == 'WebcastControlMessage') {
-    final action = decoded.data['action'] as int? ?? 0;
+    final action = eventData['action'] as int? ?? 0;
     if (action == 3) {
       events.add(TikTokEvent(EventType.liveEnded, eventData, roomId));
     }
