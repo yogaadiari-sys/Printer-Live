@@ -10,9 +10,9 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 
 **Posisi pekerjaan:**
 - Milestone aktif: **M1 — kunci kebutuhan dan siapkan fondasi aplikasi**.
-- Status: **IN PROGRESS, belum selesai**. Pengguna sudah memilih gambar latar statis resmi dan menyetujui satu set empat aset dinamis. Ini adalah kemajuan pemilihan visual, tetapi belum menyelesaikan audit sumber artwork, aturan gift/video/audio, kontrak data, atau fondasi Flutter.
+- Status: **IN PROGRESS, belum selesai**. Latar statis dan empat aset dinamis resmi sudah dipilih. Paket Dropbox v2 kini sudah diunggah ke chat dan isinya diperiksa: 12 template artwork, 12 file layout JSON, dan lembar susunan Free/Small tersedia. Aturan gift/event, sebagian ketentuan video/audio, kontrak data, dan fondasi Flutter masih belum selesai.
 - Branch `main` masih hanya berisi `.gitignore`; belum ada source aplikasi, tes, workflow aplikasi, atau APK baru.
-- Aset visual pilihan saat ini tersimpan di Library ChatGPT, belum dimasukkan ke repository aplikasi.
+- Latar statis dan empat aset gerak resmi masih tersimpan di Library; paket artwork/layout v2 sudah tersedia di percakapan ini. Belum ada aset yang dimasukkan ke repository aplikasi.
 - Tidak ada hasil integrasi gerakan yang sudah diuji di APK.
 
 **Keputusan yang sudah disetujui; jangan ditanyakan ulang:**
@@ -44,13 +44,13 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 
 **Hal yang masih harus dipastikan; jangan ditebak:**
 - Makna angka 50% untuk area layar printer belum terkunci. Screenshot menunjukkan panel printer hampir selebar layar; konfirmasi bagian yang dimaksud sebelum menetapkan ukuran.
-- Isi dan hubungan artwork, video, serta suara dalam paket Dropbox v2; isi ZIP v2 belum diperiksa.
+- Kebutuhan Dropbox kini dibatasi pada template tata letak dan artwork kartu. Isi paket v2 telah diperiksa; jangan mencari video atau efek suara di Dropbox.
 - Sumber/platform gift dan bentuk data event.
 - Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
 - Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
 - Sumber file efek suara serta kebutuhan tombol senyap/volume.
 
-**Langkah pertama chat berikutnya:** lanjutkan M1. Periksa aset Library yang sudah dipilih dan video referensi yang benar; kemudian periksa paket Dropbox v2 secara terarah, inventaris file suara, cocokkan proporsi layar, dan selesaikan keputusan M1 yang masih terbuka. Jangan membuat gambar percobaan baru dan jangan mulai M2 sebelum gerbang M1 terpenuhi.
+**Langkah berikutnya:** lanjutkan M1 dengan memasukkan 12 layout JSON dan 12 WebP artwork dari master v1.2 bersama latar resmi dan empat PNG dinamis v4 ke source aplikasi setelah struktur Flutter tersedia. Jangan memakai latar 720×800, empat komponen gerak lama, atau arsip artwork referensi lama yang ikut di dalam ZIP v2. Selesaikan keputusan M1 yang masih terbuka, termasuk arti angka 50%, sumber/platform event, aturan coin/prioritas, dan keputusan media. Jangan membuat aset baru dan jangan mulai M2 sebelum gerbang M1 terpenuhi.
 
 **Pemeriksaan branch:** HEAD `main` terakhir diverifikasi sebagai `4f5b6a246493b884a39a4ebfafa0b1d965af026d` dan masih hanya berisi `.gitignore`. HEAD `project-notes` harus selalu diperiksa langsung dari GitHub saat chat dimulai.
 
@@ -74,7 +74,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 |---|---|
 | GitHub main | Source code baru, aset runtime terpilih, tes, konfigurasi aplikasi dan build |
 | GitHub project-notes | START_HERE.md, SPEC.md, CURRENT_STATE.md, DECISION_LOG.md |
-| Dropbox | Artwork master/layer, video dan referensi visual yang diberikan pengguna |
+| Dropbox | Template tata letak dan artwork master/layer kartu saja; bukan sumber video atau efek suara |
 
 Aplikasi tidak boleh bergantung pada Dropbox saat runtime. Aset yang telah diverifikasi dan diizinkan untuk dimasukkan ke repository dibundel sebagai aset aplikasi. Dropbox bukan tempat catatan kesinambungan.
 
@@ -88,7 +88,16 @@ Listing folder /PFP Printer Project pernah berhasil dibaca pada audit 31 Desembe
 - Screenrecorder-2026-12-23-01-57-30-293.mp4 — tercatat tersedia.
 - 11021.mp4 terdiri dari part00 sampai part04 dan 11021.mp4.parts-manifest.json.
 
-**Batas verifikasi:** isi ZIP v2 belum dibuka/diinventarisasi. Master artwork, layer, dimensi, template mapping, dan file runtime belum terverifikasi. Listing nama/metadata bukan bukti isi arsip. Periksa ulang keberadaan file sebelum digunakan.
+**Hasil pemeriksaan paket v2 yang diunggah ke chat:**
+
+- `assets/layout/PFP_Printer_Approved_Free_Small_Layout_Templates_v1.png` — lembar visual enam susunan Free/Small (900 × 5994 px). Catatan paket menyebut band di bawah curl sudah dikoreksi pada v2; gunakan hanya sebagai acuan susunan, bukan latar printer runtime.
+- `PFP_Printer_Artwork_Master_v1.2.zip` — master artwork yang ditandai telah disetujui secara visual; berisi 12 SVG master, 12 layout JSON, 12 PNG transparan, 12 WebP runtime, manifest, dan checksum.
+- `runtime_extracted/cards/layout/` — 12 layout JSON; `runtime_extracted/cards/art_layers/` — 12 WebP transparan (9 profile + 3 dedication). Dimensi: profile Free/Small 1200 × 1200; Gift Large+ 1640 × 1390; dedication 480 × 350 atau 640 × 370.
+- Semua 32 checksum pada paket runtime lulus; 12 WebP dan 12 JSON runtime cocok byte-per-byte dengan salinan di master artwork v1.2.
+- `PFP-Print-Lab-Master-Artwork-Reference.zip` adalah arsip referensi lama; jangan gunakan sebagai sumber runtime utama.
+- Paket juga memuat latar 720 × 800 dan empat aset gerak lama. Jangan gunakan karena sudah digantikan oleh latar resmi 15045.png dan komponen dinamis v4 dari Library.
+
+Dropbox tidak diperlukan untuk video atau suara, sesuai arahan pengguna. Arsip v1 yang ditandai superseded tetap dilarang dipakai.
 
 ## Persyaratan produk yang sudah ditetapkan
 
