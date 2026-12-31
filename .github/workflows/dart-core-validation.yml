@@ -39,6 +39,10 @@ jobs:
       - name: Resolve root dependencies
         run: dart pub get
 
+      - name: Show transaction test formatter output
+        run: dart format --output=show test/live/gift_event_store_test.dart
+        continue-on-error: true
+
       - name: Check Dart formatting
         # Preserve the pinned vendor library's upstream formatting. Check all
         # PFP-owned Dart files, the locally patched client, and vendor tests.
