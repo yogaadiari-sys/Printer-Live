@@ -441,7 +441,11 @@ Temuan yang dapat dibuktikan dari kode/string dan skema SQLite yang tertanam:
 - Job Large+ membawa artwork/konten dedication; urutan cetak mengharuskan profil selesai sebelum tahap FEED dedication.
 - `free_event_preferences` mengenal Join, Follow, Like, dan Share. `free_event_claims` memakai kunci gabungan sesi LIVE, jenis event, dan ID pengguna untuk mencegah klaim Join/Follow/Share berulang dalam sesi yang sama. `like_session_progress` menyimpan jumlah Like tertinggi per sesi, sejalan dengan pemrosesan Like berbasis milestone agregat.
 
-**Batas pemulihan:** APK yang diberikan tidak berisi file database SQLite, katalog/konfigurasi gift JSON terpisah, atau `pubspec.yaml`. Nama kelas threshold/override dan validasi harga koin ditemukan, tetapi nilai threshold bawaan yang pernah tersimpan dalam aplikasi lama, tabel gift-ke-tier, serta isi konfigurasi override belum berhasil diekstrak. Pengguna kemudian menetapkan threshold default untuk aplikasi baru secara eksplisit; lihat bagian 13.3. Jangan mengklaim nilai pengguna tersebut berasal dari ekstraksi APK. Lanjutkan analisis AOT untuk pemetaan gift/override dan pembacaan field coin; jangan menyimpulkan isi penyimpanan privat HP dari file APK saja.
+**Batas pemulihan dan pencocokan aset:** APK yang diberikan tidak berisi file database SQLite, katalog/konfigurasi gift JSON terpisah, atau `pubspec.yaml`. Nama kelas threshold/override dan validasi harga koin ditemukan, tetapi nilai threshold bawaan dan isi konfigurasi override lama belum berhasil dipulihkan. Pengguna kemudian menetapkan threshold default baru secara eksplisit; lihat bagian 13.3. Jangan mengklaim nilai pengguna tersebut berasal dari ekstraksi APK.
+
+Pencocokan paket v2 dengan APK lama menunjukkan seluruh 12 WebP runtime (9 artwork utama dan 3 dedication) memiliki checksum SHA-256 yang sama byte-per-byte. Dua belas JSON layout memiliki ID template dan kategori tier yang sesuai, tetapi tidak identik byte-per-byte dengan JSON yang tertanam di APK; ada perubahan font dan beberapa nilai layout. Karena itu gunakan paket v2 untuk metadata terbaru kecuali nilai yang lebih baru telah disetujui pengguna. Pengecualian `04_large_spotlight` yang telah disetujui tetap 1640 × 1500, footer 390 px, dan baseline Follow 1436 px; jangan menggantinya dengan 1640 × 1390/footer 260/baseline 1330 dari JSON ZIP v2.
+
+Audit string AOT tambahan menemukan `individualCoinPrice` dan nama kolom `individual_coin_price`, tetapi pencarian string tidak menemukan key `diamondCount`, `coinCount`, `TikTokLiveClient`, atau `roomId`. Ini tidak membuktikan seluruh kode konektor tidak ada karena APK adalah hasil kompilasi AOT, tetapi tidak memberikan bukti yang cukup untuk memulihkan cara field PirateTok dipetakan ke harga coin. Jangan mengisi nilai coin dari nama field yang belum terbukti. Lanjutkan pemeriksaan alur event aktual dan katalog gift; jangan menyimpulkan isi penyimpanan privat HP dari file APK saja.
 
 Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah aset build terdahulu; keduanya **bukan** pengganti latar resmi `15045.png` dan empat PNG dinamis v4 yang kini telah disetujui.
 
@@ -465,6 +469,25 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 | Gift Sangat Besar | 300–499 koin |
 | Gift Super Besar | 500 koin ke atas |
 
+**Pemetaan template utama yang sudah diverifikasi dari metadata layout v2:**
+
+| Tingkatan gift | `tier` pada layout | Template A | Template B | Dedication pendamping |
+|---|---|---|---|---|
+| Gift Kecil (1–49) | `small` | `02_small_rose` | `03_small_ribbon` | — |
+| Gift Besar (50–299) | `large` | `04_large_spotlight` | `05_large_comet` | `10_dedication_large` |
+| Gift Sangat Besar (300–499) | `very_large` | `06_very_large_emerald` | `07_very_large_diamond` | `11_dedication_very_large` |
+| Gift Super Besar (500+) | `super` | `08_super_ruby_crown` | `09_super_ruby_flourish` | `12_dedication_super` |
+
+- Free menggunakan satu template tetap: `01_free_classic`; bukan bagian dari empat undian gift berbayar.
+- Pilih satu dari dua template utama secara acak dengan peluang seimbang untuk **setiap kartu individual** yang dibuat, bukan satu pilihan untuk seluruh lembar gabungan. Simpan ID template yang terpilih pada data kartu/PrintJob agar tidak berubah selama render.
+- Dedication Large/Very Large/Super adalah halaman tambahan tetap yang cocok dengan tingkatannya; dedication bukan pilihan ketiga dan tidak ikut diacak. Profil utama Large+ harus selesai lebih dahulu, lalu halaman dedication sesuai urutan yang ditemukan pada APK lama.
+- Dasar pemetaan adalah field `tier` pada layout JSON. Paket menyediakan 9 artwork utama (1 Free + 8 gift berbayar) dan 3 artwork dedication. Seluruh 12 WebP runtime paket v2 cocok byte-per-byte dengan 12 artwork yang tertanam di APK lama.
+
+**Pengecualian geometri yang sudah disetujui sebelumnya — jangan tertimpa metadata arsip:**
+- `04_large_spotlight` memakai artboard khusus **1640 × 1500**, area footer **390 px**, dan baseline Follow **1436 px**. Geometri ini sudah diterima sebelumnya dan cocok dengan JSON `04_large_spotlight` yang tertanam di APK lama.
+- JSON `04_large_spotlight` pada paket ZIP v2 saat ini menyebut 1640 × 1390, footer 260 px, dan baseline Follow 1330 px. Angka arsip tersebut tidak boleh menggantikan geometri khusus yang sudah disetujui. Pertahankan nilai yang disetujui sebagai override khusus ketika layout diintegrasikan.
+- Untuk profil lain, gunakan konfigurasi layout masing-masing; jangan menerapkan ukuran `04_large_spotlight` ke semua Large+.
+
 Rentang ini adalah nilai bawaan, bukan batas permanen. Pengguna harus bisa mengubahnya sendiri melalui menu **Pengaturan** tanpa mengubah kode atau meminta pembuatan APK baru untuk setiap perubahan.
 
 **Kebutuhan Pengaturan threshold:**
@@ -478,7 +501,7 @@ Rentang ini adalah nilai bawaan, bukan batas permanen. Pengguna harus bisa mengu
 
 **Pemilihan template sederhana dan ringan:**
 - Setiap tingkatan gift berbayar memiliki tepat dua template kartu.
-- Untuk setiap pekerjaan/kartu yang perlu memakai template dari suatu tingkatan, pilih salah satu dari dua ID template tersebut secara acak dengan peluang seimbang (sekitar 50:50).
+- Untuk setiap kartu individual yang perlu memakai template dari suatu tingkatan, pilih salah satu dari dua ID template tersebut secara acak dengan peluang seimbang (sekitar 50:50).
 - Lakukan pemilihan satu kali saat pekerjaan dibentuk, lalu simpan ID template terpilih di data pekerjaan. Jangan mengacak ulang pada setiap frame atau setiap kali layar digambar.
 - Pilihan yang sama boleh terulang berturut-turut. Tidak perlu riwayat pemakaian, sistem anti-pengulangan, pengocokan daftar, atau proses acak yang lebih rumit.
 - Proses acak hanya memilih ID dari dua template yang sudah tersedia; tidak membuat artwork baru atau menambah kerja gambar. Kedua template tetap dimuat/cache mengikuti aturan memori yang sama seperti aset lain.
@@ -486,7 +509,7 @@ Rentang ini adalah nilai bawaan, bukan batas permanen. Pengguna harus bisa mengu
 **Pemetaan terpisah yang masih harus ditelusuri:**
 - Bagaimana gift tertentu dari katalog TikTok diterjemahkan ke individualCoinPrice dan salah satu dari empat tingkatan.
 - Apakah aplikasi lama memiliki pengecualian per gift (GiftTierOverrides), dan bagaimana aturan pengecualian tersebut bekerja.
-- Pemetaan ID dua template yang sudah ada pada paket artwork ke masing-masing dari empat tingkatan; cara pemilihannya sudah ditetapkan acak sederhana 50:50.
+- Pemetaan dua ID template utama per tingkatan sudah selesai dan dirinci pada tabel di atas; integrasi aset serta pengujian pemilihan acak di APK masih diperlukan.
 - Perlakuan kuantitas gift/combo menjadi jumlah print job atau isi lembar cetak.
 
 Periksa tabel dan validasi agar tidak ada rentang bertumpang tindih atau celah. Default threshold di atas sudah ditetapkan pengguna; jangan menanyakannya ulang atau menggantinya dengan angka yang ditemukan/tidak ditemukan dalam APK.
@@ -736,7 +759,7 @@ Artinya:
 | Job yang sedang dicetak tidak diinterupsi | Usulan default teknis; belum disetujui pengguna |
 | Threshold coin default | Ditetapkan pengguna: Kecil 1–49; Besar 50–299; Sangat Besar 300–499; Super Besar 500+; dapat diubah melalui Pengaturan |
 | Mapping gift ke tier dari harga satu gift dan pengecualian katalog lama | Field sumber harga dari konektor dan isi override lama masih harus diverifikasi |
-| Dua template untuk setiap tier dan pemilihan acak sederhana 50:50 | Ditetapkan pengguna; ID aset yang tepat per tier masih harus dipetakan |
+| Dua template utama untuk setiap tier dan pemilihan acak sederhana 50:50 | Pasangan ID aset sudah diverifikasi dari layout v2; integrasi runtime belum diuji |
 | Konektor LIVE dapat diganti melalui kontrak internal tanpa mengubah queue/mesin cetak | Ditetapkan pengguna; konektor aktif pertama PirateTok 0.2.1 |
 | Dasar penentuan tier | Rentang berlaku pada harga satu gift individual; field sumber TikTok yang mengisi harga tersebut masih harus diverifikasi |
 | Dasar prioritas untuk event combo/kuantitas | Belum dikunci; jangan samakan nilai per unit, total event, dan jumlah job |
