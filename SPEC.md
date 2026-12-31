@@ -449,11 +449,44 @@ Audit string AOT tambahan menemukan `individualCoinPrice` dan nama kolom `indivi
 
 Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah aset build terdahulu; keduanya **bukan** pengganti latar resmi `15045.png` dan empat PNG dinamis v4 yang kini telah disetujui.
 
+### 13.1.3 Identitas pesan, deduplikasi, dan kelanjutan combo — audit PirateTok 0.2.1
+
+**DITEMUKAN pada source tag `v0.2.1` (commit `39249572ec211349020e5d7a2867f9af3ed71229`):**
+- `decodeGift` meneruskan `giftId`, `repeatCount`, `repeatEnd`, `groupId`, `gift`, `sendType`, dan `diamondTotal` ke map event.
+- Decoder tidak meneruskan `common` dari field protobuf 1, `logId` dari field 16, atau `orderId` dari field 28 ke `TikTokEvent.data`. Kelas `TikTokEvent` sendiri hanya berisi `type`, `data`, dan `roomId`, sehingga identitas pesan tidak dapat dipakai oleh aplikasi melalui API package saat ini.
+- Struktur protokol WebcastGiftMessage mendefinisikan `common` pada field 1, `logId` pada field 16, dan `orderId` pada field 28. `CommonMessageData` mendefinisikan `msgId` pada field 2 serta `logId` pada field 12. PirateTok 0.2.1 sudah memiliki pembaca `msgId` pada parser Common, tetapi `decodeGift` tidak memanggilnya dan tidak menyertakan hasilnya di event. Ini berarti identitas sumber tampaknya tersedia di payload mentah, tetapi dibuang sebelum sampai ke listener.
+- `orderId` adalah kandidat penghubung transaksi gift, bukan pengganti ID pesan untuk setiap pembaruan combo. Jangan melakukan deduplikasi seluruh pesan combo hanya berdasarkan `orderId`, sebab beberapa pesan kemajuan dapat menjadi bagian dari satu pengiriman.
+
+**DITEMUKAN pada rekaman uji publik PirateTok:**
+- Manifest rekaman `calvinterest6` dan `happyhappygaltv` memperlihatkan `groupId = 0` pada beberapa gift non-combo yang berbeda. Jadi `groupId` bukan ID unik universal dan tidak boleh dipakai sendirian untuk menolak event.
+- Untuk combo, `GiftStreakTracker` menyimpan total berjalan berdasarkan `groupId` di memori dan menghitung delta `repeatCount`. Saat `repeatEnd == 1`, state streak dihapus. Jika pesan final yang sama dikirim ulang setelah state itu terhapus, pemrosesan baru dapat menganggap seluruh total sebagai delta baru. Untuk non-combo helper selalu memberi delta satu; tidak ada deduplikasi permanen di dalam helper.
+
+**Rancangan implementasi yang direkomendasikan untuk adapter PFP Printer:**
+1. Pertahankan package 0.2.1 di batas konektor, tetapi tambahkan/sematkan decoder kecil di dalam adapter agar nilai `common.msgId`, `common.logId`, `logId`, dan `orderId` diteruskan ke model internal. Jangan ubah atau membiarkan tipe PirateTok masuk ke queue dan mesin cetak.
+2. Uji pada event LIVE nyata bahwa `common.msgId` terisi, berbeda untuk setiap pesan combo yang sah, dan tetap sama ketika pesan yang sama diterima ulang. Bila benar, gunakan gabungan `roomId + common.msgId` sebagai kunci deduplikasi pesan. `logId` dipertahankan sebagai bukti tambahan/fallback hanya setelah stabilitasnya dibuktikan.
+3. Simpan `orderId` untuk menghubungkan pesan-pesan satu transaksi/combo, bukan untuk menolak semua pesan dengan `orderId` sama. `groupId` tetap dipakai sebagai identitas streak sesuai perilaku helper, selalu dalam cakupan room/session.
+4. Periksa dan deduplikasi pesan lebih dahulu sebelum menghitung delta `repeatCount`. Simpan kunci pesan yang sudah diterima serta `lastRepeatCount` streak secara lokal dengan ruang lingkup room/session dan retensi terbatas, agar reconnect/pesan ulang tidak membuat cetakan ganda. Hapus/akhiri state streak mengikuti akhir combo dan pergantian sesi.
+5. Jika ID pesan ternyata kosong atau tidak stabil pada LIVE yang digunakan, jangan membuat kunci palsu dari nama pengguna, harga, atau waktu. Catat sebagai payload belum aman untuk dicetak dan hentikan keputusan deduplikasi sampai ada bukti/aturan yang benar.
+
+**Tes wajib sebelum konektor dianggap siap:**
+- Dua gift non-combo berbeda dengan `groupId = 0` tetap diterima sebagai dua gift; pengiriman ulang pesan yang sama hanya diterima sekali.
+- Combo dengan `repeatCount` 1 → 2 → 2 (pesan final) menghasilkan delta 1 → 1 → 0; pesan final yang sama dikirim ulang tidak menghasilkan cetakan lagi.
+- Dua pembaruan combo dengan `orderId` sama tetapi `msgId` berbeda tetap diproses sesuai delta, bukan dianggap duplikat seluruh transaksi.
+- Reconnect saat combo berjalan melanjutkan dari `lastRepeatCount` yang tersimpan, bukan menghitung ulang total sebelumnya.
+- Pergantian room/session tidak mencampur ID pesan atau state streak.
+
+**Referensi source/schema:**
+- PirateTok v0.2.1: https://github.com/PirateTok/live-dart/tree/39249572ec211349020e5d7a2867f9af3ed71229/lib/src/proto
+- WebcastGiftMessage field map: https://ttlj.docs.isaackogan.com/schema/webcast/webcastgiftmessage/
+- CommonMessageData field map: https://ttlj.docs.isaackogan.com/schema/data/commonmessagedata/
+- Rekaman uji dan manifest PirateTok: https://github.com/PirateTok/live-testdata
+
 ### 13.2 Perhitungan nilai coin
 
 - Penentuan tier gift menggunakan nilai koin untuk satu gift individual (individualCoinPrice), sesuai jejak field yang ditemukan pada APK lama dan rentang default yang diberikan pengguna.
 - Jumlah pengulangan/combo (repeatCount) tidak boleh otomatis menaikkan tier. Nilai satu gift dan jumlah gift dalam combo adalah dua hal berbeda; kuantitas diproses terpisah setelah adapter menghitung delta event dengan benar.
 - Nilai coin yang sudah berupa total event tidak boleh dikalikan lagi. Jangan menjumlahkan nilai kumulatif repeatCount berulang kali.
+- Batas alat: audit `lib/src/http/api.dart` pada PirateTok 0.2.1 hanya menemukan `checkOnline` dan `fetchRoomInfo`; package tidak menyediakan fungsi untuk mengambil katalog daftar harga gift. Sumber teknis pihak ketiga menyebut `diamond_count` pada katalog web player cocok dengan harga Coins di gift panel, tetapi kebijakan resmi TikTok tidak menetapkan bahwa field `diamondCount` pada event PirateTok adalah harga Coins. Karena itu jangan menganggap katalog otomatis tersedia dari package dan jangan menambahkan API pihak ketiga/berbayar atau kunci API sebagai ketergantungan tanpa keputusan baru. Verifikasi nilai per-unit terhadap harga panel/catalog yang benar-benar dapat diamati pada LIVE yang digunakan; bila tidak cocok, gunakan tabel lokal `giftId → coinPrice` yang sumbernya dicatat.
 - PirateTok 0.2.1 mengeluarkan `giftId` dan `gift.diamondCount` sebagai nilai per satu unit gift. Source paket membentuk `diamondTotal` dengan mengalikan nilai per-unit itu dengan `repeatCount`; jadi `diamondCount` bukan total combo. Dokumentasi teknis katalog LIVE web player menyatakan field katalog `diamond_count` adalah angka harga yang ditampilkan di gift panel dalam Coins. Jalur normalisasi: cocokkan `giftId` dan `diamondCount` event dengan entri gift yang sama pada gift catalog/panel; setelah cocok pada sampel live, map angka per-unit itu ke `individualCoinPrice` internal. Jangan menganggap Diamonds payout creator sebagai harga Coins, dan jangan memakai rasio payout/konversi uang. Bila sampel tidak cocok, gunakan tabel katalog lokal yang dipetakan berdasarkan `giftId` dan tandai gift yang belum dapat di-resolve agar tidak salah tier. TikTok secara resmi membedakan Coins untuk mengaktifkan Gift dan Diamonds untuk popularitas creator; kesamaan angka field katalog adalah pengamatan implementasi web player yang wajib diuji, bukan definisi bahwa kedua unit itu identik.
 - Nilai harus berupa bilangan bulat yang sah. Nilai 0 dan event Free/Like tidak masuk ke empat rentang gift berbayar ini; event gratis mengikuti aturan Free yang terpisah.
 - Penentuan tier, kuantitas job, dan prioritas antrean harus disimpan sebagai keputusan yang terpisah. Jangan menggunakan total combo untuk mengubah tier individual tanpa keputusan baru.
