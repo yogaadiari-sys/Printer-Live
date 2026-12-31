@@ -12,9 +12,9 @@ Batch terakhir menambahkan fondasi pemrosesan Free/Like dan logika segmentasi le
 
 - Repository resmi: yogaadiari-sys/Printer-Live; tetap public.
 - Branch aplikasi: main.
-- HEAD main setelah sinkronisasi formatter otomatis Actions: af13b0462e5562a84228e46080f43799e838bbc9.
-- Commit source/test yang diuji pada Actions run #35: c2a7e38cdc5ad3aa17c5e54f62239a03502c47e0.
-- Commit af13b04 adalah sinkronisasi formatter otomatis pada empat file, dengan parent c2a7e38; perubahan tersebut berasal dari workflow yang sama dan tidak dimaksudkan mengubah perilaku.
+- HEAD main saat snapshot ini ditulis: 5e508007408da4aeda2b1dfc5a72365738b346fc. Commit ini hanya memperbarui README dokumentasi; tidak mengubah source, tes, dependency, atau workflow.
+- Source/test terakhir yang tervalidasi berada pada tree setelah sinkronisasi formatter commit af13b0462e5562a84228e46080f43799e838bbc9. Commit tersebut adalah sinkronisasi formatter otomatis pada empat file dengan parent c2a7e38cdc5ad3aa17c5e54f62239a03502c47e0.
+- Commit kode/tes yang diuji pada Actions run #35: c2a7e38cdc5ad3aa17c5e54f62239a03502c47e0. Run #35 menguji kode/tes tersebut, lalu step formatter otomatis menghasilkan af13b04.
 - Branch catatan: project-notes. Periksa HEAD aktual lagi saat chat baru dimulai.
 - Workflow validasi: .github/workflows/dart-core-validation.yml.
 - Actions run #35: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53056876702 — SUCCESS, 86 tes root + 8 tes paket PirateTok = 94 tes.
