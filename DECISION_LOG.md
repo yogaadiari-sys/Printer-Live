@@ -1141,15 +1141,15 @@ Pengguna meminta alat uji TikTok LIVE mandiri melalui Dart, tanpa APK, dengan us
 - Tidak ada perubahan terhadap transaksi `SqliteGiftEventStore`, aturan combo produksi, atau validasi harga produksi.
 - `commonMsgIdVerified` tetap false sampai ada bukti LIVE yang memadai.
 - Kandidat penggunaan ulang `groupId` dari pengamat bukan bukti; jangan melonggarkan fail-closed production dari satu sampel.
-- Pengujian adapter/observer dan parser katalog memakai data lokal/fake. Belum ada sesi LIVE nyata dan endpoint unsigned belum diuji dari sesi akun publik.
+- Tes adapter/observer dan parser katalog tetap memakai data lokal/fake, dan kini dilengkapi sesi LIVE nyata pertama pada akun publik `momskitchenponorogo`. Run #1 berhasil menerima keenam jenis event; endpoint unsigned pada sesi nyata mengembalikan respons malformed.
 
 ### Validasi Actions
 - Run #17–#20 gagal sebelum analyzer/tes karena kesalahan path/format selama penyusunan perubahan; run #21 lolos format tetapi analyzer menemukan Future katalog yang nullable. Seluruh temuan diperbaiki sebelum validasi gabungan berikutnya.
 - GitHub Actions run #22, ID `53020594224`, pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`, selesai **success**: formatter 22 file tanpa perubahan, analyzer root tanpa masalah, 46 tes root lulus, analyzer PirateTok tanpa masalah, 2 tes vendor lulus; total 48.
-- Tidak ada workflow LIVE manual yang dijalankan dan tidak ada APK yang dibangun.
+- Workflow LIVE manual run #1, ID `53022745889`, pada SHA `e016df25dd5f848beeef967762ec5d1de5911711`, selesai **success**. Handshake berhasil; observasi 300 detik; 109 Gift, Follow 5, Share 5, Like 121, Comment 30, Join 510. Tidak ada error koneksi. Tidak ada APK yang dibangun.
 
 ### Kelanjutan
-Saat pengguna memberikan username akun publik yang sedang LIVE, jalankan workflow manual dan klasifikasikan setiap perilaku sebagai terbukti diamati, belum teramati, atau tidak dapat disimpulkan. Jangan meminta username sebelum pengguna siap, jangan mengarang hasil, dan jangan mengubah aturan produksi tanpa bukti yang cukup.
+Username publik `momskitchenponorogo` sudah diuji pada run #1. Jangan mengulang sesi yang sama tanpa alasan yang jelas. Klasifikasikan temuan sesuai bukti; pertahankan `commonMsgIdVerified=false`, jangan mengarang harga Coins, dan jangan mengubah aturan produksi tanpa bukti yang cukup.
 
 
 ## AY. Default username pengamat LIVE — 1 Januari 2027
@@ -1160,3 +1160,50 @@ Saat pengguna memberikan username akun publik yang sedang LIVE, jalankan workflo
 - Commit konfigurasi: `e016df25dd5f848beeef967762ec5d1de5911711`. File dibaca ulang setelah commit dan nilai default terverifikasi.
 - Workflow validasi inti tidak terpanggil oleh perubahan ini karena filter path-nya tidak mencakup file observer. Tidak ada alasan mengulang Run #22; bukti 48 tes tetap berlaku untuk source Dart pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`.
 - Repository bersifat public; nilai default username tercantum pada file workflow yang dapat dibaca publik. Belum ada sesi LIVE nyata dan tidak ada APK yang dibuat.
+
+
+## AZ. Hasil sesi TikTok LIVE nyata pertama — 1 Januari 2027
+
+### Sumber dan durasi
+- Akun sumber uji publik: `momskitchenponorogo`.
+- GitHub Actions: run #1, ID `53022745889`, status **completed / success**.
+- Commit yang dipakai: `e016df25dd5f848beeef967762ec5d1de5911711`.
+- Link: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53022745889
+- Handshake berhasil pada 31 Desember 2026 19:09:18 UTC; ringkasan pengamatan dibuat 19:14:18 UTC. Durasi observasi setelah handshake 300 detik.
+- Status koneksi: connecting 1, connected 1; error 0; reconnect 0; disconnected 0 saat ringkasan; sinyal LIVE berakhir tidak teramati.
+
+### Event yang benar-benar diterima
+| Event | Jumlah |
+|---|---:|
+| Gift | 109 |
+| Follow | 5 |
+| Share | 5 |
+| Like | 121 |
+| Comment | 30 |
+| Join | 510 |
+
+Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dilaporkan selama sesi berjumlah 1.421 (bukan jumlah Like unik); total Like terakhir yang dilaporkan 61.871. Dari 30 komentar, teks ada pada payload, tetapi tidak disimpan atau dicetak. Tidak ada PrintJob/SQLite/queue/auto-print.
+
+### Bukti dan batas identitas
+- `commonMsgId`: tersedia 109/109, 109 fingerprint unik, tidak ada pengulangan dalam sampel.
+- `responseMessageMsgId`: tersedia 109/109 dan 109 fingerprint unik.
+- `pushFrameLogId`: tersedia 109/109; 108 fingerprint unik; satu pengulangan.
+- `commonLogId`, `giftLogId`, dan `orderId`: tidak tersedia pada 109/109 event.
+- `commonMsgId` yang tersedia dan unik dalam satu sesi tidak membuktikan semantik ID, retransmisi, ataupun jaminan stabilitas. Tidak ada retransmisi yang teramati; `commonMsgIdVerified` tetap **false**.
+
+### Bukti combo
+- Ringkasan mencatat 108 event combo: satu event pertama yang terlihat telah berada pada repeatCount 101; 107 pembaruan delta; final 0; payload tidak valid 0; count turun 0; kandidat reuse groupId 0; ID final sama muncul lagi 0.
+- Sesi dimulai ketika combo sudah berjalan, sehingga awal combo tidak diamati. Tidak ada final event, retransmisi, atau reuse groupId yang cukup untuk mengambil kesimpulan. Reuse groupId belum terbukti ataupun tersangkal.
+- Jangan mengubah validasi produksi yang tetap fail-closed.
+
+### Katalog dan batas harga
+- Permintaan katalog publik unsigned mengembalikan data malformed.
+- GiftId yang terlihat pada sampel (`5655` dan `7934`) tidak berhasil dicocokkan ke katalog.
+- Nilai `diamondCount=1` pada event bukan bukti harga Coins. Harga Coins per gift belum terverifikasi; katalog produksi harus tetap kosong sampai ada pencocokan yang sah dengan panel/harga gift.
+- Tidak ada signing service, cookie login, atau token pribadi yang digunakan.
+
+### Kesimpulan operasional
+- Transport LIVE untuk Gift, Follow, Share, Like, Comment, dan Join **terbukti menerima event** pada satu sesi akun publik selama 300 detik.
+- Retransmisi, identitas ID permanen, final combo, reuse groupId, reconnect, akhir LIVE, dan harga Coins **belum teruji atau tidak dapat disimpulkan**.
+- Tidak ada perubahan pada pemrosesan produksi, transaksi SQLite, PrintJob, queue, renderer, controller, atau auto-print; tidak ada APK dibangun.
+- Jangan ulangi run otomatis atau menjalankan Actions lagi tanpa satu hipotesis uji baru yang jelas. Lanjutkan gerbang M1 lainnya dan selesaikan kegagalan katalog unsigned tanpa signing service.

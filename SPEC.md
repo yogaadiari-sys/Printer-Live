@@ -667,16 +667,21 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - `commonMsgIdVerified` tetap `false`; tidak ada aturan deduplikasi, transaksi SQLite, validasi combo, atau perilaku produksi yang diubah berdasarkan log pengamat.
 
 **Katalog harga:**
-- Setelah gift pertama diterima, alat mencoba endpoint publik `webcast/gift/list/` tanpa cookie, token, signing, atau proxy. Jika endpoint menolak, kosong, atau tidak dapat diakses, alat mencatat status unavailable dan tidak mencari signed fallback.
+- Setelah gift pertama diterima, alat mencoba endpoint publik `webcast/gift/list/` tanpa cookie, token, signing, atau proxy. Pada sesi LIVE nyata pertama, respons diklasifikasikan malformed sehingga giftId tidak bisa dicocokkan. Tidak ada signed fallback.
 - Entri disimpan/dicocokkan berdasarkan `giftId`. Entri ganda untuk satu giftId dinyatakan ambigu; nama katalog, `diamond_count`, dan nilai sumber event dibandingkan terpisah.
 - Kesamaan `diamondCount` event dan `diamond_count` katalog hanya membuktikan kecocokan dua field pada sampel tersebut. Harga Coins tetap harus dicocokkan dengan panel gift LIVE dan tidak otomatis dianggap sama.
 - Tes parser katalog memakai JSON lokal buatan untuk menguji bentuk data/entri ganda/penolakan; itu bukan bukti endpoint TikTok berhasil atau katalog aktual valid.
 
 **Validasi dan batas bukti:**
 - Actions run #22 (ID `53020594224`) pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7` lulus: format 22 file, analyzer root/vendor, 46 tes root, dan 2 tes vendor; total 48 tes.
-- Tidak ada sesi akun LIVE nyata yang dijalankan. Konektivitas akun publik, penerimaan tiap event, keenam ID pada payload nyata, update/final combo, retransmisi, groupId reuse, reconnect, serta endpoint unsigned masih BELUM TERAMATI.
-- Tidak ada APK yang dibangun. Tidak ada perubahan pada penyimpanan SQLite transaksi, aturan harga produksi, aturan combo, PrintJob, queue, renderer, atau controller.
-- Kesimpulan dari tiap sesi nanti wajib dibagi menjadi: terbukti dari pengamatan LIVE; belum teramati; atau tidak dapat disimpulkan dari sesi tersebut. Satu event tidak cukup untuk mengubah aturan produksi.
+- Pengujian nyata: GitHub Actions run #1, ID `53022745889`, status **success**, pada SHA `e016df25dd5f848beeef967762ec5d1de5911711`. Handshake LIVE berhasil; pengamatan dimulai setelah handshake dan selesai tepat 300 detik. Tidak ada error koneksi. Detail run: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53022745889.
+- Event nyata yang diterima: Gift 109; Follow 5; Share 5; Like 121; Comment 30; Join 510. Semua jenis event yang diminta terlihat pada sesi yang sama. Like count yang dilaporkan berjumlah 1.421 (bukan Like unik), dan total Like terakhir yang dilaporkan 61.871. Terdapat 30 komentar; teks tersedia pada payload tetapi tidak disimpan atau dicetak.
+- ID: `commonMsgId` tersedia 109/109, fingerprint unik 109, pengulangan 0; `responseMessageMsgId` tersedia 109/109, fingerprint unik 109; `pushFrameLogId` tersedia 109/109 dengan 108 fingerprint unik dan satu pengulangan. `commonLogId`, `giftLogId`, dan `orderId` tidak tersedia pada 109/109 event.
+- Combo: 108 event; satu event pertama yang terlihat telah berada pada repeatCount 101, lalu 107 pembaruan delta; final 0, payload tidak valid 0, count turun 0, kandidat reuse groupId 0. Karena sesi dimulai di tengah combo, awal streak tidak diamati. Tidak ada retransmisi, final combo, atau reuse groupId yang cukup untuk menyimpulkan perilaku tersebut. `commonMsgIdVerified` tetap false.
+- Koneksi: connected 1, error 0, reconnect 0, status disconnected selama ringkasan 0; sinyal LIVE berakhir tidak terlihat. Karena reconnect dan akhir LIVE tidak terjadi, keduanya belum teruji.
+- Katalog publik unsigned: respons malformed; giftId 5655 dan 7934 tidak dapat dicocokkan. Harga Coins tetap BELUM TERVERIFIKASI; `diamondCount=1` pada event bukan bukti harga Coins. Jangan mengisi katalog produksi dari angka tersebut.
+- Hasil ini membuktikan penerimaan transport untuk keenam jenis event pada sesi/akun/sampel ini, bukan jaminan semua variasi payload atau semua LIVE. Tidak ada APK dibangun, PrintJob diproses, SQLite/queue/renderer/controller disentuh, ataupun auto-print dijalankan.
+- Kesimpulan tiap sesi harus dibagi menjadi: terbukti dari pengamatan LIVE; belum teramati; atau tidak dapat disimpulkan. Jangan mengubah aturan produksi hanya dari satu sesi.
 
 ### 13.2 Perhitungan nilai coin
 

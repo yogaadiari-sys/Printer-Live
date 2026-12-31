@@ -225,18 +225,21 @@ Mulai dengan memeriksa HEAD kedua branch langsung dari GitHub. Baca berurutan ST
 
 Titik kondisi terakhir yang harus diverifikasi:
 - Repository resmi tetap `yogaadiari-sys/Printer-Live`; jangan membuat repo baru atau memindahkan proyek.
-- HEAD branch `main`: `b9c110c43afdc87deb7d5eeaf6152511fac778d7`. Commit ini memuat model/adapter aktivitas Free, stream aktivitas pada konektor yang sama, pengamat LIVE mandiri, workflow manual, tes, dan update README.
+- HEAD branch `main`: `e016df25dd5f848beeef967762ec5d1de5911711`. Commit ini memuat konfigurasi default username observer; source Dart tidak berubah sejak SHA source yang divalidasi pada run #22.
 - GitHub Actions run #22, ID `53020594224`, pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7` selesai **success**: format 22 file tanpa perubahan, analyzer root lulus, 46 tes root lulus, analyzer PirateTok lulus, dan 2 tes vendor lulus; total 48.
-- Workflow `TikTok LIVE observer (manual)` di `.github/workflows/tiktok-live-observer.yml` hanya memakai `workflow_dispatch`. Input: username publik dan durasi 180/300/480 detik. Belum dijalankan terhadap akun LIVE nyata karena belum ada username uji.
-- Program `tool/live_observer.dart` mengamati gift dan Free event (Follow, Share, Like, Comment, Join) melalui satu koneksi PirateTok. Isi komentar dan identitas penonton tidak dicetak; fingerprint sementara memakai HMAC dengan kunci acak per sesi.
-- Pengamat hanya mengamati; tidak membuat PrintJob, tidak mengubah SQLite, tidak menjalankan antrean/auto-print. `commonMsgIdVerified` tetap false. Katalog unsigned baru diimplementasikan sebagai percobaan tanpa cookie/signing dan tes parser lokal; endpoint belum diuji pada LIVE nyata, dan harga Coins belum terbukti.
+- Workflow `TikTok LIVE observer (manual)` hanya memakai `workflow_dispatch`. Username default `momskitchenponorogo`; durasi default 300 detik (pilihan 180/300/480). Workflow tidak otomatis berjalan.
+- Sesi LIVE nyata pertama sudah selesai: Actions run #1, ID `53022745889`, status **success**, pada SHA `e016df25dd5f848beeef967762ec5d1de5911711`. Handshake berhasil dan pengamatan berlangsung 300 detik; Gift 109, Follow 5, Share 5, Like 121, Comment 30, Join 510. [Hasil run](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53022745889).
+- `commonMsgId` tersedia dan unik pada 109/109 gift, tetapi retransmisi tidak teramati sehingga `commonMsgIdVerified` tetap false. commonLogId/giftLogId/orderId tidak tersedia; responseMessageMsgId ada 109/109; pushFrameLogId ada 109/109 dengan satu fingerprint berulang. Combo dimulai saat sesi sudah berlangsung (first seen repeatCount 101); tidak ada final event/reconnect/LIVE-end yang teramati.
+- Katalog unsigned mengembalikan data malformed; giftId 5655 dan 7934 tidak dapat dicocokkan. Harga Coins tetap belum terverifikasi.
+- Program hanya mengamati; tidak membuat PrintJob, tidak mengubah SQLite, tidak menjalankan antrean/auto-print. Isi komentar dan identitas penonton tidak dicetak atau disimpan sebagai teks mentah.
 - Run #17–#20 berhenti sebelum analyzer/tes karena path/format; run #21 menemukan satu masalah null-safety pada pengamat. Run #22 adalah validasi gabungan yang lulus. Jangan mengulang masalah atau run lama pada source yang tidak berubah.
-- M1 tetap IN PROGRESS; M2 belum dimulai. Tidak ada APK, scaffold Android, atau pengujian perangkat baru. Tes CI memakai data lokal/fake dan tidak membuktikan protokol LIVE nyata.
+- M1 tetap IN PROGRESS; M2 belum dimulai. Tidak ada APK, scaffold Android, atau pengujian perangkat baru.
 
 Pekerjaan pertama chat berikutnya:
-1. Jangan ulang audit source/tes atau menjalankan ulang CI #22 jika source yang diuji tidak berubah.
-2. Saat pengguna sudah memberikan username akun publik yang benar-benar sedang LIVE, jalankan workflow manual `TikTok LIVE observer (manual)`; klasifikasikan hasil menjadi teramati, belum teramati, atau tidak dapat disimpulkan. Jangan mengubah aturan produksi dari dugaan.
-3. Bila belum ada sesi LIVE uji, lanjutkan hanya gerbang M1 non-LIVE yang masih terbuka (keputusan media/audio dan izin publikasi aset). M2 dan APK tetap ditahan.
+1. Baca hasil LIVE run #1 dari CURRENT_STATE/SPEC; jangan mengulang sesi akun yang sama atau menjalankan ulang Actions tanpa hipotesis uji baru.
+2. Pertahankan `commonMsgIdVerified=false` dan aturan combo fail-closed. Sesi ini tidak membuktikan retransmisi, event final combo, reuse groupId, reconnect, atau akhir LIVE.
+3. Telusuri mengapa respons katalog unsigned malformed atau gunakan bukti harga gift panel yang sah; jangan menganggap diamondCount sebagai Coins dan jangan memakai signing service.
+4. Lanjutkan gerbang M1 non-LIVE (keputusan media/audio dan izin publikasi aset). M2 dan APK tetap ditahan.
 
 Aturan wajib:
 - Gunakan Bahasa Indonesia sederhana. Jelaskan istilah teknis dengan bahasa sehari-hari.

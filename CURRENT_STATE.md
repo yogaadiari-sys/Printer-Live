@@ -8,8 +8,8 @@
 
 ### Repository dan commit terverifikasi
 - Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repository baru).
-- Branch aplikasi: `main`. HEAD terverifikasi: `b9c110c43afdc87deb7d5eeaf6152511fac778d7`.
-- Branch dokumentasi: `project-notes`. Pembaruan catatan ini dibuat di atas HEAD `8d92b5f22857c94604c809baf3cb66888a8eed6b`; verifikasi baca-balik dilakukan setelah commit dokumentasi.
+- Branch aplikasi: `main`. HEAD terverifikasi: `e016df25dd5f848beeef967762ec5d1de5911711`.
+- Branch dokumentasi: `project-notes`. Pembaruan catatan ini dibuat di atas HEAD `e779a5d38cea7890766a44eacee6b2778e477cd8`; verifikasi baca-balik dilakukan setelah commit dokumentasi.
 - Jangan mengandalkan SHA di dokumen untuk menggantikan pemeriksaan HEAD terbaru pada chat berikutnya.
 
 ### Implementasi yang sudah ada di main
@@ -23,23 +23,27 @@
 - Database menyimpan `queueSequence` otomatis untuk urutan masuk yang stabil. Ini belum merupakan antrean dispatch berdasarkan prioritas maupun consumer produksi.
 - `LiveConnector.activityEvents` menyediakan event internal privacy-minimized untuk Follow, Share, Like, Comment, dan Join dari koneksi PirateTok yang sama. Data pengirim dan teks komentar hanya menjadi penanda ketersediaan; tidak diteruskan sebagai ID/nama/isi.
 - `tool/live_observer.dart` adalah program pengamatan mandiri; memakai konektor/adapter yang sudah ada, bukan APK atau aplikasi baru. Ia tidak memanggil GiftEventProcessor, tidak membuat PrintJob, dan tidak membuka database.
-- Workflow `.github/workflows/tiktok-live-observer.yml` hanya manual `workflow_dispatch`, meminta username publik dan durasi 180/300/480 detik. Tidak terhubung dengan trigger CI utama.
+- Workflow `.github/workflows/tiktok-live-observer.yml` hanya manual `workflow_dispatch`, bukan otomatis. Username default sudah diisi `momskitchenponorogo`; durasi pilihan 180/300/480 detik dengan default 300 detik. Tidak terhubung dengan trigger CI utama.
 - Fingerprint identitas memakai HMAC-SHA256 dengan kunci acak yang hanya hidup di memori sesi; detail event dibatasi 500 baris dan tracking identitas berbeda dibatasi 10.000. Ringkasan GitHub hanya memuat jumlah agregat.
 - Katalog gift mencoba endpoint publik `webcast/gift/list/` tanpa cookie, session login, token, atau signing. Pencocokan memakai `giftId`, mempertahankan entri ganda sebagai ambigu, dan membandingkan nilai sumber dengan `diamond_count`; harga Coins tetap belum terverifikasi sampai dibandingkan dengan panel gift LIVE.
 
 ### Bukti pengujian terbaru
 - GitHub Actions run #22, ID `53020594224`, pada commit `b9c110c43afdc87deb7d5eeaf6152511fac778d7` selesai **success**. Formatter: 22 file, 0 berubah; analyzer root: tanpa masalah; tes root: 46 lulus; analyzer PirateTok: tanpa masalah; tes vendor: 2 lulus. Total **48 tes**. Bukti ini tetap merujuk SHA tersebut.
-- HEAD `main` saat ini `e016df25dd5f848beeef967762ec5d1de5911711`, hanya mengubah nilai default input workflow LIVE manual agar username sumber uji terisi otomatis; source Dart tidak berubah. Perubahan ini tidak menjalankan sesi LIVE atau CI core karena file workflow pengamat tidak termasuk filter path CI core.
+- HEAD `main` saat ini `e016df25dd5f848beeef967762ec5d1de5911711`, hanya mengubah nilai default input workflow LIVE manual agar username sumber uji terisi otomatis; source Dart tidak berubah.
 - Run #22 memvalidasi model/adapter Free Event, integrasi stream aktivitas pada konektor tunggal, pengamat CLI, parser katalog, privasi log/fingerprint, serta tes lama root dan vendor dalam satu workflow gabungan.
 - Run #17–#20 gagal sebelum tes karena path/format belum siap; run #21 mencapai analyzer dan menemukan nilai Future katalog nullable. Semua penyebab tersebut diperbaiki sebelum run #22. Jangan mengulang percobaan ini.
-- Tes pengamat dan konektor memakai data/fake lokal; tes katalog hanya menguji parser. Ini bukan pengujian akun TikTok LIVE nyata, bukan bukti endpoint katalog unsigned berhasil, bukan pengujian SQLite Android, dan bukan bukti aplikasi siap mencetak.
+- Tes pengamat/konektor dan parser katalog tetap memiliki cakupan lokal/fake, tetapi kini dilengkapi sesi LIVE nyata pada Actions run #1 (ID `53022745889`, SHA `e016df25dd5f848beeef967762ec5d1de5911711`), selesai **success**. Link: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53022745889. Handshake LIVE berhasil; observasi berlangsung 300 detik penuh setelah handshake; tidak ada error koneksi.
+- Hasil LIVE nyata: Gift 109; Follow 5; Share 5; Like 121; Comment 30; Join 510. Semua enam jenis event berhasil diterima dari satu koneksi. Like melaporkan count 1.421 (bukan Like unik) dan total Like terakhir 61.871. Dari 30 komentar, teks tersedia pada payload tetapi tidak disimpan/dicetak.
+- ID: `commonMsgId` tersedia 109/109 dan semuanya unik dalam sesi ini; `responseMessageMsgId` 109/109; `pushFrameLogId` 109/109 dengan satu fingerprint berulang. `commonLogId`, `giftLogId`, dan `orderId` tidak tersedia pada 109 event. Keunikan dalam satu sesi belum membuktikan perilaku retransmisi; `commonMsgIdVerified` tetap false.
+- Combo: 108 event teramati; 1 event pertama yang terlihat sudah pada hitungan 101 dan 107 pembaruan delta; tidak ada event final, count turun, payload combo tidak valid, atau kandidat reuse groupId. Awal combo tidak diamati; reuse groupId dan retransmisi belum terbukti/tersangkal. Reconnect dan sinyal LIVE berakhir tidak muncul.
+- Katalog unsigned mengembalikan data malformed; giftId 5655 dan 7934 tidak dapat dicocokkan. Harga Coins belum terverifikasi; `diamondCount=1` dari event bukan bukti harga Coins. Sesi ini tidak mengubah pemrosesan produksi, transaksi SQLite, PrintJob, queue, atau auto-print. Tidak ada APK yang dibuat.
 
 ### Batas yang masih berlaku
 - `commonMsgIdVerified` wajib tetap `false`. Belum ada payload LIVE nyata yang membuktikan `common.msgId` selalu tersedia, berbeda pada setiap update combo yang sah, dan sama saat retransmisi.
-- Harga Coins per `giftId` belum diverifikasi. Pengamat baru mencoba katalog unsigned; endpoint belum diuji pada sesi LIVE dan parser lokal bukan bukti server. `diamondCount` tetap nilai sumber mentah, bukan harga Coins otomatis. Katalog produksi tetap kosong.
+- Harga Coins per `giftId` belum diverifikasi. Pada sesi nyata, permintaan katalog unsigned mengembalikan data malformed dan giftId yang teramati belum dapat dicocokkan. `diamondCount` tetap nilai sumber mentah, bukan harga Coins otomatis. Katalog produksi tetap kosong.
 - Pemakaian ulang gabungan room + pengirim + gift + `groupId` setelah combo final masih ditahan secara fail-closed. Pengamat hanya menandai kandidat reuse; tidak mengubah aturan produksi.
 - Event Free sudah dapat diterima dan diamati, tetapi belum menghasilkan PrintJob Free/Like. Follow, Share, Like, Comment, dan Join dalam pengamat adalah observasi saja; antrean produksi, kapasitas, dispatch, consumer, dan aturan klaim Free belum dibuat.
-- Pengamat belum diuji ke akun LIVE publik sungguhan. Perilaku reconnect, pengiriman ulang ID pesan, urutan combo, penggunaan ulang `groupId`, dan data harga masih berstatus belum diamati/tidak dapat disimpulkan.
+- Pengamat sudah diuji pada akun LIVE publik `momskitchenponorogo` selama 300 detik setelah handshake. Perilaku reconnect, sinyal LIVE berakhir, retransmisi, event final combo, penggunaan ulang `groupId`, dan harga Coins masih belum diamati atau tidak dapat disimpulkan.
 - Tidak ada payload mentah, ID pribadi, username/nama tampilan penonton, atau isi komentar yang ditulis oleh program ke log/ringkasan. Username akun publik tetap menjadi input workflow manual.
 - Tes lifecycle memakai fake client. Adapter SQLite Android dan ketahanan database saat aplikasi dihentikan paksa belum diuji.
 - M1 masih memiliki gerbang LIVE nyata, harga Coins, beberapa keputusan media/audio, izin publikasi aset, dan fondasi Flutter/Android. Jangan pindah ke M2 sebelum gerbang M1 terpenuhi atau penundaan disetujui secara eksplisit.
@@ -171,25 +175,25 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 ## Pekerjaan berikutnya yang paling berguna
 
-Alat pengamatan LIVE manual sudah dibuat dan tervalidasi secara teknis. Tidak ada sesi LIVE sungguhan yang dijalankan.
+Pengamatan LIVE nyata pertama telah selesai pada Actions run #1. Konektor berhasil menerima Gift dan seluruh lima Free Event dari satu koneksi selama 300 detik. Jangan mengulang sesi yang sama atau menjalankan Actions lagi tanpa alasan bukti yang jelas.
 
-1. Username sumber uji sudah diberikan dan diatur sebagai nilai bawaan pada workflow `TikTok LIVE observer (manual)`. Untuk memulai pengamatan nyata, pengguna cukup membuka workflow lalu menekan `Run workflow`; username sudah terisi dan durasi 300 detik menjadi default. Belum ada sesi LIVE yang dijalankan.
-2. Dari hasil sesi, pisahkan perilaku yang terbukti diamati, belum teramati, dan tidak dapat disimpulkan. Jangan mengubah `commonMsgIdVerified`, validasi combo, atau aturan pemrosesan produksi hanya karena satu event.
-3. Cocokkan `giftId`, nilai sumber, dan katalog dengan harga pada panel gift. Bila endpoint unsigned ditolak/kosong, catat tidak tersedia; jangan memakai signing service.
-4. Bila belum ada username LIVE untuk diuji, selesaikan gerbang M1 non-LIVE yang masih terbuka. Jangan membangun APK atau memulai M2.
+1. Pertahankan `commonMsgIdVerified=false`; sesi pertama hanya membuktikan field tersedia dan unik di sampel, bukan semantik retransmisi atau identitas yang aman untuk deduplikasi permanen.
+2. Selesaikan masalah katalog unsigned yang mengembalikan data malformed. Jangan menebak harga Coins atau memakai signing service; bila perlu, cocokkan giftId dengan harga yang terlihat di panel gift.
+3. Buktikan perilaku yang belum teramati (retransmisi, final combo, reuse groupId, reconnect, sinyal LIVE berakhir) hanya melalui sesi tambahan yang memang diperlukan dan direncanakan, bukan pengulangan tanpa hipotesis.
+4. Lanjutkan gerbang M1 non-LIVE yang masih terbuka, terutama keputusan media/audio dan izin publikasi aset. Jangan membangun APK atau memulai M2.
 
 ## Status pengujian dan deliverable
 
 **Aturan mutlak penggunaan GitHub Actions:** inventarisasikan cakupan sebelum run; satu workflow validasi gabungan pada satu SHA setelah preflight source/format/dependensi/workflow. Jangan mengulang bukti yang masih berlaku dan jangan memakai Actions untuk debugging bertahap atau dokumentasi.
 
-- HEAD `main`: `e016df25dd5f848beeef967762ec5d1de5911711`. HEAD `project-notes` sebelum pembaruan dokumentasi ini: `d00c281dd0c4f4b96b3b1e417d78e2b2228f5d4e`.
+- HEAD `main`: `e016df25dd5f848beeef967762ec5d1de5911711`. HEAD `project-notes` sebelum pembaruan dokumentasi ini: `e779a5d38cea7890766a44eacee6b2778e477cd8`.
 - GitHub Actions run #22, ID `53020594224`, memvalidasi SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7` dan selesai **success**: formatter 22 file tanpa perubahan; analyzer root lulus; 46 tes root lulus; analyzer PirateTok lulus; 2 tes vendor lulus. Total **48 tes lulus**.
 - Root dependency menambahkan `crypto ^3.0.6` untuk fingerprint HMAC bersalt per sesi. Paket PirateTok tetap menggunakan path lokal; tidak ada token/kredensial baru.
 - File utama baru: `lib/src/live/normalized_live_activity_event.dart`, `lib/src/live/piratetok_live_activity_payload_adapter.dart`, `test/live/piratetok_live_activity_payload_adapter_test.dart`, `test/live/live_activity_connector_test.dart`, `test/live/live_observer_test.dart`, `tool/live_observer.dart`, dan `.github/workflows/tiktok-live-observer.yml`. Kontrak `LiveConnector` dan `TikTokLiveConnector` diperluas dengan `activityEvents`; tidak ada koneksi kedua.
 - Workflow LIVE manual tidak termasuk trigger otomatis CI utama. Tidak ada schedule, push, atau pull_request trigger untuk pengamat. Durasi observasi 180/300/480 detik; timeout langkah 11 menit dan job 12 menit.
 - Pengamat menghasilkan log konsol yang disanitasi dan ringkasan agregat GitHub Actions; tidak mengunggah artifact payload. Detail event dibatasi, fingerprint berakhir bersama sesi, katalog dibatasi 2 MiB, dan katalog dipanggil hanya setelah gift pertama.
 - GitHub Actions run #17–#20 berhenti sebelum seluruh tes karena kegagalan path/format; run #21 berhenti pada analyzer karena null-safety katalog. Perbaikannya dikumpulkan sebelum run #22. Catatan ini disimpan agar chat berikutnya tidak mengulang diagnosis.
-- Tidak ada uji TikTok LIVE nyata pada akun publik. Tidak ada bukti bahwa koneksi ke akun LIVE, event gift/Free, identitas pesan, combo/retransmisi, groupId reuse, reconnect, atau endpoint katalog berhasil pada sesi nyata.
+- Pengujian akun publik nyata selesai pada Actions run #1, ID `53022745889`, status **success**, observasi 300 detik setelah handshake. Hasil rinci dan batas bukti tercantum di atas serta pada SPEC §13.1.5.
 - Koneksi publik memakai mekanisme transport anonim PirateTok yang memperoleh cookie transport `ttwid` melalui permintaan publik. Alat tidak meminta/menggunakan cookie sesi login, password, session ID akun, token pribadi, atau signing service.
 - Event Free hanya dinormalkan untuk observasi; PrintJob Free/Like, antrean produksi, consumer, Flutter UI, Android SQLite, scaffold Android, APK, dan auto-print belum dibuat. M1 tetap IN PROGRESS; M2 belum dimulai.
 - Tes root/vendor dan katalog parser bersifat lokal/fake. Hasil ini membuktikan kode dapat diformat, dianalisis, dan diuji terhadap kontrak lokal; bukan bukti perilaku LIVE nyata atau harga Coins.
