@@ -458,3 +458,20 @@ Gerbang selesai:
 | Apakah koin dinilai per event atau akumulasi | Belum dipastikan |
 | Perlakuan kuantitas gift (satu event berisi beberapa unit) | Belum dipastikan |
 | Sumber/platform event final | Belum dikonfirmasi dalam catatan ini |
+
+
+---
+
+## 16. Protokol kepastian dan persetujuan
+
+Tidak boleh ada asumsi tersembunyi pada keputusan yang memengaruhi:
+- perilaku gift, coin, threshold, kuantitas, dan prioritas antrean;
+- hasil artwork, bingkai, geometri, ukuran, dan komposisi;
+- waktu/fase animasi, kecepatan, jalur printhead, gerakan kertas, dan curl;
+- arsitektur, pilihan library/engine, penggunaan memori, atau target performa;
+- urutan milestone, cakupan fitur, dan perubahan terhadap keputusan yang sudah diterima.
+
+Chat wajib memeriksa repository dan sumber yang tersedia terlebih dahulu. Bila ketidakpastian material tetap ada, minta konfirmasi pengguna sebelum mengimplementasikan keputusan yang terdampak. Jangan menyelesaikan ketidakpastian dengan nilai tebakan, asumsi default tersembunyi, atau sekadar menyebutnya "sementara" lalu memasukkannya ke produksi.
+
+Keputusan implementasi rutin yang sudah dibatasi SPEC boleh dipilih dengan metode paling sederhana yang terbukti, selama tidak mengubah perilaku yang terlihat, aturan bisnis, kualitas hasil, atau risiko performa. Jika ada keraguan tentang kesesuaiannya dengan SPEC, konfirmasi dahulu.
+
