@@ -218,31 +218,45 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 Salin prompt berikut untuk meneruskan pekerjaan dari kondisi repository terbaru:
 
 ```text
-Lanjutkan PFP Printer Android dari kondisi repository terbaru. Jangan memulai ulang pekerjaan selesai.
+Lanjutkan proyek PFP Printer Android dari kondisi repository terbaru. Jangan mengulang pekerjaan yang sudah selesai dan jangan mengerjakan di luar tahap aktif.
 
 Repository: https://github.com/yogaadiari-sys/Printer-Live
 Branch aplikasi: main
 Branch dokumentasi: project-notes
-Milestone aktif M1; M2 belum dimulai.
+Milestone aktif: M1 masih IN PROGRESS. M2 belum dimulai.
 
-Sebelum bekerja: periksa HEAD kedua branch di GitHub; baca berurutan START_HERE.md, CURRENT_STATE.md, bagian relevan SPEC.md (13.1–13.2 dan roadmap M1), lalu DECISION_LOG.md. Sesudah itu audit source, tes, dan workflow pada main. Jangan mengandalkan ingatan jika berbeda dari repository.
+Urutan wajib sebelum mengubah apa pun:
+1. Periksa HEAD terbaru branch main dan project-notes.
+2. Baca START_HERE.md, CURRENT_STATE.md, bagian relevan SPEC.md (13.1–13.6 dan roadmap M1/M2), lalu DECISION_LOG.md.
+3. Audit source/test aktual di main dan pastikan tidak ada perubahan sejak snapshot. Gunakan repository sebagai sumber kebenaran, bukan ingatan chat.
 
-Titik source terakhir:
-- main commit 7bdea2cf8783cfea76fba8875c4d3427f06571ef memperbaiki decoder protobuf untuk commonLogId, giftLogId, orderId yang bertipe string; commonMsgId tetap numeric.
-- Actions #30 ID 53045267975 sukses: 71 tes root + 8 tes vendor = 79; format, analyzer, dan tes kedua package lulus.
-- Catatan lama LIVE #1/#2 bahwa tiga ID string tidak tersedia adalah INVALID karena decoder lama membaca field string sebagai varint. Perlu observasi baru.
-- commonMsgId unik pada sampel 109/109 dan 89/89, tetapi retransmisi tidak tertangkap. Delapan final combo teramati; reuse groupId sesudah final dan reconnect nyata belum terbukti.
-- Schema independen mengonfirmasi tipe/nomor field, bukan jaminan stabilitas ID saat retransmisi.
-- commonMsgIdVerified tetap false; tidak ada PrintJob produksi/auto-print. Jangan buat APK atau buka M2.
-- Integrasi harga Coins Indonesia selesai dan tervalidasi. Jangan ulangi probe/harga Coins.
+Posisi source dan bukti:
+- Source main terakhir: 7bdea2cf8783cfea76fba8875c4d3427f06571ef.
+- Decoder protobuf pada commit itu sudah diperbaiki: commonLogId, giftLogId, dan orderId dibaca sebagai string; commonMsgId tetap berasal dari CommonMessageData.msgId. Keenam ID transport tetap terpisah.
+- Actions #30, ID 53045267975: success, 71 tes root + 8 tes vendor = 79; format, analyzer root/vendor, tes root/vendor lulus.
+- Katalog harga Coins Indonesia telah diintegrasikan ke factory default dan diuji. Jangan ulangi probe atau pekerjaan katalog Coins.
+- LIVE Observer #4, ID 53048668480, success pada SHA 7bdea2c: username abukultsum116gmail.com, handshake berhasil, observasi 300 detik, 123 gift, tidak ada error atau disconnect.
+- Hasil observer #4: commonMsgId 123/123 tersedia dan unik; commonLogId dan giftLogId masing-masing 123/123 tersedia dengan 90 fingerprint unik dan 33 pengulangan; orderId 0/123; responseMessageMsgId 123/123 unik; pushFrameLogId 123/123, 92 unik/31 pengulangan; groupId 117/123.
+- Combo #4: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final, tidak ada payload invalid/count turun/kandidat groupId reuse/ID final sama muncul lagi. Retransmisi dan reconnect tidak teramati; LIVE-ended marker juga tidak terlihat sebelum durasi habis.
+- Keputusan pengguna: jangan mengulang observasi LIVE mandiri hanya untuk mengejar replay/reconnect. Pengujian praktis identitas/replay/reuse/reconnect ditunda sampai APK tersedia untuk diuji. Ini bukan izin membuka gate lebih awal.
+- commonMsgIdVerified wajib tetap false. Tidak boleh ada PrintJob produksi, deduplikasi produksi yang diaktifkan, atau auto-print sampai bukti identitas cukup. Jangan gunakan fallback groupId/orderId/waktu/pengirim/harga.
+- Jangan menganggap tidak ditemukannya retransmisi atau groupId reuse dalam sesi #4 sebagai bukti bahwa hal itu mustahil.
 
-Fokus berikutnya: gerbang identitas LIVE.
-1. Bila bukti baru diperlukan, jalankan workflow manual tiktok-live-observer.yml dengan username publik yang memang sedang LIVE dan relevan; jangan otomatis memakai ulang akun sesi #1/#2. APK tidak diperlukan. Satu sesi tidak dijamin menangkap retransmisi/reconnect.
-2. Bedakan bukti ID tiap update combo, ID stabil pada retransmisi pesan yang sama, reuse groupId setelah final, dan state setelah reconnect nyata.
-3. Audit retensi SQLite sebelum membuka gate. Jangan menambah TTL/purge berdasarkan dugaan karena dapat membuka replay menjadi duplikasi.
-4. Pertahankan commonMsgIdVerified=false sampai bukti cukup. Tidak ada PrintJob produksi atau auto-print.
+Fokus kerja berikutnya adalah menuntaskan sisa M1 dalam satu rangkaian yang saling terkait:
+1. Audit dan lengkapi pembentukan permintaan Free/Like serta hubungan jumlah delta gift ke format lembar Free/Small berkapasitas 4, 5, atau 6. Jangan mengubah kontrak satu unit delta per PrintJob tanpa alasan dan keputusan yang sah.
+2. Tetapkan kapasitas maksimum antrean serta perilaku aman ketika penuh; periksa keputusan bisnis yang sudah ada dan tanyakan hanya bila pilihan material memang belum tersedia.
+3. Periksa aset video dan audio yang benar-benar tersedia serta izinnya. Lengkapi keputusan pemetaan video per gift, saat perpindahan video, perilaku beberapa job menunggu, suara asli video, sumber efek printer, dan kebutuhan volume/senyap. Jangan menebak isi file dari nama.
+4. Audit kebutuhan Android/Flutter dan buat fondasi aplikasi minimal sesuai SPEC; pastikan build dasar dapat diverifikasi. APK uji untuk penilaian visual tetap menjadi deliverable M2, bukan dibuat untuk setiap perubahan kecil.
+5. Periksa apakah pengecualian gift/override warisan APK lama dapat dipastikan dari sumber yang tersedia; jangan mengarang daftar override.
 
-Aturan kerja: jangan mengubah identitas/combo/fallback berdasarkan dugaan; jangan mengulang katalog; jangan membuka M2 atau pekerjaan APK/UI/audio/aset/non-LIVE; jangan membuat ulang tes yang sudah membuktikan perilaku sama. Gabungkan perubahan yang saling terkait, audit dan preflight penuh, lalu satu workflow gabungan pada satu SHA jika diperlukan. Jangan gunakan Actions untuk formatter-only. Sinkronkan CURRENT_STATE/SPEC/DECISION_LOG di project-notes setelah ada perubahan status; branch dokumentasi tidak boleh menjalankan workflow aplikasi.
+Jangan mengulang audit decoder, pengamatan LIVE #1–#4, tes yang sudah lulus, atau katalog Coins tanpa alasan baru. Jangan membuka M2 sebelum kriteria M1 terpenuhi. Setelah M1 selesai, lanjutkan M2 sesuai SPEC: satu mesin Canvas 2D, satu timebase/ticker, semua kelompok kartu, mekanisme, video 16:9, suara, dan APK uji untuk penilaian langsung.
+
+Aturan kerja:
+- Hindari micro-task buatan; gabungkan pekerjaan yang saling bergantung.
+- Periksa source, aset, keputusan, tes, konfigurasi Android, dan workflow sebelum mengubah kode.
+- Efisiensi GitHub Actions adalah syarat mutlak: audit semua tes, format, analyzer, dependency, dan preflight terlebih dahulu; satu batch source/test koheren cukup satu workflow gabungan pada satu SHA bila memang diperlukan. Dokumentasi saja tidak boleh memicu Actions.
+- Jangan minta pengguna mengulang keputusan yang sudah tercatat. Jika ketidakpastian material masih ada setelah memeriksa repository/aset, tanyakan satu hal paling penting sebelum menerapkan bagian yang terdampak.
+- Sinkronkan CURRENT_STATE/SPEC/DECISION_LOG pada project-notes jika status atau keputusan berubah. Pertahankan main sebagai sumber source aplikasi.
 ```
 
 
