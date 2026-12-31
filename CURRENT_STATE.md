@@ -8,9 +8,9 @@
 
 ### Repository dan commit terverifikasi
 - Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repo baru).
-- Branch aplikasi: `main`. HEAD terakhir diperiksa: `d4e99712bccef5257b2b8dcea0a40aab52abd565`.
+- Branch aplikasi: `main`. Batch harga Indonesia masuk pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`; sinkronisasi format M1 selesai pada HEAD `3de4a08b3acac0869ac1de56f3d979c8d18184ab`.
 - Branch dokumentasi: `project-notes`. HEAD wajib diperiksa langsung dari GitHub sebelum bekerja; catatan ini diperbarui pada branch tersebut.
-- Commit `d4e99712` menambahkan `TikTokGiftCoinPriceCatalog`, fallback katalog regional Indonesia, dan empat tes unit. Validasi gabungan aplikasi pada Actions run #27 berhasil.
+- Commit `6ab2e2d` menyelaraskan request katalog global, parser, cache 24 jam, batas streaming 8 MiB, serta injeksi ke `LiveSessionManager`. Commit `1aecfb5` menambahkan bukti semantik harga Coins Indonesia dan tes pemetaan tiga sampel; commit `3de4a08` menyimpan hasil formatter M1.
 - Branch diagnostik terpisah `diagnostics/gift-coins-regional-catalog-20270101` menyimpan probe jaringan dan workflow sementara. Commit final probe: `8605bf396124d90351238e4ebce69ffa26c12053`. Jangan menganggap source pada branch diagnostik sudah masuk ke `main`.
 - Perubahan pada branch `project-notes` tidak memicu workflow aplikasi. Jangan mengandalkan SHA di dokumen untuk menggantikan pemeriksaan HEAD terbaru pada chat berikutnya.
 
@@ -25,15 +25,15 @@
 - Pada `liveEnded`, manager menahan event lanjutan dari room tersebut, mengantrekan pembersihan setelah event yang lebih dahulu diterima, lalu memperbarui snapshot tanpa membaca ulang seluruh tabel. Disconnect/reconnect biasa tidak memanggil pembersihan.
 - Satu unit gift baru menghasilkan satu PrintJob dengan ID stabil. Pilihan satu dari dua template tier dilakukan satu kali saat job dibuat dan disimpan; dedication Large+ tetap mengikuti tier.
 - Validasi combo fail-closed: `groupId` harus positif; `senderUserId` harus ada dan setelah trim bukan kosong/`0`; `repeatCount` harus positif; `repeatEnd` hanya menerima `0` atau `1`. Baris combo tersimpan yang malformed tidak dimuat kembali.
-- Pencocokan harga hanya menerima `giftId` yang sama, harga dan nilai sumber per unit yang positif, serta kecocokan nilai sumber event dengan katalog. Ini validasi konsistensi data, bukan bukti bahwa suatu harga Coins benar di TikTok.
+- Pencocokan harga menerima `giftId` yang sama, harga positif, nilai sumber per unit positif yang sama persis dengan event, dan basis bukti harga yang sesuai region. Model memisahkan semantik field katalog dari pemeriksaan langsung panel pengguna.
 - Database menyimpan `queueSequence` otomatis untuk urutan masuk yang stabil. Ini belum merupakan antrean dispatch berdasarkan prioritas maupun consumer produksi.
 - `LiveConnector.activityEvents` menyediakan event internal privacy-minimized untuk Follow, Share, Like, Comment, dan Join dari koneksi PirateTok yang sama. Data pengirim dan teks komentar hanya menjadi penanda ketersediaan; tidak diteruskan sebagai ID/nama/isi.
 - `tool/live_observer.dart` adalah program pengamatan mandiri; memakai konektor/adapter yang sudah ada, bukan APK atau aplikasi baru. Ia tidak memanggil GiftEventProcessor, tidak membuat PrintJob, dan tidak membuka database.
 - Workflow `.github/workflows/tiktok-live-observer.yml` hanya manual `workflow_dispatch`, bukan otomatis. Default saat ini `eripras3_` dan 480 detik; pilihan durasi 180/300/480 detik. Tidak terhubung dengan trigger CI utama.
 - Fingerprint identitas memakai HMAC-SHA256 dengan kunci acak yang hanya hidup di memori sesi; detail event dibatasi 500 baris dan tracking identitas berbeda dibatasi 10.000. Ringkasan GitHub hanya memuat jumlah agregat.
-- `TikTokGiftCoinPriceCatalog` di `main` (commit `d4e99712`) masih memakai permintaan sederhana: mencoba katalog room lalu fallback regional, dengan batas respons 2 MiB dan header browser minimal. Kode ini belum memakai profil request yang terbukti berhasil pada probe terakhir.
-- `LiveSessionManager.open()` masih membuat `PrintJobFactory()` default tanpa katalog harga terverifikasi dan menetapkan `commonMsgIdVerified=false`. Jadi keberhasilan pengambilan katalog belum mengaktifkan PrintJob maupun auto-print.
-- Pencocokan harga harus tetap berdasarkan `giftId`, nilai katalog `diamond_count`, dan nilai mentah per-unit dari event. Kecocokan tiga sampel terdahulu adalah bukti konsistensi yang kuat, tetapi belum menggantikan pemeriksaan langsung harga Coins pada panel hadiah.
+- `TikTokGiftCoinPriceCatalog` pada `main` memakai satu request global TikTok tanpa `room_id`, profil browser lengkap dari probe, batas streaming keras 8 MiB, timeout, parser fail-safe, penolakan ID ganda, dan cache lokal 24 jam.
+- `LiveSessionManager.open()` memuat katalog Indonesia ke `PrintJobFactory` default. `commonMsgIdVerified=false` tetap dipertahankan sehingga integrasi harga tidak mengaktifkan PrintJob produksi atau auto-print.
+- Bukti harga disimpan dalam dua tingkat: `coinPriceSemanticsVerified` untuk pemetaan field katalog yang telah dikonfirmasi bagi region Indonesia; `panelPriceVerified` hanya untuk pemeriksaan langsung pada panel pengguna dan tetap false.
 
 ### Bukti pengujian terbaru
 - GitHub Actions run #22, ID `53020594224`, SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`: success; 46 tes root + 2 tes vendor = 48.
@@ -42,7 +42,9 @@
 - Run #25, ID `53033074747`, SHA `c81e66e245055b3c5ae3065672d0cf996293c6e9`: gagal hanya pada analyzer karena satu import `gift_event_processor.dart` tidak dipakai; format dan verifikasi format lulus, tes tidak dijalankan.
 - Run #26, ID `53033220614`, SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`: success; formatter dan pemeriksaan format lulus, analyzer root/vendor tanpa masalah, 58 tes root + 8 tes vendor = 66.
 - Run #27, ID `53037163007`, SHA `d4e99712bccef5257b2b8dcea0a40aab52abd565`: success; 62 tes root + 8 tes vendor = 70; formatter, analyzer root, dan analyzer vendor lulus. Formatter mengubah 7 file pada worktree runner; perubahan format itu belum disalin ke `main` dan jangan disinkronkan lewat workflow khusus.
-- Formatter pada run #26 mengubah enam file di worktree sementara runner (`test/live/gift_catalog_fetch_test.dart`, tes manager baru, `test/live/tiktok_live_connector_test.dart`, `tool/live_observer.dart`, serta dua tes vendor PirateTok). Perubahan format runner tidak disalin kembali ke GitHub. Jangan membuat Actions khusus format; sinkronkan bersama batch source berikutnya yang memang diperlukan.
+- Run #28, ID `53041204867`, SHA `6ab2e2d0e35d55e774edb99929b29cc10664ec7d`: success; 70 tes root + 8 tes vendor = 78; analyzer root/vendor lulus.
+- Run #29, ID `53043311271`, diuji pada SHA `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`: success; 71 tes root + 8 tes vendor = 79; formatter/verifikasi format dan analyzer root/vendor lulus. Step terakhir menyinkronkan empat file format M1 ke commit `3de4a08` tanpa memicu Actions kedua.
+- Formatter pada run #29 mengubah 9 file di worktree sementara, tetapi hanya empat file format yang terkait M1 disinkronkan ke `main` melalui step terakhir. Lima file lain yang tidak terkait M1 sengaja tidak ikut diubah. Tidak ada workflow formatter-only.
 - Pengujian LIVE nyata #1, ID `53022745889`, akun publik `momskitchenponorogo`, success; handshake berhasil dan pengamatan berjalan 300 detik. Hasil: Gift 109, Follow 5, Share 5, Like 121, Comment 30, Join 510.
 - Pengujian LIVE nyata #2, ID `53028585435`, akun publik `eripras3_`, success; durasi diminta 480 detik. Pengamatan aktif sekitar 3 menit 31 detik lalu berhenti karena penanda LIVE berakhir diterima. Tidak ada error atau reconnect tercatat.
 - Hasil event LIVE #2: Gift 89, Follow 17, Share 8, Like 196, Comment 458, Join 208 (976 event). Like `count` terlapor 2.164 dan total Like terakhir 160.515; keduanya bukan jumlah Like unik. Isi komentar tidak disimpan atau dicetak.
@@ -55,9 +57,9 @@
 - `commonMsgIdVerified` wajib tetap `false`. Dua sesi nyata menunjukkan `commonMsgId` tersedia dan unik dalam masing-masing sampel (109/109 dan 89/89), tetapi retransmisi jaringan tidak tertangkap. Keunikan satu sesi belum membuktikan identitas aman untuk deduplikasi permanen.
 - Final combo sekarang sudah teramati pada 8 event di run #2. Namun penggunaan ulang kombinasi room + pengirim + gift + `groupId` setelah final belum terbukti. Pertahankan fail-closed; jangan mengizinkan hitung ulang hanya berdasarkan dugaan.
 - Reconnect nyata belum teramati. Run #2 membuktikan sinyal `liveEnded` diterima ketika LIVE berakhir; ini tidak membuktikan mekanisme reconnect.
-- Endpoint katalog regional sudah terbukti dapat diakses dengan profil browser lengkap pada probe #4 (897 gift rows, 889 ID harga valid; 3/3 sampel nilai event cocok). Harga Coins pada panel hadiah Indonesia belum dibandingkan langsung. `EmptyGiftCoinPriceCatalog` masih menjadi default saat `LiveSessionManager` membuat `PrintJobFactory()`; `diamondCount` tidak boleh otomatis dianggap harga Coins tanpa syarat pencocokan dan bukti panel.
-- Event Follow/Share/Like/Comment/Join dapat diamati dan dinormalkan, tetapi belum menghasilkan PrintJob Free/Like. Tidak ada queue produksi, kapasitas antrean final, dispatch, atau consumer produksi.
-- `TikTokLiveConnector` kini disambungkan melalui `LiveSessionManager` ke satu coordinator dan store. Ini membangun jalur penerimaan gift LIVE M1, bukan aktivasi auto-print.
+- Endpoint katalog global TikTok berhasil untuk Indonesia: 897 gift rows, 889 ID dengan satu harga positif yang tidak ambigu, 4 ID duplikat dikecualikan. Runtime main sudah memuatnya dengan cache 24 jam dan parser fail-safe.
+- Pemetaan `diamond_count` → viewer Coins untuk Indonesia telah dikonfirmasi secara semantik oleh dokumentasi teknis web-player dan katalog regional independen. Tiga sampel LIVE lama cocok 3/3: Caterpillar Chaos 149, Blow a kiss 1, Nusantara Coin 1. Flag `panelPriceVerified` tetap false karena tangkapan langsung panel pengguna tidak tersedia.
+- Region selain Indonesia tidak mendapat status semantik Coin price tanpa bukti regional tersendiri. `commonMsgIdVerified=false` tetap menjadi pengunci runtime; tidak ada PrintJob produksi atau auto-print.
 - Tes SQLite saat ini menggunakan `sqflite_common_ffi` pada runner Linux. Adapter SQLite Android dan ketahanan database ketika aplikasi dihentikan paksa belum diuji.
 - Belum ada Flutter UI, scaffold Android lengkap, APK, renderer, atau pengukuran RAM/CPU pada HP. Core yang lulus tes bukan bukti performa APK.
 - Arah performa yang sudah ditetapkan: metode paling ringan dan mudah dipelihara dengan kualitas visual maksimal. Jangan menurunkan resolusi/detail/kelancaran untuk mengejar RAM/CPU; optimasi harus mengurangi pekerjaan berulang dan dibuktikan dengan pengukuran perangkat.
@@ -82,12 +84,12 @@ Efisiensi Actions adalah **syarat mutlak** untuk menghindari workflow yang tidak
 - Untuk detail artwork, ukuran, aset, dan batas visual, gunakan SPEC serta peta mekanik yang aktif; jangan mengarang angka/dimensi.
 
 ### Hasil batch LIVE M1 terbaru — 1 Januari 2027
-1. Integrasi satu `LiveConnector` → `LiveSessionManager` → `GiftEventCoordinator` → SQLite telah dibuat dan divalidasi pada main SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`; commit katalog `d4e99712` kemudian menambahkan kelas katalog dan tes tanpa mengubah gerbang identitas.
-2. Snapshot combo dipulihkan satu kali saat coordinator dibuka, lalu dipakai sebagai state committed selama satu sesi. `commitEvent()` tidak lagi membaca seluruh tabel `combo_progress` per event. `GiftEventProcessor` masih menyalin map snapshot immutable di memori saat combo berubah; ini belum diukur dan tidak boleh diklaim optimal.
-3. Tiga tes integrasi mencakup burst 30 gift dengan identitas belum diverifikasi (tidak ada row/job), reconnect/disconnect tanpa menghapus state, dan `liveEnded` yang membersihkan hanya room terpilih sambil menyimpan riwayat PrintJob. Tes combo/rollback terdahulu tetap dipakai.
-4. Validasi aplikasi terbaru adalah Actions run #27: 62 tes root + 8 tes vendor = 70; analyzer root/vendor lulus.
-5. Jangan ulangi dua sesi LIVE yang sudah selesai dan jangan menjalankan sesi LIVE ketiga. Tidak ada bukti retransmisi natural atau reconnect nyata. `commonMsgIdVerified=false` tetap dipertahankan sehingga gift belum menghasilkan PrintJob produksi.
-6. Fokus aktif pengguna saat ini hanya penyelesaian sumber harga Coins. Jangan membuka ulang pekerjaan LIVE lain, UI, APK, M2, audio, atau aset tanpa arahan baru.
+1. Katalog global TikTok tanpa `room_id` sudah terintegrasi ke `LiveSessionManager` → `PrintJobFactory` default. Request memakai profil browser yang terbukti, batas streaming keras 8 MiB, timeout 18 detik, parser fail-safe, dan cache 24 jam.
+2. Pemetaan field `diamond_count` sebagai harga viewer Coins sudah dikonfirmasi untuk region Indonesia melalui dokumentasi teknis web-player dan katalog harga Indonesia independen. Tiga sampel event lama cocok 3/3 berdasarkan `giftId` dan nilai per-unit: Caterpillar Chaos 149, Blow a kiss 1, Nusantara Coin 1.
+3. Factory kini mengeluarkan `individualCoinPrice` dan tier untuk gift Indonesia ketika `giftId` sama dan nilai mentah per-unit cocok. Bukti semantik regional dipisahkan dari bukti panel langsung; `panelPriceVerified=false` tetap benar karena tidak ada rekaman panel pengguna. Region lain tetap tertahan.
+4. Tes baru memverifikasi ketiga sampel hingga job berstatus ready dan memastikan katalog US tidak otomatis dipakai sebagai Coin price. Actions #29 sukses: 71 tes root + 8 tes vendor = 79; formatter dan analyzer root/vendor lulus.
+5. Workflow Actions menyimpan empat file M1 yang diformat dalam commit `3de4a08`; lima file lain yang kebetulan diformat di runner tidak ikut diubah.
+6. `commonMsgIdVerified=false` tetap utuh. Harga/tier factory yang siap tidak berarti manager menerima atau menyimpan event produksi, dan tidak mengaktifkan auto-print. Tidak ada LIVE baru atau probe jaringan baru.
 
 ### Bukti katalog Coins dari probe jaringan — 1 Januari 2027
 - Empat run diagnostik dilakukan pada branch terpisah. Run #1 memakai parameter minimal dan menghasilkan HTTP 200 dengan body 0 byte. Run #2 dan #3 memakai profil browser lengkap tetapi pembacaan probe terhenti karena batas 2 MiB. Ketiganya bukan bukti bahwa TikTok tidak menyediakan katalog.
@@ -201,16 +203,12 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 ## Pekerjaan berikutnya yang paling berguna
 
-Fokus berikutnya adalah **menyelaraskan implementasi katalog Coin di `main` dengan satu request profile yang telah terbukti berhasil**. Jangan mengulang sesi LIVE atau mengubah fitur LIVE lain.
+Sumber harga Coins Indonesia pada M1 kini sudah terintegrasi dan divalidasi dalam Actions #29. Jangan mengulang probe atau sesi LIVE untuk sumber harga ini. Pertahankan bukti semantik region Indonesia terpisah dari bukti panel langsung, dan jangan mengaktifkan harga katalog dari region lain tanpa bukti regional yang sesuai.
 
-1. Audit source katalog pada `main` (`lib/src/live/tiktok_gift_coin_price_catalog.dart`), kode probe final pada branch `diagnostics/gift-coins-regional-catalog-20270101` commit `8605bf396124d90351238e4ebce69ffa26c12053`, dan source TikTokLive Python v7 yang menjadi acuan.
-2. Ganti percobaan request minimal/room-first dengan satu pengambilan katalog global tanpa `room_id` memakai profil browser lengkap yang berhasil. Pertahankan batas respons keras 8 MiB, batas waktu, penanganan error, dan parser yang menolak ID ganda atau harga tidak positif. Jangan menyimpan body mentah atau mencetak data pribadi.
-3. Satukan tes fake HTTP untuk query/header request, parsing bentuk `data.gifts`, jumlah respons besar, ID duplikat, harga invalid, status HTTP, dan kecocokan `giftId` + nilai mentah event. Semua tes baru yang relevan harus masuk ke batch yang sama.
-4. Pertahankan `commonMsgIdVerified=false` dan katalog kosong sebagai default sampai kelas katalog berhasil dipakai secara aman oleh jalur runtime. Jangan membuat PrintJob atau mengaktifkan auto-print hanya karena probe jaringan berhasil.
-5. Bukti katalog 3/3 cocok belum menggantikan pemeriksaan langsung harga Coins pada panel hadiah. Gunakan bukti panel yang sudah tersedia; jangan menjalankan observasi LIVE baru tanpa arahan pengguna. Jika tidak ada bukti panel, nyatakan batas itu dengan jelas dan jangan menaikkan tingkat kepastian.
-6. Lakukan audit statis/format/dependency dan preflight seluruh batch sebelum **satu** workflow validasi gabungan pada satu SHA. Jangan menjalankan probe jaringan lagi, jangan mengulang LIVE, dan jangan membuat run khusus dokumentasi.
+Batas produksi yang tetap berdiri sendiri adalah `commonMsgIdVerified=false`: keberhasilan pemetaan harga tidak membuktikan semantik retransmisi ID pesan, sehingga PrintJob runtime dan auto-print tetap tertahan. Fokus berikutnya harus mengikuti milestone aktif dan bukti identitas yang memang masih diperlukan; jangan membuka APK/M2 atau pekerjaan non-LIVE tanpa arahan.
 
-Probe final: [Actions run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53038597658). Validasi source `main`: [Actions run #27](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53037163007).
+Probe final: [Actions run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53038597658). Validasi implementasi katalog: [Actions run #29](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53043311271).
+
 
 ## Status pengujian dan deliverable
 
@@ -232,7 +230,7 @@ Probe final: [Actions run #4](https://github.com/yogaadiari-sys/Printer-Live/act
 
 **Yang belum tersedia atau belum diuji:**
 - Flutter UI, scaffold Android lengkap, adapter SQLite Android, renderer/animasi, queue scheduler/consumer produksi, APK, dan pengukuran RAM/CPU/frame drop pada HP.
-- Retransmisi `commonMsgId`, reuse `groupId` setelah final, verifikasi langsung harga Coins pada panel, dan integrasi katalog hasil probe ke runtime.
+- Retransmisi `commonMsgId`, reuse `groupId` setelah final, serta pemeriksaan langsung panel pengguna tetap belum tersedia. Integrasi katalog global ke runtime sudah dilakukan; semantik harga Indonesia sudah dibuktikan terpisah.
 - Event Free/Like production PrintJob dan auto-print tetap tidak dibuat.
 - M1 masih IN PROGRESS; M2 belum dimulai. Fokus aktif pengguna: LIVE M1 saja.
 

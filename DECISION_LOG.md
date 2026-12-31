@@ -1308,3 +1308,24 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Validasi source `main`: Actions run #27, ID `53037163007`, success; 62 tes root + 8 tes vendor = 70.
 - Probe jaringan final: Actions run #4, ID `53038597658`, success pada branch diagnostik, commit `8605bf396124d90351238e4ebce69ffa26c12053`. Tiga run probe sebelumnya gagal/terhambat karena profil request belum tepat atau batas pembacaan 2 MiB; jangan mengulang pendekatan tersebut.
 - Referensi source: [TikTokLive fetch_gift_list](https://github.com/isaackogan/TikTokLive/blob/4158e6a0a55ee1dabb9a8495ae86ec9e4116c42e/TikTokLive/client/web/routes/fetch_gift_list.py), [panduan katalog gift](https://github.com/isaackogan/TikTokLive/blob/4158e6a0a55ee1dabb9a8495ae86ec9e4116c42e/docs/src/content/docs/guides/gifts.md), dan [hasil probe final](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53038597658).
+
+
+## BE. Verifikasi semantik harga Coins dari katalog Indonesia — 1 Januari 2027
+
+### DITEMUKAN — field katalog TikTok web player memuat harga viewer Coins untuk region Indonesia
+
+- Dokumentasi teknis implementasi web-player ReelShift menjelaskan bahwa angka `diamond_count` pada endpoint gift list adalah biaya Coins viewer yang ditampilkan pada gift panel. Ini menjelaskan field protokol yang bernama diamond tanpa menyamakan harga viewer dengan Diamonds payout creator.
+- Katalog harga TikTok Gifts Indonesia BeetGames (diperbarui 29 Desember 2026) menyediakan daftar harga viewer regional. Tiga gift yang sudah muncul di log LIVE lama memiliki harga yang sama: Caterpillar Chaos 149, Blow a kiss 1, Nusantara Coin 1.
+- Ketiga nilai itu cocok 3/3 dengan `diamond_count` pada katalog resmi TikTok dan nilai sumber per-unit event lama untuk `giftId` yang sama. Bukti silang ini mengonfirmasi semantik pemetaan katalog pada region `ID`. Data pihak ketiga hanya bukti pembanding; aplikasi tetap mengambil katalog langsung dari TikTok.
+
+### BATASAN BUKTI — harga panel langsung tetap dibedakan
+
+- Tidak ditemukan tangkapan panel Coins dari dua sesi LIVE lama di Library maupun artefak workflow. Karena itu `panelPriceVerified` tetap false. Flag `coinPriceSemanticsVerified` hanya menandai bukti semantik field katalog Indonesia, bukan klaim bahwa panel akun pengguna direkam atau dilihat langsung.
+- Implementasi hanya mengaktifkan semantik ini untuk region `ID`. Region lain tetap memerlukan bukti regionalnya sendiri.
+- Factory tetap mencocokkan `giftId`, harga positif, dan nilai sumber event per-unit yang sama persis dengan katalog. Unknown, nilai tidak positif, duplikat, atau mismatch tetap menunggu harga.
+- `commonMsgIdVerified=false` tidak berubah. Verifikasi harga tidak membuktikan deduplikasi pesan dan tidak mengaktifkan PrintJob runtime maupun auto-print.
+
+### SUMBER PEMBANDING
+- ReelShift, penjelasan field `diamond_count`: https://reelshift.app/blog/tiktok-gift-values
+- BeetGames, katalog harga TikTok Gifts Indonesia (29 Desember 2026): https://beetgames.com/tiktok-gifts/id/
+- TikTok Virtual Items Policy: https://t.tiktok.com/legal/page/row/virtual-items/en
