@@ -938,3 +938,33 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - `liveEnded` belum diteruskan sebagai sinyal internal PFP. Retensi/kompaksi ID dan identitas combo, termasuk penggunaan ulang `groupId`, belum dibuktikan pada LIVE. Harga Coins per `giftId`, kontrak PrintJob/profil kartu, media/audio, hak publikasi aset, serta scaffold Flutter/Android juga masih terbuka.
 - Tidak ada build APK, pemasangan pada HP, atau uji perangkat dalam run ini. M1 tetap IN PROGRESS dan M2 belum dimulai.
 
+
+
+## AS. Sinyal akhir sesi LIVE dipisahkan dari disconnect transport — 31 Desember 2026
+
+### PERUBAHAN KONTRAK DAN ADAPTER
+
+- Pada source commit `9d0b631ef6bbf52e64cb6a10387d442fae0eda77`, kontrak platform-netral `LiveConnector` mendapat stream `liveEnded` yang membawa `roomId`. Ini terpisah dari `connectionStates` agar penghentian sesi LIVE tidak disimpulkan dari koneksi jaringan yang putus.
+- `TikTokLiveConnector` meneruskan `EventType.liveEnded` dari PirateTok ke stream tersebut. Setelah event akhir sesi diterima, adapter memanggil `client.disconnect()` untuk menghentikan loop reconnect. Event akhir sesi berulang diabaikan; room ID kosong dilaporkan melalui stream error.
+- Putus jaringan biasa tetap hanya menghasilkan status transport seperti disconnected/reconnecting dan tidak mengirim `liveEnded`. Dengan kontrak ini, lapisan aplikasi dapat mengaitkan pembersihan state room dengan sinyal akhir sesi yang eksplisit, bukan dengan reconnect.
+- Tes tambahan memverifikasi bahwa fake client yang diputus secara biasa tidak mengirim `liveEnded`, sedangkan event akhir sesi mengirim room ID dan menghentikan konektor. Total tes bertambah menjadi 18: 16 root dan 2 vendor.
+
+### VALIDASI CI
+
+- Source commit yang diuji: `7936c6da081a993e591157996f512c46c2906725`.
+- GitHub Actions run #7, ID `53006721345`, selesai `success`.
+- Dart SDK 3.14.5 dan resolusi dependency root/vendor berhasil.
+- Formatter: `Formatted 12 files (0 changed)`.
+- Analyzer root dan analyzer vendor masing-masing melaporkan `No issues found!`.
+- Tes root: **16 tests passed**. Tes vendor: **2 tests passed**. Total **18 tes lulus**.
+- Workflow tetap satu trigger push terfilter path, satu job, permission `contents: read`, dan action yang dipatok SHA. Tidak ada build APK atau artifact.
+- README diperbarui pada commit `713080bd53913e769002915b44eee89df448fa55`, HEAD `main` sesudah pembaruan itu.
+
+### BATAS BUKTI
+
+- Ini membuktikan translasi event dan penghentian reconnect pada fake client; bukan bukti bahwa TikTok LIVE nyata selalu mengirim Control action 3 atau bahwa event itu selalu tiba sebelum koneksi jaringan putus.
+- Jangan membersihkan deduplikasi/combo karena status disconnected saja. Hanya sinyal `liveEnded` yang boleh menjadi masukan untuk keputusan akhir sesi.
+- Pengujian `common.msgId`, retransmisi, update combo, penggunaan ulang `groupId`, reconnect nyata, dan harga Coins masih belum dilakukan.
+- `commonMsgIdVerified` tetap false. Belum ada penyimpanan atomik ID pesan + state combo + PrintJob; auto-print tetap nonaktif.
+- M1 tetap IN PROGRESS. Scaffold Flutter/Android dan APK belum dibuat; M2 belum dimulai.
+
