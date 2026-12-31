@@ -289,11 +289,13 @@ Gunakan satu pemutar video aktif dan satu pengelola suara sederhana. Jangan memu
 - Apakah perlu tombol senyap/pengatur volume.
 - Sumber file suara efek printer.
 
-### DITERIMA — lebar panel printer 50%
+### DIBATALKAN — tafsir lebar panel printer 50%
 
-Pengguna memastikan bahwa yang mengambil 50% lebar adalah **panel aplikasi tempat printer ditampilkan**, dihitung dari lebar area aplikasi yang tersedia. Bukan gambar/model printer di dalam panel.
+Catatan sebelumnya keliru menafsirkan angka 50% sebagai lebar panel aplikasi. Setelah gambar asli diperiksa ulang, panel printer yang tampak di screenshot membentang hampir selebar layar, bukan setengah lebarnya. Tafsir "lebar panel = 50%" dibatalkan dan tidak boleh diterapkan.
 
-Status bar dan tombol navigasi Android tidak dihitung sebagai lebar area aplikasi. Gambar printer di dalam panel harus mempertahankan bentuk aslinya. Tinggi panel dan penataan isi akan dicocokkan dengan screenshot serta dinilai melalui APK uji; jangan mengarang ukuran pixel tetap.
+### BELUM DIKUNCI — arti angka 50% pada area layar printer
+
+Pengguna menegaskan bahwa proporsi harus seperti screenshot yang dikirim. Bagian tepat yang dimaksud 50% masih perlu ditanyakan. Sampai ada jawaban, ikuti screenshot sebagai acuan visual tanpa menetapkan ukuran 50% secara numerik.
 
 
 ## N. APK sebagai satu-satunya sarana penilaian visual oleh pengguna
@@ -325,3 +327,8 @@ Hentikan hanya bagian yang terdampak; bagian lain yang tidak bergantung pada ket
 ### DITERIMA — prompt universal
 
 Template prompt singkat untuk chat baru maupun chat yang terputus disimpan di `START_HERE.md`. Gunakan template itu untuk mengarahkan chat kembali ke repository dan `CURRENT_STATE.md`, tanpa harus menjelaskan ulang seluruh proyek.
+
+
+## P. Koreksi tafsir ukuran 50% pada area printer
+
+Tafsir sebelumnya yang menyatakan lebar panel printer = 50% dibatalkan. Pemeriksaan gambar acuan menunjukkan area printer hampir selebar layar. Chat berikutnya wajib meminta penjelasan tentang bagian tepat yang dimaksud 50% sebelum menetapkan ukuran final; jangan menanyakan ulang hal yang sudah jelas selain ketidakpastian ini.

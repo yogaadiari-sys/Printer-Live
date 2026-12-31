@@ -58,17 +58,17 @@ Susunan bagian yang harus dipertahankan:
 
 Screenshot ini adalah acuan tata letak dan proporsi. Ia tidak otomatis mengesahkan setiap tulisan pesan debug atau tombol tes sebagai fitur aplikasi final.
 
-### Ukuran panel printer — sudah dipastikan pengguna
+### Ukuran area layar printer — belum terkunci
 
-Pengguna telah menjelaskan bahwa yang berukuran **50% adalah panel aplikasi tempat printer ditampilkan**, bukan gambar/model printernya.
+Pengguna menyebut angka "50%" dan meminta agar proporsinya mengikuti screenshot yang dikirim. Namun, saat gambar asli diperiksa, panel printer yang terlihat membentang hampir selebar layar (sekitar 96% dari lebar gambar screenshot), bukan setengah lebar. Karena itu, angka 50% belum boleh diterjemahkan menjadi lebar panel atau ukuran lain tanpa konfirmasi.
 
-Ketentuan:
-- Lebar panel printer adalah 50% dari lebar area aplikasi yang tersedia.
-- Yang diukur adalah kotak/panel tampilan printer sebagai satu area, bukan lebar gambar printer di dalam panel.
-- Status bar dan tombol navigasi Android bukan bagian dari lebar area aplikasi.
-- Gambar/model printer ditata di dalam panel tanpa dipaksa menjadi 50% lebar layar. Bentuk dan perbandingan aslinya harus tetap terjaga, tidak gepeng atau terpotong.
-- Gunakan ukuran yang menyesuaikan lebar layar HP; jangan memakai angka pixel tetap.
-- Tinggi panel, jarak, dan posisi detail di dalamnya harus dicocokkan dengan screenshot dan diuji melalui APK. Jangan mengarang angka tetap.
+Yang sudah dapat dipastikan dari screenshot:
+- Urutan dan proporsi visual harus mengikuti gambar yang diberikan.
+- Panel/area printer terlihat hampir selebar area aplikasi.
+- Status bar Android berada di luar isi aplikasi.
+- Ukuran pixel screenshot bukan ukuran tetap untuk layar HP lain.
+
+Jangan terapkan aturan "lebar panel = 50%" dari catatan sebelumnya; itu adalah salah tafsir yang sudah dibatalkan. Tanyakan pengguna apa bagian yang dimaksud 50% sebelum mengunci ukuran final pada M2.
 
 ## 2.3 Video pendamping
 
@@ -492,7 +492,7 @@ Cakupan kerja terpadu:
 - Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan.
 - Tetapkan daftar semua jenis kartu dan sumber gambar masing-masing.
 - Pastikan kebutuhan aplikasi Android yang penting, termasuk nama/identitas aplikasi dan perangkat sasaran.
-- Terapkan lebar panel printer sebesar 50% dari lebar area aplikasi; cocokkan tinggi dan isi panel dengan screenshot lalu nilai melalui APK uji.
+- Cocokkan panel printer dengan screenshot. Pastikan dahulu kepada pengguna apa yang dimaksud 50%; jangan menganggap lebar panel 50%.
 - Periksa video pendamping dan suara printer yang tersedia: format, ukuran, durasi, kejernihan, dan suara. Jangan menebak isi dari nama file.
 - Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
 - Pastikan apakah suara video pendamping diputar atau dibisukan; pastikan juga apakah diperlukan pengaturan senyap/volume untuk suara printer.
@@ -509,7 +509,7 @@ Cakupan kerja terpadu:
 3. Aturan gift/coin dan sumber event sudah dipastikan, atau fitur yang belum pasti sudah secara jelas ditunda dengan persetujuan pengguna.
 4. Bentuk data permintaan cetak dan profil kartu sudah ditetapkan.
 5. Aturan video, suara, pemilihan video gift, pergantian, dan kebutuhan Pengaturan sudah dikunci atau memiliki keputusan penundaan yang disetujui.
-6. Lebar panel printer 50% sudah diterapkan sebagai dasar layout; tinggi dan penataan isi panel memiliki dasar dari screenshot atau akan dinilai melalui APK uji M2.
+6. Arti angka 50% pada ukuran area printer telah dikonfirmasi; layout mengikuti screenshot dan akan dinilai melalui APK uji M2.
 7. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
 
 **M1 selesai bila:** bahan visual, kebutuhan bisnis, sumber event, dan bentuk data sudah cukup jelas untuk membangun tahap berikutnya tanpa menebak.
@@ -674,7 +674,7 @@ Artinya:
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
 | Platform dan kontrak event final | Belum dikonfirmasi |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
-| Lebar panel printer 50% dari lebar area aplikasi | Ditetapkan pengguna; tinggi dan penataan isi panel diverifikasi dari screenshot dan APK uji |
+| Makna ukuran 50% untuk area layar printer | Belum dikunci; wajib konfirmasi. Screenshot menunjukkan panel printer hampir selebar layar, bukan 50% lebarnya |
 
 Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M3 tidak boleh dinyatakan selesai dengan mengandalkan asumsi untuk item yang memengaruhi perilaku produksi.
 
