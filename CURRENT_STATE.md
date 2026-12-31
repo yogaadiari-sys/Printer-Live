@@ -21,7 +21,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 - Roadmap resmi adalah M1 → M2 → M3 → M4 → M5 → M6.
 - Kode baru dibangun dari nol, tetapi tampilan dan proporsi aplikasi lama dipertahankan.
 - Penilaian visual oleh pengguna dilakukan melalui APK yang bisa dipasang di HP.
-- Screenshot menunjukkan panel printer hampir selebar area aplikasi. Makna angka 50% yang dimaksud pengguna masih perlu dikonfirmasi; jangan menerapkan lebar panel 50%.
+- Ukuran area visual printer sudah dikonfirmasi pengguna: 50% dari tinggi area konten APK (di bawah status bar Android), dengan lebar hampir memenuhi layar seperti screenshot. Angka 50% bukan ukuran lebar.
 - Gambar latar resmi adalah file yang terakhir dikirim pengguna (15045.png), sekarang tersimpan sebagai `PFP_Printer_Static_Background_With_Paper.png` di Library folder `/PFP Printer - Aset APK Baru`.
 - Kertas dan lengkungannya sudah menyatu di gambar latar statis. Kertas tidak dibuat sebagai aset bergerak dan tidak dianimasikan.
 - Rel kiri dan kanan adalah bagian latar statis. Empat aset dinamis yang disetujui adalah PNG terpisah: crossbar, slider kiri, slider kanan, dan print head.
@@ -43,14 +43,14 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 - `/Screenrecorder-2026-12-10-05-44-04-957.mp4` — video referensi TikTok LIVE.
 
 **Hal yang masih harus dipastikan; jangan ditebak:**
-- Makna angka 50% untuk area layar printer belum terkunci. Screenshot menunjukkan panel printer hampir selebar layar; konfirmasi bagian yang dimaksud sebelum menetapkan ukuran.
+- Proporsi area printer telah terkunci: 50% tinggi area konten aplikasi, lebar hampir penuh mengikuti screenshot. Nilai ini adalah dasar layout responsif; jangan mengubahnya tanpa persetujuan.
 - Kebutuhan Dropbox kini dibatasi pada template tata letak dan artwork kartu. Isi paket v2 telah diperiksa; jangan mencari video atau efek suara di Dropbox.
 - Sumber/platform gift dan bentuk data event.
 - Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
 - Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
 - Sumber file efek suara serta kebutuhan tombol senyap/volume.
 
-**Langkah berikutnya:** lanjutkan M1 dengan memasukkan 12 layout JSON dan 12 WebP artwork dari master v1.2 bersama latar resmi dan empat PNG dinamis v4 ke source aplikasi setelah struktur Flutter tersedia. Jangan memakai latar 720×800, empat komponen gerak lama, atau arsip artwork referensi lama yang ikut di dalam ZIP v2. Selesaikan keputusan M1 yang masih terbuka, termasuk arti angka 50%, sumber/platform event, aturan coin/prioritas, dan keputusan media. Jangan membuat aset baru dan jangan mulai M2 sebelum gerbang M1 terpenuhi.
+**Langkah berikutnya:** lanjutkan M1 dengan menyiapkan fondasi Flutter yang dapat dibangun, lalu masukkan hanya 12 layout JSON dan 12 WebP artwork dari master v1.2, latar statis resmi 15045.png, serta empat PNG dinamis v4. Jangan memakai latar 720×800, komponen gerak lama, atau arsip artwork referensi lama dalam ZIP v2. Keputusan ukuran area printer 50% tinggi sudah terkunci. Sumber/platform event, aturan coin/prioritas, dan aturan media yang belum pasti tetap harus ditetapkan atau ditunda dengan persetujuan pengguna. Jangan membuat aset baru dan jangan mulai M2 sebelum gerbang M1 terpenuhi.
 
 **Pemeriksaan branch:** HEAD `main` terakhir diverifikasi sebagai `4f5b6a246493b884a39a4ebfafa0b1d965af026d` dan masih hanya berisi `.gitignore`. HEAD `project-notes` harus selalu diperiksa langsung dari GitHub saat chat dimulai.
 
@@ -80,24 +80,18 @@ Aplikasi tidak boleh bergantung pada Dropbox saat runtime. Aset yang telah diver
 
 ## Status aset Dropbox
 
-Listing folder /PFP Printer Project pernah berhasil dibaca pada audit 31 Desember 2026. Metadata yang ditemukan:
+Dropbox hanya diperlukan sebagai sumber template tata letak dan artwork kartu, sesuai arahan pengguna. Video pendamping maupun efek suara tidak perlu dicari atau diunduh dari Dropbox.
 
-- PFP_Printer_Visual_Motion_Assets_v2.zip — 33,237,434 byte; kandidat paket yang harus diperiksa.
-- PFP_Printer_Visual_Motion_Assets_v1_SUPERSEDED_DO_NOT_USE.zip — 33,121,751 byte; jangan digunakan.
-- 14095.jpg, 13899.webp, dan 13470.mp4 — tercatat tersedia.
-- Screenrecorder-2026-12-23-01-57-30-293.mp4 — tercatat tersedia.
-- 11021.mp4 terdiri dari part00 sampai part04 dan 11021.mp4.parts-manifest.json.
+Paket `PFP_Printer_Visual_Motion_Assets_v2.zip` telah diunggah pengguna ke percakapan dan diperiksa langsung. Isinya yang relevan:
+- `assets/layout/PFP_Printer_Approved_Free_Small_Layout_Templates_v1.png` — lembar enam susunan kartu Free/Small, ukuran 900 × 5994 piksel. Ini adalah acuan tata letak beberapa kartu di atas kertas, bukan latar printer runtime.
+- `PFP_Printer_Artwork_Master_v1.2.zip` — master visual yang ditandai disetujui, memuat 12 master SVG, 12 PNG transparan, 12 WebP runtime, 12 layout JSON, manifest, dan preview.
+- `runtime_extracted/cards/layout/` — 12 file layout JSON.
+- `runtime_extracted/cards/art_layers/` — 12 file WebP transparan: 9 profil kartu dan 3 dedication.
+- Dimensi artboard: Free/Small 1200 × 1200; Gift Large+ 1640 × 1390; dedication 480 × 350 atau 640 × 370 piksel.
+- Semua 32 entri checksum pada paket runtime lulus. Dua belas layout JSON dan 12 WebP runtime cocok byte-per-byte dengan salinan di master artwork v1.2.
+- Enam layout multi-kartu pada lembar Free/Small menampilkan kapasitas 4, 4, 5, 5, 6, dan 6 kartu utama.
 
-**Hasil pemeriksaan paket v2 yang diunggah ke chat:**
-
-- `assets/layout/PFP_Printer_Approved_Free_Small_Layout_Templates_v1.png` — lembar visual enam susunan Free/Small (900 × 5994 px). Catatan paket menyebut band di bawah curl sudah dikoreksi pada v2; gunakan hanya sebagai acuan susunan, bukan latar printer runtime.
-- `PFP_Printer_Artwork_Master_v1.2.zip` — master artwork yang ditandai telah disetujui secara visual; berisi 12 SVG master, 12 layout JSON, 12 PNG transparan, 12 WebP runtime, manifest, dan checksum.
-- `runtime_extracted/cards/layout/` — 12 layout JSON; `runtime_extracted/cards/art_layers/` — 12 WebP transparan (9 profile + 3 dedication). Dimensi: profile Free/Small 1200 × 1200; Gift Large+ 1640 × 1390; dedication 480 × 350 atau 640 × 370.
-- Semua 32 checksum pada paket runtime lulus; 12 WebP dan 12 JSON runtime cocok byte-per-byte dengan salinan di master artwork v1.2.
-- `PFP-Print-Lab-Master-Artwork-Reference.zip` adalah arsip referensi lama; jangan gunakan sebagai sumber runtime utama.
-- Paket juga memuat latar 720 × 800 dan empat aset gerak lama. Jangan gunakan karena sudah digantikan oleh latar resmi 15045.png dan komponen dinamis v4 dari Library.
-
-Dropbox tidak diperlukan untuk video atau suara, sesuai arahan pengguna. Arsip v1 yang ditandai superseded tetap dilarang dipakai.
+**Jangan gunakan bagian lama di dalam ZIP v2:** latar 720 × 800 dan empat komponen gerak lama telah digantikan oleh latar resmi 15045.png dan empat PNG dinamis v4 yang tersimpan di Library; arsip artwork referensi lama juga bukan sumber runtime utama. Arsip v1 yang ditandai superseded tetap dilarang dipakai.
 
 ## Persyaratan produk yang sudah ditetapkan
 
@@ -153,7 +147,7 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 
 **Belum dikunci di M1:** pemetaan video untuk gift, kapan pergantian dilakukan, perilaku jika beberapa gift menunggu, apakah suara bawaan video diputar atau dibisukan, sumber efek suara, dan kebutuhan pengatur volume/senyap.
 
-**Ukuran area printer:** screenshot yang diperiksa menunjukkan panel printer hampir selebar area aplikasi. Angka 50% yang disebut pengguna belum dapat dipastikan merujuk ke bagian mana. Jangan menetapkan panel selebar 50% sebelum dikonfirmasi.
+**Ukuran area printer:** pengguna mengonfirmasi bahwa area visual printer menempati 50% dari tinggi area konten APK (di bawah status bar Android); lebarnya hampir selebar layar seperti screenshot. Ini bukan lebar panel 50%.
 
 ## Status bisnis gift dan antrean
 
@@ -208,7 +202,7 @@ Lanjutkan M1 sebagai satu rangkaian kerja yang koheren:
 2. Buka paket aset Dropbox v2 secara terarah. Identifikasi master artwork, seluruh template kartu, file suara, dimensi, susunan layer, serta hubungan aset-ke-kartu. Jangan gunakan paket v1 yang sudah ditandai superseded.
 3. Tinjau video LIVE berdurasi sekitar 4:26 di Library sebagai acuan mekanisme dan perspektif. Jangan menyamakan video acuan printer ini dengan video pendamping 16:9 yang akan diputar di aplikasi.
 4. Cocokkan geometri empat komponen dinamis dengan latar statis: rel kiri-kanan tetap di latar; crossbar dan kedua slider meluncur bersama; print head bergerak kiri-kanan pada crossbar. Kertas tidak bergerak; kartu harus mengikuti permukaan serta lengkungannya.
-5. Konfirmasikan bagian mana yang dimaksud pengguna dengan ukuran 50% sebelum mengunci proporsi layar.
+5. Terapkan ukuran area visual printer 50% dari tinggi area konten APK dan pertahankan lebar hampir penuh seperti screenshot; ukur responsif, bukan dengan pixel tetap.
 6. Periksa sumber/kontrak event gift, aturan coin dan prioritas, pemilihan/pergantian video, suara video, sumber efek suara, dan kebutuhan volume/senyap. Tanyakan hanya keputusan yang masih material dan belum bisa dibuktikan dari sumber.
 7. Buat fondasi Flutter/Android minimal dan kontrak data PrintJob setelah masukan M1 cukup jelas. Lakukan build lokal; jangan gunakan Actions untuk percobaan.
 
