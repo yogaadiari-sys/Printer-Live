@@ -102,3 +102,65 @@ Tambahkan entri baru hanya bila ada keputusan yang akan memengaruhi pekerjaan be
 - konsekuensi untuk implementasi berikutnya.
 
 Jangan menambahkan setiap commit, setiap perintah, atau semua hasil tes rutin ke file ini. Status teknis terkini berada di `CURRENT_STATE.md`.
+
+
+---
+
+## H. Gift, coin, dan prioritas antrean
+
+### DITERIMA — gift bernilai lebih besar diprioritaskan
+
+Pengguna menetapkan bahwa gift yang lebih besar harus didahulukan cetaknya dibanding gift yang lebih kecil selama masih menunggu. Aturan ini menjadi persyaratan bisnis inti, bukan optimasi opsional.
+
+### DITERIMA — satu queue dan satu consumer tetap berlaku
+
+Prioritas tidak boleh menciptakan queue atau consumer paralel. Semua job diproses oleh satu consumer melalui satu mekanisme renderer.
+
+### DIREKOMENDASIKAN — FIFO di dalam prioritas yang sama
+
+Untuk menjaga urutan yang mudah diprediksi, job dengan kelas/nilai prioritas sama mengikuti urutan kedatangan. Ini adalah default yang direkomendasikan; perubahan memerlukan kebutuhan produk yang jelas.
+
+### DIREKOMENDASIKAN — tidak memotong job yang sedang dicetak
+
+Gift lebih besar yang datang saat cetakan sedang berlangsung ditempatkan sebelum job kecil lain yang masih menunggu, tetapi tidak memotong job aktif. Menyelesaikan job aktif lebih sederhana dan menghindari pemborosan kertas/hasil rusak. Konfirmasi pengguna diperlukan bila aturan produk menghendaki interupsi.
+
+### DITETAPKAN — threshold tidak boleh ditebak
+
+Nilai coin dan mapping gift ke kelas/profil cetak tidak boleh dibuat dari perkiraan. Tabel harus diverifikasi, jelas batas inklusif/eksklusifnya, tidak tumpang tindih, dan diuji di setiap ambang.
+
+### DITETAPKAN — cegah cetak ganda
+
+Event gift yang dikirim ulang dengan ID sama tidak boleh menghasilkan print job kedua. Validasi/deduplikasi dilakukan sebelum enqueue.
+
+### BELUM DIVERIFIKASI — nilai dan semantik coin
+
+Belum tersedia sumber terverifikasi untuk:
+- angka threshold setiap kelas gift;
+- mapping setiap kelas ke jenis/ukuran kartu;
+- coin per gift, total per event, atau akumulasi;
+- penggandaan kuantitas gift menjadi satu atau beberapa job;
+- platform/event source final.
+
+Jangan mengisi angka atau perilaku ini berdasarkan tebakan. Struktur konfigurasi dan tes bisa disiapkan, tetapi aturan produksi menunggu sumber yang sah.
+
+## I. Roadmap pembangunan ulang
+
+### DITERIMA — enam milestone berurutan
+
+1. M1 Fondasi proyek dan penguncian kebutuhan.
+2. M2 Mesin cetak dan hasil visual inti.
+3. M3 Sistem gift, coin, dan prioritas antrean.
+4. M4 Integrasi alur aplikasi secara utuh.
+5. M5 Validasi menyeluruh dan optimasi.
+6. M6 APK final dan kesiapan rilis.
+
+Milestone ini adalah roadmap proyek baru dan tidak mewarisi status penyelesaian proyek lama.
+
+### DITERIMA — tidak melompat milestone
+
+Gerbang milestone harus dipenuhi sebelum implementasi utama milestone berikutnya dimulai. Perbaikan blocker tetap dikerjakan pada milestone aktif. Jangan mengejar fitur lain untuk menghindari masalah milestone aktif.
+
+### DITERIMA — tidak memecah pekerjaan secara artifisial
+
+Rangkaian yang saling bergantung dikerjakan dalam satu batch implementasi yang dapat diuji. Pecah hanya untuk dependensi nyata, persetujuan visual, bukti teknis, atau risiko yang membutuhkan gerbang terpisah. Tidak ada kebutuhan untuk membuat task administratif per file/fungsi.
+
