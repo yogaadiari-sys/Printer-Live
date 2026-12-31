@@ -45,12 +45,12 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 **Hal yang masih harus dipastikan; jangan ditebak:**
 - Proporsi area printer telah terkunci: 50% tinggi area konten aplikasi, lebar hampir penuh mengikuti screenshot. Nilai ini adalah dasar layout responsif; jangan mengubahnya tanpa persetujuan.
 - Kebutuhan Dropbox kini dibatasi pada template tata letak dan artwork kartu. Isi paket v2 telah diperiksa; jangan mencari video atau efek suara di Dropbox.
-- Sumber/platform gift dan bentuk data event.
+- Sumber event sudah dipilih: TikTok LIVE melalui paket Dart `piratetok_live` versi tepat 0.2.1, seperti yang diingat pengguna dari APK sebelumnya. Kontrak internal masih harus memeriksa payload mentah serta cara deduplikasi; jangan menganggap paket sudah menyediakan ID event unik sebelum diverifikasi.
 - Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
 - Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
 - Sumber file efek suara serta kebutuhan tombol senyap/volume.
 
-**Langkah berikutnya:** lanjutkan M1 dengan menyiapkan fondasi Flutter yang dapat dibangun, lalu masukkan hanya 12 layout JSON dan 12 WebP artwork dari master v1.2, latar statis resmi 15045.png, serta empat PNG dinamis v4. Jangan memakai latar 720×800, komponen gerak lama, atau arsip artwork referensi lama dalam ZIP v2. Keputusan ukuran area printer 50% tinggi sudah terkunci. Sumber/platform event, aturan coin/prioritas, dan aturan media yang belum pasti tetap harus ditetapkan atau ditunda dengan persetujuan pengguna. Jangan membuat aset baru dan jangan mulai M2 sebelum gerbang M1 terpenuhi.
+**Langkah berikutnya:** siapkan fondasi Flutter yang dapat dibangun dengan dependency `piratetok_live: 0.2.1` dipin tepat, buat adapter TikTok LIVE yang hanya mengubah event menjadi bentuk internal, lalu bundel hanya 12 layout JSON dan 12 WebP artwork master v1.2, latar resmi 15045.png, serta empat PNG dinamis v4. Uji parsing event gift dan GiftStreakTracker secara terpisah; pastikan deduplikasi tidak mengandalkan ID yang belum terbukti tersedia. Selesaikan aturan coin/prioritas serta keputusan video/suara yang masih belum jelas dengan keputusan atau penundaan yang disetujui. Jangan mulai M2 sebelum gerbang M1 terpenuhi.
 
 **Pemeriksaan branch:** HEAD `main` terakhir diverifikasi sebagai `4f5b6a246493b884a39a4ebfafa0b1d965af026d` dan masih hanya berisi `.gitignore`. HEAD `project-notes` harus selalu diperiksa langsung dari GitHub saat chat dimulai.
 
@@ -161,7 +161,7 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 - Nilai threshold coin dan mapping gift ke profil/kelas cetak.
 - Perhitungan coin per gift/per unit/per event/akumulasi.
 - Perlakuan kuantitas gift dalam satu event.
-- Platform dan kontrak event final.
+- Sumber platform sudah dipilih: TikTok LIVE melalui `piratetok_live 0.2.1`. Bentuk payload mentah dan field yang aman dipakai untuk ID/deduplikasi event masih perlu diverifikasi dari tes/jejak event aktual.
 - FIFO untuk prioritas sama — masih usulan, belum disetujui.
 - Tidak memotong job aktif — masih usulan teknis, belum disetujui.
 - Kapasitas antrean dan kebijakan saat antrean penuh.
@@ -174,7 +174,7 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
-| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset gambar/video/audio; kunci aturan gift, video, suara, sumber event, dan bentuk data; siapkan fondasi Flutter. | IN PROGRESS; aset visual utama sudah dipilih, gerbang M1 dan fondasi aplikasi belum selesai |
+| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset gambar; kunci aturan gift, video, suara, sumber event dan bentuk data; siapkan fondasi Flutter. | IN PROGRESS; aset/layout dan sumber TikTok LIVE sudah dipilih, detail payload/aturan bisnis dan fondasi Flutter belum selesai |
 | M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, suara yang mengikuti gerakan, dan APK uji untuk penilaian langsung di HP. | Menunggu M1 |
 | M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
 | M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
@@ -203,7 +203,7 @@ Lanjutkan M1 sebagai satu rangkaian kerja yang koheren:
 3. Tinjau video LIVE berdurasi sekitar 4:26 di Library sebagai acuan mekanisme dan perspektif. Jangan menyamakan video acuan printer ini dengan video pendamping 16:9 yang akan diputar di aplikasi.
 4. Cocokkan geometri empat komponen dinamis dengan latar statis: rel kiri-kanan tetap di latar; crossbar dan kedua slider meluncur bersama; print head bergerak kiri-kanan pada crossbar. Kertas tidak bergerak; kartu harus mengikuti permukaan serta lengkungannya.
 5. Terapkan ukuran area visual printer 50% dari tinggi area konten APK dan pertahankan lebar hampir penuh seperti screenshot; ukur responsif, bukan dengan pixel tetap.
-6. Periksa sumber/kontrak event gift, aturan coin dan prioritas, pemilihan/pergantian video, suara video, sumber efek suara, dan kebutuhan volume/senyap. Tanyakan hanya keputusan yang masih material dan belum bisa dibuktikan dari sumber.
+6. Verifikasi payload TikTok LIVE dari `piratetok_live 0.2.1`, termasuk gift combo dan cara deduplikasi; lalu kunci aturan coin/prioritas dan keputusan media yang masih material. Tanyakan hanya keputusan yang tidak bisa dibuktikan dari dokumentasi atau event uji.
 7. Buat fondasi Flutter/Android minimal dan kontrak data PrintJob setelah masukan M1 cukup jelas. Lakukan build lokal; jangan gunakan Actions untuk percobaan.
 
 M1 belum selesai sampai aset, kebutuhan bisnis/media, kontrak data, dan fondasi aplikasi sudah diverifikasi. Jangan mulai M2 hanya karena aset visual sudah dipilih.
