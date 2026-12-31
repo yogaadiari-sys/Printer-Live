@@ -968,3 +968,53 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - `commonMsgIdVerified` tetap false. Belum ada penyimpanan atomik ID pesan + state combo + PrintJob; auto-print tetap nonaktif.
 - M1 tetap IN PROGRESS. Scaffold Flutter/Android dan APK belum dibuat; M2 belum dimulai.
 
+
+
+## AT. Checkpoint kesinambungan M1 — 1 Januari 2027
+
+Bagian ini adalah catatan terbaru untuk kelanjutan chat; gunakan bersama `CURRENT_STATE.md` sebagai status kanonis. Entri AN, AP, AQ, dan AR yang lebih lama adalah rekaman kondisi pada tanggal/snapshot masing-masing. Status 15/17 tes dan keterangan bahwa `liveEnded` belum diteruskan di entri sebelum AS sudah digantikan oleh AS dan AT.
+
+### HEAD dan source of truth
+
+- Repository tetap `yogaadiari-sys/Printer-Live`; `main` adalah source aplikasi, aset runtime, tes, dan konfigurasi build; `project-notes` adalah kesinambungan dokumentasi.
+- HEAD `main` pada checkpoint ini: `713080bd53913e769002915b44eee89df448fa55`.
+- Source dan workflow dengan kontrak `liveEnded` diuji pada `7936c6da081a993e591157996f512c46c2906725`. Setelah tes lulus, hanya README yang diperbarui pada `713080bd...`; tidak ada perubahan source setelah SHA pengujian.
+- Repository tetap public. Jangan membuat repository/proyek baru.
+- Baca `START_HERE.md`, `CURRENT_STATE.md`, bagian SPEC yang relevan, `DECISION_LOG.md` terbaru, dan bila pekerjaan menyentuh mekanisme baca `MECHANISM_MAPPING.md` serta `MECHANISM_MAPPING_v2.json`. Jangan membuka/menggunakan peta v1.
+
+### Bukti validasi terbaru
+
+- GitHub Actions run #7, ID `53006721345`, selesai `success`: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53006721345
+- Source SHA yang diuji `7936c6da081a993e591157996f512c46c2906725`.
+- Dart 3.14.5; dependency root/vendor berhasil; formatter 12 file `0 changed`; analyzer root dan vendor `No issues found!`.
+- 16 tes root lulus (11 pemroses gift, 3 adapter payload, 2 lifecycle konektor); 2 tes package PirateTok lulus (decoder/router metadata dan lifecycle client). Total **18 tes lulus**.
+- Run #1–#5 sebelumnya berhenti pada formatter dan melewati analyzer/tes. Semua itu sudah diperbaiki sebelum run #6/#7; jangan mengulang run yang sama hanya untuk menguji hasil yang sudah dibuktikan.
+- Workflow aktif satu job, satu trigger push terfilter path pada `main`, permission baca saja, actions dipatok SHA. Workflow memvalidasi Dart, bukan build APK.
+
+### Implementasi lifecycle yang sekarang berlaku
+
+- `TikTokLiveClient.connect()` membuat stop signal sebelum room lookup. Disconnect yang diminta saat lookup tertunda diingat; setelah lookup resolve/timeout, proses tidak melanjutkan ke WSS/reconnect dan mengirim disconnected. Request HTTP yang sedang berjalan belum dibatalkan paksa.
+- Kontrak platform-netral `LiveConnector` memiliki `liveEnded: Stream<String>` terpisah dari `connectionStates`.
+- `TikTokLiveConnector` meneruskan event akhir room PirateTok menjadi room ID pada `liveEnded`, lalu meminta client menghentikan loop reconnect.
+- Disconnect/reconnect jaringan biasa tidak mengirim `liveEnded`. Jangan membersihkan state dedupe/combo hanya karena koneksi terputus.
+- Tes menggunakan fake client dan membuktikan jalur lifecycle di atas. Belum ada bukti bahwa Control action 3 selalu dikirim/diterima pada LIVE nyata atau datang sebelum socket putus.
+
+### Batas bukti dan pengaman wajib
+
+- Pengguna pernah berhasil menyambungkan APK uji LIVE pada pengembangan/repository sebelumnya. Jangan menyebut koneksi dasar belum pernah berhasil atau memulai uji koneksi dasar dari nol. Namun keberhasilan build lama tidak memverifikasi source baru, enam ID, deduplikasi, combo, atau reconnect.
+- `commonMsgIdVerified` wajib tetap `false` sampai payload TikTok LIVE nyata membuktikan `common.msgId` selalu tersedia, berbeda pada update combo sah, dan stabil saat retransmisi.
+- Belum dibuktikan: identitas `groupId` setelah streak final/dipakai ulang; duplikasi antar-update; pemulihan combo setelah reconnect/restart; kelengkapan semua ID pada payload LIVE; harga Coins per `giftId`.
+- `diamondCount` tetap data mentah dan bukan otomatis harga Coins.
+- `GiftEventProcessor` masih mengubah state memori saat `process()` dipanggil. Jangan menyimpan snapshot sesudahnya secara terpisah lalu menganggapnya atomik. Desain transaksi harus menghitung transisi dari snapshot, menyimpan dedupe ID + state combo + PrintJob secara atomik, dan baru menerbitkan state memori setelah commit berhasil.
+- Tidak ada penyimpanan permanen atomik, kontrak PrintJob/profil kartu final, harga Coins tervalidasi, keputusan media/audio final, pemeriksaan izin publikasi aset, UI Flutter, folder `android/`, `pubspec.lock`, APK uji, atau APK final.
+- M1 tetap IN PROGRESS; jangan mulai M2 sampai gerbang M1 terpenuhi atau semua penundaan disetujui secara eksplisit.
+
+### Urutan kerja berikutnya
+
+1. Lanjutkan audit source dan pembuktian identitas pesan LIVE nyata: `common.msgId`, retransmisi, setiap update combo, final event, `groupId` reuse, dan reconnect. Jangan mengambil kesimpulan dari fake tests.
+2. Rancang batas transaksi persisten serta bentuk `PrintJob`/profil kartu supaya dedupe ID, state combo, dan PrintJob dibuat atomik. Tangani kegagalan commit tanpa mengubah state memori.
+3. Verifikasi katalog gift tanpa signing dengan room LIVE nyata; cocokkan `giftId` dan harga pada panel. Bila unsigned gagal/kosong, gunakan mapping lokal yang diverifikasi. Jangan memakai signing service berbayar.
+4. Selesaikan keputusan video/audio dan hak publikasi aset sebelum scaffold Android memasukkan aset runtime.
+5. Siapkan Flutter/Android dan build dasar setelah konfigurasi/dependency diaudit. Gunakan Actions bila lokal tidak mampu; preflight ketat dan satu run per batch pada SHA yang diperiksa. Jangan membuat APK untuk perubahan yang belum siap.
+
+Bila belum tersedia room LIVE sumber uji, jangan mengarang data atau mengklaim bukti LIVE. Lanjutkan bagian source/kontrak/persistensi yang bisa diselesaikan dengan bukti repository, dan minta hanya satu informasi uji ketika benar-benar diperlukan.
