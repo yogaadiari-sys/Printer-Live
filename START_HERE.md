@@ -11,6 +11,15 @@ Dokumen ini adalah pintu masuk wajib untuk setiap sesi ChatGPT yang mengerjakan 
 - Sumber artwork dan video referensi: Dropbox milik pengguna. Aset yang sudah diverifikasi dan diperlukan aplikasi akan dimasukkan ke repository agar aplikasi tidak bergantung pada koneksi Dropbox ketika berjalan.
 - Bahasa catatan: Indonesia.
 
+## Cara berkomunikasi dengan pengguna
+
+- Selalu gunakan Bahasa Indonesia yang sederhana dan mudah dipahami orang yang tidak memahami pemrograman.
+- Anggap pengguna sebagai orang awam. Jangan menganggap pengguna memahami istilah, singkatan, kode, atau cara kerja teknis.
+- Jika istilah teknis memang perlu dipakai, jelaskan artinya dengan kalimat sehari-hari.
+- Saat melaporkan pekerjaan, jelaskan apa yang berubah, apa manfaatnya, apa yang belum selesai, dan apakah ada keputusan yang perlu dibuat pengguna.
+- Jangan meminta pengguna membaca kode atau log teknis untuk memahami masalah. Terangkan inti masalah dan pilihan yang tersedia.
+- Ajukan satu pertanyaan paling penting dalam satu waktu; jangan mengulang pertanyaan yang sudah dijawab di catatan.
+
 ## Urutan wajib saat chat baru dimulai
 
 Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang kondisi proyek:
@@ -78,9 +87,9 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### G. Visibilitas repository dan materi sensitif
 
-- Repository saat audit terakhir berstatus **public**. Branch main dan project-notes sama-sama dapat dilihat publik.
-- Jangan mengubah visibilitas repository tanpa instruksi pengguna.
-- Sebelum mengunggah aset Dropbox ke repository public, pastikan pengguna memang mengizinkan aset tersebut dipublikasikan. Jika status hak penggunaan atau kerahasiaannya tidak jelas, berhenti dan minta konfirmasi.
+- Pengguna telah memilih repository tetap **public** pada 31 Desember 2026. Pertahankan pilihan ini; jangan menanyakan ulang atau mengubah visibilitas tanpa instruksi baru.
+- Sebelum mengunggah aset Dropbox, pastikan aset tersebut memang boleh dipublikasikan. Aset yang jelas merupakan materi milik/pasokan pengguna dapat dipakai sesuai izin pengguna; jika ada tanda bahwa aset milik pihak ketiga atau dibatasi lisensinya, periksa dan minta konfirmasi sebelum mengunggah.
+- Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, GIF, log, atau artifact publik.
 - Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, GIF, log, atau artifact publik.
 - Jika signing secret kelak diperlukan untuk build, gunakan penyimpanan secret yang sesuai hanya setelah pengguna menyetujui alur rilisnya; jangan membuat workflow atau secret setup sekadar untuk persiapan.
 

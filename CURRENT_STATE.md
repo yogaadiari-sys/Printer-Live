@@ -4,6 +4,7 @@
 
 ## Status singkat
 
+- Semua chat wajib menggunakan Bahasa Indonesia sederhana dan menganggap pengguna tidak memahami pemrograman. Jelaskan istilah teknis dengan bahasa sehari-hari.
 - Proyek: pembangunan ulang PFP Printer Android dari nol.
 - Repository: yogaadiari-sys/Printer-Live.
 - Fokus aktif: **M1 — Fondasi proyek dan penguncian kebutuhan**.
@@ -22,9 +23,8 @@
 
 ### Visibilitas dan keamanan
 
-- Repository terverifikasi **public** pada audit ini. Konten di kedua branch dapat terlihat publik.
-- Visibilitas tidak diubah.
-- Sebelum memasukkan aset Dropbox ke main, pastikan pengguna mengizinkan publikasi aset tersebut. Bila belum jelas, minta konfirmasi.
+- Pengguna sudah memilih repository tetap **public** pada 31 Desember 2026. Jangan menanyakan ulang atau mengubah pilihan ini tanpa instruksi baru.
+- Sebelum memasukkan aset Dropbox, pastikan aset itu boleh dipublikasikan. Jangan unggah kredensial atau file rahasia.
 - Jangan commit file keystore, kredensial, password, token, API key, atau signing secret.
 
 ## Pembagian sumber
@@ -88,20 +88,34 @@ Detail teknis dan kriteria penerimaan berada di SPEC.md; keputusan terdahulu ber
 
 Sebelum M3, verifikasi kontrak sumber event/katalog dan minta konfirmasi untuk keputusan material yang tetap ambigu. Jangan menyisipkan default tersembunyi ke perilaku produksi.
 
-## Roadmap dan gerbang milestone
+## Roadmap dan status saat ini
 
-Urutan wajib: **M1 → M2 → M3 → M4 → M5 → M6**. Tidak boleh melompat milestone. Pekerjaan yang saling bergantung harus digabung menjadi rangkaian koheren; jangan memecah implementasi menjadi micro-task administratif.
+Urutan yang direkomendasikan: **M1 → M2 → M3 → M4 → M5 → M6**. Batas antar-tahap dibuat agar tidak ada dua tahap mengerjakan bagian yang sama dan agar masukan untuk tahap berikutnya diperiksa lebih awal.
 
-| Milestone | Ruang lingkup | Status |
+**Status rancangan:** pembagian tugas rinci berikut adalah rekomendasi teknis yang menunggu persetujuan pengguna. Sampai disetujui, jangan menganggap pembagian baru ini sebagai keputusan final.
+
+| Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
-| M1 — Fondasi dan penguncian kebutuhan | Fondasi Flutter/Android, inventaris aset, mapping sumber, kontrak data, kebutuhan event/gift yang dapat dipastikan, tes lokal | READY TO START; belum dimulai |
-| M2 — Mesin cetak dan hasil visual | Komposisi raster, Canvas renderer, printhead/scan/reveal, kertas/curl, semua profil kartu, GIF review | BLOCKED sampai gerbang M1 terpenuhi |
-| M3 — Gift, coin, dan prioritas antrean | Adapter event, perhitungan coin, threshold/mapping terverifikasi, prioritas, dedupe, status dan kestabilan queue | BLOCKED sampai kontrak event/aturan bisnis dikunci dan mesin cetak M2 siap |
-| M4 — Integrasi alur aplikasi | Event sampai antrean, cetak, selesai, standby, UI/status dan pemulihan gangguan | NOT STARTED |
-| M5 — Validasi dan optimasi | Semua template, skenario antrean, visual, performa, memori, perangkat sasaran | NOT STARTED |
-| M6 — APK final dan rilis | Signing aman, build release, verifikasi instalasi dan alur utama, APK/checksum | NOT STARTED |
+| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset; pastikan sumber event; kunci aturan gift/coin/threshold/kuantitas/prioritas; tentukan bentuk data permintaan cetak; buat aplikasi dasar yang bisa dibangun. | READY TO START; belum dimulai |
+| M2 — Mesin cetak dan hasil visual | Bangun satu mesin cetak untuk satu permintaan contoh; Canvas, artwork, printhead, reveal, kertas/curl dan semua profil kartu. Tidak membuat antrean produksi atau koneksi platform. | Menunggu M1 |
+| M3 — Antrean gift dan prioritas | Bangun satu antrean dan satu consumer; terapkan aturan M1; panggil mesin cetak M2. Gunakan data contoh, belum menghubungkan platform live. | Menunggu M1 dan M2 |
+| M4 — Hubungkan event dan satukan aplikasi | Hubungkan platform sebenarnya ke M3, mesin cetak M2, tampilan/status, dan penanganan gangguan. Tidak menulis ulang M2/M3. | Menunggu M1–M3 |
+| M5 — Uji dan perbaiki seluruh aplikasi | Uji alur utuh, semua kartu, antrean, GIF, kelancaran, memori, dan perangkat sasaran. | Menunggu M4 |
+| M6 — APK final | Siapkan rilis, tanda tangan aplikasi secara aman, buat dan uji APK, lalu serahkan file APK. | Menunggu M5 |
 
-Dokumen persyaratan dan setup repository tidak dihitung sebagai penyelesaian M1. Gerbang lengkap setiap milestone ada di SPEC.md. Pindah milestone hanya setelah bukti gerbang yang relevan tersedia dan penerimaan visual pengguna didapat bila diperlukan.
+### Hubungan tahap dan cara mencegah blocker
+
+- M1 mengunci masukan yang diperlukan M2, M3, dan M4. Pertanyaan tentang aturan gift, coin, dan sumber event jangan ditunda sampai M3/M4.
+- M2 memakai data permintaan cetak contoh dari M1. Jadi M2 dapat menguji gambar dan gerakan tanpa menunggu platform gift tersambung.
+- M3 memakai aturan gift yang sudah dikunci di M1 dan mesin cetak yang sudah selesai di M2. M3 menguji antrean menggunakan data contoh.
+- M4 baru menyambungkan platform sebenarnya ke antrean dan mesin cetak. M4 tidak membuat ulang keduanya.
+- M5 menguji aplikasi yang sudah tersambung. M6 membuat APK dari hasil yang sudah lolos pemeriksaan.
+
+Jika salah satu masukan M1 belum jelas, tanyakan kepada pengguna atau sepakati secara tertulis bahwa fitur itu ditunda. Jangan membiarkannya menjadi kejutan yang menghentikan M3/M4.
+
+Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesaian M1. Milestone hanya boleh dinyatakan selesai setelah hasilnya benar-benar ada dan diperiksa.
+
+
 
 ## Pekerjaan berikutnya yang paling berguna
 
@@ -109,7 +123,7 @@ Lanjutkan M1, bukan M2–M6:
 
 1. Periksa isi paket aset v2 secara terarah; jangan gunakan paket v1 yang sudah superseded.
 2. Inventarisasi artwork dan video yang benar-benar diperlukan: dimensi, alpha, layer, layout/artboard, mapping template, dan sumber frame asli.
-3. Sebelum aset dimasukkan ke repository public, minta konfirmasi pengguna bahwa aset tersebut boleh dipublikasikan.
+3. Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan; jangan menanyakan ulang pilihan visibilitas repository yang sudah ditetapkan pengguna.
 4. Periksa sumber/kontrak event dan aturan gift yang tersedia. Susun hanya fakta yang dapat dibuktikan; ajukan pertanyaan yang masih material kepada pengguna.
 5. Buat fondasi Flutter/Android minimal dan kontrak data yang sudah dapat dipastikan. Jangan membuat implementasi visual/queue yang bergantung pada aturan yang belum dikunci.
 

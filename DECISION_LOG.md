@@ -193,6 +193,37 @@ Simpan batch perubahan yang sudah koheren/stabil. Jangan membuat commit setiap p
 
 Pada audit 31 Desember 2026, folder `/PFP Printer Project` dapat dibaca. Paket v2 tersedia sebagai kandidat sumber aset; paket v1 bernama `SUPERSEDED_DO_NOT_USE` dan tidak boleh dipakai. Isi paket v2 belum diperiksa, sehingga belum boleh disebut artwork master yang terverifikasi.
 
-### BATASAN — repository public
+### DITERIMA — repository tetap public
 
-Repository `yogaadiari-sys/Printer-Live` terverifikasi berstatus public pada 31 Desember 2026. Jangan mengunggah aset Dropbox yang belum dipastikan boleh dipublikasikan, atau kredensial/signing secret. Jangan mengubah visibilitas repository tanpa instruksi pengguna.
+Pengguna secara eksplisit memilih repository `yogaadiari-sys/Printer-Live` tetap public pada 31 Desember 2026. Jangan menanyakan ulang atau mengubah visibilitas tanpa instruksi baru. Tetap lindungi kredensial, signing secret, dan aset pihak ketiga yang tidak boleh dipublikasikan.
+
+### DITETAPKAN — bahasa sederhana untuk semua chat
+
+Semua chat proyek wajib menggunakan Bahasa Indonesia sehari-hari dan menganggap pengguna tidak memahami pemrograman. Istilah teknis harus dijelaskan singkat; laporan harus menyebut akibatnya bagi aplikasi, bukan membebani pengguna dengan jargon.
+
+
+---
+
+## K. Rancangan pembagian milestone yang lebih jelas — 31 Desember 2026
+
+### DIUSULKAN — kunci semua masukan lebih awal di M1
+
+M1 tidak hanya membuat kerangka aplikasi. M1 juga harus menemukan dan mengunci semua masukan yang dapat menghalangi M2–M4: sumber/master artwork, daftar profil kartu, bentuk data permintaan cetak, platform/sumber event, aturan coin/threshold/mapping/kuantitas, dasar perbandingan prioritas, pemecah seri, kebijakan job aktif, dan penanganan event tidak valid/antrean penuh. Jika ada bagian yang tidak dapat dipastikan, minta keputusan pengguna atau dapatkan persetujuan untuk menunda fitur tersebut. Tujuannya mencegah blocker baru muncul terlambat.
+
+### DIUSULKAN — pisahkan hasil kerja M2, M3, dan M4
+
+- M2 membuat satu mesin yang mencetak satu permintaan (PrintJob) dan membuktikan hasil visual dengan data contoh. M2 tidak membuat antrean produksi, consumer produksi, atau koneksi platform live.
+- M3 membuat satu antrean produksi dan satu consumer yang memakai mesin cetak M2. M3 memakai data event contoh yang sudah dinormalkan; tidak memasang koneksi platform live.
+- M4 menghubungkan platform sebenarnya ke antrean dan mesin cetak yang sudah ada, menyatukan status/tampilan dan menangani gangguan. M4 tidak membuat ulang mesin cetak atau antrean.
+
+Alat contoh untuk preview M2/M3 hanya boleh ada untuk tes, bukan menjadi sistem runtime kedua.
+
+### DIUSULKAN — urutan dependensi M1–M6
+
+M1 memberi aset, aturan, dan kontrak data kepada M2/M3/M4. M2 memberi mesin cetak kepada M3/M4. M3 memberi antrean prioritas kepada M4. M4 memberi aplikasi terhubung kepada M5. M5 memberi hasil yang sudah diperiksa kepada M6. Jangan memulai tahap berikutnya sebelum hasil yang dibutuhkan tersedia.
+
+### DITETAPKAN — pekerjaan tidak dipecah menjadi micro-task
+
+Satu milestone dikerjakan sebagai rangkaian utuh yang saling bergantung. Jangan membuat tugas terpisah per file/fungsi atau menghentikan pekerjaan untuk laporan administratif. Pecah hanya pada keputusan pengguna, pemeriksaan hasil visual, dependensi nyata, atau risiko yang memang perlu dipisahkan.
+
+**Status:** rancangan pembagian ini menunggu persetujuan pengguna sebelum dianggap sebagai roadmap final.

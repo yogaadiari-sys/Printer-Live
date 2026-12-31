@@ -346,115 +346,164 @@ Tes tersebut adalah tes logika lokal yang deterministik; jangan memerlukan GitHu
 
 
 
-## 14. Roadmap milestone proyek baru
+## 14. Roadmap pembangunan ulang — rancangan dengan batas kerja yang jelas
 
-Roadmap pembangunan ulang terdiri dari enam milestone berurutan. Nomor ini adalah urutan proyek baru dan tidak mewarisi status milestone proyek lama.
+Roadmap ini memakai urutan M1 → M2 → M3 → M4 → M5 → M6. Setiap milestone menghasilkan sesuatu yang dibutuhkan milestone berikutnya. Tidak ada dua milestone yang boleh membangun bagian yang sama.
 
-### Milestone 1 — Fondasi proyek dan penguncian kebutuhan
+**Status rancangan:** susunan dan batas kerja di bawah adalah rekomendasi teknis untuk dikonfirmasi pengguna sebelum dijadikan urutan final. Jangan menganggap usulan yang belum disetujui sebagai keputusan produk.
 
-Cakupan terpadu:
-- Fondasi Flutter/Android, identitas aplikasi, struktur source, dan konfigurasi build minimum.
-- Inventarisasi artwork/video sumber dan pemetaan asset master ke jenis kartu.
-- Kontrak data profil kartu, print job, event gift, coin, serta queue.
-- Menentukan threshold/mapping gift dari sumber yang benar; bagian yang belum diketahui tetap ditandai, bukan ditebak.
-- Menyiapkan dasar tes lokal dan aturan CI hemat.
+### M1 — Kunci kebutuhan dan siapkan fondasi aplikasi
 
-Gerbang selesai:
-- Aplikasi dasar dapat dibangun secara lokal.
-- Aset yang diperlukan sudah terinventarisasi dan sumber master teridentifikasi.
-- Kontrak data dan arsitektur satu alur sudah jelas.
-- Kebutuhan bisnis yang menentukan perilaku produksi telah diketahui atau blocker-nya dinyatakan jelas.
-- Tidak ada Actions run eksperimen.
+**Tujuan:** memastikan semua bahan dan aturan yang diperlukan tahap berikutnya sudah jelas, supaya masalah tidak baru ditemukan saat aplikasi hampir selesai.
 
-### Milestone 2 — Mesin cetak dan hasil visual inti
+Cakupan kerja terpadu:
+- Periksa paket aset v2 dan video yang benar-benar diperlukan. Kenali gambar utama, lapisan gambar, ukuran, susunan, dan jenis kartu yang cocok.
+- Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan.
+- Tetapkan daftar semua jenis kartu dan sumber gambar masing-masing.
+- Pastikan kebutuhan aplikasi Android yang penting, termasuk nama/identitas aplikasi dan perangkat sasaran.
+- Pastikan sumber gift/platform dan bentuk data yang dikirimnya. Jangan menebak platform atau isi data event.
+- Kunci aturan gift dan coin yang dibutuhkan M3: nilai coin, ambang setiap kelas, hubungan gift dengan jenis kartu, cara menghitung kuantitas, arti “gift lebih besar”, urutan jika nilainya sama, perlakuan job yang sedang dicetak, event tidak dikenal/duplikat, serta batas antrean.
+- Jika suatu aturan belum tersedia dari aset, catatan, atau sumber yang dapat dipercaya, tanyakan kepada pengguna pada tahap ini. Bila pengguna memilih menunda fitur tertentu, tulis batas penundaan itu secara jelas agar tidak dianggap sudah tersedia.
+- Tetapkan bentuk data sederhana untuk satu permintaan cetak (PrintJob) dan satu profil kartu. Bentuk data ini menjadi kesepakatan antara mesin cetak dan antrean.
+- Buat kerangka Flutter/Android paling dasar dan pastikan dapat dibangun di lingkungan kerja tanpa GitHub Actions.
 
-Cakupan terpadu:
-- Pipeline artwork ke komposisi raster siap cetak.
-- Satu Canvas renderer, timeline, printhead, dan sinkronisasi reveal.
-- Geometri/transformasi dan fase gerak printer.
-- Gerakan kertas, sambungan mulut printer, dan curl.
-- Profil Free/Small, Gift Small, Gift Large+, dan dedication melalui konfigurasi bersama.
-- GIF untuk penilaian visual pada template nyata.
+**Hasil yang harus diserahkan dari M1:**
+1. Aplikasi dasar berhasil dibangun secara lokal.
+2. Daftar aset dan hubungan aset-ke-kartu sudah jelas.
+3. Aturan gift/coin dan sumber event sudah dipastikan, atau fitur yang belum pasti sudah secara jelas ditunda dengan persetujuan pengguna.
+4. Bentuk data permintaan cetak dan profil kartu sudah ditetapkan.
+5. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
 
-Gerbang selesai:
-- Setiap kelompok kartu yang masuk cakupan menghasilkan cetak yang benar.
-- Artwork, frame, ornamen, dan teks tepat serta sinkron.
-- Transisi kertas/curl tidak memiliki seam atau loncatan.
-- Hasil visual dinilai dengan GIF; tes kode saja tidak cukup.
-- Pengguna menerima kualitas visual utama sebelum fokus beralih.
+**M1 selesai bila:** bahan visual, kebutuhan bisnis, sumber event, dan bentuk data sudah cukup jelas untuk membangun tahap berikutnya tanpa menebak.
 
-### Milestone 3 — Sistem gift, coin, dan prioritas antrean
+### M2 — Bangun mesin cetak dan hasil visual
 
-Cakupan terpadu:
-- Adapter event dan normalisasi gift.
-- Perhitungan coin dan validasi payload.
-- Threshold dan pemetaan gift ke profil/kelas cetak.
-- Prioritas gift besar di atas gift kecil.
-- Pemecah seri sesuai kebijakan yang telah dikonfirmasi (FIFO hanya jika disetujui pengguna).
-- Deduplikasi, status job, penanganan event tidak valid, dan batas antrean.
-- Integrasi queue dengan satu consumer/mesin cetak yang sudah dibangun di Milestone 2.
+**Tujuan:** membuat satu mesin yang mampu mencetak satu kartu dengan tampilan dan gerakan yang benar.
 
-Gerbang selesai:
-- Sumber event, semantik nilai coin, kuantitas, dan mapping gift telah diverifikasi atau secara eksplisit ditandai sebagai fitur yang belum diaktifkan.
-- Comparator prioritas, pemecah seri, dan kebijakan terhadap job aktif telah disetujui; tidak ada usulan default yang diam-diam dianggap final.
-- Semua threshold yang dipakai sesuai tabel yang disetujui.
-- Urutan prioritas terbukti dengan tes.
-- Tidak ada cetak ganda akibat event duplikat.
-- Perilaku job aktif sesuai kebijakan yang telah disetujui.
-- Beberapa skenario antrean end-to-end bekerja.
+Cakupan kerja terpadu:
+- Menyiapkan gambar akhir dari aset yang sudah diperiksa pada M1.
+- Membuat satu mesin cetak dengan Canvas 2D, satu pengatur waktu, dan satu penggambar.
+- Menampilkan hasil gambar sedikit demi sedikit mengikuti gerakan printhead.
+- Menyelesaikan tampilan standby, gerakan printhead, cahaya, kertas keluar, sambungan kertas, dan curl.
+- Mendukung Free Classic, Small Rose, Small Ribbon, Gift Small, Gift Large+, dan dedication menggunakan profil kartu, bukan mesin terpisah.
+- Menggunakan satu contoh permintaan cetak untuk menjalankan preview dan membuat GIF.
 
-### Milestone 4 — Integrasi alur aplikasi secara utuh
+**Batas agar tidak bertabrakan dengan M3:**
+- M2 hanya membuat dan membuktikan mesin yang mencetak satu permintaan.
+- M2 belum membuat antrean produksi, aturan prioritas gift, atau penghubung ke platform live.
+- Contoh permintaan cetak hanya alat pengujian; bukan antrean atau consumer kedua di aplikasi sebenarnya.
 
-Cakupan terpadu:
-- Menghubungkan sumber event yang benar dengan normalisasi event.
-- Alur standby, menerima gift, membuat job, masuk antrean, mencetak, menyelesaikan, dan kembali standby.
-- UI/status yang memang diperlukan pengguna untuk mengoperasikan aplikasi dan memahami antrean.
-- Penanganan koneksi terputus, event terlambat/duplikat, error job, dan pemulihan state.
-- Integrasi seluruh profil kartu dan semua perilaku gift ke satu alur aplikasi.
+**Hasil yang harus diserahkan dari M2:**
+- Satu mesin cetak yang dapat menerima bentuk data PrintJob dari M1.
+- GIF yang menunjukkan hasil dan gerakan nyata dari seluruh kelompok kartu.
+- Bukti bahwa mesin yang sama dapat dipakai berbagai profil kartu.
+- Pengguna telah meninjau dan menerima kualitas visual utama.
 
-Gerbang selesai:
-- Satu perjalanan end-to-end dari event masuk sampai cetak selesai telah teruji.
-- Tidak ada jalur alternatif yang membuat sistem render/queue ganda.
-- Gangguan tidak merusak antrean atau tampilan printer.
+**M2 selesai bila:** mesin cetak bekerja untuk semua jenis kartu yang tersedia, hasilnya sesuai artwork, gerakan kertas menyatu, dan kualitas visual diterima.
 
-### Milestone 5 — Validasi menyeluruh dan optimasi
+### M3 — Buat antrean gift, coin, dan prioritas
 
-Cakupan terpadu:
-- Review semua template kartu yang tersedia, bukan satu sampel.
-- Uji threshold di batas nilai dan kombinasi gift.
-- Uji lonjakan antrean, duplikasi, prioritas, kebijakan pemecah seri yang disetujui, dan job gagal.
-- Uji visual scan, feed, curl, dedication, dan return/standby.
-- Uji performa, frame pacing, penggunaan RAM, cache, lifecycle, serta stabilitas pada perangkat sasaran.
-- Perbaiki semua regresi yang ditemukan sebagai satu rangkaian yang saling terkait.
+**Tujuan:** mengatur permintaan cetak agar hadiah yang lebih besar didahulukan tanpa membuat mesin cetak baru.
 
-Gerbang selesai:
-- Kriteria visual dan bisnis terpenuhi.
-- Tidak ada blocker fungsional kritis.
-- Performa dan memori berada dalam batas yang dapat diterima pada perangkat sasaran.
-- Seluruh tes relevan lulus dan hasil visual mendapat penerimaan.
+Cakupan kerja terpadu:
+- Membuat satu antrean produksi dan hanya satu petugas proses (consumer) yang mengambil pekerjaan.
+- Mengubah data gift yang sudah dinormalkan menjadi PrintJob menggunakan aturan M1.
+- Menghitung coin dan menentukan jenis kartu sesuai tabel yang telah disetujui.
+- Menempatkan gift bernilai/prioritas lebih tinggi di depan gift yang lebih kecil selama masih menunggu.
+- Menerapkan aturan jika dua gift memiliki prioritas sama sesuai keputusan pengguna. FIFO hanya dipakai bila disetujui.
+- Menerapkan aturan jika gift lebih besar datang saat kartu lain sedang dicetak sesuai keputusan pengguna.
+- Mencegah event yang sama dicetak dua kali.
+- Menangani gift tidak dikenal, data salah, antrean penuh, dan kegagalan satu pekerjaan secara aman.
+- Menguji aturan menggunakan contoh event; belum menghubungkan platform live.
 
-### Milestone 6 — APK final dan kesiapan rilis
+**Batas agar tidak bertabrakan dengan M4:**
+- M3 membangun dan menguji aturan serta antrean dari data contoh yang sudah dinormalkan.
+- M3 belum memasang penghubung langsung ke layanan/platform gift dan belum membuat alur layar aplikasi secara penuh.
+- M3 harus memanggil mesin cetak M2; jangan membuat penggambar atau mesin cetak baru.
 
-Cakupan terpadu:
-- Finalisasi application ID, versi, signing, permission, dan konfigurasi release.
-- Satu validasi final yang diperlukan.
-- Build APK release dan pemeriksaan file hasil.
-- Uji instalasi, pembukaan, alur gift/queue/cetak utama, dan stabilitas.
-- Catatan release ringkas, versi, checksum, dan link APK yang benar-benar tersedia.
+**Hasil yang harus diserahkan dari M3:**
+- Satu antrean produksi, satu consumer, dan aturan prioritas yang sudah disetujui.
+- Tes yang membuktikan urutan gift, perhitungan coin, deduplikasi, dan penanganan error.
+- Antrean memanggil mesin cetak M2 tanpa menggandakan sistem.
 
-Gerbang selesai:
-- APK release dapat diunduh dan dipasang.
-- Alur utama berfungsi pada perangkat uji.
-- Source, catatan, dan deliverable rilis konsisten.
+**M3 selesai bila:** seluruh aturan antrean yang disetujui terbukti bekerja dengan data contoh dan setiap pekerjaan masuk ke mesin cetak yang sama.
 
-### Disiplin perpindahan milestone
+### M4 — Hubungkan sumber gift dan satukan alur aplikasi
 
-- Milestone dikerjakan berurutan: M1 → M2 → M3 → M4 → M5 → M6.
-- Jangan memulai implementasi milestone berikutnya ketika gerbang milestone aktif belum terpenuhi.
-- Pekerjaan persiapan lintas milestone boleh dilakukan jika mempercepat dependensi, tetapi tidak boleh mengalihkan fokus dari milestone aktif.
-- Satu milestone dikerjakan sebagai rangkaian hasil yang utuh; jangan memecahnya menjadi task kecil yang tidak memiliki nilai mandiri.
-- Hentikan atau pecah rangkaian hanya pada gerbang bukti nyata, persetujuan visual, dependensi, atau risiko yang tidak dapat digabungkan dengan aman.
-- Jika milestone gagal, perbaiki penyebabnya pada milestone itu. Jangan menutupinya dengan melompat ke fitur lain.
+**Tujuan:** membuat aplikasi berjalan dari event sebenarnya sampai kartu selesai dicetak.
+
+Cakupan kerja terpadu:
+- Menghubungkan sumber/platform yang telah dipastikan pada M1 ke bentuk data yang dipakai M3.
+- Menyatukan alur: event diterima → diperiksa → menjadi permintaan cetak → masuk antrean → dipilih satu consumer → dicetak oleh mesin M2 → selesai → printer kembali standby.
+- Menampilkan informasi/status yang memang dibutuhkan pengguna.
+- Menangani koneksi terputus, event terlambat/duplikat, aplikasi kembali aktif, dan pekerjaan gagal.
+- Memastikan semua jenis gift menggunakan alur yang sama.
+
+**Batas agar tidak bertabrakan:**
+- M4 hanya menghubungkan komponen yang telah dibuat di M2 dan M3.
+- Jangan menulis ulang mesin cetak atau aturan antrean yang sudah lulus pengujian.
+- Jika ditemukan masalah pada komponen M2/M3, perbaiki sumber masalahnya; jangan membuat sistem kedua sebagai jalan pintas.
+
+**M4 selesai bila:** satu alur nyata dari event masuk sampai hasil cetak selesai dan kembali standby berhasil dijalankan.
+
+### M5 — Uji seluruh aplikasi dan perbaiki kekurangan
+
+**Tujuan:** memastikan semua bagian bekerja bersama dengan baik pada perangkat sasaran.
+
+Cakupan kerja terpadu:
+- Menguji seluruh template kartu yang tersedia, bukan hanya satu contoh.
+- Menguji prioritas gift, coin, batas ambang, kuantitas, event duplikat, antrean padat, dan kegagalan.
+- Meninjau GIF untuk scan, jeda, return, feed, curl, dedication, dan standby.
+- Mengukur kelancaran animasi, penggunaan memori, ukuran gambar, cache, dan kestabilan pada perangkat Android sasaran.
+- Memperbaiki masalah yang ditemukan dalam satu rangkaian perbaikan yang saling berkaitan.
+- Memastikan tidak ada fitur yang hanya bekerja pada data contoh tetapi gagal pada alur sebenarnya.
+
+**Batas:** M5 berfokus pada pemeriksaan dan perbaikan. Jangan menambahkan fitur baru yang tidak diperlukan untuk memenuhi spesifikasi.
+
+**M5 selesai bila:** semua tes penting lulus, hasil visual diterima, dan aplikasi stabil pada perangkat sasaran.
+
+### M6 — Buat dan serahkan APK final
+
+**Tujuan:** menghasilkan aplikasi siap dipasang dan diuji pengguna.
+
+Cakupan kerja terpadu:
+- Menetapkan identitas, versi, izin aplikasi, dan pengaturan rilis.
+- Mengatur tanda tangan aplikasi dengan cara aman; file rahasia tidak boleh masuk repository.
+- Menjalankan satu pemeriksaan final yang memang diperlukan.
+- Membuat APK rilis, memeriksa file, dan menguji pemasangan serta pembukaan aplikasi.
+- Memastikan alur gift, antrean, dan cetak utama bekerja.
+- Menyerahkan APK langsung beserta nomor versi dan checksum.
+
+**M6 selesai bila:** APK dapat dipasang, dibuka, dan menjalankan alur utama pada perangkat uji; source dan catatan sesuai dengan APK yang diserahkan.
+
+### Hubungan antar-milestone dan pencegahan blocker
+
+| Tahap | Membutuhkan hasil dari | Memberikan hasil kepada |
+|---|---|---|
+| M1 | Kebutuhan pengguna dan sumber aset/event | M2, M3, M4 |
+| M2 | Aset terpetakan dan bentuk PrintJob dari M1 | M3 dan M4 |
+| M3 | Aturan gift/coin M1 dan mesin cetak M2 | M4 |
+| M4 | Sumber event M1, antrean M3, mesin cetak M2 | M5 |
+| M5 | Aplikasi terpadu dari M4 | M6 |
+| M6 | Hasil validasi dan penerimaan M5 | APK final |
+
+Artinya:
+- M1 harus menyelesaikan pertanyaan yang bisa menjadi penghalang di tahap berikutnya. Jangan menunda pertanyaan tentang gift/coin sampai M3.
+- M2 dapat diuji tanpa menunggu platform gift karena memakai contoh PrintJob yang sama bentuknya dengan data produksi.
+- M3 tidak perlu menunggu koneksi platform live karena memakai contoh event yang sudah dinormalkan.
+- M4 tidak membuat ulang mesin cetak atau antrean; tugasnya hanya menghubungkan semuanya.
+- M5 baru menguji keseluruhan alur setelah komponen terhubung.
+- M6 hanya mengemas dan menguji hasil yang sudah diterima.
+
+### Aturan menjalankan roadmap
+
+- Ikuti M1 → M2 → M3 → M4 → M5 → M6. Jangan melompat tahap.
+- Selesaikan satu milestone sebagai satu rangkaian kerja yang utuh. Jangan membuat task terpisah untuk setiap file, fungsi, atau perubahan kecil.
+- Jangan mulai milestone berikutnya sebelum hasil dan syarat milestone aktif terpenuhi.
+- Pisahkan pekerjaan hanya bila ada kebutuhan nyata: menunggu keputusan pengguna, bukti visual harus ditinjau, atau ada risiko yang tidak aman digabung.
+- Jika ada blocker, jelaskan penyebabnya dengan bahasa sederhana. Jangan menutupinya dengan mengerjakan bagian lain yang bergantung pada asumsi.
+- Perbaikan yang diperlukan untuk menyelesaikan milestone aktif tetap dikerjakan di milestone tersebut.
+- Tes lokal dilakukan lebih dahulu. GitHub Actions hanya dijalankan ketika satu rangkaian perubahan sudah siap, bukan untuk percobaan.
 
 ## 15. Status kepastian aturan bisnis
 
