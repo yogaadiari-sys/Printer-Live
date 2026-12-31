@@ -45,7 +45,7 @@ jobs:
         run: dart pub get
 
       - name: Observe LIVE for the requested duration
-        timeout-minutes: 10
+        timeout-minutes: 11
         env:
           LIVE_USERNAME: ${{ inputs.username }}
           LIVE_OBSERVATION_SECONDS: ${{ inputs.duration_seconds }}

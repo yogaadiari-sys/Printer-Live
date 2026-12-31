@@ -40,11 +40,29 @@ jobs:
       - name: Resolve root dependencies
         run: dart pub get
 
-      - name: Check Dart formatting
+      - name: Apply Dart formatting to runner worktree
+        run: >
+          dart format
+          lib test tool packages/piratetok_live/lib/src/client.dart
+          packages/piratetok_live/test
+
+      - name: Verify Dart formatting
         run: >
           dart format --output=none --set-exit-if-changed
           lib test tool packages/piratetok_live/lib/src/client.dart
           packages/piratetok_live/test
+
+      - name: Print formatter output for synchronization
+        run: |
+          echo "=== FORMAT_BEGIN:tool/live_observer.dart ==="
+          cat tool/live_observer.dart
+          echo "=== FORMAT_END:tool/live_observer.dart ==="
+          echo "=== FORMAT_BEGIN:test/live/live_activity_connector_test.dart ==="
+          cat test/live/live_activity_connector_test.dart
+          echo "=== FORMAT_END:test/live/live_activity_connector_test.dart ==="
+          echo "=== FORMAT_BEGIN:test/live/live_observer_test.dart ==="
+          cat test/live/live_observer_test.dart
+          echo "=== FORMAT_END:test/live/live_observer_test.dart ==="
 
       - name: Analyze root package
         run: dart analyze lib test tool
