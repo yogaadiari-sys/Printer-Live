@@ -164,13 +164,13 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 - Semua job tetap memakai satu queue dan satu consumer.
 - Kuantitas/combo dihitung terpisah sebagai jumlah unit baru; tidak meningkatkan harga satu gift atau tier/prioritas unit.
 - Event duplikat tidak boleh menghasilkan cetakan ganda.
+- Untuk harga satu gift sama, FIFO berlaku: yang masuk lebih dahulu dicetak lebih dahulu.
+- Job yang sudah mulai dicetak diselesaikan sampai tuntas; gift lebih mahal yang datang saat itu tidak memotong cetakan dan dipilih pada giliran berikutnya setelah job aktif selesai.
 
 **Belum final dan tidak boleh ditebak:**
 - Kecocokan sumber harga coin harus tetap diverifikasi pada payload TikTok LIVE dan harga gift panel untuk `giftId` yang sama sebelum angka mentah `diamondCount` dipakai sebagai `individualCoinPrice`.
 - Perlakuan kuantitas gift/combo sebagai job atau isi lembar cetak masih perlu diselesaikan.
 - Kontrak konektor yang dapat diganti sudah ditetapkan: PirateTok 0.2.1 menjadi adapter pertama, sedangkan queue/mesin cetak hanya menerima event internal. Payload live aktual dan ID stabil untuk deduplikasi masih perlu diverifikasi. `GiftStreakTracker` memakai `groupId`, `repeatCount`, dan `repeatEnd`, tetapi bukan event-ID deduplikasi permanen.
-- Pemecah seri untuk harga satuan sama — FIFO adalah rekomendasi, belum disetujui.
-- Apakah job aktif dapat dipotong ketika gift lebih mahal datang — belum disetujui.
 - Kapasitas antrean dan kebijakan saat antrean penuh.
 
 Konsekuensi prioritas Free: bila gift berbayar terus masuk dan antreannya tidak pernah kosong, job Free dapat tertunda. Sebelum M3, selesaikan keputusan material yang masih terbuka dan jangan menyisipkan default tersembunyi ke perilaku produksi.
