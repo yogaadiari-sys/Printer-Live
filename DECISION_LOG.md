@@ -1207,3 +1207,46 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Retransmisi, identitas ID permanen, final combo, reuse groupId, reconnect, akhir LIVE, dan harga Coins **belum teruji atau tidak dapat disimpulkan**.
 - Tidak ada perubahan pada pemrosesan produksi, transaksi SQLite, PrintJob, queue, renderer, controller, atau auto-print; tidak ada APK dibangun.
 - Jangan ulangi run otomatis atau menjalankan Actions lagi tanpa satu hipotesis uji baru yang jelas. Lanjutkan gerbang M1 lainnya dan selesaikan kegagalan katalog unsigned tanpa signing service.
+
+## BA. Sesi TikTok LIVE nyata kedua dan validasi tambahan — 1 Januari 2027
+
+### Validasi source dan tes
+- Actions run #23, ID `53026115199`, pada commit `41212d9293e6f027bdf79850d054a91d8945ab06`, selesai success: 55 tes root dan 2 tes PirateTok lulus (57 total), analyzer root/vendor lulus. Batch ini memperkuat diagnostik katalog unsigned dan tes lifecycle konektor.
+- Actions run #24, ID `53026738174`, pada commit `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`, selesai success: 55 tes root dan 8 tes PirateTok lulus (63 total), analyzer root/vendor lulus. Perubahan commit ini berupa tes vendor untuk final combo, routing sinyal LIVE berakhir, dan reconnect loop; tidak mengubah kode produksi.
+- Commit `1effafeb1d3a5d90e8cf22aa9c231d3250b88e69` pada `main` hanya memperbarui default workflow manual ke username publik `eripras3_` dan durasi 480 detik. Run LIVE #2 berjalan pada commit tersebut.
+- Pada run #23/#24 formatter mengubah lima file di worktree sementara Actions, tetapi perubahan format itu tidak disalin kembali ke repository. Jangan menjalankan workflow hanya untuk format; sinkronkan saat batch source berikutnya yang memang dibutuhkan.
+
+### Bukti LIVE nyata — Run #2
+- Akun publik: `eripras3_`; GitHub Actions run #2 ID `53028585435`; status completed/success; handshake berhasil.
+- Durasi input 480 detik. Observasi aktif sekitar 3 menit 31 detik dan berhenti karena penanda LIVE berakhir diterima, bukan karena error. Tidak ada error atau reconnect yang tercatat.
+- Event: Gift 89; Follow 17; Share 8; Like 196; Comment 458; Join 208. Total 976 event. Like count yang dilaporkan 2.164 dan total Like terakhir 160.515; angka itu bukan jumlah Like unik. Isi komentar tidak disimpan atau dicetak.
+- Gift memiliki 9 `giftId` berbeda. `commonMsgId` tersedia 89/89 dan 89 fingerprint unik; `responseMessageMsgId` tersedia 89/89 dan 89 unik; `pushFrameLogId` tersedia 89/89 dengan 84 unik/5 pengulangan. `commonLogId`, `giftLogId`, dan `orderId` tidak tersedia.
+- `groupId` tersedia pada 85/89 gift, dengan 9 fingerprint unik dan 76 kemunculan berulang. Pengulangan tersebut sejalan dengan update combo yang sama; ini bukan bukti penggunaan ulang setelah combo final.
+- Combo: 85 event; 9 event pertama yang terlihat; 76 pembaruan; 8 penanda final; payload tidak valid 0; count turun 0; kandidat reuse `groupId` 0; ID final yang sama muncul lagi 0.
+- Sinyal `liveEnded` diterima. Ini membuktikan routing sinyal akhir LIVE pada sesi ini; reconnect nyata tidak teramati.
+- Katalog unsigned: HTTP 200, Content-Type `application/json`, content-length 0, 0 byte diterima, parser menyatakan `invalid_json`. Sembilan giftId yang teramati tidak dapat dicocokkan. Penyebab respons kosong belum diketahui.
+- Tidak ada payload mentah, identitas penonton, atau teks komentar yang disimpan. Tidak ada PrintJob, SQLite produksi, antrean, renderer, atau auto-print yang dijalankan.
+
+### Kesimpulan dan batas bukti
+- Run #2 cukup untuk melanjutkan implementasi penerimaan event, pemetaan final combo, dan alur akhir LIVE dengan tes integrasi; tidak perlu mengulang sesi LIVE yang sama.
+- Dua sesi sama-sama menunjukkan `commonMsgId` hadir dan unik pada setiap gift yang tertangkap. Namun retransmisi tidak teramati, sehingga `commonMsgIdVerified` tetap false.
+- Delapan final combo teramati pada run #2, tetapi `groupId` setelah final belum digunakan ulang dalam sampel. Pemakaian ulang groupId belum terbukti maupun tersangkal.
+- Harga Coins belum terverifikasi. `diamondCount` tidak otomatis menjadi harga Coins; katalog produksi tetap `EmptyGiftCoinPriceCatalog`.
+- Reconnect nyata belum teramati. Tes reconnect pada run #24 adalah tes tiruan, bukan sesi TikTok LIVE.
+- Perubahan hasil pengamatan tidak mengaktifkan PrintJob/auto-print dan tidak memindahkan milestone ke M2.
+
+## BB. Keputusan pengguna: optimasi performa tanpa mengorbankan kualitas — 1 Januari 2027
+
+### DITERIMA — mutu visual maksimal dengan metode paling ringan dan sederhana
+- Sasaran aplikasi adalah kombinasi terbaik antara pemakaian RAM/CPU rendah, gerakan halus, kualitas artwork utuh, kejernihan, sinkronisasi, dan hasil cetak realistis.
+- Jangan menurunkan resolusi yang diperlukan, detail artwork, ketepatan gerakan, atau kualitas hasil hanya untuk mengejar angka RAM/CPU yang lebih kecil.
+- Pilih metode paling sederhana, ringan, stabil, dan mudah dipelihara yang memenuhi hasil visual maksimal. Hilangkan pekerjaan berulang; gunakan ulang aset yang sudah disiapkan; batasi cache/resource; hentikan ticker saat idle; satu pemutar video dan satu renderer/ticker/controller sesuai arsitektur yang sudah disetujui.
+- Jangan menambah renderer, queue, consumer, controller, ticker, worker, shader, simulasi fisika, atau package berat tambahan tanpa kebutuhan terukur.
+- Kualitas dan performa harus dinilai bersama. Penyesuaian ukuran raster/cache hanya dilakukan setelah memeriksa artwork dan mengukur hasil pada perangkat sasaran; tidak boleh diperkecil secara membabi buta.
+- Source yang tampak efisien atau tes Linux yang lulus bukan bukti APK sudah ringan. Klaim performa menunggu APK terpasang dan diukur pada HP sasaran, termasuk kelancaran, frame drop, CPU, RAM, serta panas/beban berkelanjutan bila alat pengukuran tersedia.
+
+### CATATAN AUDIT — potensi kerja berulang di jalur SQLite LIVE
+- Source `SqliteGiftEventStore.commitEvent()` saat ini memuat seluruh `combo_progress` melalui `_loadSnapshot()` di dalam setiap transaksi event. Ini merupakan potensi kerja berulang ketika jumlah combo aktif bertambah, bukan bottleneck yang sudah terbukti pada HP.
+- Langkah LIVE M1 berikutnya perlu mengaudit cara paling sederhana untuk membaca hanya state combo yang relevan atau memakai snapshot satu coordinator yang sudah committed, sambil mempertahankan transaksi atomik dan satu alur pemrosesan. Tidak boleh menambah cache/worker/queue paralel sebagai jalan pintas.
+- Pastikan event stream dari satu `LiveConnector` benar-benar disambungkan ke satu pengelola sesi, satu `GiftEventCoordinator`, dan satu store. `commonMsgIdVerified=false` tetap menahan pembentukan PrintJob sampai identitas pesan memiliki bukti yang cukup.
+- Seluruh tes integrasi dan optimasi terkait harus digabung dalam satu batch source/test, diaudit statis, diformat sebelum CI, lalu satu validasi gabungan pada satu SHA. Jangan memicu Actions untuk dokumentasi atau formatter-only.
