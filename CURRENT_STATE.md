@@ -30,7 +30,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 - Video referensi utama adalah rekaman TikTok LIVE `Screenrecorder-2026-12-10-05-44-04-957.mp4` di Library root, durasi sekitar 4 menit 26 detik.
 - Video pendamping berada di bawah area printer dengan rasio 16:9; video default berulang, berganti saat gift diproses, dan kembali ke default setelah cetak selesai.
 - Video dapat dimasukkan dan diatur melalui Pengaturan.
-- Suara printhead, proses cetak, slider/rel, dan kertas harus natural serta sinkron dengan tahap gerakan; detail ketersediaan aset suara masih harus diperiksa.
+- Suara printhead, proses cetak, dan slider/rel harus natural serta sinkron dengan tahap gerakan. Suara kertas hanya digunakan bila cocok dengan fase cetak yang disepakati; detail file suara masih harus diperiksa.
 - Semua metode harus ringan; satu antrean/consumer, satu mesin gambar, satu pengatur waktu animasi, satu pemutar video aktif, dan satu pengelola suara sederhana.
 
 **Lokasi aset visual pilihan di Library:**
@@ -137,7 +137,7 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 - Ketika ada gift, video berganti otomatis; setelah cetakan gift selesai, kembali ke video default.
 - Pengguna memasukkan dan mengatur video melalui menu Pengaturan.
 - Video tidak perlu HD; harus jelas, tidak buram, dan tidak patah-patah.
-- Suara printhead, proses cetak, slider/rel, dan kertas harus natural serta sinkron dengan gerakan.
+- Suara printhead, proses cetak, dan slider/rel harus natural serta sinkron dengan gerakan. Suara kertas tidak boleh menyiratkan gerakan kertas yang tidak terlihat.
 - Metode pemutaran video dan suara wajib ringan.
 
 **Aturan performa:** satu pemutar video aktif; satu pengelola suara sederhana; tidak memproses media setiap frame. Gunakan ukuran video sesuai area tampil dan uji video, suara, serta animasi bersama pada HP sasaran.
