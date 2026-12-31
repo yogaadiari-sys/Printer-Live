@@ -223,7 +223,7 @@ Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terp
 
 ### Kecepatan sapuan
 
-Kecepatan gerakan SCAN dari Run #63/64 adalah acuan kalibrasi yang telah diterima. Pertahankan karakter/kecepatan tersebut sebagai target, tetapi jangan menyalin lintasan, anchor, koordinat, geometri, atau mekanisme kode lama secara otomatis.
+Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terpisah. Kecepatan sapuan dan gerak SCAN dirancang serta dikalibrasi dari awal berdasarkan aset dan video referensi yang tersedia; APK lama bukan sumber angka kecepatan atau lintasan. Jangan menetapkan angka final sebelum hasil uji visual tersedia dan disetujui pengguna.
 
 Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menyatakan angka kecepatan pasti sebelum perbandingan hasil uji langsung melalui APK mendukungnya.
 
