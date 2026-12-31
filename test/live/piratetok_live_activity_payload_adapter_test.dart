@@ -33,6 +33,8 @@ void main() {
         expect(event!.kind, expectedKind);
         expect(event.roomId, 'room-42');
         expect(event.hasActor, isTrue);
+        expect(event.viewerSessionHash, isNotNull);
+        expect(event.viewerSessionHash, isNot('123'));
         expect(event.responseMessageMsgId, '401');
         expect(event.pushFrameLogId, '402');
         expect(event.toString(), isNot(contains('PRIVATE')));
@@ -55,6 +57,28 @@ void main() {
       expect(event.likeCount, 5);
       expect(event.likeTotal, 100);
       expect(event.hasContent, isFalse);
+    });
+
+    test('viewer identity hash is stable inside a room and scoped by room', () {
+      final first = adapter.decode(
+        eventType: EventType.follow,
+        roomId: 'room-42',
+        data: const {'user': {'id': 987654321}},
+      );
+      final repeated = adapter.decode(
+        eventType: EventType.follow,
+        roomId: 'room-42',
+        data: const {'user': {'id': 987654321}},
+      );
+      final anotherRoom = adapter.decode(
+        eventType: EventType.follow,
+        roomId: 'room-43',
+        data: const {'user': {'id': 987654321}},
+      );
+
+      expect(first!.viewerSessionHash, repeated!.viewerSessionHash);
+      expect(first.viewerSessionHash, isNot(anotherRoom!.viewerSessionHash));
+      expect(first.viewerSessionHash, isNot('987654321'));
     });
 
     test('Comment exposes content presence but discards its text', () {

@@ -3,8 +3,10 @@ import 'dart:convert';
 
 import 'package:sqflite_common/sqlite_api.dart';
 
+import 'free_event_processor.dart';
 import 'gift_event_processor.dart';
 import 'normalized_gift_event.dart';
+import 'normalized_live_activity_event.dart';
 import 'print_job.dart';
 import 'tiktok_gift_coin_price_catalog.dart';
 
@@ -47,7 +49,7 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
     final database = await databaseFactory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
           await db.execute('PRAGMA busy_timeout = 5000');
@@ -106,6 +108,37 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
               fetched_at_ms INTEGER NOT NULL
             )
           ''');
+
+          await db.execute('''
+            CREATE TABLE free_event_settings (
+              setting_id INTEGER PRIMARY KEY CHECK(setting_id = 1),
+              enabled INTEGER NOT NULL CHECK(enabled IN (0, 1))
+            )
+          ''');
+          await db.insert('free_event_settings', {
+            'setting_id': 1,
+            'enabled': 0,
+          });
+          await db.execute('''
+            CREATE TABLE free_event_claims (
+              room_id TEXT NOT NULL,
+              event_kind TEXT NOT NULL,
+              viewer_session_hash TEXT NOT NULL,
+              created_at_ms INTEGER NOT NULL,
+              PRIMARY KEY(room_id, event_kind, viewer_session_hash)
+            )
+          ''');
+          await db.execute(
+            'CREATE INDEX free_event_claims_room_idx '
+            'ON free_event_claims(room_id)',
+          );
+          await db.execute('''
+            CREATE TABLE like_session_progress (
+              room_id TEXT PRIMARY KEY,
+              max_like_total INTEGER NOT NULL CHECK(max_like_total >= 0),
+              updated_at_ms INTEGER NOT NULL
+            )
+          ''');
         },
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) {
@@ -114,6 +147,38 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
                 region TEXT PRIMARY KEY,
                 payload_json TEXT NOT NULL,
                 fetched_at_ms INTEGER NOT NULL
+              )
+            ''');
+          }
+          if (oldVersion < 3) {
+            await db.execute('''
+              CREATE TABLE free_event_settings (
+                setting_id INTEGER PRIMARY KEY CHECK(setting_id = 1),
+                enabled INTEGER NOT NULL CHECK(enabled IN (0, 1))
+              )
+            ''');
+            await db.insert('free_event_settings', {
+              'setting_id': 1,
+              'enabled': 0,
+            });
+            await db.execute('''
+              CREATE TABLE free_event_claims (
+                room_id TEXT NOT NULL,
+                event_kind TEXT NOT NULL,
+                viewer_session_hash TEXT NOT NULL,
+                created_at_ms INTEGER NOT NULL,
+                PRIMARY KEY(room_id, event_kind, viewer_session_hash)
+              )
+            ''');
+            await db.execute(
+              'CREATE INDEX free_event_claims_room_idx '
+              'ON free_event_claims(room_id)',
+            );
+            await db.execute('''
+              CREATE TABLE like_session_progress (
+                room_id TEXT PRIMARY KEY,
+                max_like_total INTEGER NOT NULL CHECK(max_like_total >= 0),
+                updated_at_ms INTEGER NOT NULL
               )
             ''');
           }
@@ -278,6 +343,200 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  Future<bool> getFreeEventsEnabled() async {
+    _ensureOpen();
+    final rows = await _database.query(
+      'free_event_settings',
+      columns: ['enabled'],
+      where: 'setting_id = 1',
+      limit: 1,
+    );
+    return rows.isNotEmpty && rows.single['enabled']! as int == 1;
+  }
+
+  Future<void> setFreeEventsEnabled(bool enabled) async {
+    _ensureOpen();
+    await _database.insert(
+      'free_event_settings',
+      {'setting_id': 1, 'enabled': enabled ? 1 : 0},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// Commits one activity claim or the new Like total in SQLite.
+  ///
+  /// Viewer-based claims store only a room-scoped hash, never the raw user ID.
+  /// Like progress stores the maximum aggregate total so duplicate or
+  /// out-of-order Like updates cannot create the same milestone twice.
+  /// Events observed while the master setting is off are consumed without
+  /// creating print requests, preventing retroactive printing when re-enabled.
+  Future<FreeActivityCommitResult> commitFreeActivity(
+    NormalizedLiveActivityEvent event, {
+    int? nowMs,
+  }) async {
+    _ensureOpen();
+    final roomId = event.roomId.trim();
+    if (roomId.isEmpty) {
+      throw ArgumentError.value(event.roomId, 'event.roomId', 'must not be empty');
+    }
+    final timestamp = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+
+    return _database.transaction((txn) async {
+      final settingRows = await txn.query(
+        'free_event_settings',
+        columns: ['enabled'],
+        where: 'setting_id = 1',
+        limit: 1,
+      );
+      final enabled = settingRows.isNotEmpty &&
+          settingRows.single['enabled']! as int == 1;
+
+      if (event.kind == LiveActivityKind.like) {
+        final total = event.likeTotal;
+        if (total == null || total < 0) {
+          return FreeActivityCommitResult(
+            status: FreeActivityCommitStatus.likeTotalMissing,
+            printingEnabled: enabled,
+          );
+        }
+
+        final progressRows = await txn.query(
+          'like_session_progress',
+          columns: ['max_like_total'],
+          where: 'room_id = ?',
+          whereArgs: [roomId],
+          limit: 1,
+        );
+        final previousTotal = progressRows.isEmpty
+            ? 0
+            : progressRows.single['max_like_total']! as int;
+        if (total <= previousTotal) {
+          return FreeActivityCommitResult(
+            status: FreeActivityCommitStatus.noNewLikeMilestone,
+            printingEnabled: enabled,
+            previousLikeTotal: previousTotal,
+            currentLikeTotal: total,
+          );
+        }
+
+        await txn.insert(
+          'like_session_progress',
+          {
+            'room_id': roomId,
+            'max_like_total': total,
+            'updated_at_ms': timestamp,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+
+        final firstMilestone = (previousTotal ~/ 100 + 1) * 100;
+        final lastMilestone = total ~/ 100;
+        if (firstMilestone > lastMilestone) {
+          return FreeActivityCommitResult(
+            status: FreeActivityCommitStatus.noNewLikeMilestone,
+            printingEnabled: enabled,
+            previousLikeTotal: previousTotal,
+            currentLikeTotal: total,
+          );
+        }
+        if (!enabled) {
+          return FreeActivityCommitResult(
+            status: FreeActivityCommitStatus.disabled,
+            printingEnabled: false,
+            previousLikeTotal: previousTotal,
+            currentLikeTotal: total,
+          );
+        }
+
+        final requests = <FreePrintRequest>[
+          for (var milestone = firstMilestone;
+              milestone <= lastMilestone;
+              milestone += 100)
+            FreePrintRequest.forLikeMilestone(
+              roomId: roomId,
+              milestone: milestone,
+              createdAtMs: timestamp,
+            ),
+        ];
+        return FreeActivityCommitResult(
+          status: FreeActivityCommitStatus.requestCreated,
+          printingEnabled: true,
+          requests: List.unmodifiable(requests),
+          previousLikeTotal: previousTotal,
+          currentLikeTotal: total,
+        );
+      }
+
+      final viewerHash = event.viewerSessionHash?.trim();
+      if (viewerHash == null || viewerHash.isEmpty) {
+        return FreeActivityCommitResult(
+          status: FreeActivityCommitStatus.viewerIdentityMissing,
+          printingEnabled: enabled,
+        );
+      }
+
+      final existingClaims = await txn.query(
+        'free_event_claims',
+        columns: ['viewer_session_hash'],
+        where: 'room_id = ? AND event_kind = ? AND viewer_session_hash = ?',
+        whereArgs: [roomId, event.kind.name, viewerHash],
+        limit: 1,
+      );
+      if (existingClaims.isNotEmpty) {
+        return FreeActivityCommitResult(
+          status: FreeActivityCommitStatus.duplicateViewerClaim,
+          printingEnabled: enabled,
+        );
+      }
+
+      await txn.insert('free_event_claims', {
+        'room_id': roomId,
+        'event_kind': event.kind.name,
+        'viewer_session_hash': viewerHash,
+        'created_at_ms': timestamp,
+      });
+      if (!enabled) {
+        return FreeActivityCommitResult(
+          status: FreeActivityCommitStatus.disabled,
+          printingEnabled: false,
+        );
+      }
+
+      return FreeActivityCommitResult(
+        status: FreeActivityCommitStatus.requestCreated,
+        printingEnabled: true,
+        requests: [
+          FreePrintRequest.forViewer(
+            roomId: roomId,
+            kind: event.kind,
+            viewerSessionHash: viewerHash,
+            createdAtMs: timestamp,
+          ),
+        ],
+      );
+    });
+  }
+
+  Future<void> clearFreeEventState(String roomId) async {
+    _ensureOpen();
+    final cleanRoomId = roomId.trim();
+    if (cleanRoomId.isEmpty) {
+      throw ArgumentError.value(roomId, 'roomId', 'must not be empty');
+    }
+    await _database.transaction((txn) async {
+      await txn.delete(
+        'free_event_claims',
+        where: 'room_id = ?',
+        whereArgs: [cleanRoomId],
+      );
+      await txn.delete(
+        'like_session_progress',
+        where: 'room_id = ?',
+        whereArgs: [cleanRoomId],
+      );
+    });
   }
 
   Future<GiftProcessorSnapshot> loadSnapshot() async {

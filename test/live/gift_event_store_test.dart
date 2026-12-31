@@ -479,6 +479,7 @@ void main() {
       await migrated.hasProcessedMessage('old-room', 'old-message'),
       isTrue,
     );
+    expect(await migrated.getFreeEventsEnabled(), isFalse);
     await migrated.writeTikTokGiftCatalogCache(
       region: 'ID',
       payloadJson: '{"version":1,"prices":[]}',

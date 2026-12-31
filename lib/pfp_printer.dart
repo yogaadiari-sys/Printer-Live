@@ -1,3 +1,5 @@
+export 'src/live/free_event_processor.dart';
+export 'src/live/free_small_sheet_segmenter.dart';
 export 'src/live/gift_event_processor.dart';
 export 'src/live/gift_event_store.dart';
 export 'src/live/live_connector.dart';

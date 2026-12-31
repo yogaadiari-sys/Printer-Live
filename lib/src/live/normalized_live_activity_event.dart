@@ -9,6 +9,7 @@ class NormalizedLiveActivityEvent {
     required this.hasContent,
     this.likeCount,
     this.likeTotal,
+    this.viewerSessionHash,
     this.responseMessageMsgId,
     this.pushFrameLogId,
   });
@@ -25,6 +26,9 @@ class NormalizedLiveActivityEvent {
   /// Reported Like count and aggregate total, only for Like events.
   final int? likeCount;
   final int? likeTotal;
+
+  /// Session-scoped hash only; the raw viewer ID is discarded by the adapter.
+  final String? viewerSessionHash;
 
   /// Envelope identifiers are retained separately for diagnostic comparison.
   final String? responseMessageMsgId;

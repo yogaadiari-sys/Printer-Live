@@ -92,7 +92,19 @@ jobs:
             lib/src/live/tiktok_gift_coin_price_catalog.dart \
             test/live/gift_event_store_test.dart \
             test/live/live_session_manager_test.dart \
-            test/live/tiktok_gift_coin_price_catalog_test.dart
+            test/live/tiktok_gift_coin_price_catalog_test.dart \
+            lib/pfp_printer.dart \
+            lib/src/live/free_event_processor.dart \
+            lib/src/live/free_small_sheet_segmenter.dart \
+            lib/src/live/gift_event_store.dart \
+            lib/src/live/live_session_manager.dart \
+            lib/src/live/normalized_live_activity_event.dart \
+            lib/src/live/piratetok_live_activity_payload_adapter.dart \
+            lib/src/live/tiktok_live_connector.dart \
+            test/live/free_event_store_test.dart \
+            test/live/free_small_sheet_segmenter_test.dart \
+            test/live/live_session_free_activity_test.dart \
+            test/live/piratetok_live_activity_payload_adapter_test.dart
           if git diff --cached --quiet; then
             echo "M1 Dart files already match formatter output."
             exit 0

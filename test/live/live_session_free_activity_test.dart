@@ -1,0 +1,146 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:pfp_printer/pfp_printer.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:test/test.dart';
+
+class _FakeConnector implements LiveConnector {
+  final _states = StreamController<LiveConnectionState>.broadcast(sync: true);
+  final _gifts = StreamController<NormalizedGiftEvent>.broadcast(sync: true);
+  final _activities =
+      StreamController<NormalizedLiveActivityEvent>.broadcast(sync: true);
+  final _ended = StreamController<String>.broadcast(sync: true);
+  final _errors = StreamController<Object>.broadcast(sync: true);
+
+  @override
+  Stream<LiveConnectionState> get connectionStates => _states.stream;
+
+  @override
+  Stream<NormalizedGiftEvent> get giftEvents => _gifts.stream;
+
+  @override
+  Stream<NormalizedLiveActivityEvent> get activityEvents => _activities.stream;
+
+  @override
+  Stream<String> get liveEnded => _ended.stream;
+
+  @override
+  Stream<Object> get errors => _errors.stream;
+
+  @override
+  Future<void> connect({required String username}) async {}
+
+  @override
+  Future<void> disconnect() async {}
+
+  @override
+  Future<void> dispose() async {
+    await _states.close();
+    await _gifts.close();
+    await _activities.close();
+    await _ended.close();
+    await _errors.close();
+  }
+
+  void emitActivity(NormalizedLiveActivityEvent event) {
+    _activities.add(event);
+  }
+
+  void endLive(String roomId) {
+    _ended.add(roomId);
+  }
+}
+
+NormalizedLiveActivityEvent _follow(String hash) {
+  return NormalizedLiveActivityEvent(
+    roomId: 'room-live',
+    kind: LiveActivityKind.follow,
+    hasActor: true,
+    hasContent: false,
+    viewerSessionHash: hash,
+  );
+}
+
+void main() {
+  late Directory directory;
+  late String databasePath;
+
+  setUpAll(sqfliteFfiInit);
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('pfp-session-free-');
+    databasePath = directory.path + '/session-free.db';
+  });
+
+  tearDown(() async {
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test('LiveSessionManager forwards Free intents but does not auto-print',
+      () async {
+    final connector = _FakeConnector();
+    final manager = await LiveSessionManager.open(
+      connector: connector,
+      databaseFactory: databaseFactoryFfi,
+      databasePath: databasePath,
+      jobFactory: PrintJobFactory(),
+    );
+    final results = <FreeActivityCommitResult>[];
+    final ended = Completer<void>();
+    final resultSubscription = manager.freeActivityResults.listen(results.add);
+    final endedSubscription = manager.sessionEnded.listen((_) {
+      if (!ended.isCompleted) ended.complete();
+    });
+
+    expect(await manager.getFreeEventsEnabled(), isFalse);
+    connector.emitActivity(_follow('hash-viewer-a'));
+    await manager.drain();
+    expect(results.single.status, FreeActivityCommitStatus.disabled);
+
+    await manager.setFreeEventsEnabled(true);
+    connector.emitActivity(_follow('hash-viewer-a'));
+    await manager.drain();
+    expect(
+      results.last.status,
+      FreeActivityCommitStatus.duplicateViewerClaim,
+    );
+
+    connector.emitActivity(_follow('hash-viewer-b'));
+    await manager.drain();
+    expect(results.last.status, FreeActivityCommitStatus.requestCreated);
+    expect(results.last.requests, hasLength(1));
+
+    connector.emitActivity(
+      NormalizedLiveActivityEvent(
+        roomId: 'room-live',
+        kind: LiveActivityKind.like,
+        hasActor: false,
+        hasContent: false,
+        likeTotal: 300,
+      ),
+    );
+    await manager.drain();
+    expect(results.last.requests, hasLength(3));
+
+    connector.endLive('room-live');
+    await manager.drain();
+    await ended.future.timeout(const Duration(seconds: 2));
+
+    await resultSubscription.cancel();
+    await endedSubscription.cancel();
+    await manager.dispose();
+
+    final store = await SqliteGiftEventStore.open(
+      databaseFactory: databaseFactoryFfi,
+      path: databasePath,
+    );
+    expect(await store.getFreeEventsEnabled(), isTrue);
+    expect(await store.getPrintJobs(), isEmpty);
+    final newSessionClaim = await store.commitFreeActivity(_follow('hash-viewer-b'));
+    expect(newSessionClaim.status, FreeActivityCommitStatus.requestCreated);
+    await store.close();
+  });
+}

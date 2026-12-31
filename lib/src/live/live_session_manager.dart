@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:sqflite_common/sqlite_api.dart';
 
+import 'free_event_processor.dart';
 import 'gift_event_store.dart';
 import 'live_connector.dart';
 import 'normalized_gift_event.dart';
@@ -30,14 +31,19 @@ final class LiveSessionManager {
   final GiftEventCoordinator _coordinator;
 
   final _giftResults = StreamController<GiftEventCommitResult>.broadcast();
+  final _freeActivityResults =
+      StreamController<FreeActivityCommitResult>.broadcast();
   final _sessionEnded = StreamController<String>.broadcast();
   final _errors = StreamController<Object>.broadcast();
 
   late final StreamSubscription<NormalizedGiftEvent> _giftSubscription;
+  late final StreamSubscription<NormalizedLiveActivityEvent>
+      _activitySubscription;
   late final StreamSubscription<String> _liveEndedSubscription;
   late final StreamSubscription<Object> _errorSubscription;
 
   final Set<String> _endingRooms = <String>{};
+  Future<void> _activityTail = Future<void>.value();
   bool _connectStarted = false;
   bool _disposed = false;
   Future<void>? _disposeFuture;
@@ -93,6 +99,15 @@ final class LiveSessionManager {
   /// Results from the normalized gift stream after ordered SQLite processing.
   Stream<GiftEventCommitResult> get giftResults => _giftResults.stream;
 
+  /// Free print intents are normalized outputs, not queued jobs or auto-print.
+  Stream<FreeActivityCommitResult> get freeActivityResults =>
+      _freeActivityResults.stream;
+
+  Future<bool> getFreeEventsEnabled() => _store.getFreeEventsEnabled();
+
+  Future<void> setFreeEventsEnabled(bool enabled) =>
+      _store.setFreeEventsEnabled(enabled);
+
   /// Emitted only after an explicit LIVE-ended signal has cleared that room.
   Stream<String> get sessionEnded => _sessionEnded.stream;
 
@@ -113,12 +128,19 @@ final class LiveSessionManager {
     await _connector.disconnect();
   }
 
-  /// Waits for all gift and LIVE-ended operations already received.
-  Future<void> drain() => _coordinator.drain();
+  /// Waits for all gift, Free activity, and LIVE-ended operations received.
+  Future<void> drain() => Future.wait<void>([
+        _coordinator.drain(),
+        _activityTail,
+      ]);
 
   void _attach() {
     _giftSubscription = _connector.giftEvents.listen(
       _onGift,
+      onError: (Object error, StackTrace stackTrace) => _reportError(error),
+    );
+    _activitySubscription = _connector.activityEvents.listen(
+      _onActivity,
       onError: (Object error, StackTrace stackTrace) => _reportError(error),
     );
     _liveEndedSubscription = _connector.liveEnded.listen(
@@ -152,6 +174,26 @@ final class LiveSessionManager {
     );
   }
 
+  void _onActivity(NormalizedLiveActivityEvent event) {
+    if (_disposed) return;
+    final roomId = event.roomId.trim();
+    if (roomId.isEmpty) {
+      _reportError(StateError('Normalized activity event has no room ID.'));
+      return;
+    }
+    if (_endingRooms.contains(roomId)) return;
+
+    _activityTail = _activityTail.then((_) async {
+      try {
+        // Events accepted before LIVE-ended are committed before claims clear.
+        final result = await _store.commitFreeActivity(event);
+        if (!_disposed) _freeActivityResults.add(result);
+      } on Object catch (error, stackTrace) {
+        _reportError(error);
+      }
+    });
+  }
+
   void _onLiveEnded(String roomId) {
     if (_disposed) return;
     final cleanRoomId = roomId.trim();
@@ -160,20 +202,19 @@ final class LiveSessionManager {
       return;
     }
 
-    // Gate later events immediately. The coordinator queues room cleanup
-    // behind every gift event already accepted from this stream.
+    // Gate later events. Drain prior gift/activity work, then clear room state.
     if (!_endingRooms.add(cleanRoomId)) return;
-    unawaited(
-      _coordinator.clearEndedRoom(cleanRoomId).then<void>(
-        (_) {
-          if (!_disposed) _sessionEnded.add(cleanRoomId);
-        },
-        onError: (Object error, StackTrace stackTrace) {
-          // Keep the room gated: a failed cleanup must not reopen it.
-          _reportError(error);
-        },
-      ),
-    );
+    final giftCleanup = _coordinator.clearEndedRoom(cleanRoomId);
+    _activityTail = _activityTail.then((_) async {
+      try {
+        await giftCleanup;
+        await _store.clearFreeEventState(cleanRoomId);
+        if (!_disposed) _sessionEnded.add(cleanRoomId);
+      } on Object catch (error, stackTrace) {
+        // Keep the room gated: a failed cleanup must not reopen it.
+        _reportError(error);
+      }
+    });
   }
 
   void _reportError(Object error) {
@@ -195,6 +236,7 @@ final class LiveSessionManager {
 
   Future<void> _disposeInternal() async {
     await _giftSubscription.cancel();
+    await _activitySubscription.cancel();
     await _liveEndedSubscription.cancel();
     await _errorSubscription.cancel();
 
@@ -202,13 +244,14 @@ final class LiveSessionManager {
       await _connector.disconnect();
     } finally {
       try {
-        await _coordinator.drain();
+        await Future.wait<void>([_coordinator.drain(), _activityTail]);
       } finally {
         try {
           await _connector.dispose();
         } finally {
           await _store.close();
           await _giftResults.close();
+          await _freeActivityResults.close();
           await _sessionEnded.close();
           await _errors.close();
         }

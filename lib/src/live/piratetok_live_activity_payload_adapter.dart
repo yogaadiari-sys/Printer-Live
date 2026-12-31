@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:piratetok_live/piratetok_live.dart' show EventType;
 
 import 'normalized_live_activity_event.dart';
@@ -28,11 +31,16 @@ class PirateTokLiveActivityPayloadAdapter {
 
     final user = _stringKeyedMap(data['user']);
     final content = data['content'];
+    final viewerId = _identifier(user?['id']);
+    final viewerSessionHash = viewerId == null
+        ? null
+        : sha256.convert(utf8.encode('$cleanRoomId:$viewerId')).toString();
 
     return NormalizedLiveActivityEvent(
       roomId: cleanRoomId,
       kind: kind,
-      hasActor: _hasIdentifier(user?['id']),
+      hasActor: viewerSessionHash != null,
+      viewerSessionHash: viewerSessionHash,
       hasContent: kind == LiveActivityKind.comment &&
           content is String &&
           content.trim().isNotEmpty,
@@ -59,15 +67,6 @@ class PirateTokLiveActivityPayloadAdapter {
     }
     if (value is String) return int.tryParse(value.trim());
     return null;
-  }
-
-  static bool _hasIdentifier(Object? value) {
-    if (value is int) return value > 0;
-    if (value is String) {
-      final clean = value.trim();
-      return clean.isNotEmpty && clean != '0';
-    }
-    return false;
   }
 
   static String? _identifier(Object? value) {
