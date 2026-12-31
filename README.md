@@ -14,7 +14,7 @@ Core Dart yang sudah tersedia:
 - `GiftEventCoordinator` yang memproses event satu per satu dan menerbitkan state setelah commit.
 - Kontrak awal PrintJob satu unit per gift baru, ID stabil, dan pemilihan template sekali saat job dibentuk.
 
-Fondasi tersebut belum menjadi APK lengkap dan belum tersambung dalam satu alur runtime produksi dari stream konektor ke coordinator/store. `commonMsgIdVerified` tetap `false`, sehingga pembentukan PrintJob produksi masih ditahan. Belum ada Flutter UI, scaffold Android lengkap, SQLite Android, antrean prioritas/consumer produksi, renderer, APK, atau auto-print.
+Fondasi LIVE sudah tersambung melalui satu alur runtime: konektor → `LiveSessionManager` → `GiftEventCoordinator` → SQLite. Katalog gift global Indonesia sudah dipakai oleh factory default. `commonMsgIdVerified` tetap `false`, sehingga PrintJob produksi dan auto-print masih ditahan. Belum ada Flutter UI, scaffold Android lengkap, SQLite Android, antrean prioritas/consumer produksi, renderer, atau APK.
 
 ## Sasaran performa
 
@@ -34,8 +34,9 @@ Prinsipnya adalah **metode paling ringan dan mudah dipelihara dengan kualitas vi
 | [Run #22](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53020594224) | `b9c110c` | 46 tes root + 2 vendor = 48, success |
 | [Run #23](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53026115199) | `41212d9` | 55 tes root + 2 vendor = 57, success |
 | [Run #24](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53026738174) | `1dbb385` | 55 tes root + 8 vendor = 63, success |
+| [Run #28](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53041204867) | `6ab2e2d` | 70 tes root + 8 vendor = 78, success |
 
-Run #24 adalah validasi gabungan terakhir untuk core LIVE Dart. Lima file diformat oleh formatter pada worktree sementara run #23/#24 dan perubahan formatnya belum disalin kembali ke repository. Jangan membuat run formatter-only; sinkronkan format pada batch source berikutnya yang memang diperlukan.
+Run #28 memvalidasi integrasi katalog global, cache, batas respons, dan pengamanan harga. Output formatter dari runner sebelumnya disinkronkan hanya untuk file M1 pada batch source berikutnya; jangan membuat run khusus formatter.
 
 Tes menggunakan data lokal/fake dan SQLite FFI pada runner Linux. Hasil ini tidak membuktikan performa APK atau adapter SQLite Android.
 
@@ -52,7 +53,9 @@ Run #2 diminta berjalan 480 detik, tetapi berhenti lebih awal karena penanda LIV
 
 `commonMsgId` tersedia dan unik pada semua gift di kedua sesi (109/109 dan 89/89), tetapi retransmisi tidak teramati. `commonMsgIdVerified` karena itu tetap `false`. Pada Run #2, `groupId` ada pada 85/89 gift; pemakaian ulang setelah final belum terbukti.
 
-Katalog gift unsigned pada Run #1 malformed. Pada Run #2 server memberi HTTP 200 dan `application/json`, tetapi respons berukuran 0 byte. Harga Coins belum terverifikasi; `diamondCount` tidak otomatis dianggap harga Coins dan katalog produksi tetap kosong.
+Katalog global TikTok sekarang diambil lewat endpoint resmi `webcast/gift/list/` dengan profil browser lengkap, batas 8 MiB, dan cache lokal 24 jam. Probe terpisah pada 1 Januari 2027 menghasilkan 897 baris, 889 ID dengan harga positif yang tidak ambigu, serta 3/3 sampel event lama yang cocok berdasarkan `giftId`.
+
+Untuk wilayah Indonesia, pemetaan `diamond_count` menjadi harga Coins didukung oleh dokumentasi teknis web-player dan katalog harga regional independen yang mencantumkan harga sama untuk tiga sampel lama: Caterpillar Chaos 149, Blow a kiss 1, dan Nusantara Coin 1. Nilai panel langsung tidak diklaim telah ditangkap dari layar pengguna; kedua tingkat bukti disimpan terpisah. Region lain tetap memerlukan bukti regionalnya sendiri.
 
 Pengamat LIVE hanya mengumpulkan bukti. Ia tidak membuat PrintJob, membuka SQLite produksi, menjalankan antrean, atau mencetak otomatis.
 
@@ -60,10 +63,10 @@ Pengamat LIVE hanya mengumpulkan bukti. Ia tidak membuat PrintJob, membuka SQLit
 
 - Jangan mengaktifkan deduplikasi permanen/auto-print sebelum semantik retransmisi `commonMsgId` cukup dibuktikan.
 - Jangan mengasumsikan penggunaan ulang `groupId` setelah final; pertahankan penolakan aman sampai ada bukti.
-- Jangan mengisi harga Coins dari `diamondCount` atau katalog kosong.
-- Belum ada reconnect nyata yang teramati. Tes reconnect pada Run #24 adalah tes tiruan.
-- Audit source menemukan `SqliteGiftEventStore.commitEvent()` membaca seluruh progress combo di setiap transaksi event. Ini potensi kerja berulang, belum bottleneck yang diukur.
-- Fokus pekerjaan berikutnya: sambungkan satu `LiveConnector` ke satu pengelola sesi/`GiftEventCoordinator`/SQLite store; dalam batch yang sama, sederhanakan pembacaan progress combo agar hanya membaca data yang diperlukan. Pertahankan transaksi atomik dan `commonMsgIdVerified=false`; tambahkan tes integrasi sebelum satu validasi gabungan.
+- Harga Coins Indonesia kini dapat dipetakan dari katalog global resmi berdasarkan bukti semantik regional dan kecocokan tiga sampel lama. Harga panel langsung tetap dibedakan dari bukti pemetaan field.
+- Katalog wilayah selain Indonesia tidak otomatis dianggap harga Coins.
+- Belum ada reconnect nyata yang teramati. Tes reconnect pada Run #28 adalah tes tiruan.
+- Fokus kerja berikutnya tetap LIVE M1 yang belum selesai; jangan membuka APK/M2, UI, audio, atau aset tanpa arahan baru.
 
 Fokus kerja yang sedang diminta pengguna adalah **LIVE M1 saja**. Jangan mengerjakan non-LIVE M1, Dropbox/aset/audio, APK, atau M2 tanpa arahan baru.
 

@@ -102,6 +102,13 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
   static const Duration defaultCacheTtl = Duration(hours: 24);
   static const Duration defaultRequestTimeout = Duration(seconds: 18);
 
+  // The field mapping is corroborated by TikTok web-player implementation
+  // notes and an independent catalogue of Indonesian viewer Coin prices.
+  // This is not a direct capture of the user's own gift panel.
+  static const String _indonesiaCoinPriceSemanticsEvidence =
+      'https://reelshift.app/blog/tiktok-gift-values; '
+      'https://beetgames.com/tiktok-gifts/id/';
+
   // This is the exact browser profile used by the successful Indonesian probe.
   static const Map<String, String> _browserParams = {
     'aid': '1988',
@@ -434,6 +441,9 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
           evidenceReference:
               uri.toString() + '#giftId=' + entry.key.toString(),
           panelPriceVerified: false,
+          coinPriceSemanticsVerified: region == 'ID',
+          coinPriceSemanticsEvidenceReference:
+              region == 'ID' ? _indonesiaCoinPriceSemanticsEvidence : '',
         ),
     };
     return TikTokGiftCoinPriceCatalog._(

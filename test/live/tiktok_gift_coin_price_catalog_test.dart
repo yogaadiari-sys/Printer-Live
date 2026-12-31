@@ -120,6 +120,11 @@ void main() {
       expect(catalog.lookup(17359)!.coinPrice, 149);
       expect(catalog.lookup(17359)!.sourceDiamondCountPerUnit, 149);
       expect(catalog.lookup(17359)!.panelPriceVerified, isFalse);
+      expect(catalog.lookup(17359)!.coinPriceSemanticsVerified, isTrue);
+      expect(
+        catalog.lookup(17359)!.coinPriceSemanticsEvidenceReference,
+        contains('beetgames.com'),
+      );
     });
 
     test('keeps only positive prices and rejects every duplicated gift ID',
@@ -317,13 +322,13 @@ void main() {
       expect(catalog.lookup(17359), isNull);
     });
 
-    test('3 historical raw event samples match candidate catalogue values',
+    test('maps all 3 historical Indonesian gifts to their Coin prices',
         () async {
       final catalog = await TikTokGiftCoinPriceCatalog.load(
         fetcher: (uri, headers) async => catalogResponse(_catalogJson([
-          {'id': 17359, 'diamond_count': 149},
-          {'id': 10716, 'diamond_count': 1},
-          {'id': 1546655, 'diamond_count': 1},
+          {'id': 17359, 'name': 'Caterpillar Chaos', 'diamond_count': 149},
+          {'id': 10716, 'name': 'Blow a kiss', 'diamond_count': 1},
+          {'id': 1546655, 'name': 'Nusantara Coin', 'diamond_count': 1},
         ])),
       );
       const samples = <int, int>{
@@ -331,18 +336,68 @@ void main() {
         10716: 1,
         1546655: 1,
       };
+      const names = <int, String>{
+        17359: 'Caterpillar Chaos',
+        10716: 'Blow a kiss',
+        1546655: 'Nusantara Coin',
+      };
 
+      final processor = GiftEventProcessor(commonMsgIdVerified: true);
+      final factory = PrintJobFactory(coinPrices: catalog);
       for (final sample in samples.entries) {
         final entry = catalog.lookup(sample.key);
         expect(entry, isNotNull);
         expect(entry!.sourceDiamondCountPerUnit, sample.value);
         expect(entry.coinPrice, sample.value);
         expect(entry.panelPriceVerified, isFalse);
-      }
+        expect(entry.coinPriceSemanticsVerified, isTrue);
 
-      const event = NormalizedGiftEvent(
-        roomId: 'room-1',
-        commonMsgId: 'catalog-event-match',
+        final event = NormalizedGiftEvent(
+          roomId: 'room-1',
+          commonMsgId: 'historical-gift-${sample.key}',
+          giftId: sample.key,
+          giftName: names[sample.key]!,
+          giftType: 4,
+          repeatCount: 1,
+          repeatEnd: 0,
+          groupId: 0,
+          senderUserId: 'sender-1',
+          diamondCountPerUnit: sample.value,
+        );
+        final plan = processor.prepare(
+          event,
+          snapshot: GiftProcessorSnapshot(),
+        );
+        final job = factory
+            .createJobs(event, plan, createdAtMs: sample.key)
+            .single;
+
+        expect(job.individualCoinPrice, sample.value);
+        expect(
+          job.tier,
+          sample.value == 149 ? GiftTier.large : GiftTier.small,
+        );
+        expect(job.status, PrintJobStatus.ready);
+      }
+    });
+
+    test('does not assume non-Indonesian catalogue values are Coin prices',
+        () async {
+      final catalog = await TikTokGiftCoinPriceCatalog.load(
+        region: 'US',
+        fetcher: (uri, headers) async => catalogResponse(_catalogJson([
+          {'id': 17359, 'name': 'Caterpillar Chaos', 'diamond_count': 149},
+        ])),
+      );
+      final entry = catalog.lookup(17359);
+      expect(entry, isNotNull);
+      expect(entry!.panelPriceVerified, isFalse);
+      expect(entry.coinPriceSemanticsVerified, isFalse);
+      expect(entry.coinPriceSemanticsEvidenceReference, isEmpty);
+
+      final event = NormalizedGiftEvent(
+        roomId: 'room-us',
+        commonMsgId: 'us-catalog-candidate',
         giftId: 17359,
         giftName: 'Caterpillar Chaos',
         giftType: 4,
@@ -352,8 +407,7 @@ void main() {
         senderUserId: 'sender-1',
         diamondCountPerUnit: 149,
       );
-      final processor = GiftEventProcessor(commonMsgIdVerified: true);
-      final plan = processor.prepare(
+      final plan = GiftEventProcessor(commonMsgIdVerified: true).prepare(
         event,
         snapshot: GiftProcessorSnapshot(),
       );

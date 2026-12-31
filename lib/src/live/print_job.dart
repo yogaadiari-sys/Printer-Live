@@ -86,6 +86,8 @@ class VerifiedGiftCoinPrice {
     required this.sourceDiamondCountPerUnit,
     required this.evidenceReference,
     this.panelPriceVerified = false,
+    this.coinPriceSemanticsVerified = false,
+    this.coinPriceSemanticsEvidenceReference = '',
   });
 
   final int giftId;
@@ -95,6 +97,19 @@ class VerifiedGiftCoinPrice {
 
   /// True only after comparison with the visible Coins gift panel.
   final bool panelPriceVerified;
+
+  /// True when independent regional evidence corroborates that the source
+  /// catalogue's diamond_count field represents viewer-facing Coin cost.
+  /// This is not a claim that this gift was inspected in the user's panel.
+  final bool coinPriceSemanticsVerified;
+
+  /// Source references supporting the catalog-field-to-Coin mapping.
+  final String coinPriceSemanticsEvidenceReference;
+
+  bool get hasVerifiedCoinPriceBasis =>
+      panelPriceVerified ||
+      (coinPriceSemanticsVerified &&
+          coinPriceSemanticsEvidenceReference.trim().isNotEmpty);
 }
 
 abstract interface class GiftCoinPriceCatalog {
@@ -343,7 +358,7 @@ class PrintJobFactory {
     if (match == null ||
         match.giftId != event.giftId ||
         match.coinPrice <= 0 ||
-        !match.panelPriceVerified ||
+        !match.hasVerifiedCoinPriceBasis ||
         match.sourceDiamondCountPerUnit <= 0 ||
         match.evidenceReference.trim().isEmpty ||
         event.diamondCountPerUnit == null ||
