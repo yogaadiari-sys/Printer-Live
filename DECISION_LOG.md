@@ -634,3 +634,13 @@ Tes: dua gift non-combo berbeda dengan groupId 0 tetap diterima; duplicate messa
 ### STATUS IMPLEMENTASI
 
 Temuan di atas adalah hasil audit source/protokol dan aset, bukan uji live di akun pengguna. M1 tetap berjalan. Belum ada patch aplikasi, build, test APK, atau hasil visual baru. Lingkungan kerja yang diperiksa memiliki Java 21 tetapi tidak memiliki Flutter, Dart, atau ADB; resolusi DNS `pub.dev` juga gagal. Lakukan verifikasi payload LIVE dan keputusan media yang tersisa sebelum menyatakan M1 selesai.
+### DITEMUKAN — identitas Android APK lama
+
+Ekstraksi AndroidManifest.xml dari `app-release.apk` memastikan metadata berikut:
+- Label aplikasi: `PFP Printer`.
+- Application ID/package: `id.pfpprinter.android`.
+- `versionName`: `0.1.1`; `versionCode`: `2`.
+- `minSdkVersion`: `24`; `targetSdkVersion`: `36`.
+- Activity utama: `id.pfpprinter.android.MainActivity`.
+
+Identitas ini adalah fakta tentang APK lama dan kandidat untuk dipertahankan pada rebuild. Namun, kemampuan memasang APK baru sebagai pembaruan tidak dapat disimpulkan dari application ID saja: APK baru juga harus ditandatangani dengan sertifikat/kunci yang sama. Kunci penandatangan lama belum diverifikasi dan tidak tersedia di materi yang diperiksa; jangan mengklaim bahwa instalasi lama bisa diperbarui atau menggantikan application ID tanpa keputusan pengguna dan bukti signing.
