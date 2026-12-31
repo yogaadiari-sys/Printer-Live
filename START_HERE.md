@@ -99,3 +99,30 @@ Setelah perubahan dokumentasi, periksa kembali isi branch `project-notes`. Janga
 ## Prinsip akhir
 
 Bangun aplikasi yang realistis, ringan, stabil, dan mudah dikembangkan. Pilih solusi sederhana yang bisa benar-benar diterapkan dan diuji. Jika suatu pendekatan ternyata terlalu rumit, mahal, berat, atau tidak terbukti bekerja, hentikan dan cari alternatif yang lebih sederhana sebelum memperluas implementasi.
+
+
+---
+
+## Aturan bisnis antrean dan disiplin milestone
+
+Aturan produk tidak boleh berhenti pada konsep "satu queue". Implementasi wajib mengikuti aturan rinci pada bagian "Gift, coin, dan antrean cetak" di `SPEC.md`.
+
+Aturan yang sudah dipastikan pengguna:
+- Gift bernilai koin lebih besar harus mendapat prioritas cetak lebih tinggi daripada gift bernilai lebih kecil.
+- Antrean tetap memakai satu queue dan satu consumer; prioritas tidak boleh dibuat dengan membuka consumer paralel.
+- Nilai ambang koin dan mapping gift harus berasal dari tabel/ketentuan yang diverifikasi, bukan angka tebakan.
+- Event yang sama tidak boleh menghasilkan cetakan ganda.
+
+Urutan pengembangan wajib mengikuti enam milestone di `SPEC.md` dan status aktual di `CURRENT_STATE.md`. Jangan melompat implementasi ke milestone berikutnya hanya karena bagian tersebut terlihat menarik atau mudah dikerjakan. Pekerjaan persiapan boleh mencatat dependensi milestone mendatang, tetapi implementasi utamanya harus menyelesaikan milestone aktif terlebih dahulu.
+
+### Aturan agar pekerjaan tidak dipecah berlebihan
+
+- Jangan mengubah setiap fungsi, kelas, atau file menjadi task/milestone sendiri.
+- Kelompokkan pekerjaan yang saling bergantung menjadi satu rangkaian implementasi yang koheren dan dapat diuji.
+- Dalam satu milestone, kerjakan sekaligus bagian-bagian yang secara teknis saling membutuhkan, lalu evaluasi dengan kriteria milestone.
+- Pecah hanya bila ada batas nyata: dependensi belum tersedia, hasil visual perlu persetujuan pengguna, risiko regresi tinggi, atau suatu tahap memang harus dibuktikan sebelum tahap berikutnya.
+- Jangan berhenti di tengah rangkaian hanya untuk membuat laporan status. Lanjutkan sampai deliverable dan gerbang milestone tercapai selama masih aman dan dapat diverifikasi.
+- Satu milestone boleh terdiri dari beberapa commit yang bermakna, tetapi jumlah commit bukan ukuran kemajuan.
+- Setelah milestone diterima, baru pindah fokus ke milestone berikutnya. Jangan membuka banyak milestone sekaligus.
+
+Saat memulai chat, baca status milestone aktif dari `CURRENT_STATE.md`. Jangan meminta pengguna mengulang roadmap atau aturan yang sudah ditulis.
