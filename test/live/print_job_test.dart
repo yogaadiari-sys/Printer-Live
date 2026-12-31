@@ -106,6 +106,7 @@ void main() {
           giftId: 7,
           coinPrice: 50,
           sourceDiamondCountPerUnit: 5,
+          panelPriceVerified: true,
           evidenceReference: 'test-fixture-only',
         ),
       ]);
@@ -156,12 +157,14 @@ void main() {
           giftId: 7,
           coinPrice: 300,
           sourceDiamondCountPerUnit: 5,
+          panelPriceVerified: true,
           evidenceReference: 'test-fixture-only',
         ),
         const VerifiedGiftCoinPrice(
           giftId: 8,
           coinPrice: 500,
           sourceDiamondCountPerUnit: 8,
+          panelPriceVerified: true,
           evidenceReference: 'test-fixture-only',
         ),
       ]);
@@ -229,18 +232,21 @@ void main() {
           giftId: 7,
           coinPrice: 50,
           sourceDiamondCountPerUnit: 5,
+          panelPriceVerified: true,
           evidenceReference: 'test-fixture-only',
         ),
         const VerifiedGiftCoinPrice(
           giftId: 8,
           coinPrice: 60,
           sourceDiamondCountPerUnit: 0,
+          panelPriceVerified: true,
           evidenceReference: 'test-fixture-only',
         ),
         const VerifiedGiftCoinPrice(
           giftId: 9,
           coinPrice: 70,
           sourceDiamondCountPerUnit: -1,
+          panelPriceVerified: true,
           evidenceReference: 'test-fixture-only',
         ),
       ]);
@@ -306,6 +312,7 @@ void main() {
             giftId: 7,
             coinPrice: 49,
             sourceDiamondCountPerUnit: 5,
+            panelPriceVerified: true,
             evidenceReference: 'test-fixture-only',
           ),
         ]),

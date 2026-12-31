@@ -7,6 +7,7 @@ import 'live_connector.dart';
 import 'normalized_gift_event.dart';
 import 'normalized_live_activity_event.dart';
 import 'print_job.dart';
+import 'tiktok_gift_coin_price_catalog.dart';
 
 /// Owns the one active LIVE connector and its durable event-processing path.
 ///
@@ -50,15 +51,26 @@ final class LiveSessionManager {
     required DatabaseFactory databaseFactory,
     required String databasePath,
     PrintJobFactory? jobFactory,
+    TikTokGiftCatalogFetcher? catalogFetcher,
+    Duration catalogRequestTimeout =
+        TikTokGiftCoinPriceCatalog.defaultRequestTimeout,
   }) async {
     final store = await SqliteGiftEventStore.open(
       databaseFactory: databaseFactory,
       path: databasePath,
     );
     try {
+      final selectedJobFactory = jobFactory ??
+          PrintJobFactory(
+            coinPrices: await TikTokGiftCoinPriceCatalog.load(
+              cacheStore: store,
+              fetcher: catalogFetcher,
+              requestTimeout: catalogRequestTimeout,
+            ),
+          );
       final coordinator = await GiftEventCoordinator.open(
         store: store,
-        jobFactory: jobFactory ?? PrintJobFactory(),
+        jobFactory: selectedJobFactory,
         commonMsgIdVerified: false,
       );
       return LiveSessionManager._(

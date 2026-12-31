@@ -6,6 +6,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'gift_event_processor.dart';
 import 'normalized_gift_event.dart';
 import 'print_job.dart';
+import 'tiktok_gift_coin_price_catalog.dart';
 
 class GiftEventCommitResult {
   const GiftEventCommitResult({
@@ -33,7 +34,7 @@ class GiftEventCommitResult {
 ///
 /// The event record, combo update, and all unit-level PrintJobs are written
 /// inside a single SQLite transaction. A failed insert rolls all three back.
-class SqliteGiftEventStore {
+class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
   SqliteGiftEventStore._(this._database);
 
   final Database _database;
@@ -46,7 +47,7 @@ class SqliteGiftEventStore {
     final database = await databaseFactory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
           await db.execute('PRAGMA busy_timeout = 5000');
@@ -98,6 +99,24 @@ class SqliteGiftEventStore {
             'CREATE INDEX print_jobs_dispatch_idx '
             'ON print_jobs(status, individual_coin_price DESC, sequence ASC)',
           );
+          await db.execute('''
+            CREATE TABLE gift_catalog_cache (
+              region TEXT PRIMARY KEY,
+              payload_json TEXT NOT NULL,
+              fetched_at_ms INTEGER NOT NULL
+            )
+          ''');
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute('''
+              CREATE TABLE gift_catalog_cache (
+                region TEXT PRIMARY KEY,
+                payload_json TEXT NOT NULL,
+                fetched_at_ms INTEGER NOT NULL
+              )
+            ''');
+          }
         },
       ),
     );
@@ -220,6 +239,45 @@ class SqliteGiftEventStore {
         createdJobs: List.unmodifiable(persistedJobs),
       );
     });
+  }
+
+  @override
+  Future<TikTokGiftCatalogCacheEntry?> readTikTokGiftCatalogCache(
+    String region,
+  ) async {
+    _ensureOpen();
+    final cleanRegion = region.trim().toUpperCase();
+    final rows = await _database.query(
+      'gift_catalog_cache',
+      columns: ['payload_json', 'fetched_at_ms'],
+      where: 'region = ?',
+      whereArgs: [cleanRegion],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return TikTokGiftCatalogCacheEntry(
+      payloadJson: rows.single['payload_json']! as String,
+      fetchedAtMs: rows.single['fetched_at_ms']! as int,
+    );
+  }
+
+  @override
+  Future<void> writeTikTokGiftCatalogCache({
+    required String region,
+    required String payloadJson,
+    required int fetchedAtMs,
+  }) async {
+    _ensureOpen();
+    final cleanRegion = region.trim().toUpperCase();
+    await _database.insert(
+      'gift_catalog_cache',
+      {
+        'region': cleanRegion,
+        'payload_json': payloadJson,
+        'fetched_at_ms': fetchedAtMs,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<GiftProcessorSnapshot> loadSnapshot() async {

@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'print_job.dart';
 
+const _maxTikTokGiftCatalogResponseBytes = 8 * 1024 * 1024;
+
 enum TikTokGiftCatalogStatus {
   available,
   empty,
@@ -14,8 +16,8 @@ enum TikTokGiftCatalogStatus {
 }
 
 enum TikTokGiftCatalogSource {
-  room,
-  region,
+  global,
+  cache,
 }
 
 class TikTokGiftCatalogHttpResponse {
@@ -28,34 +30,131 @@ class TikTokGiftCatalogHttpResponse {
   final int statusCode;
   final Uint8List bodyBytes;
   final bool exceedsSizeLimit;
+
+  /// Reads a response stream and stops retaining data as soon as it exceeds
+  /// the hard byte limit. The production HTTP path and fake-stream tests share
+  /// this exact reader.
+  static Future<TikTokGiftCatalogHttpResponse> fromStream(
+    int statusCode,
+    Stream<List<int>> chunks,
+  ) async {
+    final builder = BytesBuilder(copy: false);
+    var receivedBytes = 0;
+
+    await for (final chunk in chunks) {
+      receivedBytes += chunk.length;
+      if (receivedBytes > _maxTikTokGiftCatalogResponseBytes) {
+        return TikTokGiftCatalogHttpResponse(
+          statusCode: statusCode,
+          bodyBytes: const [],
+          exceedsSizeLimit: true,
+        );
+      }
+      builder.add(chunk);
+    }
+
+    return TikTokGiftCatalogHttpResponse(
+      statusCode: statusCode,
+      bodyBytes: builder.takeBytes(),
+    );
+  }
 }
 
 typedef TikTokGiftCatalogFetcher = Future<TikTokGiftCatalogHttpResponse>
     Function(Uri uri, Map<String, String> headers);
 
-/// A local, in-memory price map loaded from TikTok's own gift-list endpoint.
+class TikTokGiftCatalogCacheEntry {
+  const TikTokGiftCatalogCacheEntry({
+    required this.payloadJson,
+    required this.fetchedAtMs,
+  });
+
+  final String payloadJson;
+  final int fetchedAtMs;
+}
+
+abstract interface class TikTokGiftCatalogCacheStore {
+  Future<TikTokGiftCatalogCacheEntry?> readTikTokGiftCatalogCache(
+    String region,
+  );
+
+  Future<void> writeTikTokGiftCatalogCache({
+    required String region,
+    required String payloadJson,
+    required int fetchedAtMs,
+  });
+}
+
+/// Loads TikTok's global gift catalogue and keeps its candidate prices locally.
 ///
-/// The room request is attempted first. If TikTok returns an empty, invalid,
-/// or unavailable response, the public region catalogue is tried without a
-/// room ID, cookies, session credentials, proxy, or signing service.
-///
-/// TikTok calls the catalogue field diamond_count. The LIVE payload exposes
-/// the corresponding per-unit value as diamondCount. The two values are
-/// joined only for the same gift ID and only when the values match exactly.
-/// Ambiguous duplicate IDs and entries without a positive value are omitted.
+/// Catalog values are not considered panel-verified. They remain candidates
+/// until independently checked against the visible Coins price for that gift.
 class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
   TikTokGiftCoinPriceCatalog._({
     required this.region,
     required this.status,
     required this.source,
+    required this.fetchedAtMs,
     required Map<int, VerifiedGiftCoinPrice> prices,
   }) : _prices = Map.unmodifiable(prices);
 
-  static const int _maxResponseBytes = 2 * 1024 * 1024;
+  static const int maxResponseBytes = _maxTikTokGiftCatalogResponseBytes;
+  static const Duration defaultCacheTtl = Duration(hours: 24);
+  static const Duration defaultRequestTimeout = Duration(seconds: 18);
+
+  // This is the exact browser profile used by the successful Indonesian probe.
+  static const Map<String, String> _browserParams = {
+    'aid': '1988',
+    'app_language': 'id',
+    'app_name': 'tiktok_web',
+    'browser_language': 'id-ID',
+    'browser_name': 'Chrome',
+    'browser_online': 'true',
+    'browser_platform': 'Win32',
+    'browser_version': '147.0.0.0',
+    'cookie_enabled': 'true',
+    'device_platform': 'web_pc',
+    'focus_state': 'true',
+    'from_page': '',
+    'history_len': '8',
+    'is_fullscreen': 'false',
+    'is_page_visible': 'true',
+    'screen_height': '1080',
+    'screen_width': '1920',
+    'tz_name': 'Asia/Jakarta',
+    'channel': 'tiktok_web',
+    'data_collection_enabled': 'true',
+    'os': 'windows',
+    'priority_region': 'ID',
+    'region': 'ID',
+    'user_is_login': 'false',
+    'webcast_language': 'id',
+    'msToken': '',
+    'device_id': '74289163517028491635',
+  };
+
+  static const Map<String, String> _browserHeaders = {
+    'Connection': 'keep-alive',
+    'Cache-Control': 'max-age=0',
+    'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+        '(KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36',
+    'Accept': 'text/html,application/json,application/protobuf',
+    'Referer': 'https://www.tiktok.com/',
+    'Origin': 'https://www.tiktok.com',
+    'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+    'Accept-Encoding': 'gzip, deflate',
+    'Sec-Fetch-Site': 'same-site',
+    'Sec-Fetch-Mode': 'cors',
+    'Sec-Fetch-Dest': 'empty',
+    'Sec-Fetch-Ua-Mobile': '?0',
+    'Cookie': 'tt-target-idc=useast1a',
+  };
 
   final String region;
   final TikTokGiftCatalogStatus status;
   final TikTokGiftCatalogSource? source;
+  final int? fetchedAtMs;
   final Map<int, VerifiedGiftCoinPrice> _prices;
 
   int get giftCount => _prices.length;
@@ -63,184 +162,124 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
   @override
   VerifiedGiftCoinPrice? lookup(int giftId) => _prices[giftId];
 
-  /// Loads a room catalogue, then falls back to the country/region catalogue.
+  /// Reads a fresh local cache first, otherwise performs one global request.
   ///
-  /// This method makes at most two HTTPS requests. Supplying fetcher allows
-  /// deterministic tests without making network requests.
+  /// Cache entries expire after 24 hours. Expired entries are not used if the
+  /// refresh fails, so an old catalogue cannot silently determine a gift tier.
   static Future<TikTokGiftCoinPriceCatalog> load({
-    required String roomId,
     String region = 'ID',
-    String language = 'id-ID',
     TikTokGiftCatalogFetcher? fetcher,
-    Duration requestTimeout = const Duration(seconds: 12),
+    Duration requestTimeout = defaultRequestTimeout,
+    Duration cacheTtl = defaultCacheTtl,
+    TikTokGiftCatalogCacheStore? cacheStore,
+    int? nowMs,
   }) async {
     final cleanRegion = region.trim().toUpperCase();
-    final cleanLanguage = language.trim();
     if (!RegExp(r'^[A-Z]{2}$').hasMatch(cleanRegion)) {
       throw ArgumentError.value(region, 'region', 'must be a two-letter code');
     }
-    if (cleanLanguage.isEmpty) {
-      throw ArgumentError.value(language, 'language', 'must not be empty');
-    }
-
-    final get = fetcher ?? _fetchHttp;
-    final attempts = <_CatalogRequest>[];
-    final cleanRoomId = roomId.trim();
-    if (cleanRoomId.isNotEmpty) {
-      attempts.add(
-        _CatalogRequest(
-          source: TikTokGiftCatalogSource.room,
-          uri: buildRoomCatalogUri(cleanRoomId),
-          headers: _roomHeaders,
-        ),
+    if (requestTimeout <= Duration.zero) {
+      throw ArgumentError.value(
+        requestTimeout,
+        'requestTimeout',
+        'must be greater than zero',
       );
     }
-    attempts.add(
-      _CatalogRequest(
-        source: TikTokGiftCatalogSource.region,
-        uri: buildRegionCatalogUri(
-          region: cleanRegion,
-          language: cleanLanguage,
-        ),
-        headers: _regionHeaders,
-      ),
-    );
+    if (cacheTtl <= Duration.zero) {
+      throw ArgumentError.value(
+        cacheTtl,
+        'cacheTtl',
+        'must be greater than zero',
+      );
+    }
 
-    var lastStatus = TikTokGiftCatalogStatus.unavailable;
-    for (final request in attempts) {
-      TikTokGiftCatalogHttpResponse response;
+    final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    if (cacheStore != null) {
       try {
-        response = await get(request.uri, request.headers)
-            .timeout(requestTimeout);
+        final cached = await cacheStore.readTikTokGiftCatalogCache(cleanRegion);
+        if (cached != null &&
+            cached.fetchedAtMs <= now &&
+            now - cached.fetchedAtMs < cacheTtl.inMilliseconds) {
+          final parsedCache = _parseCachedPayload(cached.payloadJson);
+          if (parsedCache != null && parsedCache.prices.isNotEmpty) {
+            return _fromPrices(
+              region: cleanRegion,
+              parsed: parsedCache,
+              source: TikTokGiftCatalogSource.cache,
+              fetchedAtMs: cached.fetchedAtMs,
+            );
+          }
+        }
       } on Object {
-        lastStatus = TikTokGiftCatalogStatus.unavailable;
-        continue;
+        // A cache read problem must not prevent a fresh network attempt.
       }
+    }
 
-      final parsed = _parseResponse(response);
-      lastStatus = parsed.status;
-      if (parsed.status != TikTokGiftCatalogStatus.available) continue;
+    TikTokGiftCatalogHttpResponse response;
+    try {
+      response = await (fetcher ?? _fetchHttp)(
+        buildGlobalCatalogUri(region: cleanRegion),
+        _browserHeaders,
+      ).timeout(requestTimeout);
+    } on Object {
+      return _empty(
+        region: cleanRegion,
+        status: TikTokGiftCatalogStatus.unavailable,
+      );
+    }
 
-      final prices = <int, VerifiedGiftCoinPrice>{};
-      for (final entry in parsed.prices.entries) {
-        final price = entry.value;
-        prices[entry.key] = VerifiedGiftCoinPrice(
-          giftId: entry.key,
-          coinPrice: price,
-          sourceDiamondCountPerUnit: price,
-          evidenceReference:
-              request.uri.toString() + '#giftId=' + entry.key.toString(),
-        );
-      }
-      if (prices.isNotEmpty) {
-        return TikTokGiftCoinPriceCatalog._(
+    final parsed = _parseResponse(response);
+    if (parsed.status != TikTokGiftCatalogStatus.available ||
+        parsed.prices.isEmpty) {
+      return _empty(region: cleanRegion, status: parsed.status);
+    }
+
+    final fetchedAt = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    if (cacheStore != null) {
+      try {
+        await cacheStore.writeTikTokGiftCatalogCache(
           region: cleanRegion,
-          status: TikTokGiftCatalogStatus.available,
-          source: request.source,
-          prices: prices,
+          payloadJson: _encodeCachePayload(parsed.prices),
+          fetchedAtMs: fetchedAt,
         );
+      } on Object {
+        // Caching is best-effort; the current valid response can still be used.
       }
     }
 
-    return TikTokGiftCoinPriceCatalog._(
+    return _fromPrices(
       region: cleanRegion,
-      status: lastStatus,
-      source: null,
-      prices: const {},
+      parsed: parsed,
+      source: TikTokGiftCatalogSource.global,
+      fetchedAtMs: fetchedAt,
     );
   }
 
-  static Uri buildRoomCatalogUri(String roomId) {
-    final cleanRoomId = roomId.trim();
-    if (cleanRoomId.isEmpty) {
-      throw ArgumentError.value(roomId, 'roomId', 'must not be empty');
-    }
-    return Uri.https(
-      'webcast.tiktok.com',
-      '/webcast/gift/list/',
-      {
-        'aid': '1988',
-        'app_name': 'tiktok_web',
-        'device_platform': 'web_pc',
-        'room_id': cleanRoomId,
-        'language': 'en',
-        'app_language': 'en',
-      },
-    );
-  }
-
-  /// Region fallback used by open-source TikTok LIVE clients when a room list
-  /// is unavailable. It intentionally does not include room_id or credentials.
-  static Uri buildRegionCatalogUri({
-    required String region,
-    required String language,
-  }) {
+  static Uri buildGlobalCatalogUri({String region = 'ID'}) {
     final cleanRegion = region.trim().toUpperCase();
-    final cleanLanguage = language.trim();
     if (!RegExp(r'^[A-Z]{2}$').hasMatch(cleanRegion)) {
       throw ArgumentError.value(region, 'region', 'must be a two-letter code');
     }
-    if (cleanLanguage.isEmpty) {
-      throw ArgumentError.value(language, 'language', 'must not be empty');
-    }
+    final params = Map<String, String>.from(_browserParams)
+      ..['priority_region'] = cleanRegion
+      ..['region'] = cleanRegion;
     return Uri.https(
       'webcast.tiktok.com',
       '/webcast/gift/list/',
-      {
-        'aid': '1988',
-        'app_language': cleanLanguage,
-        'region': cleanRegion,
-        'sys_region': cleanRegion,
-      },
+      params,
     );
   }
-
-  static const Map<String, String> _roomHeaders = {
-    'User-Agent': 'Mozilla/5.0',
-    'Accept': 'application/json',
-    'Referer': 'https://www.tiktok.com/',
-  };
-
-  static const Map<String, String> _regionHeaders = {
-    'User-Agent': 'Mozilla/5.0',
-    'Accept': 'application/json',
-  };
 
   static Future<TikTokGiftCatalogHttpResponse> _fetchHttp(
     Uri uri,
     Map<String, String> headers,
   ) async {
     final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 8);
+      ..connectionTimeout = const Duration(seconds: 8)
+      ..autoUncompress = true;
     try {
-      final request = await client.getUrl(uri).timeout(
-            const Duration(seconds: 8),
-          );
-      for (final entry in headers.entries) {
-        request.headers.set(entry.key, entry.value);
-      }
-      final response = await request.close().timeout(
-            const Duration(seconds: 10),
-          );
-      final builder = BytesBuilder(copy: false);
-      var receivedBytes = 0;
-      await for (final chunk in response.timeout(
-        const Duration(seconds: 10),
-      )) {
-        receivedBytes += chunk.length;
-        if (receivedBytes > _maxResponseBytes) {
-          return TikTokGiftCatalogHttpResponse(
-            statusCode: response.statusCode,
-            bodyBytes: const [],
-            exceedsSizeLimit: true,
-          );
-        }
-        builder.add(chunk);
-      }
-      return TikTokGiftCatalogHttpResponse(
-        statusCode: response.statusCode,
-        bodyBytes: builder.takeBytes(),
-      );
+      return await _performHttpRequest(client, uri, headers)
+          .timeout(defaultRequestTimeout);
     } on Object {
       return TikTokGiftCatalogHttpResponse(
         statusCode: 0,
@@ -249,6 +288,23 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
     } finally {
       client.close(force: true);
     }
+  }
+
+  static Future<TikTokGiftCatalogHttpResponse> _performHttpRequest(
+    HttpClient client,
+    Uri uri,
+    Map<String, String> headers,
+  ) async {
+    final request = await client.getUrl(uri);
+    for (final entry in headers.entries) {
+      request.headers.set(entry.key, entry.value);
+    }
+
+    final response = await request.close();
+    return TikTokGiftCatalogHttpResponse.fromStream(
+      response.statusCode,
+      response,
+    );
   }
 
   static _ParsedCatalog _parseResponse(
@@ -261,7 +317,7 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
       return const _ParsedCatalog(TikTokGiftCatalogStatus.unavailable, {});
     }
     if (response.exceedsSizeLimit ||
-        response.bodyBytes.length > _maxResponseBytes) {
+        response.bodyBytes.length > maxResponseBytes) {
       return const _ParsedCatalog(TikTokGiftCatalogStatus.malformed, {});
     }
     if (response.bodyBytes.isEmpty) {
@@ -278,34 +334,35 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
       return const _ParsedCatalog(TikTokGiftCatalogStatus.malformed, {});
     }
 
-    final apiStatus = _asInt(decoded['status_code'] ?? decoded['statusCode']);
-    if (apiStatus != null && apiStatus != 0) {
+    final apiStatus = _asInt(decoded['status_code']);
+    if (apiStatus == null) {
+      return const _ParsedCatalog(TikTokGiftCatalogStatus.malformed, {});
+    }
+    if (apiStatus != 0) {
       return const _ParsedCatalog(TikTokGiftCatalogStatus.rejected, {});
     }
+
     final data = decoded['data'];
     if (data is! Map) {
       return const _ParsedCatalog(TikTokGiftCatalogStatus.malformed, {});
     }
-
-    final gifts = _extractGiftList(data);
-    if (gifts == null) {
+    final gifts = data['gifts'];
+    if (gifts is! List) {
       return const _ParsedCatalog(TikTokGiftCatalogStatus.malformed, {});
     }
     if (gifts.isEmpty) {
       return const _ParsedCatalog(TikTokGiftCatalogStatus.empty, {});
     }
 
-    // Track every occurrence of an ID. Even repeated entries with the same
-    // value are treated as ambiguous instead of silently selecting one.
     final occurrences = <int, List<int?>>{};
     for (final raw in gifts) {
       if (raw is! Map) continue;
       final giftId = _asPositiveInt(raw['id'] ?? raw['giftId']);
       if (giftId == null) continue;
-      final coinPrice = _asPositiveInt(
+      final price = _asPositiveInt(
         raw['diamond_count'] ?? raw['diamondCount'],
       );
-      occurrences.putIfAbsent(giftId, () => <int?>[]).add(coinPrice);
+      occurrences.putIfAbsent(giftId, () => <int?>[]).add(price);
     }
 
     final prices = <int, int>{};
@@ -320,26 +377,85 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
     return _ParsedCatalog(TikTokGiftCatalogStatus.available, prices);
   }
 
-  static List<dynamic>? _extractGiftList(Map data) {
-    var sawEmptyList = false;
-    for (final field in const ['gifts', 'gift_list', 'giftList']) {
-      final value = data[field];
-      if (value is List && value.isNotEmpty) return value;
-      if (value is List) sawEmptyList = true;
+  static _ParsedCatalog? _parseCachedPayload(String payloadJson) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(payloadJson);
+    } on Object {
+      return null;
+    }
+    if (decoded is! Map || _asInt(decoded['version']) != 1) return null;
+    final rawPrices = decoded['prices'];
+    if (rawPrices is! List) return null;
+
+    final occurrences = <int, List<int?>>{};
+    for (final raw in rawPrices) {
+      if (raw is! Map) continue;
+      final giftId = _asPositiveInt(raw['giftId']);
+      if (giftId == null) continue;
+      final price = _asPositiveInt(raw['coinPrice']);
+      occurrences.putIfAbsent(giftId, () => <int?>[]).add(price);
     }
 
-    final pages = data['pages'];
-    if (pages is List) {
-      final pageGifts = <dynamic>[];
-      for (final page in pages) {
-        if (page is! Map) continue;
-        final value = page['gifts'];
-        if (value is List) pageGifts.addAll(value);
-      }
-      if (pageGifts.isNotEmpty) return pageGifts;
-      if (pages.isNotEmpty) sawEmptyList = true;
+    final prices = <int, int>{};
+    for (final entry in occurrences.entries) {
+      if (entry.value.length != 1) continue;
+      final price = entry.value.single;
+      if (price != null) prices[entry.key] = price;
     }
-    return sawEmptyList ? <dynamic>[] : null;
+    if (prices.isEmpty) return null;
+    return _ParsedCatalog(TikTokGiftCatalogStatus.available, prices);
+  }
+
+  static String _encodeCachePayload(Map<int, int> prices) {
+    final orderedIds = prices.keys.toList()..sort();
+    return jsonEncode({
+      'version': 1,
+      'prices': [
+        for (final giftId in orderedIds)
+          {'giftId': giftId, 'coinPrice': prices[giftId]},
+      ],
+    });
+  }
+
+  static TikTokGiftCoinPriceCatalog _fromPrices({
+    required String region,
+    required _ParsedCatalog parsed,
+    required TikTokGiftCatalogSource source,
+    required int fetchedAtMs,
+  }) {
+    final uri = buildGlobalCatalogUri(region: region);
+    final prices = <int, VerifiedGiftCoinPrice>{
+      for (final entry in parsed.prices.entries)
+        entry.key: VerifiedGiftCoinPrice(
+          giftId: entry.key,
+          coinPrice: entry.value,
+          sourceDiamondCountPerUnit: entry.value,
+          evidenceReference:
+              uri.toString() + '#giftId=' + entry.key.toString(),
+          panelPriceVerified: false,
+        ),
+    };
+    return TikTokGiftCoinPriceCatalog._(
+      region: region,
+      status: TikTokGiftCatalogStatus.available,
+      source: source,
+      fetchedAtMs: fetchedAtMs,
+      prices: prices,
+    );
+  }
+
+  static TikTokGiftCoinPriceCatalog _empty({
+    required String region,
+    required TikTokGiftCatalogStatus status,
+  }) {
+    return TikTokGiftCoinPriceCatalog._(
+      region: region,
+      status: status,
+      source: null,
+      fetchedAtMs: null,
+      prices: const {},
+    );
   }
 
   static int? _asInt(Object? value) {
@@ -355,18 +471,6 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
     final parsed = _asInt(value);
     return parsed != null && parsed > 0 ? parsed : null;
   }
-}
-
-class _CatalogRequest {
-  const _CatalogRequest({
-    required this.source,
-    required this.uri,
-    required this.headers,
-  });
-
-  final TikTokGiftCatalogSource source;
-  final Uri uri;
-  final Map<String, String> headers;
 }
 
 class _ParsedCatalog {

@@ -85,12 +85,16 @@ class VerifiedGiftCoinPrice {
     required this.coinPrice,
     required this.sourceDiamondCountPerUnit,
     required this.evidenceReference,
+    this.panelPriceVerified = false,
   });
 
   final int giftId;
   final int coinPrice;
   final int sourceDiamondCountPerUnit;
   final String evidenceReference;
+
+  /// True only after comparison with the visible Coins gift panel.
+  final bool panelPriceVerified;
 }
 
 abstract interface class GiftCoinPriceCatalog {
@@ -339,6 +343,7 @@ class PrintJobFactory {
     if (match == null ||
         match.giftId != event.giftId ||
         match.coinPrice <= 0 ||
+        !match.panelPriceVerified ||
         match.sourceDiamondCountPerUnit <= 0 ||
         match.evidenceReference.trim().isEmpty ||
         event.diamondCountPerUnit == null ||

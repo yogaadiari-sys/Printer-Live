@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -155,6 +156,7 @@ void main() {
         connector: connector,
         databaseFactory: databaseFactoryFfi,
         databasePath: databasePath,
+        jobFactory: PrintJobFactory(),
       );
       final results = <GiftEventCommitResult>[];
       final received = Completer<void>();
@@ -220,6 +222,7 @@ void main() {
         connector: connector,
         databaseFactory: databaseFactoryFfi,
         databasePath: databasePath,
+        jobFactory: PrintJobFactory(),
       );
       final endedRooms = <String>[];
       final endedSubscription = manager.sessionEnded.listen(endedRooms.add);
@@ -259,6 +262,7 @@ void main() {
         connector: connector,
         databaseFactory: databaseFactoryFfi,
         databasePath: databasePath,
+        jobFactory: PrintJobFactory(),
       );
       final ended = Completer<String>();
       final subscription = manager.sessionEnded.listen((roomId) {
@@ -297,4 +301,72 @@ void main() {
       await reopened.close();
     },
   );
+
+  test(
+    'loads the global catalogue without enabling event persistence or PrintJobs',
+    () async {
+      final connector = _FakeLiveConnector();
+      final requests = <Uri>[];
+      final manager = await LiveSessionManager.open(
+        connector: connector,
+        databaseFactory: databaseFactoryFfi,
+        databasePath: databasePath,
+        catalogFetcher: (uri, headers) async {
+          requests.add(uri);
+          return TikTokGiftCatalogHttpResponse(
+            statusCode: 200,
+            bodyBytes: utf8.encode(
+              jsonEncode({
+                'status_code': 0,
+                'data': {
+                  'gifts': [
+                    {'id': 77, 'name': 'Rose', 'diamond_count': 1},
+                  ],
+                },
+              }),
+            ),
+          );
+        },
+      );
+      expect(requests, hasLength(1));
+      expect(requests.single.queryParameters.containsKey('room_id'), isFalse);
+
+      final received = Completer<GiftEventCommitResult>();
+      final subscription = manager.giftResults.listen((result) {
+        if (!received.isCompleted) received.complete(result);
+      });
+      await manager.connect(username: 'public_test');
+      connector.emitGift(
+        _gift(roomId: 'room-catalog', messageId: 'catalog-must-not-print'),
+      );
+
+      final result = await received.future.timeout(
+        const Duration(seconds: 2),
+      );
+      expect(result.status, GiftProcessStatus.messageIdentityNotVerified);
+      expect(result.persisted, isFalse);
+      expect(result.createdJobs, isEmpty);
+      await manager.drain();
+      await subscription.cancel();
+      await manager.dispose();
+
+      final reopened = await SqliteGiftEventStore.open(
+        databaseFactory: databaseFactoryFfi,
+        path: databasePath,
+      );
+      expect(await reopened.getPrintJobs(), isEmpty);
+      expect(
+        await reopened.hasProcessedMessage(
+          'room-catalog',
+          'catalog-must-not-print',
+        ),
+        isFalse,
+      );
+      final cacheEntry = await reopened.readTikTokGiftCatalogCache('ID');
+      expect(cacheEntry, isNotNull);
+      expect(cacheEntry!.payloadJson, contains('"giftId":77'));
+      await reopened.close();
+    },
+  );
+
 }

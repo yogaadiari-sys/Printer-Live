@@ -389,4 +389,104 @@ void main() {
       isFalse,
     );
   });
+
+  test('persists the global gift catalogue cache across database reopen',
+      () async {
+    const payload =
+        '{"version":1,"prices":[{"giftId":17359,"coinPrice":149}]}';
+    await store.writeTikTokGiftCatalogCache(
+      region: 'id',
+      payloadJson: payload,
+      fetchedAtMs: 123456,
+    );
+    final cached = await store.readTikTokGiftCatalogCache('ID');
+    expect(cached, isNotNull);
+    expect(cached!.payloadJson, payload);
+    expect(cached.fetchedAtMs, 123456);
+
+    await store.close();
+    store = await SqliteGiftEventStore.open(
+      databaseFactory: databaseFactoryFfi,
+      path: databasePath,
+    );
+    final restored = await store.readTikTokGiftCatalogCache('ID');
+    expect(restored, isNotNull);
+    expect(restored!.payloadJson, payload);
+    expect(restored.fetchedAtMs, 123456);
+  });
+
+  test('migrates a version-one store while preserving existing message rows',
+      () async {
+    final legacyPath = directory.path + '/legacy-v1.db';
+    final legacyDb = await databaseFactoryFfi.openDatabase(
+      legacyPath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, version) async {
+          await db.execute('''
+            CREATE TABLE processed_messages (
+              message_key TEXT PRIMARY KEY,
+              room_id TEXT NOT NULL,
+              common_msg_id TEXT NOT NULL,
+              disposition TEXT NOT NULL,
+              processed_at_ms INTEGER NOT NULL
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE combo_progress (
+              combo_key TEXT PRIMARY KEY,
+              room_id TEXT NOT NULL,
+              sender_user_id TEXT NOT NULL,
+              gift_id INTEGER NOT NULL,
+              group_id INTEGER NOT NULL,
+              last_repeat_count INTEGER NOT NULL,
+              is_final INTEGER NOT NULL,
+              updated_at_ms INTEGER NOT NULL
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE print_jobs (
+              sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+              job_id TEXT NOT NULL UNIQUE,
+              source_message_key TEXT NOT NULL,
+              unit_ordinal INTEGER NOT NULL,
+              status TEXT NOT NULL,
+              individual_coin_price INTEGER,
+              payload_json TEXT NOT NULL,
+              created_at_ms INTEGER NOT NULL,
+              UNIQUE(source_message_key, unit_ordinal)
+            )
+          ''');
+          await db.insert('processed_messages', {
+            'message_key': GiftEventProcessor.createMessageKey(
+              'old-room',
+              'old-message',
+            ),
+            'room_id': 'old-room',
+            'common_msg_id': 'old-message',
+            'disposition': 'accepted',
+            'processed_at_ms': 1,
+          });
+        },
+      ),
+    );
+    await legacyDb.close();
+
+    final migrated = await SqliteGiftEventStore.open(
+      databaseFactory: databaseFactoryFfi,
+      path: legacyPath,
+    );
+    expect(
+      await migrated.hasProcessedMessage('old-room', 'old-message'),
+      isTrue,
+    );
+    await migrated.writeTikTokGiftCatalogCache(
+      region: 'ID',
+      payloadJson: '{"version":1,"prices":[]}',
+      fetchedAtMs: 2,
+    );
+    expect(await migrated.readTikTokGiftCatalogCache('ID'), isNotNull);
+    await migrated.close();
+  });
+
 }
