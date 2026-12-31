@@ -761,3 +761,26 @@ Koordinat berikut berada pada latar resmi 1536×1536 dan diukur dari preview sta
 - `PFP_Mechanism_Standby_Composite.png` dan `PFP_Mechanism_Motion_Study.gif` merupakan hasil pemeriksaan visual gabungan empat aset dengan latar resmi. Aset asli dan background tidak diubah.
 - Rentang kerja bawah, ujung sapuan printhead, durasi, dan kecepatan pada GIF adalah ilustrasi untuk menilai hubungan mekanik, bukan angka final runtime. Kalibrasi final dilakukan ketika aset diintegrasikan ke satu renderer Canvas 2D dalam M2.
 - Pemetaan ini tidak berarti source aplikasi sudah dibuat, APK sudah dibangun, atau gerakan sudah diuji di perangkat. M1 tetap aktif sampai gerbang lain selesai.
+
+
+## AL. Koreksi sambungan mekanik crossbar, slider, dan printhead — 31 Desember 2026
+
+### ARAHAN MEKANIK PENGGUNA
+- Batang crossbar harus benar-benar terpasang pada dua kuping hitam kecil di sisi printhead, bukan hanya melewati posisi yang berdekatan.
+- Kedua ujung crossbar harus masuk ke lubang besar yang saling menghadap ke dalam pada slider kiri dan kanan.
+- Ketika rakitan bergerak turun, crossbar dan kedua slider harus tetap tersambung. Karena jarak kedua rel pada gambar melebar ke arah bawah, panjang tampilan crossbar harus bertambah mengikuti jarak kedua lubang slider. Saat kembali naik, batang memendek kembali.
+- GIF studi pertama dinilai terlalu lambat; gerak studi revisi harus dipercepat.
+
+### HASIL KOREKSI VISUAL v2 — MENUNGGU TINJAUAN PENGGUNA
+- Sumbu crossbar sekarang melewati pusat lubang besar kedua slider dan titik tengah dua kuping hitam printhead.
+- Titik sumber PNG: lubang slider kiri (221.5, 132.5), lubang slider kanan (31.5, 132.5), kuping printhead kiri (37, 87), kuping printhead kanan (438, 87).
+- Posisi standby pada latar 1536×1536: crossbar (206, 215, 1125, 41); slider kiri (107, 176, 113, 119); slider kanan (1318, 178, 110, 115); printhead (670, 200, 195, 127).
+- Panjang crossbar dihitung ulang dari pusat kedua lubang slider pada setiap frame. Panjang bertambah dari sekitar 1125 px saat standby menjadi sekitar 1267 px pada titik turun ilustratif; ujung batang tetap masuk ke lubang slider.
+- GIF v2 tersimpan sebagai PFP_Mechanism_Motion_Study_v2.gif: 65 frame terenkode, total durasi 2130 ms. GIF v1 berlangsung 6000 ms; v2 sekitar 2,8 kali lebih cepat.
+- File pemetaan rinci: MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json. File v1 ditandai SUPERSEDED dan tidak boleh digunakan.
+- Output: PFP_Mechanism_Standby_Composite_v2.png, PFP_Mechanism_Working_Composite_v2.png, dan PFP_Mechanism_Motion_Study_v2.gif.
+
+### BATAS HASIL
+- v2 adalah studi pemasangan/gerakan gambar. Pengguna belum menyatakan GIF v2 diterima.
+- Titik turun dan tempo pada GIF bukan angka final runtime. Kecepatan, percepatan, batas scan, dan kelancaran perangkat diukur saat implementasi pada satu Canvas 2D renderer.
+- Aset PNG asli dan latar statis resmi tidak diubah. Tidak ada APK atau source aplikasi yang dibangun pada pekerjaan ini.
