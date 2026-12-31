@@ -532,3 +532,24 @@ Pengguna sebelumnya telah menyetujui artboard `04_large_spotlight` 1640 × 1500,
 Audit string `libapp.so` APK lama menemukan `individualCoinPrice`/`individual_coin_price`, tetapi tidak menemukan key string `diamondCount`, `coinCount`, `TikTokLiveClient`, atau `roomId`. Karena APK adalah hasil kompilasi Dart AOT, ketiadaan string tertentu bukan bukti mutlak bahwa seluruh konektor tidak ada. Namun, APK tidak memberikan bukti yang cukup untuk memulihkan bagaimana nilai harga coin dipetakan dari PirateTok. Dokumentasi PirateTok 0.2.1 menampilkan `gift['diamondCount']` dan menyebutnya diamonds; kebijakan resmi TikTok membedakan Coins yang dipakai viewer untuk mengaktifkan Gifts dari Diamonds yang dipakai untuk mengukur popularitas LIVE. Karena itu, jangan langsung memasukkan `diamondCount` ke ambang coin sampai nilainya dibandingkan dengan harga coin yang benar-benar tampil di gift panel.
 
 Rujukan: https://pub.dev/packages/piratetok_live/versions/0.2.1 ; https://in.tiktok.com/legal/page/row/virtual-items/en?lang=en . Catatan pihak ketiga tentang konversi atau estimasi coin tidak menggantikan verifikasi payload/katalog untuk akun dan wilayah penggunaan.
+
+## AB. Audit metadata layout dan kebutuhan font v2 — DITEMUKAN 31 Desember 2026
+
+### DITEMUKAN — artwork sama, metadata font berubah
+
+- Seluruh 12 WebP runtime paket v2 cocok byte-per-byte dengan 12 WebP yang tertanam dalam APK lama. Perubahan yang ditemukan ada pada JSON layout.
+- Sembilan layout utama mengubah keluarga font display name/Gratitude dari Roboto Serif ke Noto Serif Display. Follow berubah dari Roboto ke Noto Sans Display pada Free/Small, serta Noto Sans Display Condensed pada Large+.
+- Tiga layout dedication mengubah headline, message, dan recipient ke Noto Serif Display dari Roboto Serif.
+- Pada layout Large+ APK lama, font variations mencatat width 62.5 untuk Gratitude dan 75 untuk Follow. Nama keluarga condensed pada layout v2 perlu diimplementasikan dengan font variabel dan axis width yang sesuai, bukan menggandakan banyak font static.
+- Paket artwork master/runtime tidak menyertakan font `.ttf` atau `.otf` yang dirujuk JSON. APK lama hanya menyertakan Roboto Serif Variable dan Roboto Variable. Jangan mengandalkan fallback perangkat karena hasil bisa berbeda antar-HP.
+
+### DITERIMA SEBAGAI METODE IMPLEMENTASI — font lokal yang ringan
+
+- Siapkan satu font variabel Noto Serif Display normal, satu italic, dan satu Noto Sans Display normal dari sumber resmi Noto/Google Fonts berlisensi SIL Open Font License.
+- Sertakan lisensi OFL di repository dan bundel file font yang diperlukan di APK. Jangan mengunduh font saat aplikasi berjalan.
+- Gunakan axis width sesuai kebutuhan nama layout; keluarga ExtraCondensed memakai width 62.5 dan Condensed memakai width 75. Ini lebih ringkas daripada bundling banyak file font statis.
+- Penggunaan file font belum dilakukan. Ukuran akhir APK dan hasil render perlu diuji setelah source Flutter tersedia.
+
+### BATASAN — `04_large_spotlight`
+
+Pertahankan geometri yang telah disetujui: artboard 1640 × 1500, footer 390 px, baseline Follow 1436 px. Pertahankan Gratitude minimum 96 px (sebelumnya sudah disetujui pengguna). JSON v2 saat ini mencantumkan `min_font_size_px: 96`, tetapi field `fit` masih menyebut min88; normalisasi harus mengikuti batas angka 96 dan menyelaraskan fit. Jangan menyalin height 1390, footer260, baseline1330, atau minimum88 ke hasil runtime.
