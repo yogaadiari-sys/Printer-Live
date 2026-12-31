@@ -213,24 +213,27 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 Lanjutkan M1 di repository dan branch yang sama; jangan membuat repository baru dan jangan mengulang uji koneksi APK lama.
 
-1. **Verifikasi payload LIVE nyata.** Uji apakah common.msgId selalu terisi, unik untuk update combo sah, dan tetap sama pada pesan yang dikirim ulang. Sampai terbukti, commonMsgIdVerified wajib false dan auto-print tidak boleh aktif.
-2. **Buat penyimpanan lokal yang tahan restart.** Simpan ID pesan yang sudah diterima, kemajuan combo, dan PrintJob secara atomik. Reconnect tidak boleh menghapus state streak. Penutupan state final hanya dilakukan setelah sesi LIVE benar-benar berakhir.
-3. **Verifikasi harga Coins.** Coba katalog TikTok tanpa tanda tangan dengan room_id yang nyata; cocokkan giftId dengan harga gift panel. Jika katalog gagal, gunakan mapping lokal yang tervalidasi. Jangan gunakan layanan signing berbayar. diamondCount tetap nilai mentah sampai kecocokan terbukti.
-4. **Tutup kontrak data dan keputusan M1.** Selesaikan PrintJob, profil kartu, aturan kuantitas/combo, video pendamping, dan audio. Periksa izin publikasi aset untuk repository public.
-5. **Siapkan Flutter/Android dan jalur verifikasi.** Pemeriksaan runtime pada penyelarasan 31 Desember 2026 menemukan Java 21 tersedia, tetapi Flutter, Dart, dan ADB tidak ditemukan; ANDROID_HOME dan ANDROID_SDK_ROOT kosong; DNS `pub.dev` tidak berhasil di-resolve. Belum ada workflow di branch `main`. Karena itu formatter/analyzer/tes belum bisa dijalankan di runtime ini. Jika Actions menjadi jalur yang diperlukan, gunakan setelah preflight lengkap pada source dan konfigurasi workflow—bukan sebagai pengganti audit kode.
+1. **Tutup temuan audit statis sebelum tes/build.** Perbaiki pembatalan koneksi saat pencarian room masih berjalan, teruskan sinyal akhir LIVE ke kontrak internal, dan rancang retensi ID serta identitas combo agar penggunaan ulang `groupId` tidak ditebak. Refactor pemrosesan agar perubahan ID/combo dapat disimpan bersama PrintJob dalam satu transaksi tanpa lebih dulu mengubah state memori yang tidak bisa dibatalkan.
+2. **Verifikasi payload LIVE nyata.** Uji apakah `common.msgId` selalu terisi, berbeda pada setiap update combo sah, dan tetap sama ketika pesan yang sama dikirim ulang. Uji juga `groupId` saat combo berakhir/dipakai ulang dan perilaku reconnect. Sampai terbukti, `commonMsgIdVerified` wajib false dan auto-print tidak boleh aktif.
+3. **Tetapkan kontrak PrintJob dan penyimpanan permanen.** Kunci bagaimana delta combo menjadi jumlah kartu/job, identitas job, profil kartu, dan transaksi atomik yang mencakup ID pesan, state combo, serta job yang dibuat. Reconnect/restart tidak boleh menggandakan cetakan.
+4. **Verifikasi harga Coins.** Coba katalog TikTok tanpa tanda tangan dengan `room_id` yang nyata; cocokkan `giftId` dan nilai per unit dengan harga gift panel. Jika katalog gagal, gunakan mapping lokal yang tervalidasi. Jangan gunakan layanan signing berbayar. `diamondCount` tetap nilai mentah sampai kecocokan terbukti.
+5. **Tutup keputusan media dan aset.** Selesaikan pemilihan video, waktu pergantian, perilaku antrean, audio video, sumber suara mekanisme, dan hak publikasi aset yang akan masuk repository public.
+6. **Siapkan Flutter/Android dan jalur verifikasi.** Tool lokal sesi ini tidak menemukan Flutter, Dart, atau ADB; karena itu gunakan formatter/analyzer/tes melalui jalur yang tersedia setelah preflight source dan workflow lengkap. Jangan membuat APK sebelum scaffold dan pemeriksaan source siap.
 
-Transport LIVE sekarang sudah menyampaikan ID protobuf yang diperlukan ke model internal, tetapi kestabilan ID pada LIVE belum dibuktikan. Snapshot pemroses belum tersimpan ke database dan belum terhubung atomik dengan antrean. Jadi fondasi ini belum boleh mengirim perintah cetak otomatis. M1 belum selesai; M2 belum dimulai.
+Transport LIVE sekarang sudah menyampaikan enam ID terpisah ke model internal, tetapi kestabilan ID pada LIVE belum dibuktikan. Snapshot pemroses belum tersimpan ke database dan belum terhubung atomik dengan PrintJob. Fondasi ini belum boleh mengirim perintah cetak otomatis. M1 belum selesai; M2 belum dimulai.
 
 ## Status pengujian dan deliverable
 
-- Source: core Dart M1, TikTokLiveConnector, dan PirateTok v0.2.1 lokal yang dipatch sudah ada di main pada commit b7621d51fe6ea7c3fddac0893d721d7553bcdaf5; belum ada UI Flutter atau scaffold Android.
-- Tes: 15 kasus regresi ditulis pada dua paket (14 tes root dan 1 tes decoder protobuf). Belum dijalankan karena Dart/Flutter tidak tersedia pada lingkungan kerja sesi ini.
-- Build environment terakhir diperiksa ulang saat penyelarasan 31 Desember 2026: Java 21.0.12 tersedia; Flutter, Dart, Gradle, sdkmanager, dan ADB tidak ditemukan; ANDROID_HOME dan ANDROID_SDK_ROOT kosong; DNS pub.dev tidak berhasil di-resolve. Ini kondisi runtime kerja ChatGPT, bukan pemeriksaan HP pengguna.
-- Tidak ada build lokal, format, atau analisis Dart yang dapat diklaim lulus.
-- Workflow GitHub Actions aplikasi: belum ada pada tree branch `main` dan tidak dijalankan pada penyelarasan ini. Actions tetap boleh dipakai ketika diperlukan, setelah preflight source dan konfigurasi workflow.
-- APK uji proyek baru: belum ada.
-- APK final proyek baru: belum ada.
-- Tidak ada hasil visual proyek baru yang sudah diterima pengguna.
+- Source aktual pada HEAD `main` `b7621d51fe6ea7c3fddac0893d721d7553bcdaf5`: core Dart M1 dan PirateTok 0.2.1 lokal; belum ada UI Flutter, `android/`, atau aset runtime di tree ini.
+- Struktur tree berisi 46 entri. Seluruh import/path lokal pada source yang diperiksa cocok dengan file yang ada; tidak ditemukan import lokal yang menunjuk ke file hilang.
+- Root `pubspec.yaml` menetapkan Dart SDK `>=3.0.0 <4.0.0`, dependency PirateTok melalui path lokal, dan `test: ^1.24.0`. Package PirateTok menetapkan SDK `^3.0.0`, versi 0.2.1, tanpa dependency runtime eksternal. Root belum memiliki `pubspec.lock`.
+- Tes: 15 kasus tertulis (14 tes root dan 1 tes decoder protobuf). Belum dijalankan. Tes vendor saat ini memeriksa decoder/router protobuf; belum membuktikan WSS LIVE, reconnect, atau payload nyata.
+- Audit statis menemukan celah siklus hidup pada `TikTokLiveClient.connect()`: `_stop` baru dibuat setelah `checkOnline()` selesai, sehingga `disconnect()` saat pencarian room berlangsung belum dapat membatalkan pekerjaan tersebut.
+- `TikTokLiveConnector` belum meneruskan `EventType.liveEnded` ke lapisan internal. `GiftEventProcessor` menyimpan kunci pesan dan combo-final tanpa retensi/kompaksi; penggunaan ulang kombinasi room + pengirim + gift + `groupId` dalam sesi yang sama dapat ditolak sebagai combo lama.
+- `GiftEventProcessor.process()` mengubah state memori sebelum ada transaksi penyimpanan. Integrasi database tidak boleh sekadar menyimpan snapshot setelah pemanggilan ini; bila commit database gagal, state memori dapat menolak ulang event yang belum pernah tersimpan beserta PrintJob-nya.
+- Build environment saat ini: Java tersedia, tetapi perintah `dart`, `flutter`, dan `adb` tidak ditemukan; `ANDROID_HOME` dan `ANDROID_SDK_ROOT` tidak terisi. Belum ada hasil formatter, analyzer, tes, atau build yang lulus.
+- Tidak ada file `.github/workflows/` pada tree `main`; belum ada workflow Actions dan tidak ada run baru. Tidak ada APK uji proyek baru atau APK final.
+- Temuan di atas adalah hasil pembacaan source, bukan hasil runtime atau LIVE. Tidak ada source aplikasi yang diubah pada audit ini.
 
 ## Aturan pembaruan status
 
