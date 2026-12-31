@@ -66,7 +66,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 
 **Langkah berikutnya:** lanjutkan gerbang M1 yang masih terbuka tanpa mengulang keputusan layout, threshold, template, dan pose standby. Pemetaan mekanisme v2 telah disetujui pengguna; gunakan `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json` dan jangan mengulang pemetaan sambungan. Langkah langsung berikutnya adalah (1) menambahkan patch/vendor transport PirateTok 0.2.1 di repo yang sama agar metadata protobuf diteruskan sebelum callback; (2) menguji common.msgId pada payload LIVE nyata; (3) membuat penyimpanan lokal yang menyimpan ID pesan, kemajuan combo, dan PrintJob dalam satu transaksi; (4) memverifikasi harga Coins per giftId; (5) menetapkan kontrak PrintJob/profil kartu dan keputusan media; lalu (6) menyiapkan scaffold Flutter/Android dan menjalankan format, analisis, tes, serta build lokal pada lingkungan yang memiliki Flutter. Jangan memakai GitHub Actions untuk eksperimen. Jangan mulai M2 sebelum hasil M1 terpenuhi. Di M2, integrasikan latar dan empat aset ke satu scene Canvas 2D berdasarkan peta v2, kemudian kalibrasi gerak di APK. Untuk font, gunakan Roboto Serif Variable + Roboto Variable sebagai kandidat, bukan Noto, dengan bobot awal yang masih perlu diuji. Pertahankan geometri `04_large_spotlight` 1640×1500, footer390, baseline Follow1436, Gratitude min96. PirateTok hanya berada di adapter `TikTokLiveConnector`; queue dan mesin cetak tetap platform-netral. Jangan mulai M2 sebelum gerbang M1 terpenuhi.
 
-**Pemeriksaan branch:** HEAD `main` terakhir diverifikasi sebagai `73e97c6003e9ea5ed55366cd235a3167b48b612d`; berisi core Dart M1, TikTokLiveConnector, dan PirateTok v0.2.1 lokal yang dipatch. UI Flutter, scaffold Android, penyimpanan atomik, workflow aplikasi, dan APK baru belum ada. HEAD `project-notes` harus selalu diperiksa langsung dari GitHub saat chat dimulai.
+**Pemeriksaan branch:** HEAD `main` terakhir diverifikasi sebagai `b7621d51fe6ea7c3fddac0893d721d7553bcdaf5`; berisi core Dart M1, TikTokLiveConnector, dan PirateTok v0.2.1 lokal yang dipatch. UI Flutter, scaffold Android, penyimpanan atomik, workflow aplikasi, dan APK baru belum ada. HEAD `project-notes` harus selalu diperiksa langsung dari GitHub saat chat dimulai.
 
 ## Repository dan branch
 
@@ -223,7 +223,7 @@ Transport LIVE sekarang sudah menyampaikan ID protobuf yang diperlukan ke model 
 
 ## Status pengujian dan deliverable
 
-- Source: core Dart M1, TikTokLiveConnector, dan PirateTok v0.2.1 lokal yang dipatch sudah ada di main pada commit 73e97c6003e9ea5ed55366cd235a3167b48b612d; belum ada UI Flutter atau scaffold Android.
+- Source: core Dart M1, TikTokLiveConnector, dan PirateTok v0.2.1 lokal yang dipatch sudah ada di main pada commit b7621d51fe6ea7c3fddac0893d721d7553bcdaf5; belum ada UI Flutter atau scaffold Android.
 - Tes: 15 kasus regresi ditulis pada dua paket (14 tes root dan 1 tes decoder protobuf). Belum dijalankan karena Dart/Flutter tidak tersedia pada lingkungan kerja sesi ini.
 - Build environment: Java 21 tersedia; Flutter, Dart, ADB tidak ditemukan; ANDROID_HOME dan ANDROID_SDK_ROOT tidak disetel. DNS pub.dev dan storage.googleapis.com gagal resolve, sementara github.com timeout. Ini hasil pemeriksaan runtime sesi ini, bukan pemeriksaan HP pengguna.
 - Tidak ada build lokal, format, atau analisis Dart yang dapat diklaim lulus.

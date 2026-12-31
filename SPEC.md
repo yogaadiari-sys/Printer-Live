@@ -581,7 +581,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - `GiftProcessorSnapshot` dapat diekspor/diimpor, tetapi belum ada penyimpanan database yang atomik dengan pembuatan PrintJob. Ini belum tahan crash dan tidak mengizinkan auto-print.
 - `diamondCount` tetap nilai mentah sumber; kode tidak memetakannya ke Coins atau `individualCoinPrice`.
 
-Ada 15 kasus tes tertulis: 11 pemroses gift, 3 adapter payload, dan 1 decoder protobuf/WSS metadata. **Semua tes belum dieksekusi** karena Dart/Flutter tidak tersedia dalam lingkungan kerja sesi ini. Commit source terbaru adalah `73e97c6003e9ea5ed55366cd235a3167b48b612d` pada branch `main`; tidak ada GitHub Actions yang dijalankan dan tidak ada APK yang dibuat.
+Ada 15 kasus tes tertulis: 11 pemroses gift, 3 adapter payload, dan 1 decoder protobuf/WSS metadata. **Semua tes belum dieksekusi** karena Dart/Flutter tidak tersedia dalam lingkungan kerja sesi ini. Commit `main` terbaru adalah `b7621d51fe6ea7c3fddac0893d721d7553bcdaf5` pada branch `main`; tidak ada GitHub Actions yang dijalankan dan tidak ada APK yang dibuat.
 
 ### 13.2 Perhitungan nilai coin
 
