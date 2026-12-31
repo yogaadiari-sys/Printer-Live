@@ -47,6 +47,8 @@ class _FakeConnector implements LiveConnector {
     _activities.add(event);
   }
 
+  bool get hasActivityListener => _activities.hasListener;
+
   void endLive(String roomId) {
     _ended.add(roomId);
   }
@@ -98,13 +100,18 @@ void main() {
     });
 
     await manager.connect(username: 'public_test');
+    expect(connector.hasActivityListener, isTrue);
     expect(await manager.getFreeEventsEnabled(), isFalse);
     connector.emitActivity(_follow('hash-viewer-a'));
+    await Future<void>.delayed(Duration.zero);
     await manager.drain();
+    expect(errors, isEmpty, reason: errors.toString());
+    expect(results, hasLength(1), reason: 'errors: $errors');
     expect(results.single.status, FreeActivityCommitStatus.disabled);
 
     await manager.setFreeEventsEnabled(true);
     connector.emitActivity(_follow('hash-viewer-a'));
+    await Future<void>.delayed(Duration.zero);
     await manager.drain();
     expect(
       results.last.status,
@@ -112,6 +119,7 @@ void main() {
     );
 
     connector.emitActivity(_follow('hash-viewer-b'));
+    await Future<void>.delayed(Duration.zero);
     await manager.drain();
     expect(results.last.status, FreeActivityCommitStatus.requestCreated);
     expect(results.last.requests, hasLength(1));
@@ -125,6 +133,7 @@ void main() {
         likeTotal: 300,
       ),
     );
+    await Future<void>.delayed(Duration.zero);
     await manager.drain();
     expect(results.last.requests, hasLength(3));
 
