@@ -73,7 +73,20 @@ Detail teknis dan kriteria penerimaan berada di SPEC.md; keputusan terdahulu ber
 
 Pengguna telah menetapkan bahwa tampilan aplikasi baru harus mengikuti tampilan PFP Printer sebelumnya. Kode dibuat dari nol, tetapi desain dan pengalaman pengguna tidak boleh diganti sesuka hati.
 
-Detail yang masih diingat: tampilan utama simulasi printer kartu; printer, kepala cetak, rel/penggeser kiri-kanan, batang penghubung, lampu standby yang mati saat idle, serta kertas yang keluar dan melengkung. Susunan persis tombol, menu, teks, font, warna, jarak, dan navigasi harus dicocokkan dengan bukti visual lama pada M1. Jangan mengarang atau mendesain ulang bagian yang belum jelas.
+### Screenshot referensi yang diberikan pengguna
+
+- Screenshot portrait berukuran 691 × 1536 piksel.
+- Urutan layout: header aplikasi → area printer utama yang paling dominan → area video pendamping 16:9 → area kontrol bawah.
+- Header aplikasi memuat tulisan "PFP PRINTER" di kiri dan indikator koneksi di kanan.
+- Area printer memperlihatkan mesin dari depan/atas, rel dan kepala cetak, alas meja, serta kertas lebar yang keluar dan melengkung ke arah bawah.
+- Area video pendamping berada tepat di bawah visual printer dan berformat 16:9.
+- Jam, notifikasi, baterai, sinyal, Wi-Fi, dan ikon sistem paling atas adalah milik Android, bukan bagian APK.
+- Tombol "SIMULASIKAN GIFT LARGE" dan pesan kegagalan di sebelahnya adalah alat/teks pengujian sementara, bukan desain kontrol produksi yang wajib dipertahankan.
+
+Ukuran screenshot hanya acuan perbandingan. Jangan menetapkan ukuran tetap berdasarkan 691 × 1536; tampilan harus menyesuaikan layar ponsel sambil mempertahankan proporsi dan urutan bagian.
+
+Detail fungsi area video pendamping dan kontrol produksi final yang menggantikan tombol tes masih harus dicocokkan dengan referensi/aset atau dikonfirmasi sebelum implementasi final.
+
 
 ## Status bisnis gift dan antrean
 

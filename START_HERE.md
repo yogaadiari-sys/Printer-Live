@@ -92,6 +92,15 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, GIF, log, atau artifact publik.
 - Jika signing secret kelak diperlukan untuk build, gunakan penyimpanan secret yang sesuai hanya setelah pengguna menyetujui alur rilisnya; jangan membuat workflow atau secret setup sekadar untuk persiapan.
 
+### H. Proporsi tampilan aplikasi
+
+- Ikuti susunan dan proporsi pada screenshot referensi yang diberikan pengguna: header aplikasi di bagian atas, area visual printer sebagai bagian utama dan terbesar, area video pendamping berformat 16:9 di bawahnya, lalu area kontrol di bagian bawah.
+- Jam, ikon notifikasi, baterai, sinyal, dan ikon sistem di paling atas adalah tampilan Android, bukan elemen aplikasi. Jangan menggambarnya ulang di dalam aplikasi.
+- Judul PFP PRINTER dan indikator hubungan/koneksi di header adalah bagian aplikasi.
+- Tombol "Simulasikan Gift Large" pada screenshot hanya alat pengujian sementara, bukan tombol final yang wajib dipertahankan. Teks pesan kegagalan di sebelahnya juga merupakan pesan pengujian, bukan tampilan produksi.
+- Jangan menggunakan ukuran piksel screenshot sebagai ukuran tetap. Pertahankan perbandingan tinggi, lebar, dan posisi antarbagian secara responsif pada ukuran layar Android yang berbeda.
+- Jangan mendesain ulang susunan layar tanpa persetujuan pengguna. Bila fungsi atau isi area video pendamping belum jelas dari aset/referensi, periksa dahulu atau tanyakan sebelum mengubahnya.
+
 ## Alur kerja sederhana untuk setiap rangkaian perubahan
 
 1. **Periksa:** baca kode, aset, keputusan terdahulu, dan bukti masalah.

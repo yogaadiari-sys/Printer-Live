@@ -36,6 +36,28 @@ Aturan:
 
 Jangan menganggap nama file seperti `14095.jpg`, `13899.webp`, atau `11021.mp4` sebagai bukti fungsi visual tertentu sebelum isi dan konteksnya diperiksa.
 
+## 2.2 Proporsi layar berdasarkan screenshot yang diberikan pengguna
+
+Screenshot referensi pengguna berukuran 691 × 1536 piksel dan menunjukkan tampilan aplikasi pada layar ponsel portrait. Angka ini hanya ukuran gambar referensi, **bukan ukuran tetap untuk dibuat di aplikasi**.
+
+Susunan bagian yang harus dipertahankan:
+1. **Header aplikasi:** berada tepat di bawah status bar Android. Judul "PFP PRINTER" di sisi kiri dan indikator koneksi di sisi kanan.
+2. **Area printer utama:** bagian visual paling dominan. Printer, rel/kepala cetak, meja, serta kertas harus mengisi area utama dengan perbandingan ukuran dan ruang kosong seperti referensi.
+3. **Area video pendamping:** berada di bawah area printer, berbentuk layar lebar 16:9. Pada screenshot ditunjukkan dengan bidang gelap dan label "VIDEO PENDAMPING · 16:9".
+4. **Area kontrol bawah:** ruang di bawah area video. Tombol "SIMULASIKAN GIFT LARGE" pada screenshot adalah tombol tes sementara, bukan kontrol produksi yang harus dipertahankan. Pesan "Simulasi gagal..." di samping tombol adalah pesan diagnosis pengujian dan bukan desain final.
+
+**Bukan bagian dari aplikasi:** jam (misalnya 2:27), ikon notifikasi, baterai, sinyal, Wi-Fi, dan ikon sistem di strip paling atas adalah milik Android. Aplikasi tidak boleh membuat elemen tiruan untuk bagian tersebut. Header aplikasi dimulai di bawah status bar Android.
+
+**Prinsip proporsi:**
+- Pertahankan urutan, bobot visual, lebar, tinggi relatif, margin, dan jarak antarbagian seperti screenshot.
+- Area printer harus tetap menjadi fokus visual utama; jangan mengecilkannya hanya agar area lain tampak lebih besar.
+- Pertahankan rasio 16:9 untuk area video pendamping.
+- Gunakan ukuran yang menyesuaikan layar ponsel, bukan menyalin 691 × 1536 sebagai ukuran pixel tetap atau memakai tinggi absolut yang hanya cocok pada satu perangkat.
+- Perubahan proporsi atau penghilangan area video harus mendapat persetujuan pengguna.
+- Detail fungsi area video, serta kontrol produksi yang akan menggantikan tombol tes, harus diverifikasi dari aset/referensi atau dikonfirmasi sebelum implementasi final.
+
+Screenshot ini adalah acuan tata letak dan proporsi. Ia tidak otomatis mengesahkan setiap tulisan pesan debug atau tombol tes sebagai fitur aplikasi final.
+
 ## 3. Jenis kartu dan cakupan cetak
 
 Arsitektur bersama harus mendukung:

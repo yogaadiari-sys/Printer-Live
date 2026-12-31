@@ -247,3 +247,20 @@ Yang sudah diingat sebagai persyaratan visual:
 Susunan persis tombol, menu, tulisan, navigasi, font, warna, jarak, ukuran elemen, dan seluruh keadaan layar harus dicocokkan dengan screenshot/video/referensi lama pada M1. Jangan mengarang detail tersebut hanya dari ingatan. Jika referensi tidak cukup, tanyakan pengguna sebelum membuat perubahan visual yang berarti.
 
 Catatan historis tentang koordinat atau posisi lama tidak boleh langsung dipakai sebagai angka final sebelum skala dan artboard sumbernya dipastikan.
+
+
+### DITERIMA — proporsi layar dari screenshot pengguna
+
+Pada 31 Desember 2026 pengguna memberikan screenshot tampilan aplikasi lama (portrait, 691 × 1536 piksel) dan menjelaskan bahwa yang harus dipertahankan terutama adalah **proporsi susunan layar**.
+
+Bagian yang menjadi acuan:
+1. Header aplikasi di bagian atas: "PFP PRINTER" di kiri dan status koneksi di kanan.
+2. Area printer utama sebagai bagian visual terbesar.
+3. Area video pendamping dengan rasio 16:9 di bawah area printer.
+4. Area kontrol di bagian bawah.
+
+Batasan penting:
+- Status bar Android (jam, notifikasi, baterai, sinyal, Wi-Fi, dan ikon sistem) bukan bagian aplikasi dan tidak boleh digambar ulang.
+- Tombol "SIMULASIKAN GIFT LARGE" dan pesan diagnosis di sampingnya hanya untuk pengujian, bukan kontrol final.
+- Jangan menyalin ukuran 691 × 1536 sebagai ukuran tetap. Sesuaikan layar secara responsif sambil menjaga proporsi.
+- Jangan menghapus/mengubah area video atau mendesain ulang susunan layar tanpa konfirmasi pengguna.
