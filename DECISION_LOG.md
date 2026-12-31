@@ -164,3 +164,28 @@ Gerbang milestone harus dipenuhi sebelum implementasi utama milestone berikutnya
 
 Rangkaian yang saling bergantung dikerjakan dalam satu batch implementasi yang dapat diuji. Pecah hanya untuk dependensi nyata, persetujuan visual, bukti teknis, atau risiko yang membutuhkan gerbang terpisah. Tidak ada kebutuhan untuk membuat task administratif per file/fungsi.
 
+
+
+---
+
+## J. Aturan konfirmasi dan kesinambungan antarchat
+
+### DITETAPKAN — wajib konfirmasi pada ketidakpastian material
+
+Pengguna secara eksplisit meminta setiap chat untuk bertanya sebelum melangkah bila belum yakin, agar keputusan yang salah tidak terlanjur masuk implementasi. Chat wajib memeriksa sumber dan catatan dahulu, lalu meminta konfirmasi jika masih ada ketidakpastian yang memengaruhi requirement, perilaku, hasil visual, aturan bisnis, performa, arsitektur, atau cakupan. Jangan menebak. Jangan mengulang pertanyaan yang sudah terjawab.
+
+### DITETAPKAN — GitHub adalah checkpoint kesinambungan
+
+Branch `project-notes` adalah sumber kebenaran untuk aturan, spesifikasi, keadaan proyek, dan keputusan. Branch aplikasi menyimpan implementasi. Konteks chat atau memori bukan pengganti repository.
+
+### DITETAPKAN — handoff sebelum chat berakhir
+
+Sesi yang membuat kemajuan harus memperbarui CURRENT_STATE dan memverifikasi hasil baca balik. Catatan status harus menyebut commit/branch, perubahan, hasil tes aktual, output visual/APK yang ada, status diterima/ditolak/belum diuji, blocker, dan langkah berikutnya.
+
+### DITETAPKAN — checkpoint koheren, bukan commit per edit
+
+Simpan batch perubahan yang sudah koheren/stabil. Jangan membuat commit setiap perubahan kecil. Jika sesi mungkin terputus, simpan checkpoint yang jujur tentang status parsialnya agar chat berikutnya tidak bergantung pada konteks yang hilang.
+
+### BATASAN — kesiapan aset Dropbox
+
+Pada audit 31 Desember 2026, folder `/PFP Printer Project` dapat dibaca. Paket v2 tersedia sebagai kandidat sumber aset; paket v1 bernama `SUPERSEDED_DO_NOT_USE` dan tidak boleh dipakai. Isi paket v2 belum diperiksa, sehingga belum boleh disebut artwork master yang terverifikasi.
