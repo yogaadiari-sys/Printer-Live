@@ -90,11 +90,14 @@ void main() {
     );
     final results = <FreeActivityCommitResult>[];
     final ended = Completer<void>();
+    final errors = <Object>[];
+    final errorSubscription = manager.errors.listen(errors.add);
     final resultSubscription = manager.freeActivityResults.listen(results.add);
     final endedSubscription = manager.sessionEnded.listen((_) {
       if (!ended.isCompleted) ended.complete();
     });
 
+    await manager.connect(username: 'public_test');
     expect(await manager.getFreeEventsEnabled(), isFalse);
     connector.emitActivity(_follow('hash-viewer-a'));
     await manager.drain();
@@ -129,8 +132,11 @@ void main() {
     await manager.drain();
     await ended.future.timeout(const Duration(seconds: 2));
 
+    expect(errors, isEmpty, reason: errors.toString());
+
     await resultSubscription.cancel();
     await endedSubscription.cancel();
+    await errorSubscription.cancel();
     await manager.dispose();
 
     final store = await SqliteGiftEventStore.open(

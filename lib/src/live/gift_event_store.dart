@@ -432,7 +432,7 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
         );
 
         final firstMilestone = (previousTotal ~/ 100 + 1) * 100;
-        final lastMilestone = total ~/ 100;
+        final lastMilestone = (total ~/ 100) * 100;
         if (firstMilestone > lastMilestone) {
           return FreeActivityCommitResult(
             status: FreeActivityCommitStatus.noNewLikeMilestone,
