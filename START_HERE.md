@@ -55,6 +55,8 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 ### C. Arsitektur dan performa
 
 - Pertahankan satu print queue, satu consumer, satu alur Canvas renderer, satu controller/timebase, dan satu ticker animasi.
+- Untuk setiap tingkatan gift yang memiliki dua template, pilih satu ID template secara acak sederhana dan seimbang sekali ketika pekerjaan dibentuk. Pengulangan template yang sama boleh terjadi; jangan menambah sistem anti-pengulangan atau mengacak ulang setiap frame.
+- Konektor LIVE harus terpisah dari antrean dan mesin cetak melalui satu bentuk event internal yang stabil. Paket konektor tertentu hanya boleh digunakan di dalam adapter miliknya.
 - Gunakan pendekatan paling sederhana yang memenuhi hasil visual. Default-nya adalah Canvas 2D dan raster siap gambar.
 - Jangan menambah renderer, ticker, controller, queue, service, paket, shader, atau simulasi fisika paralel tanpa kebutuhan terukur.
 - Jangan memproses ulang artwork, decode gambar, membaca JSON layout, atau membuat bitmap baru pada setiap frame.
@@ -83,7 +85,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### F. Sumber aset dan kesetiaan artwork
 
-- Dropbox hanya digunakan untuk paket template tata letak dan artwork kartu. Library ChatGPT menyimpan latar resmi, empat aset gerak v4, serta video referensi mekanisme. TikTok LIVE akan dihubungkan melalui paket Dart `piratetok_live` versi 0.2.1 pada tahap integrasi sumber event. Jangan memakai Dropbox/Library sebagai tempat catatan kesinambungan.
+- Dropbox hanya digunakan untuk paket template tata letak dan artwork kartu. Library ChatGPT menyimpan latar resmi, empat aset gerak v4, serta video referensi mekanisme. TikTok LIVE saat ini memakai `piratetok_live` 0.2.1 hanya di adapter `TikTokLiveConnector`; antrean, PrintJob, mesin cetak, dan renderer hanya menerima event internal yang sudah dinormalkan. Susun kontrak `LiveConnector` agar konektor lain kelak dapat menggantikan PirateTok dengan mengubah adapter dan pemetaan sumber, tanpa menulis ulang mesin cetak atau antrean. Aktifkan hanya satu konektor pada satu waktu; jangan membangun sistem plugin dinamis atau beberapa koneksi paralel. Penggantian konektor tetap memerlukan pemeriksaan, tes, dan umumnya APK baru. Jangan memakai Dropbox/Library sebagai tempat catatan kesinambungan.
 - Aset visual yang sedang disetujui berada di Library folder `/PFP Printer - Aset APK Baru`: `PFP_Printer_Static_Background_With_Paper.png` (latar statis resmi dengan kertas dan curl menyatu), `01_crossbar.png`, `02_slider_left.png`, `03_slider_right.png`, `04_print_head.png`, serta paket `PFP_Printer_Dynamic_Transparent_v4.zip`.
 - Video LIVE acuan ada di Library root sebagai `Screenrecorder-2026-12-10-05-44-04-957.mp4` (durasi sekitar 4 menit 26 detik).
 - Kertas adalah bagian gambar latar statis resmi. Jangan membuat/menjalankan animasi kertas atau memakai aset kertas bergerak terdahulu.
