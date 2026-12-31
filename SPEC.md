@@ -523,7 +523,11 @@ Jangan mengikat logika inti antrean ke satu platform. Buat adapter tipis untuk s
 - `LiveConnector.connectionStates` berisi status transport (connecting, connected, reconnecting, disconnected, failed).
 - `LiveConnector.liveEnded` adalah stream terpisah yang membawa `roomId` ketika adapter menerima `EventType.liveEnded` dari PirateTok (Control action 3). Adapter lalu meminta client menghentikan reconnect loop.
 - Disconnect jaringan biasa tidak boleh mengirim `liveEnded`. Pembersihan state deduplikasi/combo hanya boleh dipertimbangkan setelah sinyal akhir sesi yang eksplisit; jangan menghapusnya saat reconnect biasa.
-- Jalur ini sudah diuji dengan fake client pada Actions run #7 (lihat tes dan catatan keputusan AS). Hal itu belum membuktikan bahwa control event selalu tiba pada TikTok LIVE nyata atau sebelum jaringan putus.
+- Jalur ini sudah diuji dengan fake client pada Actions run #7 dan dibuktikan diterima pada sesi LIVE nyata #2. Hal itu belum membuktikan bahwa control event selalu tiba pada TikTok LIVE nyata atau sebelum jaringan putus.
+- `LiveSessionManager` menjadi pemilik runtime tunggal: satu konektor, satu store SQLite, dan satu `GiftEventCoordinator`. Manager menerima `LiveConnector` melalui dependency injection; ia tidak bergantung langsung pada PirateTok dan tidak membuat koneksi paralel.
+- `LiveSessionManager.open()` membuka store, memulihkan snapshot combo sekali, lalu memasang listener stream. Koneksi dimulai secara eksplisit melalui `connect()`. Event gift diteruskan ke coordinator yang sama; activity stream dan status koneksi tetap tersedia sebagai stream internal.
+- Manager selalu membuka coordinator dengan `commonMsgIdVerified=false`; tidak ada parameter runtime untuk menaikkan nilai itu. Hanya setelah bukti retransmisi/semantik ID cukup, keputusan terpisah boleh mengubahnya. Dalam kondisi sekarang event gift dilaporkan sebagai belum diverifikasi dan tidak menulis pesan/combo/job ke SQLite.
+- Disconnect/reconnect hanya mengubah status koneksi. Sinyal `liveEnded` mengunci room dari event lanjutan, mengantrekan pembersihan setelah pekerjaan yang sudah diterima, dan menghapus state room tersebut; riwayat PrintJob tetap dipertahankan.
 
 
 
@@ -595,7 +599,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 ### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
-**Status source per 1 Januari 2027:** fondasi pemroses dan penyimpanan transaksi tersedia pada branch `main`. Validasi source/test terbaru adalah Actions run #24, ID `53026738174`, pada commit `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: analyzer root/vendor lulus, 55 tes root + 8 tes PirateTok lulus (63 total). HEAD `main` setelahnya menjadi `1effafeb1d3a5d90e8cf22aa9c231d3250b88e69` dan hanya memperbarui default input workflow LIVE; source pemroses tidak berubah. README kemudian diselaraskan pada commit `b4e9a4cedcaaad3639f9f5fd8dbe95a3fc3d0c69` tanpa perubahan source aplikasi. Ini tetap fondasi transaksi dan kontrak gift per unit, bukan antrean produksi atau integrasi Android final.
+**Status source per 1 Januari 2027:** jalur penerimaan gift LIVE kini tersambung melalui `LiveSessionManager` ke satu `LiveConnector`, satu `GiftEventCoordinator`, dan satu `SqliteGiftEventStore`. Source final berada pada main SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`. Actions run #26, ID `53033220614`, berhasil: format lulus, analyzer root/vendor tanpa masalah, 58 tes root + 8 tes PirateTok lulus (66 total). Ini integrasi fondasi penerimaan LIVE M1, bukan antrean/consumer produksi, auto-print, atau integrasi Android final.
 
 **Perhitungan transisi sebelum penyimpanan:**
 - `GiftEventProcessor.prepare(event, snapshot: ...)` adalah fungsi transisi murni. Hasilnya berupa `GiftProcessingPlan`; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
@@ -614,11 +618,14 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - `processed_messages` menyimpan kunci pesan yang diterima/ditolak dengan room dan waktu proses.
 - `combo_progress` menyimpan identitas combo, `last_repeat_count`, dan penanda final.
 - `print_jobs` menyimpan satu row untuk setiap unit baru, payload PrintJob, status, harga individual bila sudah terverifikasi, dan urutan sequence otomatis.
-- Dalam satu transaksi database: muat state combo; hitung rencana transisi; tolak replay ID yang sudah ada; simpan ID pesan; simpan perubahan combo; bentuk dan simpan semua PrintJob dari delta. Bila satu langkah gagal, seluruh transaksi dibatalkan, termasuk ID pesan, perubahan combo, dan job yang lebih dahulu sempat ditulis.
-- `GiftEventCoordinator` memproses event satu per satu. Snapshot memori baru diterbitkan hanya setelah transaksi berhasil commit. Kegagalan database tidak boleh membuat event dinyatakan selesai dalam memori.
+- Saat satu `GiftEventCoordinator` dibuka, `SqliteGiftEventStore.loadSnapshot()` memuat state `combo_progress` satu kali untuk memulihkan snapshot sesi.
+- Setiap event berikutnya diproses berurutan menggunakan snapshot committed milik coordinator. `commitEvent()` tidak membaca ulang seluruh tabel `combo_progress`; bila identitas pesan belum boleh diproses atau `commonMsgIdVerified=false`, fungsi kembali sebelum membuka transaksi SQLite.
+- Untuk event yang memang boleh disimpan, satu transaksi database memeriksa `message_key` pada `processed_messages`, lalu menyimpan ID pesan, perubahan combo yang relevan, dan semua PrintJob dari delta. Bila satu langkah gagal, seluruh transaksi dibatalkan, termasuk ID pesan, perubahan combo, dan job yang lebih dahulu sempat ditulis.
+- `GiftEventCoordinator` memproses event satu per satu dan hanya menerbitkan snapshot baru setelah transaksi berhasil commit. Kegagalan database tidak boleh membuat event dinyatakan selesai dalam memori. Pola ini mengharuskan satu coordinator menjadi satu-satunya pemilik store selama sesi aktif.
+- Saat `liveEnded`, penghapusan row ID/combo per room dilakukan dalam transaksi; snapshot coordinator menghapus room tersebut secara lokal setelah commit, tanpa membaca ulang seluruh tabel. Riwayat PrintJob tidak ikut dihapus.
 - Hanya sinyal `liveEnded` yang eksplisit yang boleh memanggil pembersihan ID/combo per room. Disconnect/reconnect biasa tidak boleh menghapusnya. Riwayat PrintJob tidak ikut dihapus.
 
-**Target efisiensi jalur LIVE yang perlu diselesaikan sebelum integrasi penuh:** source saat ini memuat ulang seluruh `combo_progress` melalui `_loadSnapshot()` di dalam setiap transaksi event. Ini adalah potensi kerja berulang ketika jumlah combo bertambah, bukan bottleneck yang sudah dibuktikan dengan pengukuran. Rancangan berikutnya harus membaca hanya state combo yang relevan atau memakai snapshot satu coordinator yang sudah di-commit, tanpa mengorbankan pemeriksaan duplikasi dan atomicity. Jangan menambah cache/worker/queue paralel.
+**Efisiensi jalur SQLite LIVE — perubahan source sudah diterapkan:** pemuatan tabel penuh hanya terjadi saat coordinator memulihkan snapshot awal. Event yang sudah lolos gerbang identitas memakai snapshot coordinator; transaksi tidak melakukan `SELECT` seluruh `combo_progress`. Ini menghilangkan pemindaian SQLite berulang pada setiap event. Pengurangan kerja tersebut dibuktikan dari source dan tes, bukan pengukuran performa pada HP. Tidak ada cache, worker, atau antrean paralel baru.
 
 **Kontrak PrintJob gift saat ini:**
 - Satu PrintJob mewakili satu unit gift baru. Gift non-combo menghasilkan satu unit; combo menghasilkan selisih `repeatCount` terhadap hitungan tersimpan. Contoh `1 → 2 → 2-final` menghasilkan delta `1 → 1 → 0`. Update final tanpa unit baru tetap dicatat sebagai pesan, tetapi tidak membuat job.
@@ -634,13 +641,15 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - `EmptyGiftCoinPriceCatalog` tetap menjadi default. Katalog unsigned pada run #1 malformed; pada run #2 server memberi HTTP 200 dan `application/json`, tetapi badan respons kosong (0 byte). Sembilan giftId yang terlihat pada run #2 tidak berhasil dicocokkan. Tidak ada signed fallback.
 - PrintJob Free/Like belum dibuat. Antrean prioritas penuh, kapasitas antrean, status aktif/selesai, dan satu consumer produksi belum diimplementasikan.
 - SQLite diuji dengan `sqflite_common_ffi` pada runner Linux. Adapter SQLite Android dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
-- Belum ada sambungan runtime dari stream `LiveConnector` ke satu `GiftEventCoordinator` untuk pemrosesan produksi. `commonMsgIdVerified=false` harus tetap menahan semua pembentukan PrintJob sampai gerbang identitas dibuktikan.
+- Sambungan runtime `LiveConnector` → `LiveSessionManager` → `GiftEventCoordinator` → SQLite sudah ada dan diuji dengan fake connector. `commonMsgIdVerified=false` tetap menahan semua pembentukan PrintJob dan penulisan event sampai gerbang identitas dibuktikan.
 - Tidak ada cetak otomatis. Implementasi ini belum memiliki mesin cetak/consumer produksi.
 
 **Bukti CI:**
 - Run #22, ID `53020594224`, SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`: 46 tes root + 2 vendor = 48.
 - Run #23, ID `53026115199`, SHA `41212d9293e6f027bdf79850d054a91d8945ab06`: 55 tes root + 2 vendor = 57; mencakup parser/katalog dan pemeriksaan konektor tambahan.
-- Run #24, ID `53026738174`, SHA `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: 55 tes root + 8 vendor = 63; mencakup final combo, control routing, dan reconnect loop tiruan.
+- Run #24, ID `53026738174`, SHA `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: 55 tes root + 8 vendor = 63.
+- Run #25, ID `53033074747`, SHA `c81e66e245055b3c5ae3065672d0cf996293c6e9`: analyzer berhenti karena import yang tidak dipakai; tidak ada tes yang dijalankan.
+- Run #26, ID `53033220614`, SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`: 58 tes root + 8 vendor = 66; format dan analyzer root/vendor lulus. Tiga tes baru mencakup pengelola sesi, burst fail-closed, retensi saat reconnect/disconnect, dan pembersihan room.
 - Semua hasil tersebut adalah tes lokal/fake dan SQLite FFI di runner Linux; tidak membuktikan SQLite Android atau performa pada HP.
 
 

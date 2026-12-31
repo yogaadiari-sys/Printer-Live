@@ -1251,3 +1251,31 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Pastikan event stream dari satu `LiveConnector` benar-benar disambungkan ke satu pengelola sesi, satu `GiftEventCoordinator`, dan satu store. `commonMsgIdVerified=false` tetap menahan pembentukan PrintJob sampai identitas pesan memiliki bukti yang cukup.
 - Seluruh tes integrasi dan optimasi terkait harus digabung dalam satu batch source/test, diaudit statis, diformat sebelum CI, lalu satu validasi gabungan pada satu SHA. Jangan memicu Actions untuk dokumentasi atau formatter-only.
 - README di branch `main` kemudian diselaraskan melalui commit dokumentasi `b4e9a4cedcaaad3639f9f5fd8dbe95a3fc3d0c69`; file ini tidak termasuk path pemicu validasi core.
+
+
+## BC. Integrasi LIVE M1: pengelola sesi tunggal dan pemakaian ulang snapshot SQLite — 1 Januari 2027
+
+### IMPLEMENTASI DI MAIN
+- Commit implementasi: `c81e66e245055b3c5ae3065672d0cf996293c6e9`; commit pemulihan analyzer/komentar kontrak: `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`.
+- `LiveSessionManager` menerima satu `LiveConnector`, membuka satu `SqliteGiftEventStore`, dan membuat satu `GiftEventCoordinator`. Manager berlangganan stream gift, `liveEnded`, dan error. Status koneksi serta activity stream diteruskan tanpa membuat konektor lain.
+- Manager memulai koneksi hanya setelah `connect(username:)` dipanggil dan menolak upaya connect kedua. `disconnect()` tidak membersihkan state.
+- `commonMsgIdVerified` ditetapkan eksplisit `false` saat coordinator dibuka dan tidak disediakan sebagai parameter yang dapat diaktifkan dari manager. Event gift tetap menghasilkan status pemrosesan, tetapi tidak membuka transaksi SQLite, tidak menyimpan ID/combo, dan tidak membuat PrintJob. Tidak ada auto-print.
+- `GiftEventCoordinator.open()` memuat snapshot combo dari SQLite satu kali. Saat event masuk, coordinator memprosesnya berurutan dan meneruskan snapshot committed terakhir ke `commitEvent()`. Untuk event yang boleh disimpan, transaksi hanya melakukan pemeriksaan ID pesan berdasarkan primary key dan menulis data yang berubah; tidak lagi memuat seluruh `combo_progress` di setiap event.
+- Saat `liveEnded`, manager segera mengunci room dari event berikutnya, lalu mengantrekan pembersihan sesudah seluruh event sebelumnya yang sudah diterima. Transaksi menghapus ID pesan dan progress combo hanya untuk room itu; snapshot memori diubah tanpa pemindaian tabel baru. Riwayat PrintJob tetap dipertahankan.
+- Rancangan mengandalkan satu coordinator sebagai satu-satunya pemilik store selama sesi. Jangan membuka beberapa coordinator yang menulis ke database sesi yang sama secara paralel.
+
+### TES DAN VALIDASI
+- Tiga tes baru pada `test/live/live_session_manager_test.dart`:
+  1. Burst 30 event gift melewati satu manager; hasil menunjukkan identitas belum diverifikasi dan database tetap tanpa pesan, combo, maupun job.
+  2. Status reconnect/disconnect dan pemutusan manual tidak membersihkan pesan/combo yang sudah tersimpan.
+  3. `liveEnded` membersihkan hanya room yang dipilih dan mempertahankan row PrintJob historis.
+- Tes combo 1 → 2 → 2-final, rollback transaksi, restart/replay, urutan event, dan pemisahan room yang sudah ada dipertahankan; tidak dibuat ulang.
+- Actions run #25, ID `53033074747`, pada SHA `c81e66e245055b3c5ae3065672d0cf996293c6e9`, berhenti di analyzer karena import `gift_event_processor.dart` tidak dipakai. Formatter dan verifikasi format lulus; tes belum berjalan.
+- Setelah import dihapus dan komentar lama yang menyebut pemuatan snapshot di dalam transaksi dibetulkan, Actions run #26, ID `53033220614`, pada SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`, selesai success: 58 tes root + 8 tes vendor = 66; analyzer root/vendor tanpa masalah.
+- Formatter pada run #26 mengubah enam file di worktree sementara runner. Tidak ada commit format-only dan tidak perlu menjalankan workflow khusus format; sinkronkan hanya bersama batch source substantif berikutnya.
+
+### BATAS BUKTI
+- Dua pengamatan LIVE nyata sebelumnya tidak diulang. Run #26 menggunakan fake connector dan SQLite FFI pada runner Linux, bukan TikTok LIVE nyata dan bukan SQLite Android.
+- `commonMsgIdVerified` tetap false; retransmisi natural dan semantik ID belum dibuktikan. Katalog harga Coins tetap kosong dan `diamondCount` bukan harga Coins otomatis.
+- Reconnect nyata belum teramati; tes hanya membuktikan bahwa status reconnect/disconnect tidak membersihkan state. Adapter SQLite Android, penghentian paksa aplikasi, dan performa pada HP belum diuji.
+- Ini menyelesaikan integrasi penerimaan LIVE M1 yang diminta, bukan seluruh M1. Tidak ada auto-print, antrean/consumer produksi, APK, UI, audio, aset, atau pekerjaan M2.
