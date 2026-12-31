@@ -72,7 +72,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 
 - main: khusus source aplikasi, aset runtime yang disetujui, tes, dan konfigurasi build.
 - project-notes: berisi enam dokumen aktif (`START_HERE`, `CURRENT_STATE`, `SPEC`, `DECISION_LOG`, `MECHANISM_MAPPING`, `MECHANISM_MAPPING_v2.json`) serta `MECHANISM_MAPPING_v1.json` yang hanya arsip/superseded.
-- Branch `main` berisi core Dart M1, adapter LIVE, transport PirateTok lokal yang dipatch, 17 tes tertulis, dan satu workflow pemeriksaan Dart. UI Flutter, scaffold Android, serta penyimpanan atomik belum ada.
+- Branch `main` berisi core Dart M1, adapter LIVE, transport PirateTok lokal yang dipatch, kontrak `liveEnded`, 18 tes lulus pada CI, dan satu workflow pemeriksaan Dart. UI Flutter, scaffold Android, serta penyimpanan atomik belum ada.
 - Branch `project-notes` berisi enam dokumen aktif dan satu file `MECHANISM_MAPPING_v1.json` yang usang; file v1 tidak boleh dipakai.
 - Branch dan isi repository harus selalu diperiksa ulang pada awal chat; SHA di sini adalah snapshot audit, bukan pengganti pemeriksaan HEAD live.
 
