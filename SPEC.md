@@ -60,7 +60,7 @@ Screenshot ini adalah acuan tata letak dan proporsi. Ia tidak otomatis mengesahk
 
 ### Ukuran area layar printer — belum terkunci
 
-Pengguna menyebut angka "50%" dan meminta agar proporsinya mengikuti screenshot yang dikirim. Namun, saat gambar asli diperiksa, panel printer yang terlihat membentang hampir selebar layar (sekitar 96% dari lebar gambar screenshot), bukan setengah lebar. Karena itu, angka 50% belum boleh diterjemahkan menjadi lebar panel atau ukuran lain tanpa konfirmasi.
+Pengguna telah mengonfirmasi bahwa area visual printer menempati **50% dari tinggi keseluruhan area konten APK** (area aplikasi di bawah status bar Android). Lebarnya tetap hampir memenuhi layar seperti screenshot referensi. Dengan demikian, angka 50% merujuk pada tinggi area visual printer, bukan lebar panel.
 
 Yang sudah dapat dipastikan dari screenshot:
 - Urutan dan proporsi visual harus mengikuti gambar yang diberikan.
@@ -68,7 +68,7 @@ Yang sudah dapat dipastikan dari screenshot:
 - Status bar Android berada di luar isi aplikasi.
 - Ukuran pixel screenshot bukan ukuran tetap untuk layar HP lain.
 
-Jangan terapkan aturan "lebar panel = 50%" dari catatan sebelumnya; itu adalah salah tafsir yang sudah dibatalkan. Tanyakan pengguna apa bagian yang dimaksud 50% sebelum mengunci ukuran final pada M2.
+Jangan menerapkan lebar panel 50%. Ukuran tinggi 50% sudah dikonfirmasi pengguna pada 31 Desember 2026 dan harus dipertahankan saat membuat layout responsif pada M2.
 
 ## 2.3 Video pendamping
 
@@ -509,7 +509,7 @@ Cakupan kerja terpadu:
 - Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan.
 - Tetapkan daftar semua jenis kartu dan sumber gambar masing-masing.
 - Pastikan kebutuhan aplikasi Android yang penting, termasuk nama/identitas aplikasi dan perangkat sasaran.
-- Cocokkan panel printer dengan screenshot. Pastikan dahulu kepada pengguna apa yang dimaksud 50%; jangan menganggap lebar panel 50%.
+- Terapkan proporsi area printer 50% tinggi area konten APK, dengan lebar hampir penuh seperti screenshot; nilai ini sudah dikonfirmasi pengguna.
 - Periksa video pendamping dan suara printer yang tersedia: format, ukuran, durasi, kejernihan, dan suara. Jangan menebak isi dari nama file.
 - Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
 - Pastikan apakah suara video pendamping diputar atau dibisukan; pastikan juga apakah diperlukan pengaturan senyap/volume untuk suara printer.
@@ -691,7 +691,7 @@ Artinya:
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
 | Platform dan kontrak event final | Belum dikonfirmasi |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
-| Makna ukuran 50% untuk area layar printer | Belum dikunci; wajib konfirmasi. Screenshot menunjukkan panel printer hampir selebar layar, bukan 50% lebarnya |
+| Area visual printer menempati 50% tinggi area konten APK; lebar hampir penuh | Dikonfirmasi pengguna pada 31 Desember 2026 |
 
 Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M3 tidak boleh dinyatakan selesai dengan mengandalkan asumsi untuk item yang memengaruhi perilaku produksi.
 
