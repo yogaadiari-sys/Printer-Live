@@ -280,52 +280,55 @@ Cuplikan video referensi sekitar detik 100, 105, dan 180 memperlihatkan kertas u
 
 ### Batas media cetak untuk pemetaan layout template — DIKONFIRMASI PENGGUNA 31 Desember 2026
 
-- Batas atas media cetak berada sejajar area label **BIDANG UTAMA**, sekitar y = 250 pada gambar 1536×1536. Area di atas garis ini bukan media cetak.
-- Garis biru pada y = 1100 adalah jangkauan maksimum bawah media cetak/gambar dinamis. Ini batas maksimum, bukan target yang wajib dicapai setiap template.
-- Batas kiri dan kanan mengikuti bentuk tepi kertas. Margin aman **5% dari lebar lokal kertas pada masing-masing sisi** telah disetujui pengguna. Gunakan persentase dari lebar lokal pada setiap posisi y, bukan jarak pixel tetap.
-- Pada garis atas y250, batas kertas terukur sekitar x282–1252 dan area aman 5% sekitar x331–1204. Pada garis bawah maksimum y1100, batas kertas sekitar x91–1444 dan area aman sekitar x158–1376.
-- Area di bawah y1100 bukan area cetak normal template. Kartu yang sudah penuh dapat tetap terlihat sebagian saat lembar yang sama masuk ke zona transisi lengkung oranye sekitar y1220–1300. Bagian yang tampak itu adalah kelanjutan raster kartu sebelumnya, bukan kartu/template/job tambahan.
+- Batas atas media cetak sejajar label **BIDANG UTAMA**, sekitar y = 250 pada gambar 1536×1536. Area di atas garis ini bukan media cetak.
+- Garis biru y = 1100 adalah jangkauan maksimum bawah media cetak/gambar dinamis, bukan target wajib setiap template.
+- Batas kiri dan kanan mengikuti bentuk tepi kertas. Margin aman **5% dari lebar lokal kertas pada masing-masing sisi** telah disetujui. Gunakan persentase lebar lokal pada setiap posisi y, bukan jarak pixel tetap.
+- Di y250, batas kertas sekitar x282–1252 dan area aman sekitar x331–1204. Di y1100, batas kertas sekitar x91–1444 dan area aman sekitar x158–1376.
+- Area di bawah y1100 bukan area cetak normal template. Kartu yang sudah penuh dapat tetap terlihat sebagian saat lembar yang sama masuk zona transisi lengkung oranye y1220–1300; ini kelanjutan raster kartu sebelumnya, bukan kartu/template/job tambahan.
 
-### Pemetaan layout 12 template ke media cetak baru — DRAFT v2 UNTUK TINJAUAN PENGGUNA
+### Pemetaan layout 12 template ke media cetak baru
 
-Berkas hasil pemetaan dibuat dari 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip` yang ada di Library root, diproyeksikan pada latar resmi `PFP_Printer_Static_Background_With_Paper.png` 1536×1536. Latar sumber tidak diubah. Data koordinat rinci ada pada `PFP_NewPaper_Layout_Mapping_Revision_v2.json`.
+Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip` di Library root, diproyeksikan ke latar resmi `PFP_Printer_Static_Background_With_Paper.png` 1536×1536. Latar asli tidak diubah.
 
-**Free/Small T1–T6**
-- Jumlah kartu utama berturut-turut: T1=4, T2=4, T3=5, T4=5, T5=6, T6=6.
-- Setiap pola mempertahankan tiga kelas ukuran dari lembar susunan yang disetujui: `normal`, `agak_besar`, dan `besar`. Urutan kelas per pola:
+**Free/Small T1–T6 — revisi ukuran v3 menunggu tinjauan pengguna**
+- Jumlah kartu utama: T1=4, T2=4, T3=5, T4=5, T5=6, T6=6.
+- Tiga kelas ukuran dari layout sumber dipertahankan:
   - T1: besar, agak besar, normal, normal.
   - T2: agak besar, besar, normal, normal.
   - T3: besar, agak besar, agak besar, normal, normal.
   - T4: agak besar, besar, normal, agak besar, normal.
   - T5: besar, agak besar, normal, normal, agak besar, besar.
   - T6: besar, agak besar, normal, normal, besar, agak besar.
-- Pemetaan menggunakan satu transformasi perspektif dari bidang kertas background lama pada lembar layout yang disetujui ke area aman background baru. Dengan demikian posisi, ukuran relatif, jarak antarkartu, dan susunan bertingkat/stagger diambil dari layout sumber; bukan disusun ulang dengan jarak tebakan.
-- Panduan avatar dan garis nama hanya untuk menunjukkan area dinamis. Seluruh panduan dipotong di dalam bingkai kartu; tidak boleh ada elemen yang keluar dari bingkai.
-- Bingkai pada preview adalah batas kartu dari peta kerja, bukan tambahan garis pada artwork runtime.
+- Revisi v3 membesarkan **semua enam pola, termasuk T1/T2 yang berisi 4 kartu**, dengan satu skala seragam per pola terhadap pusat seluruh susunan. Dengan cara ini ukuran kartu, jarak, stagger, dan hubungan relatif antarkartu tetap terjaga; tidak ada kartu yang diperbesar sendiri-sendiri atau disusun ulang.
+- Faktor pembesaran terhadap peta v2: T1 1.169612× (+17.0%); T2 1.155403× (+15.5%); T3 1.133213× (+13.3%); T4 1.144840× (+14.5%); T5 1.116724× (+11.7%); T6 1.129403× (+12.9%).
+- Faktor tiap pola dibatasi oleh sudut kartu paling dekat dengan batas area aman. Pemeriksaan geometris menunjukkan semua bingkai berada di dalam quadrilateral aman dengan jarak sisa minimum 13.4 px; margin fisik 5% ke tepi kertas tetap dihormati.
+- Panduan avatar dan garis nama hanya untuk menunjukkan area dinamis dan seluruhnya berada di dalam bingkai. Tidak ada garis panduan yang keluar menjadi tempelan di sekitar kartu.
+- Posisi, tiga kelas ukuran, dan jarak relatif v2 dianggap sesuai arahan pengguna; perubahan v3 ini khusus memperbesar seluruh komposisi T1–T6. Status v3 masih DRAFT sampai pengguna menyetujuinya.
 
-**Gift Large+**
-- `04_large_spotlight` memakai artboard khusus 1640×1500, mempertahankan rasio aslinya, footer 390 px, dan Follow baseline 1436 px.
+**Gift Large+ — pemetaan v2 DISETUJUI PENGGUNA**
+- `04_large_spotlight` memakai artboard khusus 1640×1500, rasio asli, footer 390 px, dan Follow baseline 1436 px.
 - `05_large_comet`, `06_very_large_emerald`, `07_very_large_diamond`, `08_super_ruby_crown`, dan `09_super_ruby_flourish` memakai artboard asli 1640×1390.
-- Satu gift memakai satu lembar. Seluruh artboard diproyeksikan ke media cetak dengan rasio asli; tidak ada peregangan horizontal/vertikal. Ukurannya besar dan proporsional, dengan margin aman 5% di kiri/kanan. Batas atas y250 dan batas bawah maksimum y1100.
+- Satu gift menggunakan satu lembar. Rasio asli dipertahankan tanpa peregangan; ukuran proporsional dan cukup besar sebagai reward, dengan margin aman samping 5%, batas atas y250, dan batas bawah maksimum y1100.
+- Pengguna menyetujui hasil pemetaan visual Large+ v2. Jangan mengubah ukuran, proporsi, atau posisinya tanpa instruksi baru.
 
-**Dedication**
+**Dedication — pemetaan v2 DISETUJUI PENGGUNA**
 - `10_dedication_large`, `11_dedication_very_large`, dan `12_dedication_super` masing-masing memakai satu lembar dengan artboard asli 1640×1390.
-- Pertahankan rasio dan koordinat elemen sumber; jangan meregangkan halaman atau memotongnya untuk memenuhi bidang.
+- Rasio dan koordinat elemen sumber dipertahankan; tidak meregangkan halaman atau memotongnya untuk memenuhi bidang.
+- Pengguna menyetujui hasil pemetaan visual Dedication v2. Jangan mengubah ukuran, proporsi, atau posisinya tanpa instruksi baru.
 
 **Simulasi kartu yang tetap tampak pada curl**
-- Ketika kartu pertama sudah penuh dan lembar yang sama mulai masuk ke zona transisi lengkung, renderer mempertahankan sebagian raster kartu sebelumnya pada zona y1220–1300 dan memotongnya mengikuti permukaan/occlusion kertas.
-- Bagian ini tidak dihitung sebagai kartu baru dan tidak mempunyai template/job/artwork terpisah. Preview layout statis tidak memilih contoh kartu tertentu untuk ditampilkan pada curl; aturan kelanjutannya disimpan di JSON pemetaan.
+- Ketika kartu pertama sudah penuh dan lembar yang sama masuk ke zona transisi lengkung, renderer mempertahankan sebagian raster kartu yang sama pada zona y1220–1300 dan memotongnya mengikuti permukaan/occlusion kertas.
+- Bagian ini bukan kartu tambahan dan tidak mempunyai template/job/artwork terpisah.
 
-**Berkas preview v2**
-- `PFP_FreeSmall_T1-T6_Layout_Revision_v2.png` dan `PFP_FreeSmall_T1-T6_Layout_Revision_v2.gif`.
-- `PFP_LargePlus_04-09_Layout_Revision_v2.png`.
-- `PFP_Dedication_10-12_Layout_Revision_v2.png`.
-- `PFP_LargePlus_Dedication_Layout_Revision_v2.gif`.
-- `PFP_NewPaper_Layout_Mapping_Revision_v2.json` dan arsip gabungan `PFP_Layout_Mapping_Revision_v2_Bundle.zip`.
+**Berkas preview dan data**
+- Free/Small v2 (digantikan khusus pada ukuran oleh v3): `PFP_FreeSmall_T1-T6_Layout_Revision_v2.png/.gif`.
+- Free/Small v3: `PFP_FreeSmall_T1-T6_Layout_Revision_v3.png`, `PFP_FreeSmall_T1-T6_Layout_Revision_v3.gif`, dan `PFP_NewPaper_Layout_Mapping_Revision_v3.json`.
+- Large+: `PFP_LargePlus_04-09_Layout_Revision_v2.png`.
+- Dedication: `PFP_Dedication_10-12_Layout_Revision_v2.png`.
+- GIF Large+/Dedication: `PFP_LargePlus_Dedication_Layout_Revision_v2.gif`.
+- Bundle lengkap terbaru: `PFP_Layout_Mapping_Revision_v3_Bundle.zip`.
 
-GIF di atas adalah tayangan berganti antar-preview layout untuk membandingkan semua pola/template; **bukan animasi mekanisme printer atau hasil renderer APK**.
-
-Status seluruh koordinat v2 adalah **DRAFT UNTUK TINJAUAN PENGGUNA**, belum disetujui untuk runtime dan belum diimplementasikan pada aplikasi. Setelah pengguna menyetujui layout, lanjutkan pemetaan posisi dan batas gerak empat aset dinamis v4.
+GIF adalah pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Seluruh hasil pemetaan merupakan geometri layout, belum implementasi pada aplikasi. Setelah pengguna menyetujui Free/Small v3, langkah berikutnya adalah mengukur posisi awal, anchor, dan batas gerak empat aset dinamis v4.
  
 ### Persyaratan hasil cetak di atas kertas yang melengkung
 
