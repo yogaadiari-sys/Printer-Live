@@ -293,9 +293,9 @@ Gunakan satu pemutar video aktif dan satu pengelola suara sederhana. Jangan memu
 
 Catatan sebelumnya keliru menafsirkan angka 50% sebagai lebar panel aplikasi. Setelah gambar asli diperiksa ulang, panel printer yang tampak di screenshot membentang hampir selebar layar, bukan setengah lebarnya. Tafsir "lebar panel = 50%" dibatalkan dan tidak boleh diterapkan.
 
-### BELUM DIKUNCI — arti angka 50% pada area layar printer
+### DITERIMA — area visual printer 50% tinggi area konten APK
 
-Pengguna menegaskan bahwa proporsi harus seperti screenshot yang dikirim. Bagian tepat yang dimaksud 50% masih perlu ditanyakan. Sampai ada jawaban, ikuti screenshot sebagai acuan visual tanpa menetapkan ukuran 50% secara numerik.
+Pengguna mengonfirmasi pada 31 Desember 2026 bahwa area visual printer menempati 50% dari tinggi keseluruhan area konten APK (di bawah status bar Android). Lebarnya tetap hampir memenuhi layar sesuai screenshot referensi. Angka 50% bukan ukuran lebar panel.
 
 
 ## N. APK sebagai satu-satunya sarana penilaian visual oleh pengguna
@@ -331,7 +331,7 @@ Template prompt singkat untuk chat baru maupun chat yang terputus disimpan di `S
 
 ## P. Koreksi tafsir ukuran 50% pada area printer
 
-Tafsir sebelumnya yang menyatakan lebar panel printer = 50% dibatalkan. Pemeriksaan gambar acuan menunjukkan area printer hampir selebar layar. Chat berikutnya wajib meminta penjelasan tentang bagian tepat yang dimaksud 50% sebelum menetapkan ukuran final; jangan menanyakan ulang hal yang sudah jelas selain ketidakpastian ini.
+Tafsir sebelumnya yang menyatakan lebar panel printer = 50% dibatalkan. Screenshot menunjukkan panel hampir selebar layar. Pada 31 Desember 2026 pengguna mengonfirmasi arti angka 50%: area visual printer menempati 50% dari tinggi area konten APK, sedangkan lebarnya hampir memenuhi layar. Ketidakpastian ini telah ditutup; jangan tanyakan ulang.
 
 
 ## Q. Keputusan lama tentang kertas bergerak — SUPERSEDED
@@ -398,3 +398,8 @@ Paket `PFP_Printer_Visual_Motion_Assets_v2.zip` yang diunggah pengguna berisi:
 - arsip master SVG/PNG dan manifest untuk sumber serta pemeriksaan.
 
 Pemeriksaan paket: seluruh 32 checksum pada runtime package lulus; 12 WebP dan 12 JSON sama persis dengan salinan pada master artwork v1.2. Jangan gunakan latar 720×800 atau empat motion asset lama di dalam paket karena aset tersebut telah digantikan oleh latar statis 15045.png dan empat PNG dinamis v4 yang disetujui di Library. Arsip artwork referensi lama yang turut disertakan bukan sumber runtime utama.
+
+
+## V. Proporsi area visual printer — DITERIMA 31 Desember 2026
+
+Pengguna mengonfirmasi bahwa area visual printer harus menempati 50% dari tinggi keseluruhan area konten APK (di bawah status bar Android). Lebarnya tetap hampir memenuhi layar dan mengikuti screenshot referensi. Angka 50% tidak boleh ditafsirkan sebagai lebar panel. Implementasikan sebagai proporsi responsif, bukan ukuran pixel tetap.
