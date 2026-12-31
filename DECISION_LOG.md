@@ -575,3 +575,20 @@ Rujukan: PirateTok 0.2.1 https://pub.dev/packages/piratetok_live/versions/0.2.1 
 - Tes otomatis: batas 1, 49, 50, 299, 300, 499, 500; unknown/zero gift value; giftId yang sama; `repeatCount` kumulatif; delta streak; event final/duplikat. Tes live harus mencocokkan beberapa gift berbeda dan menyimpan sampel non-pribadi (`giftId`, `giftName`, `diamondCount`, harga coin panel) tanpa username/token.
 
 Rujukan: PirateTok source (GiftStruct and decoder) https://github.com/PirateTok/live-dart ; TikTok Virtual Items Policy https://in.tiktok.com/legal/page/row/virtual-items/en?lang=en ; dokumentasi teknis katalog/player pihak ketiga yang menjelaskan `diamond_count` sebagai harga coin panel https://reelshift.app/blog/tiktok-gift-values . Pengamatan katalog webplayer adalah bukti teknis yang kuat untuk arah implementasi, tetapi tes live dengan `giftId` aktual tetap wajib sebelum produksi.
+## AE. Prioritas gift berbayar dan giliran kartu Free — DITERIMA 31 Desember 2026
+
+Pengguna menegaskan kembali aturan antrean:
+- Dasar urutan adalah harga coin untuk satu gift individual (`individualCoinPrice`), bukan total combo/event.
+- Seluruh gift berbayar yang masih menunggu diurutkan dari harga satuan tertinggi ke terendah. Gift dengan nilai lebih tinggi selalu dipilih lebih dahulu daripada gift bernilai lebih rendah yang masih menunggu.
+- Kartu Free berada di bawah semua job gift berbayar yang sedang menunggu. Free baru dipilih ketika tidak ada job gift berbayar yang tersisa menunggu.
+- Jika gift berbayar baru masuk ketika job Free masih menunggu tetapi belum mulai dicetak, gift berbayar itu harus didahulukan.
+- Kuantitas/combo tetap terpisah dari harga satu gift: delta repeat menentukan jumlah unit baru, bukan kenaikan tier/prioritas per unit.
+- Tetap satu queue dan satu consumer; jangan membuat jalur atau consumer paralel demi prioritas.
+
+Konsekuensi yang diterima dari aturan ini: jika gift berbayar terus datang dan antrean gift tidak pernah kosong, kartu Free dapat tertunda. Free mendapat giliran ketika antrean gift berbayar kosong.
+
+Belum diputuskan oleh pengguna:
+- Urutan beberapa gift dengan harga satuan sama (FIFO direkomendasikan sebagai pilihan paling sederhana, tetapi belum dikunci).
+- Apakah job aktif boleh dipotong oleh gift berprioritas lebih tinggi yang baru datang. Kebijakan ini harus dipastikan sebelum M3; jangan menganggap interupsi maupun non-interupsi sudah disetujui.
+
+Aturan ini menjadi dasar comparator antrean M3. Nilai `individualCoinPrice` tetap harus berasal dari pemetaan giftId/katalog yang diverifikasi; jangan mengurutkan berdasarkan `diamondCount` mentah sebelum kecocokan dengan harga coin panel terbukti. Spesifikasi rinci dan tes wajib diperbarui pada SPEC.md bagian 13.4 dan 13.6; CURRENT_STATE.md mencatat status aktif.
