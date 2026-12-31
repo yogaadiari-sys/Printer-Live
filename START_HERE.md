@@ -48,7 +48,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 - Sebelum mengubah geometri, bingkai, mask, posisi layer, waktu gerakan, atau ukuran raster, periksa sumber aset, layout, kode, dan hasil visual yang relevan.
 - Jangan mengarang angka ukuran atau durasi. Ukur dari sumber atau kalibrasi dengan hasil yang dapat ditinjau.
-- Makna angka 50% untuk area layar printer belum terkunci. Screenshot acuan harus diikuti secara visual; jangan menyimpulkan bahwa lebar panel adalah 50% karena itu belum cocok dengan yang terlihat pada gambar. Minta konfirmasi sebelum menetapkan ukuran.
+- Area visual printer menempati 50% dari tinggi area konten APK (area aplikasi di bawah status bar Android); lebarnya hampir memenuhi layar sesuai screenshot. Jangan menafsirkan angka 50% sebagai lebar panel.
 - Bedakan fakta terverifikasi, asumsi sementara, dan hal yang belum diketahui.
 - Jangan menyatakan tes, APK, atau pembaruan dokumentasi berhasil sebelum hasilnya benar-benar tersedia dan diperiksa.
 
