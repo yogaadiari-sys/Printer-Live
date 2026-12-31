@@ -215,13 +215,13 @@ class GiftEventProcessor {
     }
 
     final senderUserId = event.senderUserId!.trim();
-    final comboKey = comboKey(
+    final comboProgressKey = GiftEventProcessor.comboKey(
       roomId: roomId,
       senderUserId: senderUserId,
       giftId: event.giftId,
       groupId: event.groupId!,
     );
-    final previous = snapshot.comboProgress[comboKey];
+    final previous = snapshot.comboProgress[comboProgressKey];
 
     // groupId reuse after a final update is not yet understood from real LIVE
     // data. Fail closed instead of guessing whether this is a new combo.
@@ -256,7 +256,7 @@ class GiftEventProcessor {
     final nextSnapshot = GiftProcessorSnapshot(
       comboProgress: {
         ...snapshot.comboProgress,
-        comboKey: progress,
+        comboProgressKey: progress,
       },
     );
 
