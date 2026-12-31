@@ -557,12 +557,12 @@ APK lama membundel Roboto Serif Variable (normal dan italic) serta Roboto Variab
 
 Pertahankan geometri yang telah disetujui: artboard 1640 × 1500, footer 390 px, baseline Follow 1436 px. Pertahankan Gratitude minimum 96 px (sebelumnya sudah disetujui pengguna). JSON v2 saat ini mencantumkan `min_font_size_px: 96`, tetapi field `fit` masih menyebut min88; normalisasi harus mengikuti batas angka 96 dan menyelaraskan fit. Jangan menyalin height 1390, footer260, baseline1330, atau minimum88 ke hasil runtime.
 
-## AC. Semantik `diamondCount` dan harga coin — BELUM DIVERIFIKASI 31 Desember 2026
+## AC. Audit awal semantik `diamondCount` — diperbarui oleh metode pada bagian AD
 
 - Dokumentasi PirateTok 0.2.1 membaca `gift['diamondCount']` dan menyebut nilainya sebagai diamonds.
 - Kebijakan resmi TikTok menyatakan Coins digunakan untuk mengaktifkan Gifts dan jumlah Coins ditampilkan sebelum gift dipakai; TikTok mengukur popularitas LIVE dari Gifts menggunakan Diamonds. Dokumen resmi tidak menyatakan bahwa field `diamondCount` pada payload konektor adalah harga coin viewer.
 - Dokumentasi pihak ketiga tentang TikTok web player mengklaim angka `diamond_count` pada katalog cocok dengan harga coin yang ditampilkan di gift panel. Ini petunjuk yang layak diuji, tetapi bukan dokumentasi resmi TikTok dan bukan bukti khusus untuk payload PirateTok 0.2.1 atau katalog akun Indonesia.
-- Keputusan implementasi: adapter harus mempertahankan `diamondCount` mentah sebagai field terpisah. Jangan mengisi `individualCoinPrice` atau menentukan tier dari nilai itu sampai giftId yang sama dicocokkan dengan jumlah Coins yang terlihat di gift panel/katalog yang relevan. Jangan menerapkan konversi 1:1 atau faktor lain berdasarkan tebakan.
+- Status audit awal ini telah dilengkapi dengan metode penyelesaian pada bagian AD: gunakan `giftId` untuk mencocokkan nilai katalog `diamond_count` dengan harga Coins gift yang sama, lalu map nilai per-unit jika cocok. Uji live masih wajib karena dokumentasi resmi TikTok membedakan Coins dan Diamonds sebagai konsep yang berbeda.
 
 Rujukan: PirateTok 0.2.1 https://pub.dev/packages/piratetok_live/versions/0.2.1 ; TikTok Virtual Items Policy (diperbarui 22 Januari 2026) https://in.tiktok.com/legal/page/row/virtual-items/en?lang=en ; analisis pihak ketiga tentang katalog/player https://reelshift.app/blog/tiktok-gift-values .
 
