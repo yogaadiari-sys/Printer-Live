@@ -20,8 +20,7 @@ final class TikTokLiveConnector implements LiveConnector {
 
   final TikTokLiveClientFactory _clientFactory;
   final _adapter = const PirateTokGiftPayloadAdapter();
-  final _connectionStates =
-      StreamController<LiveConnectionState>.broadcast();
+  final _connectionStates = StreamController<LiveConnectionState>.broadcast();
   final _giftEvents = StreamController<NormalizedGiftEvent>.broadcast();
   final _errors = StreamController<Object>.broadcast();
 
