@@ -94,3 +94,54 @@ Setiap chat yang membuat kemajuan nyata harus memperbarui file ini sebelum menye
 - satu langkah berikutnya yang paling berguna.
 
 Jangan menyalin seluruh riwayat chat. Catat hanya keadaan yang dibutuhkan chat berikutnya untuk langsung bekerja.
+
+
+---
+
+## Pembaruan roadmap dan aturan bisnis — 31 Desember 2026
+
+Bagian ini adalah snapshot terbaru dan mengesampingkan pernyataan status yang lebih lama bila ada perbedaan.
+
+### Roadmap resmi pembangunan ulang
+
+Enam milestone berurutan:
+1. M1 — Fondasi proyek dan penguncian kebutuhan.
+2. M2 — Mesin cetak dan hasil visual inti.
+3. M3 — Sistem gift, coin, dan prioritas antrean.
+4. M4 — Integrasi alur aplikasi secara utuh.
+5. M5 — Validasi menyeluruh dan optimasi.
+6. M6 — APK final dan kesiapan rilis.
+
+Status saat ini:
+- M1: **belum dimulai**. Repository dan catatan sudah disiapkan, tetapi fondasi Flutter, inventaris aset, kontrak data, dan konfigurasi build aplikasi belum selesai.
+- M2–M6: **belum dimulai**.
+- Pembuatan empat catatan GitHub adalah persiapan proyek, bukan penyelesaian M1.
+
+Jangan mengubah status milestone hanya karena file dokumentasi dibuat. Gerbang tiap milestone berada di `SPEC.md`.
+
+### Aturan bisnis antrean/gift yang sudah tercatat
+
+- Gift dengan nilai/kelas lebih besar harus didahulukan daripada gift lebih kecil yang masih menunggu.
+- Tetap hanya satu queue dan satu consumer.
+- Prioritas diterapkan pada job yang menunggu; aturan default yang diusulkan tidak memotong job yang sedang dicetak.
+- FIFO direkomendasikan untuk gift dengan prioritas sama.
+- Event duplikat tidak boleh menghasilkan cetakan ganda.
+- Threshold coin harus berbentuk tabel konfigurasi yang teruji, bukan magic number.
+- Nilai threshold, mapping gift ke profil kartu, mode akumulasi coin, dan aturan kuantitas masih belum terverifikasi. Jangan mengarangnya atau mengaktifkan mapping produksi sebelum ada sumber yang benar.
+
+### Pekerjaan aktif berikutnya — M1
+
+1. Inventarisasi Dropbox secara terarah: daftar file/folder, metadata, preview, dan pilih hanya artwork/video yang diperlukan.
+2. Catat master artwork, dimensinya, layer, mapping template, dan sumber frame asli.
+3. Pastikan definisi gift, ambang koin, jenis kartu, dan perilaku kuantitas dari sumber terdahulu atau ketentuan pengguna. Jika tidak ditemukan, tandai sebagai pertanyaan bisnis yang benar-benar diperlukan sebelum M3.
+4. Buat fondasi Flutter minimal dan kontrak data yang telah dapat dipastikan.
+5. Siapkan tes lokal; jangan membuat workflow Actions sebelum ada kebutuhan CI yang nyata.
+
+Jangan mulai implementasi animasi penuh atau integrasi event sebelum dependensi M1 yang relevan selesai.
+
+### Aturan skala pekerjaan
+
+- Jangan membagi milestone menjadi banyak task administratif.
+- Kelompokkan komponen yang saling bergantung menjadi satu implementasi utuh.
+- Selesaikan dan verifikasi satu milestone sebelum menggeser fokus ke milestone berikutnya.
+- Update status cukup sekali pada kemajuan bermakna atau penutupan milestone, bukan setelah tiap file/fungsi.
