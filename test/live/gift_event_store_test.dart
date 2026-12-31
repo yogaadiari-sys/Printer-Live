@@ -145,8 +145,9 @@ void main() {
     );
   });
 
-  test('rolls back message, combo, and memory after a later job creation fails',
-      () async {
+  test(
+    'rolls back message, combo, and memory after a later job creation fails',
+    () async {
     final factory = FailOnSecondPrintJobFactory();
     final coordinator = await GiftEventCoordinator.open(
       store: store,
@@ -158,8 +159,10 @@ void main() {
       comboEvent(messageId: 'first-committed', repeatCount: 1),
     );
     expect(first.persisted, isTrue);
-    expect(coordinator.snapshot.comboProgress.values.single.lastRepeatCount,
-        1);
+    expect(
+      coordinator.snapshot.comboProgress.values.single.lastRepeatCount,
+      1,
+    );
 
     final failedEvent = comboEvent(
       messageId: 'retry-after-failure',
@@ -205,7 +208,8 @@ void main() {
       isTrue,
     );
     expect(await store.getPrintJobs(), hasLength(2));
-  });
+    },
+  );
 
   test('rolls back ID, combo and first job if a later job insert fails',
       () async {
