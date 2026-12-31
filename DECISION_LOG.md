@@ -429,7 +429,8 @@ Catatan verifikasi dokumentasi pub.dev:
 Batas implementasi:
 - Package hanya berada di adapter koneksi TikTok. Queue, PrintJob, dan renderer tidak memakai tipe package secara langsung.
 - Verifikasi payload nyata, reconnect, disconnect, dan kompatibilitas APK Android sebelum menganggap koneksi teruji.
-- Jangan menganggap `TikTokEvent` menyediakan event ID unik: kelas hanya memuat `type`, `data`, dan `roomId`. Pastikan ID stabil memang ada di map payload sebelum merancang deduplikasi. `groupId` digunakan untuk mengelompokkan satu streak combo, bukan ID unik untuk setiap event.
+- `TikTokEvent` hanya memuat `type`, `data`, dan `roomId`, tetapi audit source exact v0.2.1 menemukan identitas pesan pada payload protobuf: `WebcastGiftMessage.common` field 1 (`CommonMessageData.msgId` field 2), `logId` field 16, dan `orderId` field 28. Decoder PirateTok saat ini tidak meneruskan field-field tersebut ke event, sehingga adapter perlu mengeksposnya sebelum deduplikasi. `common.msgId` adalah kandidat kunci pesan utama dan wajib divalidasi pada LIVE nyata.
+- `groupId` digunakan untuk mengelompokkan satu streak combo, bukan ID unik untuk setiap pesan. Manifest rekaman publik PirateTok memperlihatkan `groupId = 0` pada sejumlah gift non-combo yang berbeda. Jangan memakai groupId sendirian untuk deduplikasi.
 - `diamondCount` adalah jumlah diamonds dari data gift. Jangan samakan dengan harga coin tanpa keputusan pengguna atau bukti mapping yang sah.
 - Publisher pub.dev diberi status belum terverifikasi; periksa source dan lisensi paket sebelum rilis publik.
 
@@ -592,3 +593,41 @@ Konsekuensi yang diterima dari aturan ini: jika gift berbayar terus datang dan a
 - Job aktif tidak dipotong: selesaikan kartu yang sedang dicetak sampai tuntas. Gift berprioritas lebih tinggi yang masuk selama proses cetak akan dipilih setelah job aktif selesai, dengan tetap mengikuti urutan prioritas antrean.
 
 Aturan antrean M3 kini terkunci: harga satu gift individual tertinggi lebih dahulu; FIFO untuk harga sama; job aktif selalu diselesaikan; Free paling akhir ketika tidak ada gift berbayar yang menunggu. `individualCoinPrice` tetap harus berasal dari pemetaan giftId/katalog yang diverifikasi; jangan mengurutkan berdasarkan `diamondCount` mentah sebelum kecocokan dengan harga coin panel terbukti. Spesifikasi dan tes wajib berada di SPEC.md bagian 13.4 dan 13.6; CURRENT_STATE.md mencatat status aktif.
+## AF. Audit identitas pesan PirateTok, combo, dan aset — 31 Desember 2026
+
+### DITEMUKAN — decoder PirateTok 0.2.1 membuang identitas pesan
+
+Source package dipatok pada tag `v0.2.1`, commit `39249572ec211349020e5d7a2867f9af3ed71229`. Pemeriksaan `lib/src/proto/messages.dart`, `lib/src/events/types.dart`, `lib/src/helpers/gift_streak.dart`, dan `lib/src/http/api.dart` menemukan:
+- `GiftStruct` mengeluarkan `id`, `name`, `type`, dan `diamondCount`; decoder gift mengeluarkan `giftId`, `repeatCount`, `repeatEnd`, `groupId`, object gift, `sendType`, serta `diamondTotal`.
+- Protobuf WebcastGiftMessage memiliki `common` field 1, `logId` field 16, dan `orderId` field 28. CommonMessageData memiliki `msgId` field 2 dan `logId` field 12. PirateTok sudah memiliki parser Common yang membaca `msgId`, tetapi `decodeGift` tidak mengambil field `common`, `logId`, atau `orderId` untuk dimasukkan ke map event. `TikTokEvent` yang diterima listener hanya berisi `type`, `data`, dan `roomId`.
+- Karena itu ID pesan belum dapat digunakan oleh adapter dari API package yang tidak dimodifikasi. Solusi yang disarankan adalah patch/vendor bagian decoder kecil di dalam adapter, bukan membuat ID sintetis dari nama pengguna, nilai gift, dan waktu.
+
+### DITEMUKAN — groupId bukan identitas unik setiap gift
+
+- Manifest rekaman testdata publik `calvinterest6` dan `happyhappygaltv` memperlihatkan `groupId = 0` pada beberapa gift non-combo yang berbeda. `groupId` harus dibatasi sebagai identitas combo/streak dan bukan kunci deduplikasi universal.
+- `GiftStreakTracker` menyimpan total `repeatCount` hanya di memori, menghitung delta, dan menghapus state ketika `repeatEnd == 1`. Duplicate delivery atas pesan final setelah state dihapus dapat dibaca lagi sebagai total delta penuh. Helper tidak melakukan deduplikasi transport permanen, dan non-combo selalu menghasilkan delta satu.
+
+### METODE YANG DIREKOMENDASIKAN — menambahkan deduplikasi sebelum hitung delta
+
+1. Ekspos `common.msgId`, `common.logId`, gift-level `logId`, dan `orderId` dari decoder khusus adapter. Jangan biarkan struktur PirateTok bocor ke queue/PrintJob/renderer.
+2. Uji pada LIVE nyata bahwa `common.msgId` terisi dan stabil untuk pesan yang sama, tetapi berbeda untuk tiap update combo sah. Jika terbukti, gunakan `roomId + common.msgId` sebagai kunci deduplikasi pesan; pertahankan `logId` sebagai metadata/fallback hanya jika stabilitasnya terbukti.
+3. Perlakukan `orderId` sebagai kandidat penghubung transaksi/combo, bukan kunci untuk menolak semua pesan dari satu pengiriman. Beberapa pesan update combo dapat berbagi satu transaksi namun tetap membawa delta baru.
+4. Lakukan deduplikasi sebelum `GiftStreakTracker` menghitung delta. Simpan event ID yang telah diterima dan `lastRepeatCount` streak secara lokal dengan cakupan room/session serta retensi terbatas, supaya reconnect tidak menghasilkan print job kedua atau menghitung ulang combo.
+5. Jika identitas pesan pada LIVE sebenarnya kosong/tidak stabil, jangan menebak kunci alternatif. Tandai payload belum aman untuk auto-print sampai ada dasar yang dapat diuji.
+
+Tes: dua gift non-combo berbeda dengan groupId 0 tetap diterima; duplicate message ID ditolak; combo 1→2→2-final memberi delta 1→1→0; pengiriman ulang final yang sama ditolak; update combo berbeda dengan orderId sama tetap dihitung menurut delta; reconnect melanjutkan state; pergantian room/session tidak mencampur state.
+
+### DITEMUKAN — batas sumber katalog coin
+
+- PirateTok v0.2.1 `lib/src/http/api.dart` hanya menyediakan pemeriksaan status LIVE dan pengambilan metadata room; tidak menyediakan pengambil katalog gift. Maka package tidak otomatis memberi daftar harga Coins untuk mencocokkan `giftId`.
+- Field `diamond_count` pada katalog web player disebut oleh sumber teknis pihak ketiga cocok dengan harga Coins di gift panel, tetapi ini bukan definisi resmi TikTok dan bukan bukti untuk setiap payload PirateTok/region. Kebijakan resmi TikTok tetap membedakan Coins viewer dan Diamonds creator.
+- Jangan menambahkan layanan katalog pihak ketiga/berbayar atau API key sebagai dependency. Verifikasi nilai `giftId` + `diamondCount` pada LIVE dan harga panel yang sesuai; bila tidak cocok, gunakan tabel lokal `giftId → coinPrice` yang dapat ditelusuri sumbernya. Tidak ada faktor konversi/payout yang boleh ditebak.
+
+### DITEMUKAN — pemeriksaan file visual dan video
+
+- Background resmi di Library berformat PNG RGB 1536×1536 (tidak memiliki alpha channel, memang latar penuh). Empat aset gerak v4 berformat RGBA dengan alpha: crossbar 1490×54; slider kiri 252×265; slider kanan 253×265; print head 476×309. README aset menyatakan potongan PNG ini belum dikalibrasi secara mekanis atau diuji dalam APK. Dimensi/transparansi sudah diperiksa; posisi gerak belum tervalidasi.
+- Video LIVE acuan berukuran 720×1600, codec HEVC sekitar 23,96 fps, durasi 266,51 detik, dengan track AAC mono 44,1 kHz. Metadata dan beberapa cuplikan representatif telah diperiksa; sumber isi audio belum diidentifikasi dan seluruh video belum ditinjau.
+
+### STATUS IMPLEMENTASI
+
+Temuan di atas adalah hasil audit source/protokol dan aset, bukan uji live di akun pengguna. M1 tetap berjalan. Belum ada patch aplikasi, build, test APK, atau hasil visual baru. Lingkungan kerja yang diperiksa memiliki Java 21 tetapi tidak memiliki Flutter, Dart, atau ADB; resolusi DNS `pub.dev` juga gagal. Lakukan verifikasi payload LIVE dan keputusan media yang tersisa sebelum menyatakan M1 selesai.
