@@ -10,6 +10,7 @@ enum GiftProcessStatus {
   messageIdentityMissing,
   invalidGiftPayload,
   invalidComboIdentity,
+  invalidComboPayload,
   comboAlreadyFinalized,
   comboCountRegressed,
 }
@@ -97,11 +98,13 @@ class GiftProcessorSnapshot {
           final value = GiftComboProgress.fromJson(
             Map<String, dynamic>.from(entry.value as Map),
           );
-          if (value.roomId.isNotEmpty &&
-              value.senderUserId.isNotEmpty &&
+          final senderUserId = value.senderUserId.trim();
+          if (value.roomId.trim().isNotEmpty &&
+              senderUserId.isNotEmpty &&
+              senderUserId != '0' &&
               value.giftId > 0 &&
-              value.groupId != 0 &&
-              value.lastRepeatCount >= 0) {
+              value.groupId > 0 &&
+              value.lastRepeatCount > 0) {
             result[entry.key as String] = value;
           }
         } on Object {
@@ -187,15 +190,27 @@ class GiftEventProcessor {
       );
     }
 
+    final groupId = event.groupId;
+    final senderUserId = event.senderUserId?.trim();
     if (event.isCombo &&
-        (event.groupId == null ||
-            event.groupId == 0 ||
-            event.repeatCount <= 0 ||
-            event.senderUserId == null ||
-            event.senderUserId!.trim().isEmpty ||
-            event.senderUserId == '0')) {
+        (groupId == null ||
+            groupId <= 0 ||
+            senderUserId == null ||
+            senderUserId.isEmpty ||
+            senderUserId == '0')) {
       return _unchanged(
         GiftProcessStatus.invalidComboIdentity,
+        snapshot,
+        messageKey: messageKey,
+        shouldPersistMessage: true,
+      );
+    }
+
+    if (event.isCombo &&
+        (event.repeatCount <= 0 ||
+            (event.repeatEnd != 0 && event.repeatEnd != 1))) {
+      return _unchanged(
+        GiftProcessStatus.invalidComboPayload,
         snapshot,
         messageKey: messageKey,
         shouldPersistMessage: true,
@@ -214,12 +229,13 @@ class GiftEventProcessor {
       );
     }
 
-    final senderUserId = event.senderUserId!.trim();
+    final comboSenderUserId = senderUserId!;
+    final comboGroupId = groupId!;
     final comboProgressKey = GiftEventProcessor.comboKey(
       roomId: roomId,
-      senderUserId: senderUserId,
+      senderUserId: comboSenderUserId,
       giftId: event.giftId,
-      groupId: event.groupId!,
+      groupId: comboGroupId,
     );
     final previous = snapshot.comboProgress[comboProgressKey];
 
@@ -247,9 +263,9 @@ class GiftEventProcessor {
     final delta = event.repeatCount - previousCount;
     final progress = GiftComboProgress(
       roomId: roomId,
-      senderUserId: senderUserId,
+      senderUserId: comboSenderUserId,
       giftId: event.giftId,
-      groupId: event.groupId!,
+      groupId: comboGroupId,
       lastRepeatCount: event.repeatCount,
       isFinal: event.repeatEnd == 1,
     );

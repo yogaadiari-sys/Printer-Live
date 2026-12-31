@@ -339,8 +339,10 @@ class PrintJobFactory {
     if (match == null ||
         match.giftId != event.giftId ||
         match.coinPrice <= 0 ||
+        match.sourceDiamondCountPerUnit <= 0 ||
         match.evidenceReference.trim().isEmpty ||
         event.diamondCountPerUnit == null ||
+        event.diamondCountPerUnit! <= 0 ||
         match.sourceDiamondCountPerUnit != event.diamondCountPerUnit) {
       return null;
     }

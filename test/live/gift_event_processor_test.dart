@@ -57,6 +57,17 @@ void main() {
       expect(plan.shouldPersistMessage, isFalse);
     });
 
+    test('rejects empty, whitespace, and zero message IDs', () {
+      for (final messageId in <String?>['', '   ', '0', ' 0 ']) {
+        final plan = processor.prepare(
+          gift(messageId: messageId),
+          snapshot: GiftProcessorSnapshot(),
+        );
+        expect(plan.status, GiftProcessStatus.messageIdentityMissing);
+        expect(plan.giftUnits, 0);
+      }
+    });
+
     test('accepts distinct non-combo gifts with groupId zero', () {
       final first = processor.prepare(
         gift(messageId: '101', groupId: 0),
@@ -252,6 +263,101 @@ void main() {
 
       expect(plan.status, GiftProcessStatus.invalidComboIdentity);
       expect(plan.giftUnits, 0);
+    });
+
+    test('rejects missing or nonpositive combo identity', () {
+      for (final groupId in <int?>[null, -1]) {
+        final plan = processor.prepare(
+          gift(
+            messageId: 'invalid-group-$groupId',
+            giftType: 1,
+            groupId: groupId,
+            repeatCount: 1,
+          ),
+          snapshot: GiftProcessorSnapshot(),
+        );
+        expect(plan.status, GiftProcessStatus.invalidComboIdentity);
+        expect(plan.giftUnits, 0);
+      }
+
+      for (final senderId in <String?>[null, '', '   ', '0', ' 0 ']) {
+        final plan = processor.prepare(
+          gift(
+            messageId: 'invalid-sender-' + (senderId ?? 'null'),
+            giftType: 1,
+            groupId: 905,
+            repeatCount: 1,
+            senderId: senderId,
+          ),
+          snapshot: GiftProcessorSnapshot(),
+        );
+        expect(plan.status, GiftProcessStatus.invalidComboIdentity);
+        expect(plan.giftUnits, 0);
+      }
+    });
+
+    test('rejects invalid combo counts and final markers', () {
+      for (final repeatCount in <int>[0, -1]) {
+        final plan = processor.prepare(
+          gift(
+            messageId: 'invalid-count-$repeatCount',
+            giftType: 1,
+            groupId: 906,
+            repeatCount: repeatCount,
+          ),
+          snapshot: GiftProcessorSnapshot(),
+        );
+        expect(plan.status, GiftProcessStatus.invalidComboPayload);
+        expect(plan.giftUnits, 0);
+      }
+
+      for (final repeatEnd in <int>[-1, 2]) {
+        final plan = processor.prepare(
+          gift(
+            messageId: 'invalid-final-$repeatEnd',
+            giftType: 1,
+            groupId: 907,
+            repeatCount: 1,
+            repeatEnd: repeatEnd,
+          ),
+          snapshot: GiftProcessorSnapshot(),
+        );
+        expect(plan.status, GiftProcessStatus.invalidComboPayload);
+        expect(plan.giftUnits, 0);
+      }
+    });
+
+    test('ignores malformed restored combo snapshot rows', () {
+      final snapshot = GiftProcessorSnapshot.fromJson({
+        'comboProgress': {
+          'negative-group': {
+            'roomId': 'room-1',
+            'senderUserId': '42',
+            'giftId': 7,
+            'groupId': -1,
+            'lastRepeatCount': 2,
+            'isFinal': false,
+          },
+          'zero-sender': {
+            'roomId': 'room-1',
+            'senderUserId': ' 0 ',
+            'giftId': 7,
+            'groupId': 908,
+            'lastRepeatCount': 2,
+            'isFinal': false,
+          },
+          'zero-count': {
+            'roomId': 'room-1',
+            'senderUserId': '42',
+            'giftId': 7,
+            'groupId': 909,
+            'lastRepeatCount': 0,
+            'isFinal': false,
+          },
+        },
+      });
+
+      expect(snapshot.comboProgress, isEmpty);
     });
 
     test('builds unambiguous keys without substituting any other ID', () {

@@ -9,11 +9,16 @@ NormalizedGiftEvent comboEvent({
   required String messageId,
   required int repeatCount,
   int repeatEnd = 0,
+  String roomId = 'room-transaction',
 }) {
   return NormalizedGiftEvent(
-    roomId: 'room-transaction',
+    roomId: roomId,
     commonMsgId: messageId,
+    commonLogId: 'common-log-$messageId',
+    giftLogId: 'gift-log-$messageId',
     orderId: 'same-order',
+    responseMessageMsgId: 'response-message-$messageId',
+    pushFrameLogId: 'push-frame-$messageId',
     giftId: 77,
     giftName: 'Rose',
     giftType: 1,
@@ -135,10 +140,19 @@ void main() {
       [2, 3],
     );
     expect(await store.getPrintJobs(), hasLength(3));
+    final restoredJobs = await store.getPrintJobs();
     expect(
-      (await store.getPrintJobs()).map((job) => job.queueSequence),
+      restoredJobs.map((job) => job.queueSequence),
       [1, 2, 3],
     );
+    final restoredFirst = restoredJobs.first;
+    expect(restoredFirst.commonMsgId, 'msg-1');
+    expect(restoredFirst.commonLogId, 'common-log-msg-1');
+    expect(restoredFirst.giftLogId, 'gift-log-msg-1');
+    expect(restoredFirst.orderId, 'same-order');
+    expect(restoredFirst.responseMessageMsgId, 'response-message-msg-1');
+    expect(restoredFirst.pushFrameLogId, 'push-frame-msg-1');
+    expect(restoredFirst.queueSequence, 1);
     expect(
       (await store.loadSnapshot()).comboProgress.values.single.lastRepeatCount,
       3,
@@ -194,16 +208,16 @@ void main() {
       );
       expect(await store.getPrintJobs(), hasLength(1));
 
-      final retry = await GiftEventCoordinator.open(
-        store: store,
-        commonMsgIdVerified: true,
-        jobFactory: PrintJobFactory(random: Random(2)),
-      );
-      final result = await retry.accept(failedEvent);
+      // Retry through the same coordinator after its prior transaction failed.
+      final result = await coordinator.accept(failedEvent);
 
       expect(result.persisted, isTrue);
       expect(result.giftUnits, 1);
       expect(result.createdJobs, hasLength(1));
+      expect(
+        coordinator.snapshot.comboProgress.values.single.lastRepeatCount,
+        2,
+      );
       expect(
         await store.hasProcessedMessage(
           'room-transaction',
@@ -269,11 +283,98 @@ void main() {
     expect(await store.getPrintJobs(), hasLength(1));
   });
 
-  test('does not persist or create a job while common.msgId is unverified',
-      () async {
+  test('serializes concurrent events in the order they are accepted', () async {
     final coordinator = await GiftEventCoordinator.open(
       store: store,
-      commonMsgIdVerified: false,
+      commonMsgIdVerified: true,
+      jobFactory: PrintJobFactory(random: Random(2)),
+    );
+
+    final first = coordinator.accept(
+      comboEvent(messageId: 'concurrent-1', repeatCount: 1),
+    );
+    final second = coordinator.accept(
+      comboEvent(messageId: 'concurrent-2', repeatCount: 3),
+    );
+    final replay = coordinator.accept(
+      comboEvent(messageId: 'concurrent-1', repeatCount: 1),
+    );
+
+    final results = await Future.wait([first, second, replay]);
+    expect(results[0].status, GiftProcessStatus.accepted);
+    expect(results[0].giftUnits, 1);
+    expect(results[1].status, GiftProcessStatus.accepted);
+    expect(results[1].giftUnits, 2);
+    expect(results[2].duplicate, isTrue);
+    expect(results[2].createdJobs, isEmpty);
+
+    final jobs = await store.getPrintJobs();
+    expect(jobs.map((job) => job.unitOrdinal), [1, 2, 3]);
+    expect(jobs.map((job) => job.queueSequence), [1, 2, 3]);
+    expect(
+      coordinator.snapshot.comboProgress.values.single.lastRepeatCount,
+      3,
+    );
+  });
+
+  test('liveEnded clears only the selected room', () async {
+    final coordinator = await GiftEventCoordinator.open(
+      store: store,
+      commonMsgIdVerified: true,
+      jobFactory: PrintJobFactory(random: Random(2)),
+    );
+
+    final roomA = comboEvent(
+      roomId: 'room-a',
+      messageId: 'same-message-id',
+      repeatCount: 1,
+    );
+    final roomB = comboEvent(
+      roomId: 'room-b',
+      messageId: 'same-message-id',
+      repeatCount: 1,
+    );
+
+    final acceptedA = await coordinator.accept(roomA);
+    final acceptedB = await coordinator.accept(roomB);
+    expect(acceptedA.persisted, isTrue);
+    expect(acceptedB.persisted, isTrue);
+    expect(
+      await store.hasProcessedMessage('room-a', 'same-message-id'),
+      isTrue,
+    );
+    expect(
+      await store.hasProcessedMessage('room-b', 'same-message-id'),
+      isTrue,
+    );
+
+    await coordinator.clearEndedRoom('room-a');
+
+    expect(
+      await store.hasProcessedMessage('room-a', 'same-message-id'),
+      isFalse,
+    );
+    expect(
+      await store.hasProcessedMessage('room-b', 'same-message-id'),
+      isTrue,
+    );
+    expect(
+      coordinator.snapshot.comboProgress.values
+          .map((item) => item.roomId)
+          .toList(),
+      ['room-b'],
+    );
+
+    final replayB = await coordinator.accept(roomB);
+    expect(replayB.duplicate, isTrue);
+    expect(await store.getPrintJobs(), hasLength(2));
+  });
+
+  test('does not persist or create a job while common.msgId is unverified',
+      () async {
+    // The coordinator default must stay fail-closed until LIVE proof exists.
+    final coordinator = await GiftEventCoordinator.open(
+      store: store,
       jobFactory: PrintJobFactory(random: Random(2)),
     );
     final result = await coordinator.accept(

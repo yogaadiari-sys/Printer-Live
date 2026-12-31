@@ -149,6 +149,128 @@ void main() {
       expect(mismatching.status, PrintJobStatus.awaitingCoinPrice);
     });
 
+    test('maps Very Large and Super tiers to their approved dedication pages',
+        () {
+      final catalog = MapGiftCoinPriceCatalog([
+        const VerifiedGiftCoinPrice(
+          giftId: 7,
+          coinPrice: 300,
+          sourceDiamondCountPerUnit: 5,
+          evidenceReference: 'test-fixture-only',
+        ),
+        const VerifiedGiftCoinPrice(
+          giftId: 8,
+          coinPrice: 500,
+          sourceDiamondCountPerUnit: 8,
+          evidenceReference: 'test-fixture-only',
+        ),
+      ]);
+      final processor = GiftEventProcessor(commonMsgIdVerified: true);
+      final factory = PrintJobFactory(
+        coinPrices: catalog,
+        random: Random(3),
+      );
+
+      final veryLargeEvent = event(
+        giftId: 7,
+        diamondCount: 5,
+        messageId: 'very-large-profile',
+      );
+      final veryLarge = factory
+          .createJobs(
+            veryLargeEvent,
+            processor.prepare(
+              veryLargeEvent,
+              snapshot: GiftProcessorSnapshot(),
+            ),
+            createdAtMs: 3,
+          )
+          .single;
+      expect(veryLarge.tier, GiftTier.veryLarge);
+      expect(
+        veryLarge.profile!.primaryTemplateId,
+        anyOf('06_very_large_emerald', '07_very_large_diamond'),
+      );
+      expect(
+        veryLarge.profile!.dedicationTemplateId,
+        '11_dedication_very_large',
+      );
+
+      final superEvent = event(
+        giftId: 8,
+        diamondCount: 8,
+        messageId: 'super-profile',
+      );
+      final superJob = factory
+          .createJobs(
+            superEvent,
+            processor.prepare(
+              superEvent,
+              snapshot: GiftProcessorSnapshot(),
+            ),
+            createdAtMs: 4,
+          )
+          .single;
+      expect(superJob.tier, GiftTier.superGift);
+      expect(
+        superJob.profile!.primaryTemplateId,
+        anyOf('08_super_ruby_crown', '09_super_ruby_flourish'),
+      );
+      expect(
+        superJob.profile!.dedicationTemplateId,
+        '12_dedication_super',
+      );
+    });
+
+    test('does not resolve an unmatched gift ID or nonpositive source price',
+        () {
+      final catalog = MapGiftCoinPriceCatalog([
+        const VerifiedGiftCoinPrice(
+          giftId: 7,
+          coinPrice: 50,
+          sourceDiamondCountPerUnit: 5,
+          evidenceReference: 'test-fixture-only',
+        ),
+        const VerifiedGiftCoinPrice(
+          giftId: 8,
+          coinPrice: 60,
+          sourceDiamondCountPerUnit: 0,
+          evidenceReference: 'test-fixture-only',
+        ),
+        const VerifiedGiftCoinPrice(
+          giftId: 9,
+          coinPrice: 70,
+          sourceDiamondCountPerUnit: -1,
+          evidenceReference: 'test-fixture-only',
+        ),
+      ]);
+      final processor = GiftEventProcessor(commonMsgIdVerified: true);
+      final factory = PrintJobFactory(coinPrices: catalog);
+      final invalidEvents = [
+        event(giftId: 10, diamondCount: 5, messageId: 'unknown-gift-id'),
+        event(giftId: 8, diamondCount: 0, messageId: 'zero-source-price'),
+        event(giftId: 9, diamondCount: -1, messageId: 'negative-source-price'),
+      ];
+
+      for (final sourceEvent in invalidEvents) {
+        final plan = processor.prepare(
+          sourceEvent,
+          snapshot: GiftProcessorSnapshot(),
+        );
+        final job = factory
+            .createJobs(
+              sourceEvent,
+              plan,
+              createdAtMs: 5,
+            )
+            .single;
+        expect(job.individualCoinPrice, isNull);
+        expect(job.tier, isNull);
+        expect(job.profile, isNull);
+        expect(job.status, PrintJobStatus.awaitingCoinPrice);
+      }
+    });
+
     test('keeps all six transport IDs separate in the PrintJob', () {
       final processor = GiftEventProcessor(commonMsgIdVerified: true);
       final source = event(messageId: 'six-ids');
