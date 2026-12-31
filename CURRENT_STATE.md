@@ -46,7 +46,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 - Proporsi area printer telah terkunci: 50% tinggi area konten aplikasi, lebar hampir penuh mengikuti screenshot. Nilai ini adalah dasar layout responsif; jangan mengubahnya tanpa persetujuan.
 - Kebutuhan Dropbox kini dibatasi pada template tata letak dan artwork kartu. Isi paket v2 telah diperiksa; jangan mencari video atau efek suara di Dropbox.
 - Sumber event sudah dipilih dan sumber paket telah diperiksa: TikTok LIVE melalui `piratetok_live` 0.2.1. Gift event menyediakan `data`, `roomId`, detail `gift.name`, `gift.type`, `gift.diamondCount`, `repeatCount`, `repeatEnd`, dan `groupId` sesuai kode/contoh paket. `GiftStreakTracker` melacak combo berdasarkan `groupId`, menghitung delta dari `repeatCount`, dan menandai final dari `repeatEnd`; datanya hanya di memori dan bukan deduplikasi permanen. Payload live aktual, ID event stabil, dan arti `diamondCount` dibanding coin masih perlu diverifikasi.
-- Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
+- Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak. Pemulihan aturan pada APK lama adalah tanggung jawab sesi pengembangan; jangan meminta pengguna menafsirkan diamond-vs-coin. Source/artefak APK lama belum ditemukan di repo atau Library yang dapat diakses pada audit ini, dan jangan menyamakan `diamondCount` dengan coin sebelum aturan lama terbukti.
 - Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
 - Sumber file efek suara serta kebutuhan tombol senyap/volume.
 
