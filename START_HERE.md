@@ -224,17 +224,17 @@ Branch dokumentasi: project-notes
 Mulai dengan memeriksa HEAD kedua branch langsung dari GitHub. Baca berurutan START_HERE.md, CURRENT_STATE.md, bagian SPEC.md yang relevan, dan DECISION_LOG.md terbaru. Untuk pekerjaan mekanisme, baca MECHANISM_MAPPING.md serta MECHANISM_MAPPING_v2.json; jangan gunakan peta v1. Setelah itu periksa source dan tes aktual. Catatan/memori bukan pengganti pemeriksaan repository.
 
 Titik kondisi terakhir yang harus diverifikasi:
-- main pada SHA eb27d89aa3c3c999f172ff916c730674424e5199.
-- Validasi gabungan terbaru adalah GitHub Actions run #15, ID 53011397459, pada SHA itu: formatter 16 file tanpa perubahan, analyzer root dan PirateTok tanpa masalah, 26 tes root + 2 tes vendor lulus.
-- Core transaksi SQLite dan kontrak awal PrintJob gift sudah ada. M1 masih IN PROGRESS; M2 belum dimulai.
-- commonMsgIdVerified harus tetap false sampai payload TikTok LIVE nyata membuktikan identitas pesan. Katalog harga Coins belum diverifikasi. SQLite yang diuji adalah FFI di CI, belum adapter SQLite Android. Belum ada Flutter UI, scaffold Android, APK baru, queue produksi, consumer, atau auto-print.
+- HEAD main sekarang 939be7dd27fe7327469deef90d753b8df0bf5475. Commit source/test yang divalidasi adalah 177cf4a81ece7e255161ba2d263c913428d1f718; commit setelahnya hanya memperbarui README.
+- GitHub Actions run #16, ID 53014387828, pada source SHA 177cf4a selesai success: formatter 16 file tanpa perubahan, analyzer root dan PirateTok lulus, 34 tes root dan 2 tes vendor lulus; total 36.
+- Audit source/tes M1 yang diminta sudah selesai. Delapan tes tambahan mencakup konkurensi/urutan event, isolasi room saat liveEnded, retry coordinator yang sama, round-trip enam ID transport + queueSequence, dua tier/dedication tertinggi, dan input combo/harga yang tidak valid.
+- commonMsgIdVerified tetap false secara default sampai dibuktikan dengan payload TikTok LIVE nyata. Harga Coins per giftId belum terbukti; fixture tes bukan bukti harga. SQLite yang diuji menggunakan FFI di runner Linux, belum adapter SQLite Android.
+- M1 tetap IN PROGRESS; M2 belum dimulai. Belum ada Flutter UI, scaffold Android, APK baru, antrean produksi, consumer, atau auto-print.
 
 Pekerjaan pertama chat ini:
-1. Audit source dan semua tes yang benar-benar ada. Buat inventaris: tes sudah lulus pada SHA yang tidak berubah, skenario yang belum tercakup, dan hal yang hanya bisa dibuktikan dengan LIVE nyata/perangkat.
-2. Periksa khusus apakah tes yang ada sudah meliputi konkurensi dan pengurutan event, isolasi room saat liveEnded, retry pada coordinator yang sama setelah transaksi gagal, round-trip enam ID transport serta queueSequence, pemetaan empat tier berbayar beserta dedication, validasi giftId/harga, dan input identitas/combo yang tidak valid. Ini daftar pemeriksaan, bukan klaim bahwa semuanya pasti belum diuji. Jangan menambah ulang tes yang sudah ada.
-3. Gabungkan semua tes otomatis yang benar-benar masih kurang dan perbaikan terkait ke dalam satu batch source/test yang utuh. Jangan menjalankan Actions saat masih mengaudit atau menambahkan tes bertahap.
-4. Lakukan pemeriksaan format, import/path, dependency, workflow, dan audit source menyeluruh. Setelah batch lengkap dan siap, jalankan hanya satu workflow validasi gabungan pada satu SHA yang telah diperiksa. Jangan mengulang tes yang sudah lulus kecuali source terkait berubah.
-5. Setelah batch aman diselesaikan, lanjutkan gerbang yang memerlukan bukti LIVE nyata—identitas pesan, retransmisi, combo/groupId reuse/reconnect, serta harga Coins per giftId—tanpa membuat payload atau angka palsu. Minta satu informasi uji hanya ketika benar-benar dibutuhkan.
+1. Jangan mengulang audit source/tes aman atau menjalankan ulang run #16 jika source terkait tidak berubah.
+2. Lanjutkan bukti LIVE nyata: keberadaan/stabilitas common.msgId, retransmisi, update/final combo, penggunaan ulang groupId, reconnect, serta harga Coins per giftId. Tidak boleh membuat payload atau harga palsu.
+3. Jika room LIVE sumber uji belum tersedia, minta satu detail uji saat benar-benar diperlukan. Jangan menganggap hasil tes fake sebagai bukti LIVE.
+4. Selesaikan gerbang M1 lain yang belum bergantung pada LIVE (keputusan media/audio dan izin publikasi aset). Jangan mulai M2 atau membuat APK sebelum prasyarat M1 siap dan APK memang dibutuhkan.
 
 Aturan wajib:
 - Gunakan Bahasa Indonesia sederhana. Jelaskan istilah teknis dengan bahasa sehari-hari.

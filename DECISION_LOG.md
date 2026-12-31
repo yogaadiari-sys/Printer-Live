@@ -1076,3 +1076,47 @@ Pengguna menetapkan efisiensi penggunaan GitHub Actions sebagai **syarat mutlak*
 - Run #15 (`53011397459`) pada SHA `eb27d89aa3c3c999f172ff916c730674424e5199` memvalidasi satu batch lengkap: formatter 16 file tanpa perubahan, analyzer root dan vendor lulus, 26 tes root dan 2 tes vendor lulus.
 - Workflow diagnostik sementara sudah dihapus. Konfigurasi final kembali menjadi satu job gabungan.
 - Jangan menganggap keberhasilan run #15 sebagai alasan mengulang semua tes setiap kali. Untuk pekerjaan berikutnya, inventarisasikan celah tes terlebih dahulu, tambahkan tes relevan sekaligus, dan gunakan satu run setelah audit menyeluruh.
+
+
+## AW. Audit cakupan source/test M1 dan validasi gabungan — 1 Januari 2027
+
+Source commit: 177cf4a81ece7e255161ba2d263c913428d1f718 pada branch main. Commit README-only sesudahnya adalah 939be7dd27fe7327469deef90d753b8df0bf5475; source aplikasi tidak berubah setelah SHA yang diuji.
+
+### Hasil audit sebelum Actions
+
+- Baseline run #15 (28 tes) diperiksa ulang. Tes yang sudah ada dan source tidak berubah tidak ditulis ulang hanya untuk menambah angka.
+- Cakupan yang telah ada termasuk penolakan ketika identitas pesan belum diverifikasi/tidak ada; deduplikasi dan pemisahan room pada pemroses; delta combo 1 → 2 → 2-final menjadi 1 → 1 → 0; penolakan count yang turun; rollback transaksi; restart/replay; threshold dasar; template Small/Large; dan enam ID terpisah pada objek PrintJob.
+- Celah yang benar-benar ditutup dalam satu batch: pemrosesan beberapa event yang dipanggil berdekatan sesuai urutan enqueue; pembersihan liveEnded untuk satu room tanpa menghapus room lain; retry melalui coordinator yang sama setelah commit gagal; round-trip enam ID transport dan queueSequence melalui SQLite/restart; mapping template Very Large/Super beserta dedication; validasi identitas/combo malformed dan input harga yang tidak sah.
+- Tes commonMsgIdVerified sekarang memanggil coordinator tanpa mengisi parameter tersebut, sehingga yang dibuktikan adalah default tetap false.
+- Implementasi menambahkan validasi fail-closed: groupId combo harus positif; pengirim setelah trim harus ada dan bukan kosong/0; repeatCount harus positif; repeatEnd harus 0/1; snapshot combo malformed tidak dipulihkan; nilai sumber/harga tidak positif tidak dapat mengaktifkan tier. Harga fixture tes tetap bukan bukti harga Coins LIVE.
+
+### Perubahan satu batch
+
+Lima file berubah dalam satu commit:
+- lib/src/live/gift_event_processor.dart
+- lib/src/live/print_job.dart
+- test/live/gift_event_processor_test.dart
+- test/live/gift_event_store_test.dart
+- test/live/print_job_test.dart
+
+Tidak ada dependency, workflow, konfigurasi, ataupun file vendor PirateTok yang berubah. Workflow yang sudah ada mencakup semua file source/test tersebut; perubahan README-only berikutnya tidak termasuk path pemicu Actions.
+
+### Validasi CI
+
+GitHub Actions run #16, ID 53014387828, pada source SHA 177cf4a81ece7e255161ba2d263c913428d1f718, selesai success:
+- Formatter: 16 file, 0 berubah.
+- Analyzer root: tanpa masalah.
+- Tes root: 34 lulus.
+- Analyzer PirateTok: tanpa masalah.
+- Tes vendor PirateTok: 2 lulus.
+- Total: 36 tes lulus.
+
+Semua tahap berada dalam satu workflow gabungan. Tidak ada run tambahan untuk satu tes kecil atau untuk dokumentasi.
+
+### Batas bukti dan langkah berikutnya
+
+- Tes konkurensi, transaksi, adapter, dan lifecycle memakai data lokal/fake. SQLite diuji lewat FFI di runner Linux.
+- Belum ada payload TikTok LIVE nyata untuk membuktikan keberadaan/stabilitas common.msgId, retransmisi, update/final combo, penggunaan ulang groupId, reconnect, maupun kecocokan harga Coins per giftId.
+- commonMsgIdVerified wajib tetap false; katalog harga default tetap kosong; diamondCount bukan otomatis harga Coins.
+- Adapter SQLite Android belum dibuat/diuji. Flutter UI, scaffold Android, APK, queue produksi, consumer, dan auto-print belum ada. M1 tetap IN PROGRESS; M2 tidak dimulai.
+- Langkah berikutnya adalah bukti LIVE nyata dan penyelesaian gerbang M1 lain yang masih terbuka. Jangan mengulang audit/test batch ini atau menjalankan ulang run #16 bila source terkait tidak berubah. Jika room LIVE belum tersedia, minta satu informasi sumber uji ketika benar-benar diperlukan; jangan mengarang payload atau harga.

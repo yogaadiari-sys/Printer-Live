@@ -586,22 +586,30 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Patch decoder gift mengekspose `commonMsgId`, `commonLogId`, `giftLogId`, dan `orderId`. Patch router/WSS meneruskan `responseMessageMsgId` dan `pushFrameLogId`. Semua tetap sebagai ID berbeda.
 - Event `connected` sekarang dipancarkan setelah handshake WebSocket berhasil, bukan langsung setelah room ID ditemukan. Konektor PFP menerima event tersebut sebagai status transport tersambung.
 - `lib/src/live/tiktok_live_connector.dart` menghubungkan PirateTok lokal ke `PirateTokGiftPayloadAdapter` dan hanya memancarkan `NormalizedGiftEvent`; queue dan renderer tidak menerima tipe PirateTok.
-- Pemroses tetap menolak event jika `commonMsgIdVerified` belum true atau `commonMsgId` kosong. Deduplikasi memakai `roomId + commonMsgId` sebelum delta combo; tidak ada fallback ID. Non-combo berbeda tetap dapat diterima walau `groupId = 0`. Combo saat ini memerlukan `groupId` nonzero dan `senderUserId`; pengulangan count yang turun atau pesan setelah streak final ditahan. Penggunaan ulang groupId pada LIVE nyata belum dibuktikan.
+- Pemroses tetap menolak event jika `commonMsgIdVerified` belum true atau `commonMsgId` kosong. Deduplikasi memakai `roomId + commonMsgId` sebelum delta combo; tidak ada fallback ID. Non-combo berbeda tetap dapat diterima walau `groupId = 0`. Combo harus memiliki `groupId` positif dan `senderUserId` setelah trim yang bukan kosong/`0`; `repeatCount` harus positif dan `repeatEnd` hanya boleh 0 atau 1. Hitungan yang turun atau pesan setelah streak final ditahan. Penggunaan ulang groupId pada LIVE nyata belum dibuktikan.
 - `GiftProcessorSnapshot` dapat diekspor/diimpor, tetapi belum ada penyimpanan database yang atomik dengan pembuatan PrintJob. Ini belum tahan crash dan tidak mengizinkan auto-print.
 - `diamondCount` tetap nilai mentah sumber; kode tidak memetakannya ke Coins atau `individualCoinPrice`.
 
-**Catatan pengujian historis:** pada tahap awal, 18 tes (16 root + 2 vendor) lulus pada run #7, ID `53006721345`, SHA `7936c6da081a993e591157996f512c46c2906725`. Bukti tersebut tetap sah untuk source pada SHA itu, tetapi bukan validasi terbaru. Source berkembang setelahnya. Validasi penuh terbaru adalah run #15; cakupan dan hasilnya dicatat pada bagian 13.1.4. Tes lifecycle memakai fake client, bukan sesi TikTok LIVE nyata. Workflow aktif hanya memvalidasi Dart dan tidak membangun APK. Tidak ada APK baru yang dihasilkan pada validasi tersebut.
+**Catatan pengujian historis:** pada tahap awal, 18 tes (16 root + 2 vendor) lulus pada run #7, ID `53006721345`, SHA `7936c6da081a993e591157996f512c46c2906725`. Bukti tersebut tetap sah untuk source pada SHA itu, tetapi bukan validasi terbaru. Source berkembang setelahnya. Validasi penuh terbaru adalah run #16 pada source SHA `177cf4a`; cakupan dan hasilnya dicatat pada bagian 13.1.4. Tes lifecycle memakai fake client, bukan sesi TikTok LIVE nyata. Workflow aktif hanya memvalidasi Dart dan tidak membangun APK. Tidak ada APK baru yang dihasilkan pada validasi tersebut.
 
 
 ### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
-**Status source per 1 Januari 2027:** implementasi awal telah masuk ke branch main dan lulus CI run #15 pada commit eb27d89aa3c3c999f172ff916c730674424e5199. Ini adalah fondasi transaksi dan kontrak gift per unit, bukan queue produksi atau integrasi Android final.
+**Status source per 1 Januari 2027:** implementasi awal dan batch penguatan validasi telah masuk ke branch main. Source/test terakhir lulus CI run #16 pada commit `177cf4a81ece7e255161ba2d263c913428d1f718`. Commit README-only sesudahnya tidak mengubah source. Ini adalah fondasi transaksi dan kontrak gift per unit, bukan queue produksi atau integrasi Android final.
 
 **Perhitungan transisi sebelum penyimpanan:**
 - GiftEventProcessor.prepare(event, snapshot: ...) adalah fungsi transisi murni. Hasilnya berupa GiftProcessingPlan; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
 - Snapshot lama berisi kemajuan combo yang sudah berhasil disimpan. Kunci ID pesan permanen dikelola database, bukan daftar tak terbatas di memori.
 - Kunci kandidat pesan adalah gabungan panjang-prefiks roomId + commonMsgId sehingga pemisahan nilai tidak ambigu. Ini tetap calon kunci dan **belum diaktifkan untuk produksi**: commonMsgIdVerified wajib false sampai perilaku LIVE nyata dibuktikan. Default pada GiftEventCoordinator.open() juga false.
 - Keenam ID transport tetap properti terpisah: commonMsgId, commonLogId, giftLogId, orderId, responseMessageMsgId, dan pushFrameLogId. orderId bukan ID pesan dan tidak boleh menjadi pengganti.
+
+**Validasi input fail-closed yang sudah diimplementasikan:**
+- Identitas commonMsgId harus ada setelah trim dan bukan 0; ID lain tidak boleh menjadi pengganti.
+- Untuk combo, groupId harus positif dan senderUserId harus ada setelah trim serta bukan kosong/0.
+- repeatCount combo harus positif dan repeatEnd hanya menerima 0 (belum final) atau 1 (final). Payload malformed ditahan tanpa membuat unit cetak.
+- Baris combo tersimpan yang memiliki room/sender/ID/count tidak valid tidak dipulihkan sebagai progress yang sah.
+- Mapping harga menolak giftId yang tidak cocok, harga Coins atau nilai sumber per unit yang tidak positif, dan nilai per unit event yang berbeda dari nilai pada entri katalog. Pemeriksaan ini hanya menguji konsistensi record; harga tetap perlu bukti panel/catalog LIVE nyata.
+
 
 **Satu transaksi SQLite:**
 - processed_messages menyimpan kunci pesan yang diterima/ditolak dengan room dan waktu proses.
@@ -627,7 +635,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - SQLite yang diuji menggunakan sqflite_common_ffi pada runner Linux. Adapter database Android melalui Flutter dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
 - Tidak ada cetak otomatis. Implementasi ini hanya menyimpan pekerjaan; mesin cetak/consumer produksi belum dibuat.
 
-**Bukti CI terbaru:** Actions run #15 53011397459 pada SHA eb27d89aa3c3c999f172ff916c730674424e5199: formatter 16 file (0 berubah), analyzer root dan vendor tanpa masalah, 26 tes root lulus, 2 tes PirateTok lulus. Tes transaksi mencakup restart/replay, update combo, kegagalan transaksi setelah state sebelumnya tersimpan (snapshot memori harus tetap sama dan pesan bisa dicoba ulang), serta benturan insert job kedua yang harus me-rollback seluruh transaksi termasuk job pertama. Seluruhnya tes lokal/fake dengan SQLite FFI; bukan bukti LIVE nyata. Seluruh kelompok tes dijalankan melalui satu workflow gabungan, bukan workflow terpisah per tes.
+**Bukti CI terbaru:** Actions run #16, ID 53014387828, pada source SHA 177cf4a81ece7e255161ba2d263c913428d1f718: formatter 16 file (0 berubah), analyzer root dan vendor tanpa masalah, 34 tes root lulus, 2 tes PirateTok lulus. Total 36 tes dalam satu workflow gabungan. Batch baru menambah tes konkurensi/urutan, isolasi room, retry coordinator yang sama, round-trip enam ID + queueSequence, Very Large/Super beserta dedication, serta input combo/harga malformed. Tes transaksi juga mencakup restart/replay, delta combo, rollback, dan tidak mengubah snapshot memori sebelum commit. Seluruhnya tes lokal/fake dengan SQLite FFI di runner Linux; bukan bukti LIVE nyata atau SQLite Android.
 
 ### 13.2 Perhitungan nilai coin
 
