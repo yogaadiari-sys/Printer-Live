@@ -278,25 +278,55 @@ Cuplikan video referensi sekitar detik 100, 105, dan 180 memperlihatkan kertas u
 
 **Batas penggunaan hasil ukur:** peta ini menetapkan siluet dan proyeksi 2D dari gambar. Ia belum menentukan ukuran fisik, kedalaman/radius 3D curl, area aman cetak, atau transformasi final artwork. Pemetaan permukaan artwork ke bidang utama dan muka curl tetap harus dirancang dan dibuktikan melalui preview APK sebelum digunakan untuk pencetakan.
 
-### Batas media cetak untuk pemetaan layout template — DRAFT setelah koreksi pengguna 31 Desember 2026
+### Batas media cetak untuk pemetaan layout template — DIKONFIRMASI PENGGUNA 31 Desember 2026
 
-Peta visual terbaru: `PFP_Paper_Printable_Bounds_v2_DRAFT.png` (latar asli tidak diubah).
+- Batas atas media cetak berada sejajar area label **BIDANG UTAMA**, sekitar y = 250 pada gambar 1536×1536. Area di atas garis ini bukan media cetak.
+- Garis biru pada y = 1100 adalah jangkauan maksimum bawah media cetak/gambar dinamis. Ini batas maksimum, bukan target yang wajib dicapai setiap template.
+- Batas kiri dan kanan mengikuti bentuk tepi kertas. Margin aman **5% dari lebar lokal kertas pada masing-masing sisi** telah disetujui pengguna. Gunakan persentase dari lebar lokal pada setiap posisi y, bukan jarak pixel tetap.
+- Pada garis atas y250, batas kertas terukur sekitar x282–1252 dan area aman 5% sekitar x331–1204. Pada garis bawah maksimum y1100, batas kertas sekitar x91–1444 dan area aman sekitar x158–1376.
+- Area di bawah y1100 bukan area cetak normal template. Kartu yang sudah penuh dapat tetap terlihat sebagian saat lembar yang sama masuk ke zona transisi lengkung oranye sekitar y1220–1300. Bagian yang tampak itu adalah kelanjutan raster kartu sebelumnya, bukan kartu/template/job tambahan.
 
-- Batas atas media cetak berada pada ketinggian label **BIDANG UTAMA**, bukan pada awal kertas yang terlihat tepat di bawah roller. Untuk gambar 1536×1536, garis draf saat ini diletakkan sekitar `y = 250`; bagian di atas garis itu bukan area cetak.
-- Batas bawah biru pada `y = 1100` adalah **jangkauan maksimum media cetak/gambar dinamis**, bukan target yang harus dipenuhi setiap template. Susunan 4/5/6 kartu dapat selesai jauh sebelum batas tersebut.
-- Batas kiri dan kanan mengikuti sisi kertas yang terukur. Agar kartu tidak terlalu dekat dengan tepi, peta v2 menampilkan garis aman hijau yang masuk 5% dari lebar lokal kertas pada masing-masing sisi. **Angka 5% hanya contoh sementara untuk dibahas, belum disetujui sebagai margin final.** Jangan mengunci nilai margin atau menerapkannya ke runtime sebelum pengguna menyetujuinya.
-- Area di bawah batas maksimum y1100 bukan area cetak normal kartu. Perilaku kartu pertama yang telah penuh tetap menjadi simulasi tersendiri: bagian kartu yang sama dapat masih tampak ketika masuk ke zona transisi lengkung oranye; itu bukan template/kartu parsial tambahan.
-- Ukuran dan posisi final setiap template harus diukur terhadap batas media ini. Jangan mengubah rasio artwork, jarak antar-kartu, atau ukuran relatif yang telah disetujui tanpa persetujuan pengguna.
+### Pemetaan layout 12 template ke media cetak baru — DRAFT v2 UNTUK TINJAUAN PENGGUNA
 
-### Arahan pemetaan layout berdasarkan batas media baru — BELUM DIKUNCI
+Berkas hasil pemetaan dibuat dari 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip` yang ada di Library root, diproyeksikan pada latar resmi `PFP_Printer_Static_Background_With_Paper.png` 1536×1536. Latar sumber tidak diubah. Data koordinat rinci ada pada `PFP_NewPaper_Layout_Mapping_Revision_v2.json`.
 
-- Untuk susunan Free/Small T1–T6 yang berisi 4, 5, atau 6 kartu, pertahankan tiga kelas ukuran kartu (normal, agak besar, besar) sesuai layout yang disetujui. Ukuran dan jarak relatif setiap kartu harus dipertahankan dari sumber; penyesuaian ke media baru dilakukan proporsional agar lebih besar, bukan dengan menyusun ulang jarak secara perkiraan.
-- Penanda internal seperti lingkaran avatar dan garis nama boleh ada pada peta kerja, tetapi seluruhnya wajib berada di dalam bingkai kartu. Tidak boleh ada garis/penanda peta yang menonjol keluar dari bingkai seolah menjadi tempelan.
-- Gift Large+ dan Dedication masing-masing memakai satu lembar. Pertahankan rasio asli artwork; tentukan ukuran yang cukup besar dan pantas sebagai reward namun tetap proporsional terhadap bidang dan menyisakan margin kiri/kanan. Jangan melebarkan artwork hanya untuk memenuhi lebar kertas.
-- Untuk Large+ dan Dedication, batas atas mengikuti garis kuning media cetak dan batas bawah tidak melewati garis biru maksimum y1100. Ukuran aktual dapat lebih pendek sesuai rasio asli artwork.
-- Semua butir di atas adalah aturan arah pemetaan; hasil koordinat dan ukuran tiap layout tetap berstatus draft sampai ditinjau pengguna.
+**Free/Small T1–T6**
+- Jumlah kartu utama berturut-turut: T1=4, T2=4, T3=5, T4=5, T5=6, T6=6.
+- Setiap pola mempertahankan tiga kelas ukuran dari lembar susunan yang disetujui: `normal`, `agak_besar`, dan `besar`. Urutan kelas per pola:
+  - T1: besar, agak besar, normal, normal.
+  - T2: agak besar, besar, normal, normal.
+  - T3: besar, agak besar, agak besar, normal, normal.
+  - T4: agak besar, besar, normal, agak besar, normal.
+  - T5: besar, agak besar, normal, normal, agak besar, besar.
+  - T6: besar, agak besar, normal, normal, besar, agak besar.
+- Pemetaan menggunakan satu transformasi perspektif dari bidang kertas background lama pada lembar layout yang disetujui ke area aman background baru. Dengan demikian posisi, ukuran relatif, jarak antarkartu, dan susunan bertingkat/stagger diambil dari layout sumber; bukan disusun ulang dengan jarak tebakan.
+- Panduan avatar dan garis nama hanya untuk menunjukkan area dinamis. Seluruh panduan dipotong di dalam bingkai kartu; tidak boleh ada elemen yang keluar dari bingkai.
+- Bingkai pada preview adalah batas kartu dari peta kerja, bukan tambahan garis pada artwork runtime.
 
+**Gift Large+**
+- `04_large_spotlight` memakai artboard khusus 1640×1500, mempertahankan rasio aslinya, footer 390 px, dan Follow baseline 1436 px.
+- `05_large_comet`, `06_very_large_emerald`, `07_very_large_diamond`, `08_super_ruby_crown`, dan `09_super_ruby_flourish` memakai artboard asli 1640×1390.
+- Satu gift memakai satu lembar. Seluruh artboard diproyeksikan ke media cetak dengan rasio asli; tidak ada peregangan horizontal/vertikal. Ukurannya besar dan proporsional, dengan margin aman 5% di kiri/kanan. Batas atas y250 dan batas bawah maksimum y1100.
 
+**Dedication**
+- `10_dedication_large`, `11_dedication_very_large`, dan `12_dedication_super` masing-masing memakai satu lembar dengan artboard asli 1640×1390.
+- Pertahankan rasio dan koordinat elemen sumber; jangan meregangkan halaman atau memotongnya untuk memenuhi bidang.
+
+**Simulasi kartu yang tetap tampak pada curl**
+- Ketika kartu pertama sudah penuh dan lembar yang sama mulai masuk ke zona transisi lengkung, renderer mempertahankan sebagian raster kartu sebelumnya pada zona y1220–1300 dan memotongnya mengikuti permukaan/occlusion kertas.
+- Bagian ini tidak dihitung sebagai kartu baru dan tidak mempunyai template/job/artwork terpisah. Preview layout statis tidak memilih contoh kartu tertentu untuk ditampilkan pada curl; aturan kelanjutannya disimpan di JSON pemetaan.
+
+**Berkas preview v2**
+- `PFP_FreeSmall_T1-T6_Layout_Revision_v2.png` dan `PFP_FreeSmall_T1-T6_Layout_Revision_v2.gif`.
+- `PFP_LargePlus_04-09_Layout_Revision_v2.png`.
+- `PFP_Dedication_10-12_Layout_Revision_v2.png`.
+- `PFP_LargePlus_Dedication_Layout_Revision_v2.gif`.
+- `PFP_NewPaper_Layout_Mapping_Revision_v2.json` dan arsip gabungan `PFP_Layout_Mapping_Revision_v2_Bundle.zip`.
+
+GIF di atas adalah tayangan berganti antar-preview layout untuk membandingkan semua pola/template; **bukan animasi mekanisme printer atau hasil renderer APK**.
+
+Status seluruh koordinat v2 adalah **DRAFT UNTUK TINJAUAN PENGGUNA**, belum disetujui untuk runtime dan belum diimplementasikan pada aplikasi. Setelah pengguna menyetujui layout, lanjutkan pemetaan posisi dan batas gerak empat aset dinamis v4.
+ 
 ### Persyaratan hasil cetak di atas kertas yang melengkung
 
 - Artwork kartu harus tampak tercetak pada bidang kertas yang terlihat di latar, bukan seperti gambar yang melayang atau ditempel sebagai kartu datar di atas foto.
