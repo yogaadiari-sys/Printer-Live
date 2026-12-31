@@ -390,7 +390,7 @@ Cakupan terpadu:
 - Perhitungan coin dan validasi payload.
 - Threshold dan pemetaan gift ke profil/kelas cetak.
 - Prioritas gift besar di atas gift kecil.
-- FIFO untuk prioritas yang sama.
+- Pemecah seri sesuai kebijakan yang telah dikonfirmasi (FIFO hanya jika disetujui pengguna).
 - Deduplikasi, status job, penanganan event tidak valid, dan batas antrean.
 - Integrasi queue dengan satu consumer/mesin cetak yang sudah dibangun di Milestone 2.
 
@@ -422,7 +422,7 @@ Gerbang selesai:
 Cakupan terpadu:
 - Review semua template kartu yang tersedia, bukan satu sampel.
 - Uji threshold di batas nilai dan kombinasi gift.
-- Uji lonjakan antrean, duplikasi, FIFO, prioritas, dan job gagal.
+- Uji lonjakan antrean, duplikasi, prioritas, kebijakan pemecah seri yang disetujui, dan job gagal.
 - Uji visual scan, feed, curl, dedication, dan return/standby.
 - Uji performa, frame pacing, penggunaan RAM, cache, lifecycle, serta stabilitas pada perangkat sasaran.
 - Perbaiki semua regresi yang ditemukan sebagai satu rangkaian yang saling terkait.
