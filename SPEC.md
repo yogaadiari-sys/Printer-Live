@@ -677,7 +677,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Pemetaan mengikuti router PirateTok lokal: Follow/Share dari convenience sub-event `EventType.follow`/`EventType.share`, Like dari `EventType.like`, Comment dari `EventType.chat`, dan Join dari `EventType.join`.
 - Konektor mendengarkan Follow/Share convenience, bukan parent Social sekaligus, agar satu pesan sumber tidak dihitung dua kali.
 - Model aktivitas hanya menyimpan jenis event, room ID untuk konteks internal, penanda ketersediaan ID/teks, nilai `count`/`total` Like, dan ID envelope yang tersedia. ID pengirim, username, nama tampilan, serta isi komentar tidak diteruskan sebagai nilai.
-- Ini hanya kontrak observasi. Event Free belum menghasilkan PrintJob, belum mengubah klaim sesi produksi, dan belum masuk antrean/SQLite/renderer.
+- Bagian ini hanya menjelaskan alat observasi manual. Tool observer tidak membuat PrintJob atau queue. Normalisasi activity dan pemrosesan klaim Free/Like pada core runtime dijelaskan terpisah di bagian 13.1.6; segmentasi lembar di 13.1.7.
 
 **Program dan workflow:**
 - Program: `tool/live_observer.dart`.
@@ -732,6 +732,49 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Reuse groupId perlu streak baru setelah final pada scope sama, commonMsgId baru, dan pola awal combo. Reconnect nyata perlu gangguan jaringan saat combo aktif dan pemeriksaan event/count setelah koneksi pulih. Tes fake hanya membuktikan state lokal tidak dibersihkan.
 - processed_messages tidak memiliki TTL atau batas row per room; hanya dibersihkan pada liveEnded eksplisit. commonMsgIdVerified=false sekarang menahan event sebelum transaksi. Jangan membuat TTL sebelum replay window dan siklus room terbukti.
 - Bila syarat tersebut tidak terlihat dalam sesi baru, catat belum teramati; jangan simpulkan tidak terjadi.
+
+
+### 13.1.6 Aturan Free Event dan Like — keputusan pengguna dan implementasi core 1 Januari 2027
+
+**Keputusan yang dikonfirmasi pengguna:**
+- Join, Follow, Share, dan Comment masing-masing dapat menghasilkan paling banyak satu permintaan cetak per penonton untuk setiap kategori dalam satu sesi LIVE.
+- Penonton yang sama boleh menghasilkan permintaan terpisah dari kategori lain pada sesi yang sama.
+- Like adalah milestone dari total Like sesi. Setiap total kelipatan 100 (100, 200, 300, ...) menghasilkan satu permintaan. Jangan menghitung berdasarkan nilai count satu push atau menganggap setiap push Like sebagai milestone.
+- Total Like yang melonjak melewati beberapa kelipatan harus menghasilkan semua milestone yang dilewati satu kali; total yang berulang atau datang mundur tidak boleh mengulang milestone.
+
+**Implementasi core yang sudah ada:**
+- NormalizedLiveActivityEvent membawa viewerSessionHash, bukan ID pengguna mentah. Adapter saat ini menghitung SHA-256 atas roomId dan user ID. Ini pseudonimisasi untuk deduplikasi, bukan anonimisasi kriptografis; jangan menyebutnya mustahil ditebak/dipulihkan.
+- SQLite schema version 3 menambahkan free_event_settings, free_event_claims, dan like_session_progress. Kunci klaim adalah room + jenis event + viewerSessionHash. Progress Like menyimpan total tertinggi per room.
+- LiveSessionManager memproses stream activity melalui satu jalur berurutan dan menerbitkan FreeActivityCommitResult melalui freeActivityResults.
+- FreePrintRequest memakai ID stabil, jenis event, room, waktu, dan template Free Classic 01_free_classic.
+- Klaim dan progress Like dibersihkan pada sinyal liveEnded eksplisit. Pengaturan master tetap disimpan.
+- Tes di test/live/free_event_store_test.dart dan test/live/live_session_free_activity_test.dart mencakup klaim per kategori, deduplikasi, milestone, OFF, dan reset LIVE; adapter diuji di test/live/piratetok_live_activity_payload_adapter_test.dart.
+
+**Batas penting:**
+- FreePrintRequest belum menjadi PrintJob dan belum ditulis ke tabel print_jobs. Hasil masih berupa stream result, bukan outbox/job persisten. Crash setelah klaim/progress disimpan tetapi sebelum consumer menerima result berpotensi menyebabkan permintaan hilang. Integrasi berikutnya harus menyimpan klaim/progress dan PrintJob Free secara atomik.
+- Pengaturan yang dibuat sekarang hanya satu master switch global, default OFF. UI Pengaturan belum ada; granularitas master vs toggle per kategori belum dikonfirmasi pengguna.
+- Saat switch OFF, implementasi sekarang tetap menyimpan klaim penonton dan memperbarui total Like, tetapi tidak membuat permintaan cetak. Perilaku OFF ini belum secara eksplisit dikonfirmasi pengguna; jangan menganggapnya keputusan produk final sebelum ditinjau.
+- Karena ID viewer berupa SHA-256 deterministik yang memasukkan roomId, ia bukan anonimisasi. Pertahankan larangan menyimpan/meneruskan ID mentah; tinjau model perlindungan hash sebelum penggunaan produksi yang lebih luas.
+- commonMsgIdVerified=false tetap dipertahankan untuk jalur gift. Logika Free tidak boleh membuka gerbang PrintJob gift atau auto-print.
+
+### 13.1.7 Segmentasi lembar Free/Small — keputusan pengguna dan logika core 1 Januari 2027
+
+**Aturan yang dikonfirmasi pengguna:**
+- T1 dan T2 masing-masing berkapasitas 4 kartu; T3 dan T4 berkapasitas 5; T5 dan T6 berkapasitas 6. Geometri semua layout tersebut sudah disetujui dan tidak boleh diubah.
+- Kartu yang tersedia langsung ditempatkan; tidak menunggu seluruh slot terisi. Lembar yang berisi 3 kartu dari kapasitas 4 tetap terbuka agar permintaan berikutnya bisa menempati slot keempat.
+- Lembar digulung ketika seluruh slot penuh.
+- Large, Very Large, dan Super tidak ditambahkan ke lembar Free/Small. Jika datang saat lembar gabungan masih parsial, lembar tersebut diakhiri dan gift besar dicetak di lembar terpisah.
+- LIVE berakhir menutup lembar Free/Small yang masih terbuka.
+
+**Implementasi core yang sudah ada:**
+- FreeSmallSheetSegmenter menyediakan penempatan satu kartu per pemanggilan, status lembar terbuka, posisi slot, penanda roll sebelum/sesudah, dan penutupan saat endLive.
+- Tes di test/live/free_small_sheet_segmenter_test.dart membuktikan kapasitas T1–T6, lembar parsial, pengisian slot terakhir, preemption oleh Large+, dan akhir LIVE.
+
+**Batas penting:**
+- Pemilihan template spesifik melalui callback chooseTemplate; algoritma memilih T1 vs T2, T3 vs T4, atau T5 vs T6 belum ditetapkan.
+- Segmenter masih logika terpisah. Ia belum membaca PrintJob, belum berada dalam transaksi tabel print_jobs, belum menjadi bagian dari consumer, dan belum menggerakkan penggulung/kertas secara fisik.
+- Integrasi harus memakai satu antrean/consumer sesuai bagian 13.4–13.5; jangan membuat antrean Free/Small tersendiri.
+
 
 ### 13.2 Perhitungan nilai coin
 
@@ -842,6 +885,8 @@ Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwala
 - Event invalid, tidak dikenal, atau tanpa data coin yang dapat diverifikasi tidak boleh diam-diam menghasilkan cetakan dengan profil yang salah.
 - Catat alasan penolakan secara ringkas untuk diagnosis; jangan menyimpan log tanpa batas.
 - Queue harus tetap terbatas agar lonjakan event tidak menghabiskan RAM. Batas dan perilaku saat penuh harus ditentukan dari kebutuhan nyata, serta tidak boleh membuang job secara diam-diam.
+- Status source saat ini: tabel print_jobs menyimpan PrintJob gift dengan queueSequence AUTOINCREMENT. getPrintJobs membaca sequence ASC; ini hanya urutan masuk, bukan scheduler prioritas. Belum ada batas kapasitas, dispatcher, atau consumer produksi. Jangan mengartikan tabel ini sebagai antrean produksi yang sudah aktif.
+- FreePrintRequest dan FreeSmallSheetSegmenter sudah ada pada core, tetapi belum menghasilkan/menempatkan PrintJob persisten. Integrasi ke model PrintJob dan satu tabel/queue menjadi pekerjaan berikutnya. Jangan membuat queue kedua untuk Free.
 - Status minimal job: diterima/validasi, menunggu, aktif dicetak, selesai, atau gagal/dibatalkan. Hindari sistem status yang berlebihan.
 - Setelah job selesai/gagal, consumer mengambil job prioritas tertinggi berikutnya sesuai aturan.
 - Jangan mengubah urutan prioritas karena urutan render, urutan callback, atau waktu selesai proses async.
@@ -864,6 +909,14 @@ Tes logika lokal yang deterministik wajib mencakup:
 13. Kegagalan satu job tidak merusak job berikutnya dan consumer kembali mengambil job sesuai prioritas.
 
 Tes tersebut adalah tes logika lokal yang deterministik; jangan memerlukan GitHub Actions untuk setiap variasi kasus.
+
+Cakupan Free/Like dan segmentasi yang sudah ada pada main:
+- Join/Follow/Share/Comment: klaim per viewerHash dan kategori, duplikasi, actor hilang, setting OFF, serta reset hanya setelah LIVE berakhir.
+- Like: total sesi pada 100/200/300; lompatan beberapa milestone, total berulang/turun, dan perilaku saat OFF.
+- Sheet: lembar parsial tetap terbuka; pengisian slot terakhir; kapasitas T1–T6; Large+ berdiri sendiri dan menutup sheet parsial; endLive menutup lembar terbuka.
+- Adapter: viewerSessionHash pseudonim; ID mentah dan teks komentar tidak diteruskan.
+- Integrasi manager: hasil Free disalurkan melalui stream; tes harus menunggu hasil stream secara asynchronous, bukan menganggap drain() menunggu delivery ke subscriber.
+- Cakupan itu tidak membuktikan FreePrintRequest sudah dipersistenkan sebagai PrintJob, queue scheduler/consumer, perilaku printer fisik, SQLite Android, atau auto-print.
 
 
 
@@ -890,14 +943,17 @@ Cakupan kerja terpadu:
 - Sumber gift sudah dipilih pengguna: TikTok LIVE melalui `piratetok_live 0.2.1`. Periksa bentuk payload yang benar-benar diterima paket dan buat adapter ke data internal; jangan menganggap setiap event mempunyai ID unik bila field tersebut belum terbukti.
 - Kunci aturan gift dan coin yang dibutuhkan M3: nilai coin, ambang setiap kelas, hubungan gift dengan jenis kartu, cara menghitung kuantitas, arti “gift lebih besar”, urutan jika nilainya sama, perlakuan job yang sedang dicetak, event tidak dikenal/duplikat, serta batas antrean.
 - Jika suatu aturan belum tersedia dari aset, catatan, atau sumber yang dapat dipercaya, tanyakan kepada pengguna pada tahap ini. Bila pengguna memilih menunda fitur tertentu, tulis batas penundaan itu secara jelas agar tidak dianggap sudah tersedia.
-- Tetapkan bentuk data sederhana untuk satu permintaan cetak (PrintJob) dan satu profil kartu. Bentuk data ini menjadi kesepakatan antara mesin cetak dan antrean.
+- Tetapkan satu kontrak data PrintJob yang dapat mewakili gift berbayar maupun Free/Like tanpa membuat dua queue. Saat ini PrintJob masih gift-only dan FreePrintRequest belum dipersistenkan.
+- Integrasikan klaim/progress Free/Like dan pembentukan PrintJob ke satu transaksi yang tahan crash; jangan menganggap stream result sebagai penyimpanan job yang andal.
+- Terapkan aturan lembar Free/Small 4/5/6 dan Large+ standalone pada kontrak job/segmentasi, tanpa mengubah geometri T1–T6 yang disetujui. Tetapkan cara memilih pasangan template sebelum runtime.
+- Tetapkan granularitas Pengaturan Free dan semantik event saat Free OFF; kode saat ini hanya memiliki master switch dan tetap mengonsumsi klaim/progress saat OFF, tetapi perilaku itu belum disetujui secara eksplisit.
 - Buat kerangka Flutter/Android paling dasar dan pastikan dapat dibangun. Prioritaskan pemeriksaan serta build lokal bila tool tersedia; bila lokal tidak memungkinkan dan tes/build diperlukan, GitHub Actions boleh dipakai setelah preflight source, dependency, workflow, trigger, perintah, dan artifact lolos pemeriksaan.
 
 **Hasil yang harus diserahkan dari M1:**
 1. Aplikasi dasar berhasil dibangun dan diverifikasi; build lokal diutamakan, sedangkan GitHub Actions boleh menjadi jalur pembuktian bila lingkungan lokal tidak memungkinkan dan preflight telah lolos.
 2. Daftar aset dan hubungan aset-ke-kartu sudah jelas.
 3. Aturan gift/coin dan sumber event sudah dipastikan, atau fitur yang belum pasti sudah secara jelas ditunda dengan persetujuan pengguna.
-4. Bentuk data permintaan cetak dan profil kartu sudah ditetapkan.
+4. Satu kontrak PrintJob yang mencakup gift dan Free/Like ditetapkan; permintaan Free/Like dapat dipersistenkan dengan aman dan segmentasi lembar sudah terhubung secara logis.
 5. Aturan video, suara, pemilihan video gift, pergantian, dan kebutuhan Pengaturan sudah dikunci atau memiliki keputusan penundaan yang disetujui.
 6. Arti angka 50% pada ukuran area printer telah dikonfirmasi; layout mengikuti screenshot dan akan dinilai melalui APK uji M2.
 7. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
@@ -1060,15 +1116,21 @@ Artinya:
 | FIFO untuk gift dengan harga satuan sama | Ditetapkan pengguna: yang diterima lebih dahulu dicetak lebih dahulu |
 | Job yang sedang dicetak tidak diinterupsi | Ditetapkan pengguna: selesaikan job aktif, lalu pilih job menunggu dengan prioritas tertinggi |
 | Threshold coin default | Ditetapkan pengguna: Kecil 1–49; Besar 50–299; Sangat Besar 300–499; Super Besar 500+; dapat diubah melalui Pengaturan |
-| Mapping gift ke tier dari harga satu gift dan pengecualian katalog lama | Field sumber harga dari konektor dan isi override lama masih harus diverifikasi |
+| Mapping harga Coins Indonesia ke tier | Sudah terintegrasi berdasarkan katalog regional dan kecocokan giftId/nilai per-unit; region lain tetap butuh bukti sendiri |
+| GiftTierOverrides warisan APK | Audit sudah dilakukan; simbol ditemukan tetapi nilai/daftar override tidak dapat dipulihkan. Tidak ada override yang boleh dikarang |
 | Dua template utama untuk setiap tier dan pemilihan acak sederhana 50:50 | Pasangan ID aset sudah diverifikasi dari layout v2; integrasi runtime belum diuji |
 | Font cetak pembangunan ulang | Rekomendasi sementara Roboto Serif Variable + Roboto Variable dari APK lama; bobot 650–750 dan 600–700 perlu diuji serta dikoreksi pengguna sebelum dikunci |
 | Konektor LIVE dapat diganti melalui kontrak internal tanpa mengubah queue/mesin cetak | Ditetapkan pengguna; konektor aktif pertama PirateTok 0.2.1 |
 | Dasar penentuan tier | Rentang berlaku pada harga satu gift individual; field sumber TikTok yang mengisi harga tersebut masih harus diverifikasi |
-| Prioritas untuk combo/kuantitas | Ditetapkan: urutkan berdasarkan harga satu gift individual; kuantitas memakai delta repeat terpisah dan tidak menaikkan tier/prioritas per unit. Cara delta kuantitas membentuk jumlah kartu/job masih belum diputuskan |
-| Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
+| Prioritas untuk combo/kuantitas | Ditetapkan: urutkan berdasarkan harga satu gift individual; kuantitas memakai delta repeat terpisah dan tidak menaikkan tier/prioritas per unit; satu PrintJob per unit delta baru |
+| Perlakuan event kuantitas lebih dari satu | Satu PrintJob untuk setiap unit delta baru; integrasi Free/Like dan sheet masih perlu divalidasi pada satu kontrak job |
 | Sumber platform | TikTok LIVE melalui `piratetok_live 0.2.1` — dipilih pengguna; struktur kode package sudah diperiksa, event live aktual dan field deduplikasi masih harus diuji |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
+| Free Join/Follow/Share/Comment | Dikonfirmasi pengguna: satu klaim per viewer per kategori per sesi; core claims sudah ada tetapi belum menjadi PrintJob persisten |
+| Free Like | Dikonfirmasi pengguna: satu milestone per 100 total Like sesi; core progress sudah ada tetapi request belum menjadi PrintJob persisten |
+| Pengaturan Free ON/OFF | Core saat ini satu master switch default OFF; pilihan master vs per kategori dan perilaku OFF harus dikonfirmasi sebelum produksi |
+| Segmentasi lembar Free/Small | Aturan 4/5/6 dan Large+ standalone telah dikonfirmasi; logika core tersedia, belum terhubung ke PrintJob/consumer/printer |
+| Pemilihan T1/T2, T3/T4, T5/T6 | Geometri disetujui; cara memilih salah satu template pada kapasitas yang sama belum dikunci |
 | Area visual printer menempati 50% tinggi area konten APK; lebar hampir penuh | Dikonfirmasi pengguna pada 31 Desember 2026 |
 
 Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M3 tidak boleh dinyatakan selesai dengan mengandalkan asumsi untuk item yang memengaruhi perilaku produksi.

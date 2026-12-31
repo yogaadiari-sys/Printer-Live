@@ -36,6 +36,14 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
+## Titik sambung aktif per 1 Januari 2027
+
+- Snapshot kesinambungan terbaru ada di CURRENT_STATE.md. Baca sampai bagian Langkah berikutnya yang direkomendasikan; jangan memakai daftar pekerjaan dari snapshot historis di DECISION_LOG.
+- Kode Free/Like dan segmentasi T1–T6 sudah lulus Actions run #35, tetapi FreePrintRequest belum menjadi PrintJob persisten dan belum masuk antrean. Jangan mengklaimnya terintegrasi ke printer.
+- M1 masih IN PROGRESS; M2 belum dimulai. Langkah berikutnya adalah menyatukan kontrak job Free dan gift serta segmentasi pada satu jalur, setelah mengunci pilihan setting Free, semantik saat OFF, kapasitas queue, dan pemilihan layout.
+- Jangan mengulang LIVE observer #1/#2/#4, audit decoder, atau probe katalog Coins. Pertahankan commonMsgIdVerified=false dan larangan auto-print.
+
+
 ## Aturan kerja yang tidak boleh dilanggar
 
 ### A. Tujuan utama adalah menyelesaikan aplikasi

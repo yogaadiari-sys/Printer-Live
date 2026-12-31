@@ -1404,3 +1404,51 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Jangan mengulang pemeriksaan decoder, sesi LIVE #1/#2/#4, atau integrasi/probe katalog Coins tanpa temuan baru.
 - Jangan mulai M2 sebelum kriteria M1 pada SPEC bagian 14 terpenuhi. APK untuk penilaian visual pengguna merupakan deliverable M2.
 
+
+
+
+## BI. Hasil batch Free/Like dan segmentasi lembar — 1 Januari 2027
+
+### KEPUTUSAN PENGGUNA YANG SUDAH DIKONFIRMASI
+- Join, Follow, Share, dan Comment masing-masing memberi maksimal satu klaim cetak per penonton per kategori dalam satu LIVE. Penonton yang sama boleh memiliki klaim dari kategori lain.
+- Like dihitung sebagai total Like sesi. Setiap 100 Like total menghasilkan satu milestone; contoh 100, 200, 300, dan seterusnya. Nilai total, bukan count per push, menjadi dasar.
+- Untuk lembar Free/Small: kartu yang ada langsung ditempatkan dan tidak perlu menunggu penuh. Lembar 4-slot yang sudah berisi 3 kartu tetap terbuka agar permintaan berikutnya menempati slot keempat. Lembar penuh digulung.
+- Jika Large/Very Large/Super datang saat lembar Free/Small masih parsial, lembar parsial diakhiri dan gift besar dicetak sendiri. LIVE berakhir menutup lembar parsial yang masih terbuka.
+- Geometri layout Free/Small T1–T6 revisi v3 yang sudah disetujui tidak boleh direvisi sebagai bagian dari pekerjaan ini.
+
+### IMPLEMENTASI DI MAIN
+- Batch utama masuk melalui commit 03832fcc42c8402da809ec0c2a29c1653673af31, diikuti perbaikan analyzer, milestone Like, dan tes stream. Commit kode/tes terakhir yang diuji adalah c2a7e38cdc5ad3aa17c5e54f62239a03502c47e0.
+- Workflow Actions run #35 memformat, menganalisis, dan menguji keseluruhan root serta vendor: 86 tes root + 8 tes PirateTok = 94 tes, seluruh langkah sukses. Link: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53056876702.
+- Workflow menyinkronkan formatter ke commit af13b0462e5562a84228e46080f43799e838bbc9, HEAD main saat catatan ini ditulis. Empat file diformat oleh step akhir; commit formatter memakai [skip ci] dan tidak memicu run duplikat.
+- SQLite schema naik ke versi 3 dan menambahkan free_event_settings, free_event_claims, dan like_session_progress.
+- LiveSessionManager kini berlangganan activityEvents, memprosesnya secara berurutan, dan menerbitkan FreeActivityCommitResult.
+- Join/Follow/Share/Comment menggunakan klaim unik room + kategori + viewerSessionHash. Like menyimpan total tertinggi dan menghasilkan semua milestone kelipatan 100 yang terlewati satu kali.
+- Adapter menghitung viewerSessionHash sebagai SHA-256 atas roomId dan viewer ID; ID mentah tidak diteruskan keluar adapter. Hash deterministik ini adalah pseudonim, bukan anonimisasi kriptografis.
+- FreePrintRequest dibentuk memakai ID stabil dan template 01_free_classic. Request belum dikonversi menjadi PrintJob, belum disimpan pada tabel print_jobs, dan belum masuk queue/consumer.
+- FreeSmallSheetSegmenter menguji T1/T2 kapasitas 4, T3/T4 kapasitas 5, T5/T6 kapasitas 6; sheet parsial tetap terbuka; slot terakhir mengakhiri sheet; Large+ mengakhiri sheet parsial dan berdiri sendiri; endLive menutup sheet terbuka.
+
+### PERILAKU KODE YANG BELUM DIKONFIRMASI SEBAGAI KEPUTUSAN PRODUK
+- Setting Free yang dibuat saat ini adalah satu master toggle global, default OFF. UI Pengaturan belum ada. Belum dikonfirmasi apakah pengguna menginginkan satu master toggle atau toggle terpisah per kategori.
+- Ketika master toggle OFF, kode tetap mencatat klaim penonton dan memperbarui total Like, tetapi tidak membuat permintaan cetak. Mengaktifkan kembali switch tidak mencetak ulang event/milestone yang terlewat. Jangan menganggap perilaku ini disetujui sampai pengguna mengonfirmasi.
+- Hash SHA-256 per room mengurangi paparan ID mentah, tetapi bukan anonimisasi yang tahan terhadap tebakan ID. Jangan menulis/meneruskan ID mentah dan tinjau lagi kebutuhan perlindungan hash sebelum penggunaan produksi yang luas.
+- Pemilihan antara T1/T2, T3/T4, atau T5/T6 masih diinjeksikan dari callback. Kebijakan pemilihan template perlu dipastikan dari data layout/aturan pengguna; jangan memilih acak atau berdasarkan urutan tanpa bukti.
+
+### BATAS IMPLEMENTASI
+- PrintJob saat ini tetap gift-only. Permintaan Free belum persisten. Jika aplikasi terhenti setelah klaim/progress disimpan tetapi sebelum hasil stream diproses, permintaan dapat hilang. Integrasi berikutnya perlu menyimpan klaim/progress dan Free PrintJob secara atomik.
+- Segmenter belum terhubung ke PrintJob, penyimpanan, queue, consumer, renderer, atau penggulung kertas fisik.
+- Queue scheduler/consumer produksi belum dibuat; tabel print_jobs dan sequence FIFO bukan bukti antrean prioritas sudah aktif.
+- Kapasitas maksimum antrean dan kebijakan saat penuh belum ditentukan.
+- commonMsgIdVerified=false tetap berlaku untuk jalur gift; tidak ada PrintJob gift produksi atau auto-print.
+- Belum ada Flutter/Android scaffold, UI Pengaturan, APK, renderer, atau pengukuran perangkat.
+
+### AUDIT GIFT TIER OVERRIDES
+- APK lama memuat simbol bernama GiftTierThresholds, GiftTierOverrides, dan GiftTierResolution.
+- Nilai konfigurasi, exception list, dan mapping override tidak dapat dipulihkan dari artefak APK yang tersedia. Tidak ada override yang boleh dibuat dari dugaan.
+- Threshold bawaan tetap Small 1–49, Large 50–299, Very Large 300–499, Super 500+.
+
+### LANGKAH BERIKUTNYA
+- Lanjutkan M1 dengan satu model job persisten yang dapat mewakili gift dan Free, memakai tabel/queue yang sama, serta menyatukan segmentasi Free/Small dengan alur job tanpa membuat worker atau queue kedua.
+- Sebelum mengunci implementasi, selesaikan pertanyaan granularitas setting Free, perilaku saat switch OFF, kapasitas dan penanganan queue penuh, serta pemilihan layout dalam pasangan T1/T2, T3/T4, T5/T6.
+- Simpan klaim/progress dan job Free secara atomik agar event yang sudah diklaim tidak hilang saat proses aplikasi berhenti.
+- Jangan mulai scheduler/consumer produksi sebelum batas M3 dan jangan mulai M2 sebelum sisa M1, kontrak job, aset/media, dan fondasi Flutter/Android cukup jelas.
+- Jangan ulangi observer LIVE #1/#2/#4, audit decoder, atau probe katalog Coins tanpa kebutuhan/bukti baru. commonMsgIdVerified=false tidak berubah.
