@@ -8,7 +8,7 @@ enum GiftTier {
   small,
   large,
   veryLarge,
-  super,
+  superGift,
 }
 
 enum PrintJobStatus {
@@ -51,7 +51,7 @@ class GiftThresholds {
     if (individualCoinPrice <= smallMax) return GiftTier.small;
     if (individualCoinPrice <= largeMax) return GiftTier.large;
     if (individualCoinPrice <= veryLargeMax) return GiftTier.veryLarge;
-    return GiftTier.super;
+    return GiftTier.superGift;
   }
 }
 
@@ -200,7 +200,7 @@ class PrintJob {
         'unitOrdinal': unitOrdinal,
         'sourceDiamondCountPerUnit': sourceDiamondCountPerUnit,
         'individualCoinPrice': individualCoinPrice,
-        'tier': tier?.name,
+        'tier': tier == GiftTier.superGift ? 'super' : tier?.name,
         'profile': profile?.toJson(),
         'status': status.name,
         'createdAtMs': createdAtMs,
@@ -364,7 +364,7 @@ class PrintJobFactory {
         pair = const ['06_very_large_emerald', '07_very_large_diamond'];
         dedication = '11_dedication_very_large';
         break;
-      case GiftTier.super:
+      case GiftTier.superGift:
         pair = const ['08_super_ruby_crown', '09_super_ruby_flourish'];
         dedication = '12_dedication_super';
         break;
@@ -385,6 +385,7 @@ class PrintJobFactory {
 }
 
 GiftTier? _parseGiftTier(Object? value) {
+  if (value == 'super') return GiftTier.superGift;
   if (value is! String) return null;
   for (final tier in GiftTier.values) {
     if (tier.name == value) return tier;

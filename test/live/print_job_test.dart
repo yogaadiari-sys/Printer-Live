@@ -40,7 +40,7 @@ void main() {
       expect(thresholds.tierForPrice(299), GiftTier.large);
       expect(thresholds.tierForPrice(300), GiftTier.veryLarge);
       expect(thresholds.tierForPrice(499), GiftTier.veryLarge);
-      expect(thresholds.tierForPrice(500), GiftTier.super);
+      expect(thresholds.tierForPrice(500), GiftTier.superGift);
       expect(thresholds.tierForPrice(0), isNull);
       expect(thresholds.tierForPrice(null), isNull);
     });

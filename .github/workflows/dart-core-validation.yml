@@ -39,6 +39,13 @@ jobs:
       - name: Resolve root dependencies
         run: dart pub get
 
+      - name: Show formatter output for source review
+        run: >
+          dart format --output=show
+          lib test packages/piratetok_live/lib/src/client.dart
+          packages/piratetok_live/test
+        continue-on-error: true
+
       - name: Check Dart formatting
         # Preserve the pinned vendor library's upstream formatting. Check all
         # PFP-owned Dart files, the locally patched client, and vendor tests.
