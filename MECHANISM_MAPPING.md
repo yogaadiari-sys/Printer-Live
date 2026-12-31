@@ -1,6 +1,6 @@
 # PFP Printer — Peta Mekanik Aset v2
 
-Status: **studi komposisi mekanik hasil koreksi**. Dokumen ini menggantikan peta v1. Posisi standby dan sambungan komponen sudah dikoreksi dari pemeriksaan empat PNG asli serta arahan pengguna. Batas gerak dan kecepatan runtime belum dikunci.
+Status: **komposisi dan sambungan mekanik v2 DISETUJUI PENGGUNA 31 Desember 2026**. Dokumen ini menggantikan peta v1. Posisi standby, titik sambungan crossbar pada kuping printhead dan lubang slider, serta prinsip pemanjangan batang saat rakitan turun sudah diterima. Kecepatan/percepatan final dan batas gerak runtime tetap dikalibrasi dalam APK.
 
 ## Aset sumber
 - Latar resmi: `PFP_Printer_Static_Background_With_Paper.png`, 1536×1536, tidak diubah.
