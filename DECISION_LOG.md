@@ -438,3 +438,32 @@ Pengguna mengingat bahwa integrasi aplikasi sebelumnya memakai PirateTok Dart 0.
 Repository resmi baru `yogaadiari-sys/Printer-Live` belum memiliki source aplikasi. Dua alamat repository lama yang tercatat di konteks sesi tidak dapat dibaca melalui koneksi GitHub saat audit ini (NOT_FOUND), dan Library yang bisa diakses tidak memuat APK lama, `pubspec.yaml`, atau source integrasi sebelumnya.
 
 Karena itu angka ambang coin, mapping gift ke jenis kartu, serta hubungan nilai PirateTok dengan aturan bisnis lama belum dapat dinyatakan terverifikasi. Jangan mengarang nilai, menyamakan `diamondCount` dengan coin, atau meminta pengguna memutuskan istilah teknis. Simpan nilai mentah dari payload secara terpisah dan pulihkan aturan dari source/artefak lama sebelum mengaktifkan pemetaan produksi.
+
+## Y. Audit APK aplikasi lama — 31 Desember 2026
+
+### DITEMUKAN — APK lama tersedia dan dapat diperiksa
+
+Pengguna menyerahkan `app-release.apk`. SHA-256: `17f8bdea5fac9dfddd92849ca5849f32b3596c6efff5129acc540befe7a603d6`; ukuran sekitar 20 MB. APK merupakan build Flutter release ARM64 dengan kode Dart AOT dan fingerprint snapshot Dart 3.14.0.
+
+APK ini dipakai sebagai sumber untuk memulihkan semantik/aturan produk, bukan sebagai source code yang disalin untuk pembangunan baru. APK mengemas 12 layout JSON dan 12 artwork WebP kartu/dedication. Background `14095.jpg` dan komponen motion lama yang ada di APK tidak menggantikan aset visual yang sekarang sudah disetujui.
+
+### DITEMUKAN — model gift dan tier lama
+
+Snapshot kode memuat `NormalizedGiftEvent`, `GiftStreakDelta`, `GiftPrintRuleEngine`, `GiftTierThresholds`, `GiftTierOverrides`, dan `GiftTierResolution`. Nama field yang ditemukan meliputi `giftId`, `giftName`, `individualCoinPrice`, `streakId`, `repeatCount`, `senderUserId`, `senderUsername`, `senderDisplayName`, dan `liveSessionId`.
+
+Pesan validasi lama menyebut harga koin individual serta batas tier. Ini membuktikan implementasi lama mengenal konsep harga koin individual untuk menentukan tier. Namun, belum membuktikan pemetaan `individualCoinPrice` dari field PirateTok tertentu. Jangan menganggapnya sama dengan `diamondCount` tanpa menelusuri adapter.
+
+### DITEMUKAN — streak, antrean, dan lembar Free/Small
+
+- Tabel `gift_streaks` menyimpan `streak_id`, `last_repeat_count`, dan `updated_at_ms` untuk melacak kemajuan combo/streak.
+- Tabel `print_jobs` menyimpan nomor urut otomatis, prioritas, status `pending/active/completed`, dan payload. Indeks dispatch menggunakan `priority ASC, sequence ASC`; urutan nomor job menjadi pemecah ketika prioritas sama pada jalur database.
+- Tabel `print_segments` hanya mengizinkan kapasitas 4, 5, atau 6. Kode validasi menyatakan gift Small dan job Free/Like dapat masuk lembar gabungan; hanya gift Large+ yang boleh diproses sebagai job mandiri.
+- Job Large+ memuat profil dan konten dedication; profil harus dicetak sebelum FEED dedication.
+- Preferensi Free mengenal Join, Follow, Like, dan Share. Klaim Join/Follow/Share dibatasi oleh kombinasi sesi LIVE, jenis event, dan ID pengguna. Like memakai penghitung jumlah tertinggi per sesi/milestone agregat.
+
+### BELUM DITEMUKAN — angka threshold dan tabel gift
+
+File APK tidak menyertakan database SQLite, katalog/config gift JSON terpisah, atau `pubspec.yaml`. Nilai numerik threshold, batas tiap tier, aturan batas inklusif/eksklusif, mapping gift ke tier, serta isi override belum berhasil dipulihkan dari kode AOT. Data privat yang mungkin tersimpan di HP tidak ikut di dalam APK. Jangan membuat nilai default atau mapping produksi berdasarkan perkiraan; lanjutkan analisis AOT atau baca konfigurasi dari instalasi lama bila masih tersedia.
+
+**Status keputusan:** perilaku kelompok antrean dan struktur event lama di atas menjadi bukti untuk rekonstruksi. Nilai threshold dan katalog gift tetap terbuka sampai angka/pemetaan aktual ditemukan.
+
