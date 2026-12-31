@@ -78,7 +78,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### E. Hasil visual dan deliverable
 
-- Setiap penilaian visual yang membutuhkan keputusan pengguna harus diserahkan sebagai APK yang bisa dipasang dan diuji langsung di HP.
+- Setiap run/preview visual yang diserahkan harus menyertakan GIF yang dapat ditinjau. Untuk perbandingan layout statis, GIF boleh memperlihatkan pergantian layout, tetapi harus dinyatakan bahwa itu bukan animasi mekanisme printer. Untuk menilai gerak mekanisme atau perilaku terintegrasi, GIF harus menunjukkan gerak nyata; bila evaluasi perangkat diperlukan, sertakan APK yang dapat dipasang.
 - Pada M2, hasil visual utama wajib diserahkan dalam APK uji yang bisa dipasang. Setelah satu batch perbaikan visual yang bermakna, buat APK uji terbaru agar pengguna dapat memeriksa hasilnya langsung.
 - Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan visual yang saling berkaitan, lakukan pemeriksaan lokal dahulu, lalu buat satu APK untuk satu titik penilaian yang jelas.
 - Tinjau beberapa template kartu nyata yang relevan; jangan menyimpulkan semua Free/Small hanya dari satu template.
@@ -89,6 +89,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 - Dropbox hanya digunakan untuk paket template tata letak dan artwork kartu. Library ChatGPT menyimpan latar resmi, empat aset gerak v4, serta video referensi mekanisme. TikTok LIVE saat ini memakai `piratetok_live` 0.2.1 hanya di adapter `TikTokLiveConnector`; antrean, PrintJob, mesin cetak, dan renderer hanya menerima event internal yang sudah dinormalkan. Susun kontrak `LiveConnector` agar konektor lain kelak dapat menggantikan PirateTok dengan mengubah adapter dan pemetaan sumber, tanpa menulis ulang mesin cetak atau antrean. Aktifkan hanya satu konektor pada satu waktu; jangan membangun sistem plugin dinamis atau beberapa koneksi paralel. Penggantian konektor tetap memerlukan pemeriksaan, tes, dan umumnya APK baru. Jangan memakai Dropbox/Library sebagai tempat catatan kesinambungan.
 - Aset visual yang sedang disetujui berada di Library folder `/PFP Printer - Aset APK Baru`: `PFP_Printer_Static_Background_With_Paper.png` (latar statis resmi dengan kertas dan curl menyatu), `01_crossbar.png`, `02_slider_left.png`, `03_slider_right.png`, `04_print_head.png`, serta paket `PFP_Printer_Dynamic_Transparent_v4.zip`.
+- Pemetaan layout yang disetujui juga tersimpan di folder yang sama: Free/Small T1–T6 revisi v3 (PNG, GIF, JSON, bundle, dan enam PNG individual), Large+ v2, Dedication v2, GIF perbandingan, serta `README_Pemetaan_Layout_Disetujui.txt`. Jangan mengulang revisi layout atau mengubah hasil tersebut tanpa instruksi baru.
 - Video LIVE acuan ada di Library root sebagai `Screenrecorder-2026-12-10-05-44-04-957.mp4` (durasi sekitar 4 menit 26 detik).
 - Kertas adalah bagian gambar latar statis resmi. Jangan membuat/menjalankan animasi kertas atau memakai aset kertas bergerak terdahulu.
 - Rel kiri dan kanan adalah bagian latar statis, bukan aset bergerak. Empat aset dinamis hanya crossbar, slider kiri, slider kanan, dan print head. Crossbar bergerak bersama kedua slider sepanjang rel statis; print head bergerak kiri-kanan di atas crossbar.
