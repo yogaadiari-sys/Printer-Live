@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'normalized_gift_event.dart';
 
 enum GiftProcessStatus {
@@ -12,133 +14,176 @@ enum GiftProcessStatus {
   comboCountRegressed,
 }
 
-class GiftProcessingResult {
-  const GiftProcessingResult({
-    required this.status,
-    this.giftUnits = 0,
-    this.sourceDiamondUnits,
-  });
-
-  final GiftProcessStatus status;
-
-  /// Newly observed gift units. Zero means no print quantity may be created.
-  final int giftUnits;
-
-  /// Raw source Diamonds for these new units, when supplied by the payload.
-  /// This is intentionally not a Coins price.
-  final int? sourceDiamondUnits;
-
-  bool get accepted => status == GiftProcessStatus.accepted;
-}
-
 class GiftComboProgress {
   const GiftComboProgress({
+    required this.roomId,
+    required this.senderUserId,
+    required this.giftId,
+    required this.groupId,
     required this.lastRepeatCount,
     required this.isFinal,
   });
 
+  final String roomId;
+  final String senderUserId;
+  final int giftId;
+  final int groupId;
   final int lastRepeatCount;
   final bool isFinal;
 
+  String get key => GiftEventProcessor.comboKey(
+        roomId: roomId,
+        senderUserId: senderUserId,
+        giftId: giftId,
+        groupId: groupId,
+      );
+
   Map<String, Object> toJson() => {
+        'roomId': roomId,
+        'senderUserId': senderUserId,
+        'giftId': giftId,
+        'groupId': groupId,
         'lastRepeatCount': lastRepeatCount,
         'isFinal': isFinal,
       };
+
+  factory GiftComboProgress.fromJson(Map<String, dynamic> json) {
+    return GiftComboProgress(
+      roomId: json['roomId'] as String,
+      senderUserId: json['senderUserId'] as String,
+      giftId: json['giftId'] as int,
+      groupId: json['groupId'] as int,
+      lastRepeatCount: json['lastRepeatCount'] as int,
+      isFinal: json['isFinal'] as bool,
+    );
+  }
 }
 
-/// Serializable state that must be saved with the print-job transaction.
+/// Immutable combo state loaded from the durable store.
 ///
-/// A production store must persist this snapshot atomically with any jobs
-/// created from the result. This in-memory processor alone is not crash-safe.
+/// Message IDs are deliberately not held in this snapshot. SQLite's unique
+/// processed-message table is the durable deduplication authority, so a long
+/// LIVE does not require keeping every message ID in Dart memory.
 class GiftProcessorSnapshot {
   GiftProcessorSnapshot({
-    Set<String> processedMessageKeys = const {},
     Map<String, GiftComboProgress> comboProgress = const {},
-  })  : processedMessageKeys = Set.unmodifiable(processedMessageKeys),
-        comboProgress = Map.unmodifiable(comboProgress);
+  }) : comboProgress = Map.unmodifiable(comboProgress);
 
-  final Set<String> processedMessageKeys;
   final Map<String, GiftComboProgress> comboProgress;
 
+  GiftProcessorSnapshot withoutRoom(String roomId) {
+    final cleanRoomId = roomId.trim();
+    return GiftProcessorSnapshot(
+      comboProgress: {
+        for (final entry in comboProgress.entries)
+          if (entry.value.roomId != cleanRoomId) entry.key: entry.value,
+      },
+    );
+  }
+
   Map<String, Object> toJson() => {
-        'processedMessageKeys': processedMessageKeys.toList(),
         'comboProgress': comboProgress.map(
           (key, value) => MapEntry(key, value.toJson()),
         ),
       };
 
   factory GiftProcessorSnapshot.fromJson(Map<String, dynamic> json) {
-    final messageValues = json['processedMessageKeys'];
-    final messages = <String>{};
-    if (messageValues is List) {
-      for (final value in messageValues) {
-        if (value is String && value.isNotEmpty) messages.add(value);
-      }
-    }
-
-    final combos = <String, GiftComboProgress>{};
-    final rawCombos = json['comboProgress'];
-    if (rawCombos is Map) {
-      for (final entry in rawCombos.entries) {
+    final result = <String, GiftComboProgress>{};
+    final raw = json['comboProgress'];
+    if (raw is Map) {
+      for (final entry in raw.entries) {
         if (entry.key is! String || entry.value is! Map) continue;
-        final value = entry.value as Map;
-        final count = value['lastRepeatCount'];
-        final isFinal = value['isFinal'];
-        if (count is int && count >= 0 && isFinal is bool) {
-          combos[entry.key as String] = GiftComboProgress(
-            lastRepeatCount: count,
-            isFinal: isFinal,
+        try {
+          final value = GiftComboProgress.fromJson(
+            Map<String, dynamic>.from(entry.value as Map),
           );
+          if (value.roomId.isNotEmpty &&
+              value.senderUserId.isNotEmpty &&
+              value.giftId > 0 &&
+              value.groupId != 0 &&
+              value.lastRepeatCount >= 0) {
+            result[entry.key as String] = value;
+          }
+        } on Object {
+          // Ignore malformed persisted combo rows; never invent a count.
         }
       }
     }
-
-    return GiftProcessorSnapshot(
-      processedMessageKeys: messages,
-      comboProgress: combos,
-    );
+    return GiftProcessorSnapshot(comboProgress: result);
   }
 }
 
-/// Counts only newly observed gift units, after message-level deduplication.
+/// Pure transition proposal. It does not modify memory or the database.
 ///
-/// [commonMsgIdVerified] must remain false until real LIVE captures prove that
-/// common.msgId is populated and stable for the same message. No other ID is
-/// silently substituted when this check is false.
+/// The store persists message identity, any combo update, and every generated
+/// PrintJob in one transaction. The coordinator publishes [nextSnapshot]
+/// only after that transaction has completed successfully.
+class GiftProcessingPlan {
+  const GiftProcessingPlan({
+    required this.status,
+    required this.giftUnits,
+    required this.sourceDiamondUnits,
+    required this.messageKey,
+    required this.shouldPersistMessage,
+    required this.nextSnapshot,
+    this.firstUnitOrdinal,
+    this.comboProgressUpdate,
+  });
+
+  final GiftProcessStatus status;
+  final int giftUnits;
+  final int? sourceDiamondUnits;
+  final String? messageKey;
+  final bool shouldPersistMessage;
+  final GiftProcessorSnapshot nextSnapshot;
+
+  /// First cumulative combo unit represented by this event.
+  ///
+  /// For a combo update from repeatCount 2 to 4, this is 3; two PrintJobs are
+  /// then generated for unit ordinals 3 and 4. A non-combo gift uses ordinal 1.
+  final int? firstUnitOrdinal;
+  final GiftComboProgress? comboProgressUpdate;
+}
+
 class GiftEventProcessor {
-  GiftEventProcessor({
-    required this.commonMsgIdVerified,
-    GiftProcessorSnapshot? snapshot,
-  })  : _processedMessageKeys =
-            Set<String>.of(snapshot?.processedMessageKeys ?? const {}),
-        _comboProgress = Map<String, GiftComboProgress>.of(
-          snapshot?.comboProgress ?? const {},
-        );
+  const GiftEventProcessor({required this.commonMsgIdVerified});
 
+  /// Must remain false until actual LIVE captures establish msgId behaviour.
   final bool commonMsgIdVerified;
-  final Set<String> _processedMessageKeys;
-  final Map<String, GiftComboProgress> _comboProgress;
 
-  GiftProcessingResult process(NormalizedGiftEvent event) {
+  /// Calculates a proposed transition from an immutable, previously committed
+  /// snapshot. Calling this method has no side effects.
+  GiftProcessingPlan prepare(
+    NormalizedGiftEvent event, {
+    required GiftProcessorSnapshot snapshot,
+  }) {
     if (!commonMsgIdVerified) {
-      return const GiftProcessingResult(
-        status: GiftProcessStatus.messageIdentityNotVerified,
+      return _unchanged(
+        GiftProcessStatus.messageIdentityNotVerified,
+        snapshot,
       );
     }
 
+    final roomId = event.roomId.trim();
     final commonMsgId = event.commonMsgId?.trim();
-    if (event.roomId.trim().isEmpty ||
+    if (roomId.isEmpty ||
         commonMsgId == null ||
         commonMsgId.isEmpty ||
         commonMsgId == '0') {
-      return const GiftProcessingResult(
-        status: GiftProcessStatus.messageIdentityMissing,
+      return _unchanged(
+        GiftProcessStatus.messageIdentityMissing,
+        snapshot,
       );
     }
 
+    final messageKey = createMessageKey(roomId, commonMsgId);
+
     if (event.giftId <= 0 || event.giftType < 0) {
-      return const GiftProcessingResult(
-        status: GiftProcessStatus.invalidGiftPayload,
+      return _unchanged(
+        GiftProcessStatus.invalidGiftPayload,
+        snapshot,
+        messageKey: messageKey,
+        shouldPersistMessage: true,
       );
     }
 
@@ -147,80 +192,140 @@ class GiftEventProcessor {
             event.groupId == 0 ||
             event.repeatCount <= 0 ||
             event.senderUserId == null ||
-            event.senderUserId!.isEmpty)) {
-      return const GiftProcessingResult(
-        status: GiftProcessStatus.invalidComboIdentity,
+            event.senderUserId!.trim().isEmpty ||
+            event.senderUserId == '0')) {
+      return _unchanged(
+        GiftProcessStatus.invalidComboIdentity,
+        snapshot,
+        messageKey: messageKey,
+        shouldPersistMessage: true,
       );
     }
-
-    final messageKey = '${event.roomId.trim()}|$commonMsgId';
-    if (_processedMessageKeys.contains(messageKey)) {
-      return const GiftProcessingResult(
-        status: GiftProcessStatus.duplicateMessage,
-      );
-    }
-
-    // Record this transport message before doing combo-delta processing.
-    _processedMessageKeys.add(messageKey);
 
     if (!event.isCombo) {
-      return GiftProcessingResult(
+      return GiftProcessingPlan(
         status: GiftProcessStatus.accepted,
         giftUnits: 1,
         sourceDiamondUnits: event.diamondCountPerUnit,
+        messageKey: messageKey,
+        shouldPersistMessage: true,
+        nextSnapshot: snapshot,
+        firstUnitOrdinal: 1,
       );
     }
 
-    final comboKey = _comboKey(event);
-    final previous = _comboProgress[comboKey];
+    final senderUserId = event.senderUserId!.trim();
+    final comboKey = comboKey(
+      roomId: roomId,
+      senderUserId: senderUserId,
+      giftId: event.giftId,
+      groupId: event.groupId!,
+    );
+    final previous = snapshot.comboProgress[comboKey];
 
+    // groupId reuse after a final update is not yet understood from real LIVE
+    // data. Fail closed instead of guessing whether this is a new combo.
     if (previous?.isFinal == true) {
-      return const GiftProcessingResult(
-        status: GiftProcessStatus.comboAlreadyFinalized,
+      return _unchanged(
+        GiftProcessStatus.comboAlreadyFinalized,
+        snapshot,
+        messageKey: messageKey,
+        shouldPersistMessage: true,
       );
     }
 
-    if (previous != null && event.repeatCount < previous.lastRepeatCount) {
-      return const GiftProcessingResult(
-        status: GiftProcessStatus.comboCountRegressed,
+    if (previous != null &&
+        event.repeatCount < previous.lastRepeatCount) {
+      return _unchanged(
+        GiftProcessStatus.comboCountRegressed,
+        snapshot,
+        messageKey: messageKey,
+        shouldPersistMessage: true,
       );
     }
 
     final previousCount = previous?.lastRepeatCount ?? 0;
     final delta = event.repeatCount - previousCount;
-    _comboProgress[comboKey] = GiftComboProgress(
+    final progress = GiftComboProgress(
+      roomId: roomId,
+      senderUserId: senderUserId,
+      giftId: event.giftId,
+      groupId: event.groupId!,
       lastRepeatCount: event.repeatCount,
       isFinal: event.repeatEnd == 1,
     );
+    final nextSnapshot = GiftProcessorSnapshot(
+      comboProgress: {
+        ...snapshot.comboProgress,
+        comboKey: progress,
+      },
+    );
 
     if (delta <= 0) {
-      return const GiftProcessingResult(
+      return GiftProcessingPlan(
         status: GiftProcessStatus.noNewGiftUnits,
+        giftUnits: 0,
+        sourceDiamondUnits: 0,
+        messageKey: messageKey,
+        shouldPersistMessage: true,
+        nextSnapshot: nextSnapshot,
+        comboProgressUpdate: progress,
       );
     }
 
-    return GiftProcessingResult(
+    return GiftProcessingPlan(
       status: GiftProcessStatus.accepted,
       giftUnits: delta,
       sourceDiamondUnits: event.diamondCountPerUnit == null
           ? null
           : event.diamondCountPerUnit! * delta,
+      messageKey: messageKey,
+      shouldPersistMessage: true,
+      nextSnapshot: nextSnapshot,
+      firstUnitOrdinal: previousCount + 1,
+      comboProgressUpdate: progress,
     );
   }
 
-  GiftProcessorSnapshot exportSnapshot() => GiftProcessorSnapshot(
-        processedMessageKeys: _processedMessageKeys,
-        comboProgress: _comboProgress,
-      );
-
-  /// Clear a room only after the application has confirmed that its LIVE
-  /// session ended. A network reconnect must not call this method.
-  void clearRoom(String roomId) {
-    final prefix = '${roomId.trim()}|';
-    _processedMessageKeys.removeWhere((key) => key.startsWith(prefix));
-    _comboProgress.removeWhere((key, _) => key.startsWith(prefix));
+  static String createMessageKey(String roomId, String commonMsgId) {
+    final room = roomId.trim();
+    final message = commonMsgId.trim();
+    return room.length.toString() +
+        ':' +
+        room +
+        ':' +
+        message.length.toString() +
+        ':' +
+        message;
   }
 
-  static String _comboKey(NormalizedGiftEvent event) =>
-      '${event.roomId.trim()}|${event.senderUserId}|${event.giftId}|${event.groupId}';
+  static String comboKey({
+    required String roomId,
+    required String senderUserId,
+    required int giftId,
+    required int groupId,
+  }) {
+    return jsonEncode([
+      roomId.trim(),
+      senderUserId.trim(),
+      giftId,
+      groupId,
+    ]);
+  }
+
+  static GiftProcessingPlan _unchanged(
+    GiftProcessStatus status,
+    GiftProcessorSnapshot snapshot, {
+    String? messageKey,
+    bool shouldPersistMessage = false,
+  }) {
+    return GiftProcessingPlan(
+      status: status,
+      giftUnits: 0,
+      sourceDiamondUnits: null,
+      messageKey: messageKey,
+      shouldPersistMessage: shouldPersistMessage,
+      nextSnapshot: snapshot,
+    );
+  }
 }

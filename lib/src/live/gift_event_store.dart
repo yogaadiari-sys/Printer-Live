@@ -1,0 +1,370 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:sqflite_common/sqlite_api.dart';
+
+import 'gift_event_processor.dart';
+import 'normalized_gift_event.dart';
+import 'print_job.dart';
+
+class GiftEventCommitResult {
+  const GiftEventCommitResult({
+    required this.status,
+    required this.persisted,
+    required this.snapshot,
+    this.giftUnits = 0,
+    this.sourceDiamondUnits,
+    this.createdJobs = const [],
+  });
+
+  final GiftProcessStatus status;
+
+  /// True only when the transaction committed a new message record.
+  final bool persisted;
+  final GiftProcessorSnapshot snapshot;
+  final int giftUnits;
+  final int? sourceDiamondUnits;
+  final List<PrintJob> createdJobs;
+
+  bool get duplicate => status == GiftProcessStatus.duplicateMessage;
+}
+
+/// Durable SQLite store for message deduplication, combo progress, and jobs.
+///
+/// The event record, combo update, and all unit-level PrintJobs are written
+/// inside a single SQLite transaction. A failed insert rolls all three back.
+class SqliteGiftEventStore {
+  SqliteGiftEventStore._(this._database);
+
+  final Database _database;
+  bool _closed = false;
+
+  static Future<SqliteGiftEventStore> open({
+    required DatabaseFactory databaseFactory,
+    required String path,
+  }) async {
+    final database = await databaseFactory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+          await db.execute('PRAGMA busy_timeout = 5000');
+        },
+        onCreate: (db, version) async {
+          await db.execute('''
+            CREATE TABLE processed_messages (
+              message_key TEXT PRIMARY KEY,
+              room_id TEXT NOT NULL,
+              common_msg_id TEXT NOT NULL,
+              disposition TEXT NOT NULL,
+              processed_at_ms INTEGER NOT NULL
+            )
+          ''');
+          await db.execute(
+            'CREATE INDEX processed_messages_room_idx '
+            'ON processed_messages(room_id)',
+          );
+          await db.execute('''
+            CREATE TABLE combo_progress (
+              combo_key TEXT PRIMARY KEY,
+              room_id TEXT NOT NULL,
+              sender_user_id TEXT NOT NULL,
+              gift_id INTEGER NOT NULL,
+              group_id INTEGER NOT NULL,
+              last_repeat_count INTEGER NOT NULL CHECK(last_repeat_count >= 0),
+              is_final INTEGER NOT NULL CHECK(is_final IN (0, 1)),
+              updated_at_ms INTEGER NOT NULL
+            )
+          ''');
+          await db.execute(
+            'CREATE INDEX combo_progress_room_idx '
+            'ON combo_progress(room_id)',
+          );
+          await db.execute('''
+            CREATE TABLE print_jobs (
+              sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+              job_id TEXT NOT NULL UNIQUE,
+              source_message_key TEXT NOT NULL,
+              unit_ordinal INTEGER NOT NULL CHECK(unit_ordinal > 0),
+              status TEXT NOT NULL,
+              individual_coin_price INTEGER,
+              payload_json TEXT NOT NULL,
+              created_at_ms INTEGER NOT NULL,
+              UNIQUE(source_message_key, unit_ordinal)
+            )
+          ''');
+          await db.execute(
+            'CREATE INDEX print_jobs_dispatch_idx '
+            'ON print_jobs(status, individual_coin_price DESC, sequence ASC)',
+          );
+        },
+      ),
+    );
+    return SqliteGiftEventStore._(database);
+  }
+
+  /// Called by the coordinator. The state used to calculate the transition is
+  /// read inside the same transaction as the deduplication check and writes.
+  Future<GiftEventCommitResult> commitEvent({
+    required NormalizedGiftEvent event,
+    required GiftEventProcessor processor,
+    required PrintJobFactory jobFactory,
+    int? nowMs,
+  }) async {
+    _ensureOpen();
+    final timestamp = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+
+    return _database.transaction((txn) async {
+      final currentSnapshot = await _loadSnapshot(txn);
+      final plan = processor.prepare(
+        event,
+        snapshot: currentSnapshot,
+      );
+
+      final messageKey = plan.messageKey;
+      if (!plan.shouldPersistMessage || messageKey == null) {
+        return GiftEventCommitResult(
+          status: plan.status,
+          persisted: false,
+          snapshot: currentSnapshot,
+          giftUnits: plan.giftUnits,
+          sourceDiamondUnits: plan.sourceDiamondUnits,
+        );
+      }
+
+      final previousMessage = await txn.query(
+        'processed_messages',
+        columns: ['message_key'],
+        where: 'message_key = ?',
+        whereArgs: [messageKey],
+        limit: 1,
+      );
+      if (previousMessage.isNotEmpty) {
+        return GiftEventCommitResult(
+          status: GiftProcessStatus.duplicateMessage,
+          persisted: false,
+          snapshot: currentSnapshot,
+        );
+      }
+
+      // These writes deliberately happen before job insertion. If any later
+      // operation fails, SQLite rolls all writes in this transaction back.
+      await txn.insert('processed_messages', {
+        'message_key': messageKey,
+        'room_id': event.roomId.trim(),
+        'common_msg_id': event.commonMsgId!.trim(),
+        'disposition': plan.status.name,
+        'processed_at_ms': timestamp,
+      });
+
+      final progress = plan.comboProgressUpdate;
+      if (progress != null) {
+        await txn.insert(
+          'combo_progress',
+          {
+            'combo_key': progress.key,
+            'room_id': progress.roomId,
+            'sender_user_id': progress.senderUserId,
+            'gift_id': progress.giftId,
+            'group_id': progress.groupId,
+            'last_repeat_count': progress.lastRepeatCount,
+            'is_final': progress.isFinal ? 1 : 0,
+            'updated_at_ms': timestamp,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      final jobs = jobFactory.createJobs(
+        event,
+        plan,
+        createdAtMs: timestamp,
+      );
+      final persistedJobs = <PrintJob>[];
+      for (final job in jobs) {
+        final sequence = await txn.insert('print_jobs', {
+          'job_id': job.id,
+          'source_message_key': job.sourceMessageKey,
+          'unit_ordinal': job.unitOrdinal,
+          'status': job.status.name,
+          'individual_coin_price': job.individualCoinPrice,
+          'payload_json': jsonEncode(job.toJson()),
+          'created_at_ms': job.createdAtMs,
+        });
+        final persistedJob = job.withQueueSequence(sequence);
+        await txn.update(
+          'print_jobs',
+          {'payload_json': jsonEncode(persistedJob.toJson())},
+          where: 'job_id = ?',
+          whereArgs: [job.id],
+        );
+        persistedJobs.add(persistedJob);
+      }
+
+      return GiftEventCommitResult(
+        status: plan.status,
+        persisted: true,
+        snapshot: plan.nextSnapshot,
+        giftUnits: plan.giftUnits,
+        sourceDiamondUnits: plan.sourceDiamondUnits,
+        createdJobs: List.unmodifiable(persistedJobs),
+      );
+    });
+  }
+
+  Future<GiftProcessorSnapshot> loadSnapshot() async {
+    _ensureOpen();
+    return _loadSnapshot(_database);
+  }
+
+  Future<List<PrintJob>> getPrintJobs() async {
+    _ensureOpen();
+    final rows = await _database.query(
+      'print_jobs',
+      columns: ['payload_json'],
+      orderBy: 'sequence ASC',
+    );
+    return List.unmodifiable([
+      for (final row in rows)
+        PrintJob.fromJson(
+          jsonDecode(row['payload_json']! as String)
+              as Map<String, dynamic>,
+        ),
+    ]);
+  }
+
+  Future<bool> hasProcessedMessage(String roomId, String commonMsgId) async {
+    _ensureOpen();
+    final key = GiftEventProcessor.createMessageKey(roomId, commonMsgId);
+    final rows = await _database.query(
+      'processed_messages',
+      columns: ['message_key'],
+      where: 'message_key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  /// Must only be called after an explicit LIVE-ended signal, never on a
+  /// network disconnect/reconnect. PrintJob history is intentionally retained.
+  Future<GiftProcessorSnapshot> clearEndedRoom(String roomId) async {
+    _ensureOpen();
+    final cleanRoomId = roomId.trim();
+    if (cleanRoomId.isEmpty) {
+      throw ArgumentError.value(roomId, 'roomId', 'must not be empty');
+    }
+    return _database.transaction((txn) async {
+      await txn.delete(
+        'processed_messages',
+        where: 'room_id = ?',
+        whereArgs: [cleanRoomId],
+      );
+      await txn.delete(
+        'combo_progress',
+        where: 'room_id = ?',
+        whereArgs: [cleanRoomId],
+      );
+      return _loadSnapshot(txn);
+    });
+  }
+
+  Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
+    await _database.close();
+  }
+
+  void _ensureOpen() {
+    if (_closed) throw StateError('Gift event store has been closed.');
+  }
+
+  static Future<GiftProcessorSnapshot> _loadSnapshot(
+    DatabaseExecutor executor,
+  ) async {
+    final rows = await executor.query('combo_progress');
+    final progress = <String, GiftComboProgress>{};
+    for (final row in rows) {
+      final item = GiftComboProgress(
+        roomId: row['room_id']! as String,
+        senderUserId: row['sender_user_id']! as String,
+        giftId: row['gift_id']! as int,
+        groupId: row['group_id']! as int,
+        lastRepeatCount: row['last_repeat_count']! as int,
+        isFinal: row['is_final']! as int == 1,
+      );
+      progress[item.key] = item;
+    }
+    return GiftProcessorSnapshot(comboProgress: progress);
+  }
+}
+
+/// Serializes incoming events through one coordinator and publishes in-memory
+/// state only after the SQLite transaction has committed.
+class GiftEventCoordinator {
+  GiftEventCoordinator._({
+    required this.store,
+    required this.processor,
+    required this.jobFactory,
+    required GiftProcessorSnapshot snapshot,
+  }) : _snapshot = snapshot;
+
+  final SqliteGiftEventStore store;
+  final GiftEventProcessor processor;
+  final PrintJobFactory jobFactory;
+  GiftProcessorSnapshot _snapshot;
+  Future<void> _tail = Future<void>.value();
+
+  static Future<GiftEventCoordinator> open({
+    required SqliteGiftEventStore store,
+    bool commonMsgIdVerified = false,
+    required PrintJobFactory jobFactory,
+  }) async {
+    final snapshot = await store.loadSnapshot();
+    return GiftEventCoordinator._(
+      store: store,
+      processor: GiftEventProcessor(
+        commonMsgIdVerified: commonMsgIdVerified,
+      ),
+      jobFactory: jobFactory,
+      snapshot: snapshot,
+    );
+  }
+
+  GiftProcessorSnapshot get snapshot => _snapshot;
+
+  Future<GiftEventCommitResult> accept(NormalizedGiftEvent event) {
+    final completer = Completer<GiftEventCommitResult>();
+    _tail = _tail.then((_) async {
+      try {
+        final result = await store.commitEvent(
+          event: event,
+          processor: processor,
+          jobFactory: jobFactory,
+        );
+        // The database commit has completed before this assignment.
+        _snapshot = result.snapshot;
+        completer.complete(result);
+      } on Object catch (error, stackTrace) {
+        // A failed transaction leaves the last committed memory snapshot alone.
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
+
+  /// Called only from LiveConnector.liveEnded, not from connectionStates.
+  Future<void> clearEndedRoom(String roomId) {
+    final completer = Completer<void>();
+    _tail = _tail.then((_) async {
+      try {
+        _snapshot = await store.clearEndedRoom(roomId);
+        completer.complete();
+      } on Object catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
+}
