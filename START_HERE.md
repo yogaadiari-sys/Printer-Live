@@ -115,7 +115,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Area video pendamping berada di bawah area printer, memakai rasio 16:9, dan terus memutar video default saat tidak ada gift yang sedang diproses.
 - Saat gift diproses, video berganti ke video yang sesuai; setelah cetakan gift selesai, kembali ke video default.
 - Pengguna dapat memasukkan dan mengatur kumpulan video melalui menu Pengaturan aplikasi.
-- Suara kepala cetak, proses cetak, slider/rel, dan kertas harus natural serta mengikuti gerakan printer.
+- Suara kepala cetak, proses cetak, dan slider/rel harus natural serta mengikuti gerakan printer. Suara kertas hanya digunakan bila memang cocok dengan fase cetak yang disepakati; jangan menyiratkan kertas bergerak karena visual kertas sekarang statis.
 - Semua pemutaran media wajib ringan: satu pemutar video aktif, tidak memutar beberapa video bersamaan, tidak memproses video/audio setiap frame, dan memakai kualitas yang cukup jelas tanpa patah-patah.
 - Video pendamping dan suara efek printer adalah dua hal berbeda. Jangan menganggap suara bawaan video menggantikan efek suara printer tanpa keputusan pengguna.
 - Detail yang belum jelas harus diperiksa atau dikonfirmasi pada M1, bukan ditebak saat implementasi.
