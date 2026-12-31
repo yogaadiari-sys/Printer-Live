@@ -852,3 +852,30 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Pengguna menegaskan bahwa pada pengembangan sebelumnya pernah dibuat APK uji koneksi LIVE dan koneksinya berhasil. Uji tersebut berasal dari repo/akun yang berbeda dari repo resmi sekarang. Perlakukan itu sebagai bukti bahwa jalur koneksi dasar pernah berhasil pada build terdahulu; jangan memulai narasi seolah koneksi belum pernah berhasil atau meminta pengguna mengulangi informasi itu.
 - Keberhasilan uji koneksi lama **tidak otomatis membuktikan** source saat ini sudah membawa metadata protobuf, memiliki ID pesan stabil, tahan duplikasi, memproses combo/reconnect dengan benar, atau aman untuk auto-print. Lanjutkan dari celah yang memang belum diuji tersebut.
 - Menurut pengguna, penggunaan GitHub Actions yang berlebihan dan tidak terarah pada pengembangan lama berkontribusi pada suspend repo/akun tersebut. Pelajarannya adalah disiplin preflight dan menghindari run yang tidak perlu—bukan larangan memakai Actions. Jika Actions merupakan satu-satunya jalur praktis, tetap gunakan setelah source/config diaudit.
+
+## AP. Audit statis lanjutan core LIVE M1 — 31 Desember 2026
+
+**Cakupan:** pembacaan source pada HEAD `main` `b7621d51fe6ea7c3fddac0893d721d7553bcdaf5`, setelah pemeriksaan branch dan seluruh file Dart yang terdaftar pada tree. Ini adalah temuan dari source; belum menjadi bukti perilaku runtime atau LIVE.
+
+### DITEMUKAN — pembatalan saat pencarian room
+
+- Pada `packages/piratetok_live/lib/src/client.dart`, `TikTokLiveClient.connect()` menunggu `checkOnline()` sebelum membuat `_stop`. Karena `disconnect()` hanya menyelesaikan `_stop` yang sudah ada, permintaan disconnect ketika pencarian room belum selesai tidak membatalkan pekerjaan sambungan. Perlu patch dan tes regresi sebelum konektor dipakai dalam lifecycle aplikasi.
+
+### DITEMUKAN — sinyal akhir sesi belum sampai ke core PFP
+
+- Router PirateTok mengubah Control action 3 menjadi `EventType.liveEnded`, tetapi `TikTokLiveConnector` hanya meneruskan status connected/reconnecting/disconnected, error, dan gift. Kontrak `LiveConnector` belum memberikan sinyal bahwa room LIVE benar-benar berakhir. Tanpa sinyal ini, core tidak boleh menghapus deduplikasi atau state combo hanya karena socket reconnect/terputus.
+- Sinyal `liveEnded` perlu diteruskan sebagai event internal yang tidak membawa tipe PirateTok melewati adapter. Semantik akhir sesi tetap harus dibedakan dari putus jaringan.
+
+### DITEMUKAN — batas state deduplikasi dan combo
+
+- `GiftEventProcessor` menyimpan semua kunci `roomId + commonMsgId` dalam Set dan combo-final dalam Map. Belum ada batas retensi atau mekanisme kompaksi; Set dapat terus membesar selama sesi panjang.
+- Kunci combo saat ini terdiri dari room, pengirim, gift, dan `groupId`. Setelah sebuah combo ditandai final, combo baru dengan kombinasi yang sama akan tetap ditolak sampai `clearRoom()` dipanggil. Apakah TikTok dapat menggunakan ulang `groupId` dalam satu room belum dibuktikan. Jangan menambahkan aturan reset berdasarkan perkiraan; uji LIVE diperlukan.
+- `process()` mengubah state memori sebelum ada penyimpanan permanen. Saat transaksi database/PrintJob dibuat, desain wajib memastikan kegagalan commit tidak meninggalkan state memori seolah-olah event sudah diterima. Transisi state perlu dapat dihitung dari snapshot lalu dipublikasikan ke memori hanya setelah penyimpanan atomik berhasil, atau memakai mekanisme rollback yang terbukti.
+
+### Batas cakupan tes dan struktur repository
+
+- Dari 15 tes tertulis, satu tes package lokal membuat protobuf lalu memeriksa hasil `router.decode`; itu bukan tes WebSocket end-to-end, reconnect, atau LIVE nyata. Tes root juga belum dijalankan.
+- Pemeriksaan tree `main` menemukan 46 entri. Import/path lokal yang diperiksa merujuk ke file yang ada. Root `pubspec.yaml` memiliki constraint Dart `>=3.0.0 <4.0.0`, dependency package PirateTok lokal, dan `test: ^1.24.0`; root belum mempunyai `pubspec.lock`. Package vendored memakai SDK `^3.0.0` dan tidak mempunyai dependency runtime eksternal.
+- Tree `main` belum mempunyai `android/`, UI Flutter, aset runtime, atau `.github/workflows/`. Tidak ada workflow yang dijalankan. Pemeriksaan lingkungan saat ini menemukan Java, tetapi tidak menemukan Dart, Flutter, atau ADB; tidak ada formatter, analyzer, tes, atau build yang dapat diklaim lulus.
+- Tidak ada source aplikasi yang diubah selama audit ini. Semua temuan di atas harus diselesaikan/dibatasi sebelum auto-print; `commonMsgIdVerified` tetap false.
+
