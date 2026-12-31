@@ -1,111 +1,62 @@
 # CURRENT_STATE — PFP Printer Android
 
-> Snapshot kanonis per 1 Januari 2027. Jika status berubah, perbarui bagian ini; jangan menambahkan snapshot audit baru di bawah dokumen. Riwayat keputusan penting berada di DECISION_LOG.md.
+> Snapshot kanonis per 1 Januari 2027. Periksa HEAD GitHub sebelum bekerja; bagian ini menggantikan snapshot lama, bukan menambah catatan harian.
 
-## Status singkat dan titik sambung wajib untuk chat berikutnya
+## Status dan titik sambung chat berikutnya
 
-Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keputusan terbaru.
+**Milestone aktif: M1 — kunci kebutuhan dan siapkan fondasi aplikasi. Status: IN PROGRESS. M2 belum dimulai.**
 
-**Terakhir diselaraskan:** 1 Januari 2027.
+### Repository dan commit terverifikasi
+- Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repository baru).
+- Branch aplikasi: `main`. HEAD saat sinkronisasi ini: `eb27d89aa3c3c999f172ff916c730674424e5199`.
+- Branch dokumentasi: `project-notes`. HEAD sebelum sinkronisasi ini: `47392e695175b8581b859a3d95c8aa03c119fae7`; commit dokumentasi baru akan menjadi HEAD setelah perubahan ini.
+- Jangan mengandalkan SHA di dokumen untuk menggantikan pemeriksaan HEAD terbaru pada chat berikutnya.
 
-**Posisi pekerjaan:**
-- Milestone aktif: **M1 — kunci kebutuhan dan siapkan fondasi aplikasi**.
-- Status: **IN PROGRESS, belum selesai**. Keputusan visual, peta mekanik, template, dan threshold yang telah disetujui tetap berlaku. Core Dart M1 kini memiliki adapter PirateTok 0.2.1 yang mempertahankan enam ID transport secara terpisah, konektor LIVE dengan sinyal liveEnded, pemroses event yang menghitung rencana transisi tanpa mengubah memori, penyimpanan SQLite transaksional, serta kontrak awal PrintJob gift per unit. Identitas deduplikasi masih dikunci: commonMsgIdVerified = false; tes memakai data buatan/fake, bukan payload TikTok LIVE nyata. Harga Coins belum diverifikasi dan katalog unsigned belum dicoba karena belum ada room_id LIVE sumber uji. Gift tanpa harga yang terbukti disimpan sebagai awaitingCoinPrice, bukan siap cetak. Delta combo kini menghasilkan satu PrintJob per unit baru dengan ID deterministik dari identitas pesan dan nomor unit; pilihan template berbayar dilakukan sekali per kartu dengan peluang 50:50 dan ID template disimpan pada job. SQLite menulis identitas pesan, kemajuan combo, dan seluruh job dalam satu transaksi; state memori baru diperbarui sesudah commit. Tes membuktikan rollback ketika pembuatan job gagal, ketika penulisan job kedua gagal, dan deduplikasi setelah restart. Implementasi saat ini belum mencakup job Free/Like, antrean produksi/consumer, batas antrean, katalog Coins, keputusan video/audio/hak publikasi aset, atau scaffold Flutter/Android. Tidak ada auto-print atau APK baru.
-- Branch main berisi core Dart M1, adapter LIVE, transport PirateTok lokal yang dipatch, kontrak liveEnded, pemroses transisi murni, penyimpanan SQLite atomik, dan kontrak awal PrintJob gift. Validasi terbaru run #15 lulus dengan 26 tes root + 2 tes vendor; ini bukan pengujian TikTok LIVE nyata. UI Flutter, scaffold Android, dan queue/consumer produksi belum ada.
-- Audit source upstream tepat tag `piratetok_live v0.2.1` membuktikan decoder bawaan membuang `common.msgId`, `common.logId`, gift-level `logId`, dan `orderId`; WSS juga tidak meneruskan `WebcastResponse.messages[].msgId` ke router, sedangkan `WebcastPushFrame.logId` hanya dipakai untuk ACK. **Masalah pada source upstream tersebut sudah ditangani di salinan lokal `packages/piratetok_live/`**: semua enam ID kini diteruskan terpisah sampai adapter internal. Yang belum dibuktikan adalah apakah `common.msgId` benar-benar terisi dan stabil pada LIVE nyata. Rincian ada di SPEC.md bagian 13.1.3 dan DECISION_LOG.md bagian AN.
-- Percobaan katalog webcast/gift/list/ tanpa tanda tangan belum dijalankan karena belum ada room_id LIVE sumber uji. Source publik yang diperiksa tidak konsisten soal kebutuhan signing; jangan menganggap endpoint unsigned pasti berhasil.
-- APK lama untuk audit: `app-release.apk`, SHA-256 `17f8bdea5fac9dfddd92849ca5849f32b3596c6efff5129acc540befe7a603d6`, sekitar 20 MB. APK adalah build Flutter release ARM64 dengan kode Dart AOT; ini bukan source Dart yang bisa dibaca langsung.
+### Implementasi yang sudah ada di main
+- Adapter `TikTokLiveConnector` meneruskan event internal yang telah dinormalkan; paket PirateTok 0.2.1 berada di dalam adapter. Enam ID transport disimpan terpisah: `commonMsgId`, `commonLogId`, `giftLogId`, `orderId`, `responseMessageMsgId`, dan `pushFrameLogId`.
+- Konektor memiliki sinyal `liveEnded` yang terpisah dari putus jaringan biasa. Deduplikasi/combo tidak boleh dibersihkan hanya karena reconnect.
+- `GiftEventProcessor.prepare` menghitung rencana transisi tanpa mengubah state memori. `GiftEventCoordinator` memproses event berurutan dan baru menerbitkan state baru setelah penyimpanan berhasil.
+- `SqliteGiftEventStore` menyimpan ID pesan, kemajuan combo, dan seluruh PrintJob dalam satu transaksi SQLite. Kegagalan penulisan salah satu job harus me-rollback seluruh transaksi.
+- Satu unit gift baru menghasilkan satu PrintJob dengan ID stabil. Pilihan satu dari dua template tier dilakukan satu kali saat job dibuat dan disimpan; dedication Large+ tetap mengikuti tier.
+- Database menyimpan `queueSequence` otomatis untuk urutan masuk yang stabil. Ini belum merupakan antrean dispatch berdasarkan prioritas maupun consumer produksi.
 
-- Aset visual resmi sudah diperiksa ulang langsung dari Library: latar statis PNG RGB 1536×1536; crossbar PNG RGBA 1490×54; slider kiri 252×265; slider kanan 253×265; print head 476×309. Empat aset gerak memiliki transparansi alpha. Pengguna menyetujui studi visual mekanisme v2: crossbar masuk ke lubang besar kedua slider, sejajar dan duduk pada kuping hitam printhead, serta memanjang mengikuti jarak slider saat rakitan turun. Gunakan `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`; `MECHANISM_MAPPING_v1.json` usang. Integrasi dan kalibrasi performa APK belum dilakukan.
-- Tidak ada hasil integrasi visual dari desain aset baru yang sudah diuji di APK.
-- Pemetaan kertas statis 1536×1536: batas atas BIDANG UTAMA y≈250, batas bawah maksimum y1100, margin aman kiri/kanan 5%. Pengguna menyetujui hasil visual Gift Besar+ 04–09 dan Dedication 10–12 pada v2; jangan ubah tanpa instruksi. Free/Small T1–T6 versi v2 dinilai bagus dari segi susunan, tetapi pengguna meminta semua pola 4/5/6 kartu diperbesar. Revisi v3 membesarkan seluruh komposisi T1–T6 secara seragam per pola (+11.7% sampai +17.0%), mempertahankan ukuran relatif, jarak, dan tiga kelas kartu serta memastikan semua bingkai di dalam zona aman (clearance minimum 13.4 px dari batas area aman). Pengguna menyetujui v3 pada 31 Desember 2026. Seluruh hasil (PNG, GIF, JSON, bundle, dan enam PNG individual) sudah disimpan dan diverifikasi di Library folder `/PFP Printer - Aset APK Baru/`. GIF hanya pergantian preview layout statis, bukan animasi mekanisme. Kartu parsial pada curl tetap kelanjutan raster kartu sebelumnya, bukan job tambahan. Detail dan berkas acuan tercantum di SPEC.md bagian 7.
+### Bukti pengujian terbaru
+- GitHub Actions run #15, ID `53011397459`, pada SHA `eb27d89aa3c3c999f172ff916c730674424e5199` selesai **success**: formatter 16 file (0 berubah), analyzer root lulus, 26 tes root lulus, analyzer PirateTok lulus, dan 2 tes vendor lulus. Total 28 tes.
+- Tes transaksi menggunakan SQLite FFI pada runner Linux dan data lokal/fake. Tes membuktikan perilaku restart/replay, delta combo 1 → 2 → final menjadi 1 → 1 → 0, rollback ketika pembuatan/penulisan job gagal, dan state memori tidak berubah jika commit gagal.
+- Bukti ini **bukan** pengujian TikTok LIVE nyata, bukan pengujian SQLite Android, dan bukan bukti aplikasi siap mencetak.
 
-**Keputusan yang sudah disetujui; jangan ditanyakan ulang:**
-- Repository tetap public.
-- Semua chat memakai Bahasa Indonesia sederhana; istilah teknis harus dijelaskan dengan bahasa sehari-hari.
-- Roadmap resmi adalah M1 → M2 → M3 → M4 → M5 → M6.
-- Kode baru dibangun dari nol, tetapi tampilan dan proporsi aplikasi lama dipertahankan.
-- Penilaian layout statis dapat dilakukan melalui preview PNG dan GIF. Setiap run/preview visual wajib memiliki GIF yang dapat ditinjau; GIF layout statis bukan animasi mekanisme. Penilaian gerak printer dan perilaku runtime tetap memerlukan GIF gerak nyata serta APK bila perlu diuji pada HP.
-- Ukuran area visual printer sudah dikonfirmasi pengguna: 50% dari tinggi area konten APK (di bawah status bar Android), dengan lebar hampir memenuhi layar seperti screenshot. Angka 50% bukan ukuran lebar.
-- Gambar latar resmi adalah file yang terakhir dikirim pengguna (15045.png), sekarang tersimpan sebagai `PFP_Printer_Static_Background_With_Paper.png` di Library folder `/PFP Printer - Aset APK Baru`.
-- Kertas dan lengkungannya sudah menyatu di gambar latar statis. Kertas tidak dibuat sebagai aset bergerak dan tidak dianimasikan.
-- Rel kiri dan kanan adalah bagian latar statis. Empat aset dinamis yang disetujui adalah PNG terpisah: crossbar, slider kiri, slider kanan, dan print head.
-- Rol horizontal paling atas adalah bagian latar yang tetap diam. Crossbar adalah batang lintang kedua pada `01_crossbar.png`, bukan rol atas. Crossbar harus masuk ke lubang besar yang saling menghadap ke dalam pada slider kiri/kanan dan melewati dua kuping hitam pada printhead. Rakitan crossbar+dua slider bergerak naik-turun mengikuti rel statis; karena jarak rel pada gambar bertambah ke bawah, panjang crossbar harus mengikuti jarak kedua lubang slider pada setiap frame. Printhead bergerak kiri-kanan di sepanjang crossbar. Gunakan peta revisi v2, bukan v1.
-- Empat PNG dinamis v4 menggunakan transparansi alpha asli. Jangan membuat ulang atau mengganti aset tanpa permintaan pengguna.
-- Video referensi mekanisme adalah rekaman TikTok LIVE `Screenrecorder-2026-12-10-05-44-04-957.mp4` di Library root. Metadata terukur: 720×1600, HEVC sekitar 23,96 fps, durasi 266,51 detik, audio AAC mono 44,1 kHz. Baru metadata dan beberapa cuplikan representatif yang diperiksa; isi penuh audio belum dianalisis dan belum boleh dianggap sebagai efek suara printer.
-- APK lama menampilkan label/slot video pendamping dan menyimpan petunjuk status mute pada kode, tetapi paket APK tidak berisi file video atau efek suara (tidak ada MP4/MP3/WAV/M4A). Ada rujukan ke `SystemSound.play`, tetapi itu bukan bukti adanya efek mekanisme printer. Koleksi video pendamping dan suara mekanisme belum tersedia sebagai aset runtime.
-- Video pendamping berada di bawah area printer dengan rasio 16:9; video default berulang, berganti saat gift diproses, dan kembali ke default setelah cetak selesai.
-- Video dapat dimasukkan dan diatur melalui Pengaturan.
-- Suara printhead, proses cetak, dan slider/rel harus natural serta sinkron dengan tahap gerakan. Suara kertas hanya digunakan bila cocok dengan fase cetak yang disepakati; detail file suara masih harus diperiksa.
-- Semua metode harus ringan; satu antrean/consumer, satu mesin gambar, satu pengatur waktu animasi, satu pemutar video aktif, dan satu pengelola suara sederhana.
-- Setiap tingkatan gift berbayar memiliki dua template; pilih satu secara acak sederhana dan seimbang (50:50) sekali saat pekerjaan dibentuk. Pengulangan pilihan boleh terjadi; tidak perlu sistem anti-pengulangan.
-- Konektor LIVE wajib dapat diganti melalui kontrak internal `LiveConnector`; PirateTok hanya adapter aktif pertama dan tipe paketnya tidak boleh masuk ke mesin cetak atau antrean.
+### Batas yang masih berlaku
+- `commonMsgIdVerified` wajib tetap `false`. Belum ada payload LIVE nyata yang membuktikan `common.msgId` selalu tersedia, berbeda pada setiap update combo yang sah, dan sama saat retransmisi.
+- Harga Coins per `giftId` belum diverifikasi; katalog unsigned belum diuji. `diamondCount` tetap data mentah, bukan harga Coins otomatis. Katalog default masih kosong; job tanpa harga valid berstatus `awaitingCoinPrice`.
+- Pemakaian ulang gabungan room + pengirim + gift + `groupId` setelah combo final masih ditahan secara fail-closed. Jangan mengubahnya tanpa bukti LIVE.
+- Belum ada PrintJob Free/Like, antrean produksi berbasis prioritas, kapasitas antrean, dispatch, consumer, Flutter UI, folder `android/`, plugin SQLite Flutter Android, APK baru, atau auto-print.
+- Tes lifecycle memakai fake client. Adapter SQLite Android dan ketahanan database saat aplikasi dihentikan paksa belum diuji.
+- M1 masih memiliki gerbang LIVE nyata, harga Coins, beberapa keputusan media/audio, izin publikasi aset, dan fondasi Flutter/Android. Jangan pindah ke M2 sebelum gerbang M1 terpenuhi atau penundaan disetujui secara eksplisit.
 
-**Lokasi aset visual pilihan di Library:**
-- `/PFP Printer - Aset APK Baru/PFP_Printer_Static_Background_With_Paper.png` — latar statis resmi 1536 × 1536 piksel.
-- `/PFP Printer - Aset APK Baru/01_crossbar.png` — crossbar PNG RGBA 1490 × 54.
-- `/PFP Printer - Aset APK Baru/02_slider_left.png` — slider kiri PNG RGBA 252 × 265.
-- `/PFP Printer - Aset APK Baru/03_slider_right.png` — slider kanan PNG RGBA 253 × 265.
-- `/PFP Printer - Aset APK Baru/04_print_head.png` — print head PNG RGBA 476 × 309, nozzle menghadap ke bawah.
-- `/PFP Printer - Aset APK Baru/PFP_Printer_Dynamic_Transparent_v4.zip` — paket empat aset dinamis.
-- `/PFP Printer - Aset APK Baru/PFP_Layout_Mapping_Revision_v3_Bundle.zip` — hasil pemetaan yang disetujui: Free/Small v3, Large+ v2, Dedication v2, preview GIF, JSON, dan enam PNG pola individual.
-- Folder yang sama berisi preview terpisah `PFP_FreeSmall_T1-T6_Layout_Revision_v3.png/.gif`, `PFP_LargePlus_04-09_Layout_Revision_v2.png`, `PFP_Dedication_10-12_Layout_Revision_v2.png`, `PFP_LargePlus_Dedication_Layout_Revision_v2.gif`, `PFP_NewPaper_Layout_Mapping_Revision_v3.json`, PNG `T1_new_paper_v3.png` sampai `T6_new_paper_v3.png`, dan `README_Pemetaan_Layout_Disetujui.txt`.
-- `/Screenrecorder-2026-12-10-05-44-04-957.mp4` — video referensi TikTok LIVE.
+### Aturan wajib GitHub Actions
+Efisiensi Actions adalah **syarat mutlak** untuk menghindari workflow yang tidak perlu dan mengurangi risiko pembatasan akun. Jangan menebak penyebab suspend terdahulu.
+1. Sebelum run, inventarisasikan tes yang sudah lulus, belum diuji, gagal, dan hanya bisa diuji dengan LIVE/perangkat.
+2. Jangan mengulang tes yang sudah lulus pada source terkait yang tidak berubah.
+3. Audit semua tes dan tambahkan seluruh skenario otomatis yang benar-benar belum tercakup dalam satu batch source/test yang koheren.
+4. Sebelum run, selesaikan audit source, format, import/path, dependency, konfigurasi, workflow, dan preflight pada satu SHA.
+5. Satu batch siap = satu workflow validasi gabungan. Jangan membuat run per tes kecil, run diagnostik, run paralel, atau run untuk dokumentasi.
+6. Bila gagal, baca seluruh log dan kumpulkan seluruh perbaikan/regresi terkait sebelum satu run berikutnya. Jangan memperbaiki kesalahan kecil satu per satu melalui run berulang.
+7. Branch `project-notes` tidak boleh memicu workflow aplikasi. Workflow aktif hanya memantau path source/paket/workflow yang ditetapkan.
 
-**Hal yang masih harus dipastikan; jangan ditebak:**
-- GIF mekanisme v2 sudah **disetujui pengguna** pada 31 Desember 2026. Pemasangan crossbar pada kuping hitam printhead dan masuk ke dua lubang slider sudah sesuai; batang memanjang saat rakitan turun agar kedua ujung tetap tersambung. Durasi GIF studi sekitar 2,13 detik (65 frame). Persetujuan ini mengunci hubungan mekanik dan pratinjau gerak v2, bukan angka akhir kecepatan/percepatan atau batas gerak runtime. Kalibrasi performa dilakukan saat APK diuji.
-- Proporsi area printer telah terkunci: 50% tinggi area konten aplikasi, lebar hampir penuh mengikuti screenshot. Nilai ini adalah dasar layout responsif; jangan mengubahnya tanpa persetujuan.
-- Kebutuhan Dropbox kini dibatasi pada template tata letak dan artwork kartu. Isi paket v2 telah diperiksa; jangan mencari video atau efek suara di Dropbox.
-- Sumber event sudah dipilih dan sumber paket telah diperiksa: TikTok LIVE melalui `piratetok_live` 0.2.1. Event gift mengeluarkan `giftId`, `gift.name`, `gift.type`, `gift.diamondCount`, `repeatCount`, `repeatEnd`, dan `groupId`. Source package menghitung `diamondTotal` dengan mengalikan `diamondCount` per unit dan jumlah gift; helper `GiftStreakTracker` menghitung delta combo, bukan deduplikasi permanen. Dokumentasi teknis katalog web player mengidentifikasi `diamond_count` sebagai angka harga gift di gift panel; cocokkan nilai untuk `giftId` yang sama pada uji live sebelum memetakan ke coinPrice internal. Jangan menggunakannya sebagai Diamonds payout creator.
-- Jangan bundel Noto hanya karena JSON v2 menyebutkannya. Rekomendasi untuk koreksi pengguna: Roboto Serif Variable untuk nama/Gratitude (uji bobot 650–750 dan grade positif ringan bila masih tipis), Roboto Variable untuk Follow/label kecil (uji bobot 600–700). Keluarga font ini sudah ada di APK lama; ambil dari sumber resmi dan sertakan lisensi saat integrasi. Rekomendasi belum final sampai hasil cetak dinilai. Pertahankan `04_large_spotlight`: 1640×1500, footer390, baseline Follow1436, Gratitude min96; selaraskan `fit` min88 ke 96.
-- Integrasi aset dan tes pemilihan acak dari pasangan template yang sudah dipetakan; isi/aturan GiftTierOverrides lama hanya bila terbukti masih diperlukan; uji kecocokan `gift.diamondCount` per unit dengan harga coin panel untuk `giftId` yang sama; selesaikan kuantitas/combo dan deduplikasi. Bila angka cocok, map ke `individualCoinPrice` internal; bila tidak, gunakan tabel katalog lokal berdasarkan giftId tanpa faktor konversi.
-- Pemetaan transport sekarang sudah dilakukan di source lokal: decoder PirateTok meneruskan `commonMsgId`, `commonLogId`, gift `giftLogId`, dan `orderId`; WSS/router meneruskan `responseMessageMsgId` dan `pushFrameLogId`. Nama dan cakupan keenam ID dipisah. Kunci kandidat tetap `roomId + common.msgId`, tetapi kelengkapan dan kestabilannya harus dibuktikan pada LIVE Indonesia. `orderId` hanya menghubungkan rangkaian pesan satu pengiriman/combo, bukan menolak seluruh langkah combo. Persistensi daftar ID pesan dan `lastRepeatCount` tetap diperlukan agar reconnect tidak menggandakan cetakan.
-- Aturan lama yang sudah ditemukan: antrean memiliki urutan dispatch `priority ASC, sequence ASC`; Free/Like dan gift Small dapat digabung pada lembar kapasitas 4/5/6; gift Large+ diproses sebagai pekerjaan tersendiri; Join/Follow/Share dibatasi satu klaim per pengguna per sesi LIVE dan jenis event; Like diproses melalui pencapaian jumlah Like tertinggi per sesi. Aturan prioritas, FIFO untuk harga sama, dan penyelesaian job aktif tanpa interupsi sudah dikonfirmasi pengguna; jangan tanyakan ulang.
-- Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
-- Sumber file efek suara serta kebutuhan tombol senyap/volume.
+### Aset dan keputusan visual yang sudah disetujui
+- Latar printer resmi: `PFP_Printer_Static_Background_With_Paper.png` 1536×1536; kertas dan curl sudah menyatu dan tetap statis.
+- Empat aset mekanik dinamis v4: crossbar, slider kiri, slider kanan, dan printhead. Gunakan `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`; jangan gunakan peta v1.
+- Hubungan mekanik v2 disetujui: crossbar masuk ke lubang besar kedua slider dan melewati kuping hitam printhead; panjang crossbar mengikuti jarak antarslider saat rakitan turun. Lampu printhead mati saat standby dan menyala hanya selama sapuan cetak.
+- Layout Free/Small T1–T6 revisi v3 telah disetujui; Large+ dan Dedication v2 telah disetujui. Jangan mengulang atau mengubah pemetaan tanpa instruksi baru.
+- Setiap tier gift berbayar memilih satu dari dua template dengan peluang seimbang 50:50 sekali saat kartu/job dibuat; pilihan berulang diperbolehkan. Template tidak diacak ulang per frame.
+- Untuk detail artwork, ukuran, aset, dan batas visual, gunakan SPEC serta peta mekanik yang aktif; jangan mengarang angka/dimensi.
 
-**Langkah berikutnya:** lanjutkan M1, jangan mengulang keputusan aset/layout, threshold, template, prioritas antrean, atau peta mekanik v2. Perbaikan disconnect saat room lookup dan pemisahan `liveEnded` dari disconnect jaringan sudah masuk ke `main` dan lulus validasi Dart. Prioritas berikutnya: (1) uji payload TikTok LIVE nyata untuk membuktikan `common.msgId` terisi, berbeda pada tiap update combo yang sah, dan sama saat retransmisi; (2) bukti perilaku `groupId` setelah combo berakhir/digunakan ulang serta state saat reconnect; (3) tetapkan kontrak `PrintJob`, profil kartu, serta bagaimana delta combo menjadi kuantitas; (4) desain penyimpanan transaksional yang menulis ID pesan, state combo, dan PrintJob dalam satu commit database, dengan state memori baru dipublikasikan setelah commit berhasil; (5) verifikasi harga Coins per `giftId` melalui katalog unsigned memakai room LIVE nyata, lalu mapping lokal yang divalidasi bila katalog gagal; (6) tutup keputusan video/audio dan hak publikasi aset; (7) siapkan fondasi Flutter/Android dan build dasar setelah dependency siap. Bila belum ada room LIVE sumber uji, jangan mengarang payload atau mengklaim bukti LIVE; lanjutkan pekerjaan source yang aman dan minta satu detail uji hanya ketika benar-benar diperlukan. `commonMsgIdVerified` tetap false dan auto-print tetap nonaktif. Run #7 (`53006721345`) sudah meluluskan formatter, kedua analyzer, dan 18 tes pada source SHA `7936c6da081a993e591157996f512c46c2906725`; jangan mengulang validasi yang sama tanpa perubahan source relevan. M1 tetap aktif, M2 belum dimulai.
-
-**Pemeriksaan branch terakhir:** HEAD `main` `713080bd53913e769002915b44eee89df448fa55`. Source dengan kontrak `liveEnded` diuji pada `7936c6da081a993e591157996f512c46c2906725` melalui Actions run #7 (`53006721345`) dan lulus untuk formatter, analyzer, serta 18 tes. Commit `713080bd...` hanya menyelaraskan README setelah source yang diuji; tidak ada perubahan source sesudah SHA pengujian. `main` belum memiliki UI Flutter, scaffold Android (`android/`), penyimpanan atomik, atau APK baru. HEAD `project-notes` wajib diperiksa langsung setiap chat baru.
-
-## Repository dan branch
-
-- main: khusus source aplikasi, aset runtime yang disetujui, tes, dan konfigurasi build.
-- project-notes: berisi enam dokumen aktif (`START_HERE`, `CURRENT_STATE`, `SPEC`, `DECISION_LOG`, `MECHANISM_MAPPING`, `MECHANISM_MAPPING_v2.json`) serta `MECHANISM_MAPPING_v1.json` yang hanya arsip/superseded.
-- Branch `main` berisi core Dart M1, adapter LIVE, transport PirateTok lokal yang dipatch, kontrak `liveEnded`, 18 tes lulus pada CI, dan satu workflow pemeriksaan Dart. UI Flutter, scaffold Android, serta penyimpanan atomik belum ada.
-- Branch `project-notes` berisi enam dokumen aktif dan satu file `MECHANISM_MAPPING_v1.json` yang usang; file v1 tidak boleh dipakai.
-- Branch dan isi repository harus selalu diperiksa ulang pada awal chat; SHA di sini adalah snapshot audit, bukan pengganti pemeriksaan HEAD live.
-
-### Visibilitas dan keamanan
-
-- Pengguna sudah memilih repository tetap **public** pada 31 Desember 2026. Jangan menanyakan ulang atau mengubah pilihan ini tanpa instruksi baru.
-- Sebelum memasukkan aset Dropbox, pastikan aset itu boleh dipublikasikan. Jangan unggah kredensial atau file rahasia.
-- Jangan commit file keystore, kredensial, password, token, API key, atau signing secret.
-
-## Pembagian sumber
-
-| Sumber | Isi/fungsi |
-|---|---|
-| GitHub main | Source code baru, aset runtime terpilih, tes, konfigurasi aplikasi dan build |
-| GitHub project-notes | START_HERE.md, SPEC.md, CURRENT_STATE.md, DECISION_LOG.md |
-| Dropbox | Template tata letak dan artwork master/layer kartu saja; bukan sumber video atau efek suara |
-
-Aplikasi tidak boleh bergantung pada Dropbox saat runtime. Aset yang telah diverifikasi dan diizinkan untuk dimasukkan ke repository dibundel sebagai aset aplikasi. Dropbox bukan tempat catatan kesinambungan.
-
-## Status aset Dropbox
-
-Dropbox hanya diperlukan sebagai sumber template tata letak dan artwork kartu, sesuai arahan pengguna. Video pendamping maupun efek suara tidak perlu dicari atau diunduh dari Dropbox.
-
-Paket `PFP_Printer_Visual_Motion_Assets_v2.zip` telah diunggah pengguna ke percakapan dan diperiksa langsung. Isinya yang relevan:
-- `assets/layout/PFP_Printer_Approved_Free_Small_Layout_Templates_v1.png` — lembar enam susunan kartu Free/Small, ukuran 900 × 5994 piksel. Ini adalah acuan tata letak beberapa kartu di atas kertas, bukan latar printer runtime.
-- `PFP_Printer_Artwork_Master_v1.2.zip` — master visual yang ditandai disetujui, memuat 12 master SVG, 12 PNG transparan, 12 WebP runtime, 12 layout JSON, manifest, dan preview.
-- `runtime_extracted/cards/layout/` — 12 file layout JSON.
-- `runtime_extracted/cards/art_layers/` — 12 file WebP transparan: 9 profil kartu dan 3 dedication.
-- Dimensi artboard/layout: Free/Small 1200 × 1200; Large/Very Large/Super dan tiga dedication memakai area layout 1640 × 1390. Lapisan WebP transparan dedication terpisah berukuran 480 × 350 (Large dan Very Large) serta 640 × 370 (Super). Jangan menyamakan ukuran lapisan dekorasi dengan artboard layout.
-- Semua 32 entri checksum pada paket runtime lulus. Dua belas layout JSON dan 12 WebP runtime cocok byte-per-byte dengan salinan di master artwork v1.2.
-- Enam layout multi-kartu pada lembar Free/Small menampilkan kapasitas 4, 4, 5, 5, 6, dan 6 kartu utama.
-
-**Jangan gunakan bagian lama di dalam ZIP v2:** latar 720 × 800 dan empat komponen gerak lama telah digantikan oleh latar resmi 15045.png dan empat PNG dinamis v4 yang tersimpan di Library; arsip artwork referensi lama juga bukan sumber runtime utama. Arsip v1 yang ditandai superseded tetap dilarang dipakai.
+### Pekerjaan berikutnya — jangan mengulang tahap yang sudah selesai
+1. Audit source dan semua tes aktual di `main`. Buat matriks cakupan: sudah lulus pada SHA sekarang, belum tercakup, dan memerlukan LIVE/perangkat.
+2. Periksa secara khusus skenario konkurensi/pengurutan event, isolasi room saat `liveEnded`, percobaan ulang pada coordinator yang sama setelah transaksi gagal, round-trip keenam ID transport dan `queueSequence`, pemetaan tiap tier/dedication, kecocokan `giftId` dengan harga, serta validasi identitas/combo yang malformed. Daftar ini adalah checklist audit, bukan klaim bahwa setiap kasus pasti belum dites. Tambahkan hanya celah yang nyata.
+3. Satukan semua tes otomatis aman yang benar-benar kurang, beserta perbaikan yang terkait, dalam satu batch. Lakukan preflight menyeluruh sebelum satu workflow gabungan. Jangan membangun APK.
+4. Setelah pekerjaan source/test aman selesai, lanjutkan pembuktian pada LIVE nyata untuk `common.msgId`, retransmisi, combo/`groupId` reuse, reconnect, dan harga Coins per `giftId`. Jika room LIVE sumber uji belum tersedia, jangan mengarang payload atau hasil; minta satu detail uji hanya saat benar-benar diperlukan.
+5. Tutup keputusan video/audio serta izin publikasi aset; setelah prasyarat M1 siap, siapkan scaffold Flutter/Android. M2 tetap menunggu M1.
 
 ## Persyaratan produk yang sudah ditetapkan
 
@@ -189,7 +140,7 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
-| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset gambar; kunci aturan gift, video, suara, sumber event dan bentuk data; siapkan fondasi Flutter. | IN PROGRESS; aset/layout dan peta mekanik v2 disetujui. Core Dart, adapter LIVE, PirateTok lokal, perbaikan lifecycle, kontrak `liveEnded`, workflow validasi, formatter, kedua analyzer, dan 18 tes sudah lulus pada Actions run #7 di source SHA `7936c6da081a993e591157996f512c46c2906725`. Verifikasi payload LIVE, harga Coins, penyimpanan atomik, batas PrintJob/combo, keputusan media, hak publikasi aset, dan scaffold Flutter/Android masih terbuka |
+| M1 — Kunci kebutuhan dan fondasi aplikasi | Kunci kebutuhan/asset/media, identitas event dan harga, fondasi Flutter/Android, serta kontrak inti | IN PROGRESS; adapter LIVE, lifecycle, pemroses transisi murni, transaksi SQLite, kontrak awal PrintJob gift, dan 28 tes otomatis sudah tersedia/lulus pada run #15. Gerbang LIVE nyata, harga Coins, keputusan media/audio, hak publikasi aset, scaffold Android, dan verifikasi perangkat masih terbuka |
 | M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, suara yang mengikuti gerakan, dan APK uji untuk penilaian langsung di HP. | Menunggu M1 |
 | M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
 | M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
@@ -211,16 +162,16 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 ## Pekerjaan berikutnya yang paling berguna
 
-Lanjutkan M1 di repository dan branch yang sama; jangan membuat repository baru dan jangan mengulang uji koneksi APK lama.
+Lanjutkan M1 di repository yang sama. Pekerjaan pertama bukan menjalankan Actions, melainkan audit coverage tes yang sudah ada.
 
-1. **Verifikasi identitas pada LIVE nyata.** Buktikan common.msgId tersedia, setiap update combo yang sah memiliki ID berbeda, retransmisi mempertahankan ID, serta perilaku final/groupId reuse, reconnect dan restart. Tes fake tidak dapat menjawab hal ini.
-2. **Verifikasi harga Coins.** Dengan room_id LIVE yang benar-benar dapat diakses, coba katalog TikTok unsigned dan cocokkan giftId serta harga per unit terhadap panel gift. Bila katalog kosong/gagal, buat mapping lokal hanya dari bukti yang tervalidasi. Jangan gunakan signing service berbayar.
-3. **Lengkapi kontrak job yang belum terwakili.** Tambahkan sumber job Free/Like dan integrasi aturan lembar Free/Small tanpa menggandakan queue/consumer. Aturan prioritas gift berbayar, FIFO, dan Free yang menunggu tetap keputusan final; kapasitas antrean masih perlu ditetapkan.
-4. **Tutup keputusan media dan publikasi aset.** Selesaikan pilihan video default/gift, waktu pergantian, perilaku beberapa gift yang menunggu, audio video, sumber efek suara printer, serta izin publikasi sebelum aset dimasukkan ke repository public.
-5. **Siapkan Flutter/Android setelah blocker M1 jelas.** Audit plugin SQLite Android, dependency, konfigurasi, izin dan build dasar. Jangan membuat APK sebelum scaffold dan source siap.
+1. Periksa seluruh source dan test suite saat ini. Buat daftar tes yang sudah lulus pada SHA `eb27d89aa3c3c999f172ff916c730674424e5199`, skenario yang belum tercakup, dan skenario yang memerlukan LIVE nyata/perangkat. Jangan menganggap daftar kandidat di atas sebagai bukti celah sebelum memeriksa tes aktual.
+2. Periksa terutama konkurensi dan urutan event; isolasi data antar-room saat `liveEnded`; kemampuan coordinator yang sama untuk melanjutkan setelah transaksi gagal; round-trip keenam ID transport bersama `queueSequence`; pemetaan seluruh tier berbayar dan dedication; validasi pasangan `giftId`/harga; serta identitas/combo yang kosong atau malformed.
+3. Tambahkan hanya tes yang memang belum ada, dan gabungkan semua tes aman yang relevan dalam satu batch source/test. Tes yang telah lulus tidak diulang kecuali source terkait berubah.
+4. Audit format, import/path, dependency, workflow, dan seluruh diff sebelum menjalankan satu workflow gabungan pada satu SHA. Tidak ada Actions untuk dokumentasi, satu tes kecil, formatter interaktif, atau percobaan bertahap.
+5. Sesudah batch aman tervalidasi, lanjutkan uji LIVE nyata dan harga Coins. `commonMsgIdVerified` tetap false sampai ada bukti; jangan membuat payload, harga, atau kesimpulan palsu.
+6. Setelah gerbang M1 siap, selesaikan keputusan media/audio dan izin publikasi aset, lalu siapkan fondasi Flutter/Android. Jangan mulai M2 atau membuat APK sebelum memang diperlukan dan prasyaratnya siap.
 
-Transaksi gift dan kontrak PrintJob awal sudah tersedia; jangan mengulang desain/pengujian dasarnya tanpa perubahan source relevan. commonMsgIdVerified tetap false, cetak otomatis tetap nonaktif, M1 tetap IN PROGRESS, dan M2 belum dimulai.
-
+Jika belum tersedia room LIVE sumber uji, selesaikan audit/test yang tidak membutuhkan LIVE terlebih dahulu. Minta satu informasi uji hanya pada saat blocker LIVE itu benar-benar menjadi pekerjaan aktif.
 
 ## Status pengujian dan deliverable
 

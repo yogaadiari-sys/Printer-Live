@@ -212,23 +212,40 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 
 ## Template prompt singkat untuk chat baru atau chat yang terputus
 
-Salin dan gunakan prompt berikut setiap kali membuka chat baru atau melanjutkan pekerjaan setelah chat terputus:
+Salin prompt berikut untuk meneruskan pekerjaan dari kondisi repository terbaru:
 
 ```text
-Lanjutkan pembangunan PFP Printer Android dari kondisi terakhir.
+Lanjutkan pekerjaan PFP Printer Android dari kondisi repository terbaru. Jangan membuat repository baru.
 
 Repository: https://github.com/yogaadiari-sys/Printer-Live
 Branch aplikasi: main
-Branch catatan: project-notes
+Branch dokumentasi: project-notes
 
-Baca START_HERE.md, CURRENT_STATE.md, SPEC.md, dan DECISION_LOG.md langsung dari GitHub. Periksa kondisi repository terbaru, lalu lanjutkan satu pekerjaan berikutnya yang tercatat di CURRENT_STATE.md. Jangan mengulang pekerjaan yang sudah selesai atau melompati roadmap M1–M6.
+Mulai dengan memeriksa HEAD kedua branch langsung dari GitHub. Baca berurutan START_HERE.md, CURRENT_STATE.md, bagian SPEC.md yang relevan, dan DECISION_LOG.md terbaru. Untuk pekerjaan mekanisme, baca MECHANISM_MAPPING.md serta MECHANISM_MAPPING_v2.json; jangan gunakan peta v1. Setelah itu periksa source dan tes aktual. Catatan/memori bukan pengganti pemeriksaan repository.
 
-Gunakan Bahasa Indonesia sederhana karena saya tidak memahami pemrograman. Jika kamu bingung, tidak yakin, atau menemukan hal yang belum jelas setelah memeriksa sumber, wajib minta konfirmasi saya sebelum memutuskan. Jangan menebak atau menanyakan ulang keputusan yang sudah tercatat.
+Titik kondisi terakhir yang harus diverifikasi:
+- main pada SHA eb27d89aa3c3c999f172ff916c730674424e5199.
+- Validasi gabungan terbaru adalah GitHub Actions run #15, ID 53011397459, pada SHA itu: formatter 16 file tanpa perubahan, analyzer root dan PirateTok tanpa masalah, 26 tes root + 2 tes vendor lulus.
+- Core transaksi SQLite dan kontrak awal PrintJob gift sudah ada. M1 masih IN PROGRESS; M2 belum dimulai.
+- commonMsgIdVerified harus tetap false sampai payload TikTok LIVE nyata membuktikan identitas pesan. Katalog harga Coins belum diverifikasi. SQLite yang diuji adalah FFI di CI, belum adapter SQLite Android. Belum ada Flutter UI, scaffold Android, APK baru, queue produksi, consumer, atau auto-print.
 
-Kerjakan pekerjaan yang saling berkaitan sebagai satu rangkaian utuh, jangan dipecah menjadi tugas kecil yang tidak perlu. Pilih cara paling sederhana dan ringan yang benar-benar bisa diterapkan. Gunakan GitHub Actions secara hemat tetapi jangan menghindarinya bila itu jalur yang diperlukan; lakukan preflight ketat sebelum run. Untuk penilaian visual saya, berikan APK yang bisa dipasang di HP, bukan GIF.
+Pekerjaan pertama chat ini:
+1. Audit source dan semua tes yang benar-benar ada. Buat inventaris: tes sudah lulus pada SHA yang tidak berubah, skenario yang belum tercakup, dan hal yang hanya bisa dibuktikan dengan LIVE nyata/perangkat.
+2. Periksa khusus apakah tes yang ada sudah meliputi konkurensi dan pengurutan event, isolasi room saat liveEnded, retry pada coordinator yang sama setelah transaksi gagal, round-trip enam ID transport serta queueSequence, pemetaan empat tier berbayar beserta dedication, validasi giftId/harga, dan input identitas/combo yang tidak valid. Ini daftar pemeriksaan, bukan klaim bahwa semuanya pasti belum diuji. Jangan menambah ulang tes yang sudah ada.
+3. Gabungkan semua tes otomatis yang benar-benar masih kurang dan perbaikan terkait ke dalam satu batch source/test yang utuh. Jangan menjalankan Actions saat masih mengaudit atau menambahkan tes bertahap.
+4. Lakukan pemeriksaan format, import/path, dependency, workflow, dan audit source menyeluruh. Setelah batch lengkap dan siap, jalankan hanya satu workflow validasi gabungan pada satu SHA yang telah diperiksa. Jangan mengulang tes yang sudah lulus kecuali source terkait berubah.
+5. Setelah batch aman diselesaikan, lanjutkan gerbang yang memerlukan bukti LIVE nyata—identitas pesan, retransmisi, combo/groupId reuse/reconnect, serta harga Coins per giftId—tanpa membuat payload atau angka palsu. Minta satu informasi uji hanya ketika benar-benar dibutuhkan.
 
-Setelah ada kemajuan nyata, perbarui catatan GitHub agar chat berikutnya dapat melanjutkan tanpa saya menjelaskan ulang. Jangan menyatakan selesai sebelum hasilnya benar-benar diperiksa.
+Aturan wajib:
+- Gunakan Bahasa Indonesia sederhana. Jelaskan istilah teknis dengan bahasa sehari-hari.
+- Jangan mengulang pekerjaan yang sudah selesai atau menanyakan keputusan yang sudah tercatat.
+- Kerjakan bagian yang saling berkaitan sebagai satu rangkaian; jangan memecahnya menjadi micro-task.
+- Efisiensi GitHub Actions adalah syarat mutlak. Inventarisasi tes lulus/belum diuji terlebih dahulu; kumpulkan seluruh tes aman yang belum diuji dalam satu batch; lakukan preflight menyeluruh; satu run gabungan saja setelah siap. Jangan gunakan Actions untuk formatter interaktif, debugging, tes kecil, dokumentasi, run paralel, atau perubahan setengah jadi. Penyebab suspend akun terdahulu tidak diketahui—jangan mengklaim sebabnya.
+- Jangan membangun APK atau mulai M2 sebelum gerbang M1 dan kebutuhan perangkat mengharuskannya.
+- Jika ada hal material yang tidak jelas setelah memeriksa bukti, hentikan hanya bagian yang terdampak dan tanyakan satu hal paling penting. Jangan menebak.
+- Simpan kemajuan dan sinkronkan catatan repository sebelum chat berakhir. Jangan menyatakan hasil lulus sebelum memeriksanya.
 ```
+
 
 ## Prosedur kesinambungan dan handoff antarchat
 

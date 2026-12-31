@@ -970,9 +970,9 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 
 
 
-## AT. Checkpoint kesinambungan M1 — 1 Januari 2027
+## AT. Checkpoint kesinambungan M1 — 1 Januari 2027 (HISTORIS; SUDAH DIGANTIKAN)
 
-Bagian ini adalah catatan terbaru untuk kelanjutan chat; gunakan bersama `CURRENT_STATE.md` sebagai status kanonis. Entri AN, AP, AQ, dan AR yang lebih lama adalah rekaman kondisi pada tanggal/snapshot masing-masing. Status 15/17 tes dan keterangan bahwa `liveEnded` belum diteruskan di entri sebelum AS sudah digantikan oleh AS dan AT.
+Bagian ini merekam kondisi sebelum transaksi SQLite dan kontrak PrintJob gift selesai. Jangan gunakan HEAD, jumlah tes, status persistensi, atau urutan pekerjaan pada bagian AT sebagai kondisi sekarang. Status source terbaru berada pada bagian AU dan disiplin Actions wajib berada pada bagian AV; ringkasan operasional ada di CURRENT_STATE.md. Entri AT dipertahankan hanya sebagai riwayat keputusan/lifecycle sebelum perubahan berikutnya.
 
 ### HEAD dan source of truth
 
