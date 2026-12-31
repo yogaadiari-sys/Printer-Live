@@ -846,3 +846,9 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Catat SHA, run URL/ID, hasil job, dan artifact yang benar-benar tersedia. Jangan menyatakan sukses dari status yang tidak diperiksa.
 - Workflow tidak perlu dijalankan hanya untuk perubahan dokumentasi atau sekadar untuk mencari tahu apakah kode siap. Persiapan workflow sendiri harus diaudit seperti source lain.
 - Pada kondisi repository saat keputusan ini dicatat: branch `main` belum memiliki file workflow dan 15 tes Dart tertulis belum dijalankan. Belum ada workflow yang ditambahkan atau dijalankan dalam penyelarasan ini.
+
+
+### KONTEKS UJI KONEKSI DAN PENGGUNAAN ACTIONS TERDAHULU — DIKONFIRMASI PENGGUNA
+- Pengguna menegaskan bahwa pada pengembangan sebelumnya pernah dibuat APK uji koneksi LIVE dan koneksinya berhasil. Uji tersebut berasal dari repo/akun yang berbeda dari repo resmi sekarang. Perlakukan itu sebagai bukti bahwa jalur koneksi dasar pernah berhasil pada build terdahulu; jangan memulai narasi seolah koneksi belum pernah berhasil atau meminta pengguna mengulangi informasi itu.
+- Keberhasilan uji koneksi lama **tidak otomatis membuktikan** source saat ini sudah membawa metadata protobuf, memiliki ID pesan stabil, tahan duplikasi, memproses combo/reconnect dengan benar, atau aman untuk auto-print. Lanjutkan dari celah yang memang belum diuji tersebut.
+- Menurut pengguna, penggunaan GitHub Actions yang berlebihan dan tidak terarah pada pengembangan lama berkontribusi pada suspend repo/akun tersebut. Pelajarannya adalah disiplin preflight dan menghindari run yang tidak perlu—bukan larangan memakai Actions. Jika Actions merupakan satu-satunya jalur praktis, tetap gunakan setelah source/config diaudit.
