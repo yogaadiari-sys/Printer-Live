@@ -248,6 +248,36 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 - Jangan mengganti latar resmi dengan versi gambar sebelumnya atau membuat ulang gambar tanpa permintaan pengguna.
 - Gambar latar harus dimuat sekali dan digunakan ulang. Hindari decode ulang atau memproses ulang tekstur latar setiap frame.
 
+### Pemetaan proyeksi geometri kertas statis — hasil ukur awal 31 Desember 2026
+
+Sumber pengukuran: `/PFP Printer - Aset APK Baru/PFP_Printer_Static_Background_With_Paper.png`, gambar RGB asli 1536 × 1536 piksel. File latar tidak diubah.
+
+**Batas sisi bidang utama yang terlihat** (koordinat piksel; x dihitung dari kiri, y dari atas):
+- Berlaku pada rentang y = 220 sampai y = 1260.
+- Pendekatan batas kiri: `x_left(y) = 338.8 - 0.22569 × y`.
+- Pendekatan batas kanan: `x_right(y) = 1196.1 + 0.22549 × y`.
+- Garis hasil pendekatan cocok dengan tepi gambar yang terukur dengan sisa maksimum sekitar 2 piksel. Angka ini hanya pemetaan proyeksi gambar, bukan ukuran fisik dalam milimeter.
+
+| y | x kiri | x kanan | Lebar terlihat |
+|---:|---:|---:|---:|
+| 220 | 289 | 1246 | 957 px |
+| 500 | 226 | 1309 | 1083 px |
+| 700 | 181 | 1354 | 1173 px |
+| 900 | 136 | 1399 | 1263 px |
+| 1100 | 91 | 1444 | 1353 px |
+| 1220 | 63 | 1472 | 1409 px |
+| 1260 | 54 | 1480 | 1426 px |
+
+**Zona lengkungan depan:**
+- Perubahan bayangan/bentuk menuju curl mulai tampak bertahap sekitar y = 1220–1300; ini zona transisi, bukan garis batas fisik tunggal.
+- Muka curl terlihat jelas kira-kira dari y = 1300 sampai y = 1436. Titik sisi yang terukur: y1300 ≈ x49–1485; y1340 ≈ x49–1485; y1380 ≈ x54–1480; y1400 ≈ x58–1476; y1430 ≈ x70–1464.
+- Batas bawah sebagian tertutup badan printer di sekitar y = 1436; jangan menganggap garis itu sebagai tepi kertas yang sepenuhnya terukur.
+- Batas atas lembar kertas tertutup rol horizontal. Garis tampak sekitar y = 220 (x ≈ 289–1246) hanya batas area kertas yang terlihat di bawah rol, bukan tepi asli lembar.
+
+Cuplikan video referensi sekitar detik 100, 105, dan 180 memperlihatkan kertas utama dan muka curl sebagai satu lembar yang berlanjut, serta artwork yang secara visual mengikuti bagian depan yang melengkung. Cuplikan tersebut hanya bukti kualitatif; koordinat video tidak dipindahkan langsung ke gambar latar baru.
+
+**Batas penggunaan hasil ukur:** peta ini menetapkan siluet dan proyeksi 2D dari gambar. Ia belum menentukan ukuran fisik, kedalaman/radius 3D curl, area aman cetak, atau transformasi final artwork. Pemetaan permukaan artwork ke bidang utama dan muka curl tetap harus dirancang dan dibuktikan melalui preview APK sebelum digunakan untuk pencetakan.
+
 ### Persyaratan hasil cetak di atas kertas yang melengkung
 
 - Artwork kartu harus tampak tercetak pada bidang kertas yang terlihat di latar, bukan seperti gambar yang melayang atau ditempel sebagai kartu datar di atas foto.
