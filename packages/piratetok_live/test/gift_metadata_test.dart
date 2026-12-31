@@ -47,4 +47,29 @@ void main() {
     expect(data['repeatCount'], 2);
     expect(data['groupId'], 9001);
   });
+
+  test('combo final flag is preserved from protobuf to gift payload', () {
+    final gift = protoWrite((writer) {
+      writer.writeVarintField(5, 77);
+      writer.writeVarintField(11, 1);
+      writer.writeVarintField(12, 1);
+      writer.writeStringField(16, 'Rose');
+    });
+    final payload = protoWrite((writer) {
+      writer.writeVarintField(2, 77);
+      writer.writeVarintField(5, 4);
+      writer.writeVarintField(9, 1);
+      writer.writeVarintField(11, 9001);
+      writer.writeMessageField(15, gift);
+    });
+
+    final events = decode('WebcastGiftMessage', payload, 'room-42');
+
+    expect(events, hasLength(1));
+    expect(events.single.data!['repeatCount'], 4);
+    expect(events.single.data!['repeatEnd'], 1);
+    expect(events.single.data!['isStreakOver'], isTrue);
+    expect(events.single.data!['groupId'], 9001);
+  });
+
 }
