@@ -395,7 +395,7 @@ Isi bagian yang belum diketahui setelah inspeksi dan pengujian, bukan dengan teb
 
 ## 13. Sistem gift, coin, dan aturan antrean cetak
 
-Bagian ini mengatur perilaku bisnis di atas arsitektur satu queue/consumer/renderer. Jangan menerapkan hanya urutan kedatangan FIFO untuk semua gift, karena pengguna telah menetapkan bahwa gift yang lebih besar harus didahulukan.
+Bagian ini mengatur perilaku bisnis di atas arsitektur satu queue/consumer/renderer. Prioritas utama ditentukan oleh harga satu gift individual dari tertinggi ke terendah; FIFO hanya menjadi pemecah seri ketika harga satu gift sama.
 
 ### 13.1 Normalisasi event masuk
 
@@ -534,13 +534,13 @@ Periksa tabel dan validasi agar tidak ada rentang bertumpang tindih atau celah. 
 - Kartu gratis (Free) berada di bawah semua gift berbayar yang masih menunggu. Job Free baru boleh dipilih untuk dicetak ketika tidak ada lagi job gift berbayar yang menunggu. Dengan begitu, kartu gratis tetap mendapat giliran setelah antrean gift berbayar yang sedang menunggu selesai.
 - Bila gift berbayar baru masuk ketika job Free masih menunggu tetapi belum mulai dicetak, gift berbayar itu harus didahulukan.
 - Kuantitas/combo tetap dihitung terpisah. repeatCount delta menentukan berapa unit baru yang diterima; kuantitas tidak menaikkan harga satu gift dan tidak mengubah tier/prioritas unit tersebut.
+- Jika dua atau lebih gift memiliki harga satuan yang sama, gunakan FIFO: gift yang diterima lebih dahulu dicetak lebih dahulu di antara gift dengan harga sama.
+- Job yang sudah mulai dicetak harus diselesaikan sampai tuntas. Gift berprioritas lebih tinggi yang datang saat cetakan berlangsung tidak boleh memotong atau membatalkan job aktif; setelah job aktif selesai, consumer memilih job menunggu dengan prioritas tertinggi.
 - Sistem tetap memakai satu queue dan satu consumer. Prioritas hanya mengatur job mana yang dipilih berikutnya; jangan membuat consumer paralel.
 
 **Konsekuensi yang perlu dipahami:** jika gift berbayar terus datang sehingga antrean gift tidak pernah kosong, job Free dapat tertunda. Ini mengikuti aturan bahwa semua gift yang menunggu harus dicetak lebih dahulu.
 
-**Hal yang belum dikunci dan tidak boleh ditebak:**
-- Pemecah seri untuk beberapa gift dengan harga satuan sama. FIFO (yang datang lebih dahulu dicetak lebih dahulu) adalah rekomendasi sederhana, tetapi belum disetujui.
-- Apakah gift berprioritas lebih tinggi yang datang ketika satu kartu sedang dicetak boleh memotong cetakan aktif. Urutan prioritas di atas berlaku untuk pemilihan job berikutnya; perilaku interupsi job aktif masih perlu ditetapkan sebelum M3.
+**Hal yang masih harus diverifikasi:**
 - Nilai individualCoinPrice tetap harus divalidasi dari giftId dan katalog/panel. Jangan mengurutkan dengan angka diamondCount sebelum kecocokan harga coin terbukti.
 
 Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwalan kompleks. Mulai dari satu queue prioritas sederhana yang menyortir job gift berbayar berdasarkan harga satuan menurun dan menempatkan Free paling akhir.
@@ -561,8 +561,8 @@ Tes logika lokal yang deterministik wajib mencakup:
 1. Gift dengan harga satuan lebih tinggi harus dipilih sebelum gift dengan harga satuan lebih rendah ketika keduanya masih menunggu.
 2. Job Free tidak boleh dipilih selama masih ada job gift berbayar yang menunggu; Free dipilih setelah seluruh gift berbayar yang menunggu selesai.
 3. Gift berbayar yang datang ketika Free masih menunggu tetapi belum aktif harus mendahului Free.
-4. Pemecah seri untuk harga satuan yang sama mengikuti kebijakan yang disetujui. FIFO belum boleh dianggap syarat sebelum dikonfirmasi.
-5. Perilaku ketika gift prioritas lebih tinggi datang saat job sedang aktif mengikuti kebijakan interupsi yang nanti disetujui.
+4. Dua gift dengan harga satuan sama diproses FIFO: yang diterima lebih dahulu dipilih lebih dahulu di antara job dengan harga sama.
+5. Jika gift lebih mahal datang saat kartu sedang dicetak, job aktif tetap selesai dan tidak dipotong; sesudahnya gift dengan prioritas tertinggi dari antrean yang tersisa dipilih berikutnya.
 6. Event duplikat tidak membuat job/cetakan kedua.
 7. Nilai coin tidak dihitung dua kali dan total tidak keliru dikalikan kembali.
 8. Kuantitas/combo ditangani sebagai jumlah unit baru, bukan sebagai harga individual untuk tier/prioritas.
@@ -653,8 +653,8 @@ Cakupan kerja terpadu:
 - Mengubah data gift yang sudah dinormalkan menjadi PrintJob menggunakan aturan M1.
 - Menghitung coin dan menentukan jenis kartu sesuai tabel yang telah disetujui.
 - Menempatkan gift bernilai/prioritas lebih tinggi di depan gift yang lebih kecil selama masih menunggu.
-- Menerapkan aturan jika dua gift memiliki prioritas sama sesuai keputusan pengguna. FIFO hanya dipakai bila disetujui.
-- Menerapkan aturan jika gift lebih besar datang saat kartu lain sedang dicetak sesuai keputusan pengguna.
+- Menerapkan FIFO untuk gift dengan harga satuan sama: yang diterima lebih dahulu diproses lebih dahulu di antara job dengan harga sama.
+- Tidak memotong job aktif: selesaikan kartu yang sedang dicetak, lalu pilih gift berprioritas tertinggi dari job yang masih menunggu.
 - Mencegah event yang sama dicetak dua kali.
 - Menangani gift tidak dikenal, data salah, antrean penuh, dan kegagalan satu pekerjaan secara aman.
 - Menguji aturan menggunakan contoh event; belum menghubungkan platform live.
@@ -765,9 +765,9 @@ Artinya:
 |---|---|
 | Gift lebih besar diprioritaskan cetaknya daripada gift lebih kecil yang masih menunggu | Ditetapkan pengguna |
 | Satu queue dan satu consumer | Ditetapkan |
-| Dasar pembanding "gift lebih besar" (coin per unit, total event/kuantitas, atau kelas katalog) | Belum dikunci; wajib diverifikasi/konfirmasi sebelum M3 |
-| FIFO untuk gift dengan prioritas sama | Usulan default; belum disetujui pengguna |
-| Job yang sedang dicetak tidak diinterupsi | Usulan default teknis; belum disetujui pengguna |
+| Dasar pembanding prioritas gift | Harga coin satu gift individual; nilai sumbernya tetap harus divalidasi dari giftId dan katalog/panel |
+| FIFO untuk gift dengan harga satuan sama | Ditetapkan pengguna: yang diterima lebih dahulu dicetak lebih dahulu |
+| Job yang sedang dicetak tidak diinterupsi | Ditetapkan pengguna: selesaikan job aktif, lalu pilih job menunggu dengan prioritas tertinggi |
 | Threshold coin default | Ditetapkan pengguna: Kecil 1–49; Besar 50–299; Sangat Besar 300–499; Super Besar 500+; dapat diubah melalui Pengaturan |
 | Mapping gift ke tier dari harga satu gift dan pengecualian katalog lama | Field sumber harga dari konektor dan isi override lama masih harus diverifikasi |
 | Dua template utama untuk setiap tier dan pemilihan acak sederhana 50:50 | Pasangan ID aset sudah diverifikasi dari layout v2; integrasi runtime belum diuji |
