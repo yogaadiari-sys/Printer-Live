@@ -399,12 +399,16 @@ Bagian ini mengatur perilaku bisnis di atas arsitektur satu queue/consumer/rende
 
 ### 13.1 Normalisasi event masuk
 
-Setiap event gift dari sumber/platform yang nantinya dipastikan harus diubah menjadi satu bentuk data internal yang konsisten sebelum diputuskan menjadi pekerjaan cetak.
+Sumber event yang dipilih pengguna adalah **TikTok LIVE melalui paket Dart `piratetok_live` versi tepat 0.2.1**. Package dipakai pada lapisan koneksi saja; mesin cetak dan antrean tidak boleh bergantung langsung pada tipe `TikTokEvent` atau struktur map dari package. Buat adapter tipis yang mengubah event ke bentuk internal PFP Printer.
+
+Dokumentasi package menyatakan event diterima sebagai `TikTokEvent` dengan `type`, `data` (map yang bisa null), dan `roomId`. Gift ditampilkan pada `data['gift']`, termasuk `diamondCount` dan `name`, sedangkan kuantitas kombo menggunakan `repeatCount`. Untuk gift kombo, `repeatCount` adalah total berjalan dan event bisa datang berulang; jangan menjumlahkan nilai berjalan tersebut secara langsung. Gunakan `GiftStreakTracker.process(data)` untuk memperoleh delta per event, `totalGiftCount`, `eventGiftCount`, `totalDiamondCount`, `eventDiamondCount`, dan tanda `isFinal`. Verifikasi bentuk payload aktual dengan tes/rekaman event sebelum memetakan seluruh field ke model internal. Dokumentasi API: https://pub.dev/packages/piratetok_live/versions/0.2.1
+
+Paket hanya mensyaratkan Dart SDK >= 3.0.0, mencantumkan Android sebagai platform, dan menyatakan tanpa dependency eksternal. Ini belum membuktikan koneksi TikTok akan selalu stabil di Android; kompatibilitas, koneksi, reconnect, dan penghentian bersih wajib diuji pada APK. Publisher pub.dev ditandai belum terverifikasi, jadi periksa source/izin paket sebelum rilis publik.
 
 Data minimal yang perlu tersedia:
-- ID event unik dari sumber, untuk mencegah pemrosesan dua kali.
+- ID event unik dari sumber bila memang tersedia dan terbukti ada pada payload. Jika tidak tersedia, aturan deduplikasi harus didasarkan pada field/identitas yang bisa dibuktikan; jangan mengarang nama field.
 - Identitas gift atau kode gift yang bisa dicocokkan dengan katalog.
-- Kuantitas gift bila event mendukung pengiriman beberapa unit.
+- Kuantitas gift bila event mendukung pengiriman beberapa unit; untuk gift combo, hitung delta dengan `GiftStreakTracker`, bukan menjumlahkan `repeatCount` kumulatif.
 - Nilai coin per unit atau total coin event yang tervalidasi.
 - Waktu diterima/urutan masuk yang stabil.
 - Profil cetak/kelas hadiah yang dipetakan dari aturan konfigurasi.
@@ -467,7 +471,7 @@ Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwala
 
 ### 13.5 Duplikasi, event invalid, dan kestabilan antrean
 
-- ID event yang sama hanya boleh menghasilkan satu keputusan/job, termasuk saat koneksi sumber mengirim ulang event.
+- ID event yang sama hanya boleh menghasilkan satu keputusan/job, termasuk saat koneksi sumber mengirim ulang event. Pada integrasi PirateTok, verifikasi dahulu apakah payload mentah memuat ID yang stabil; `TikTokEvent` sendiri hanya mendokumentasikan `type`, `data`, dan `roomId`.
 - Event invalid, tidak dikenal, atau tanpa data coin yang dapat diverifikasi tidak boleh diam-diam menghasilkan cetakan dengan profil yang salah.
 - Catat alasan penolakan secara ringkas untuk diagnosis; jangan menyimpan log tanpa batas.
 - Queue harus tetap terbatas agar lonjakan event tidak menghabiskan RAM. Batas dan perilaku saat penuh harus ditentukan dari kebutuhan nyata, serta tidak boleh membuang job secara diam-diam.
@@ -514,7 +518,7 @@ Cakupan kerja terpadu:
 - Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
 - Pastikan apakah suara video pendamping diputar atau dibisukan; pastikan juga apakah diperlukan pengaturan senyap/volume untuk suara printer.
 - Petakan suara kepala cetak, proses cetak, dan slider/rel ke tahap gerakan yang tepat. Tentukan apakah efek suara kertas masih diperlukan setelah keputusan kertas statis; jangan menebak.
-- Pastikan sumber gift/platform dan bentuk data yang dikirimnya. Jangan menebak platform atau isi data event.
+- Sumber gift sudah dipilih pengguna: TikTok LIVE melalui `piratetok_live 0.2.1`. Periksa bentuk payload yang benar-benar diterima paket dan buat adapter ke data internal; jangan menganggap setiap event mempunyai ID unik bila field tersebut belum terbukti.
 - Kunci aturan gift dan coin yang dibutuhkan M3: nilai coin, ambang setiap kelas, hubungan gift dengan jenis kartu, cara menghitung kuantitas, arti “gift lebih besar”, urutan jika nilainya sama, perlakuan job yang sedang dicetak, event tidak dikenal/duplikat, serta batas antrean.
 - Jika suatu aturan belum tersedia dari aset, catatan, atau sumber yang dapat dipercaya, tanyakan kepada pengguna pada tahap ini. Bila pengguna memilih menunda fitur tertentu, tulis batas penundaan itu secara jelas agar tidak dianggap sudah tersedia.
 - Tetapkan bentuk data sederhana untuk satu permintaan cetak (PrintJob) dan satu profil kartu. Bentuk data ini menjadi kesepakatan antara mesin cetak dan antrean.
@@ -689,7 +693,7 @@ Artinya:
 | Mapping threshold/gift ke jenis atau kelas kartu | Belum ditemukan sumber yang dapat diverifikasi |
 | Apakah coin dinilai per gift, per kuantitas, per event, atau akumulasi | Belum dipastikan |
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
-| Platform dan kontrak event final | Belum dikonfirmasi |
+| Sumber platform | TikTok LIVE melalui `piratetok_live 0.2.1` — dipilih pengguna; payload mentah/field deduplikasi masih harus diverifikasi |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
 | Area visual printer menempati 50% tinggi area konten APK; lebar hampir penuh | Dikonfirmasi pengguna pada 31 Desember 2026 |
 
