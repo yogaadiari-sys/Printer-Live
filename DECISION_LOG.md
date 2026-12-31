@@ -634,3 +634,17 @@ Tes: dua gift non-combo berbeda dengan groupId 0 tetap diterima; duplicate messa
 ### STATUS IMPLEMENTASI
 
 Temuan di atas adalah hasil audit source/protokol dan aset, bukan uji live di akun pengguna. M1 tetap berjalan. Belum ada patch aplikasi, build, test APK, atau hasil visual baru. Lingkungan kerja yang diperiksa memiliki Java 21 tetapi tidak memiliki Flutter, Dart, atau ADB; resolusi DNS `pub.dev` juga gagal. Lakukan verifikasi payload LIVE dan keputusan media yang tersisa sebelum menyatakan M1 selesai.
+
+
+## AG. Pemetaan proyeksi geometri kertas statis — 31 Desember 2026
+
+### DITEMUKAN — batas 2D dari latar resmi
+- Sumber: `PFP_Printer_Static_Background_With_Paper.png`, RGB 1536×1536, Library `/PFP Printer - Aset APK Baru`; file asli tidak diubah.
+- Pada y220–1260, sisi kiri dapat didekati oleh `x_left(y)=338.8−0.22569y`; sisi kanan `x_right(y)=1196.1+0.22549y`. Cocok terhadap tepi gambar dengan sisa maksimum sekitar 2 piksel.
+- Titik stasiun: y220 x289–1246; y500 x226–1309; y700 x181–1354; y900 x136–1399; y1100 x91–1444; y1220 x63–1472; y1260 x54–1480.
+- Batas atas lembar tertutup rol horizontal. y≈220 adalah batas kertas yang tampak di bawah rol, bukan tepi asli lembar.
+- Zona transisi lengkung diperkirakan bertahap pada y≈1220–1300. Muka curl terlihat kira-kira y1300–1436; batas bawah sebagian tertutup badan printer.
+- Cuplikan video sekitar detik 100, 105, dan 180 menguatkan secara kualitatif bahwa bidang utama dan curl merupakan satu lembar berlanjut dan artwork dapat mengikuti bagian depan. Koordinat dari video tidak dipindahkan ke gambar baru.
+
+### BATAS HASIL — belum menjadi geometri final untuk renderer
+Pemetaan ini hanya proyeksi 2D dari gambar statis. Ia tidak menyediakan ukuran fisik, radius/kedalaman 3D, print-safe area, atau transformasi final artwork. Transformasi artwork di bidang utama dan curl harus dirancang serta diuji lewat preview APK sebelum dipakai. Tidak ada keputusan desain baru yang dikunci dari pengukuran ini.
