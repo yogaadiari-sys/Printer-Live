@@ -4,6 +4,42 @@
 
 ## Status singkat
 
+## Titik sambung wajib untuk chat berikutnya
+
+Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan pekerjaan. Detail lengkap tetap berada di bagian bawah dan di SPEC.
+
+**Terakhir diperiksa:** 31 Desember 2026.
+
+**Posisi pekerjaan:**
+- Milestone aktif: **M1 — kunci kebutuhan dan siapkan fondasi aplikasi**.
+- Status: belum dimulai. Repository dan dokumentasi sudah disiapkan, tetapi itu belum dihitung sebagai pekerjaan M1.
+- Source aplikasi, aset runtime terpilih, tes, dan APK baru belum dibuat.
+- Tidak ada perubahan source yang belum disimpan. Branch `main` tetap hanya berisi `.gitignore`.
+
+**Keputusan yang sudah disetujui; jangan ditanyakan ulang:**
+- Repository tetap public.
+- Semua chat memakai Bahasa Indonesia sederhana; istilah teknis harus dijelaskan dengan bahasa sehari-hari.
+- Roadmap resmi adalah M1 → M2 → M3 → M4 → M5 → M6.
+- Kode baru dibangun dari nol, tetapi tampilan dan proporsi aplikasi lama dipertahankan.
+- Penilaian visual oleh pengguna dilakukan melalui APK yang bisa dipasang di HP, bukan GIF.
+- Video pendamping berada di bawah area printer dengan rasio 16:9; video default berulang, berganti saat gift diproses, dan kembali ke default setelah cetak selesai.
+- Video dapat dimasukkan dan diatur melalui Pengaturan.
+- Suara printhead, proses cetak, slider/rel, dan kertas wajib natural serta sinkron dengan gerakan.
+- Semua metode harus ringan; satu antrean/consumer, satu mesin gambar, satu pengatur waktu animasi, satu pemutar video aktif, dan satu pengelola suara sederhana.
+
+**Hal yang masih harus dipastikan; jangan ditebak:**
+- Arti tepat "area/layar printer 50% lebarnya".
+- Isi dan hubungan artwork, video, serta suara dalam paket Dropbox v2.
+- Sumber/platform gift dan bentuk data event.
+- Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
+- Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
+- Sumber file efek suara serta kebutuhan tombol senyap/volume.
+
+**Langkah pertama chat berikutnya:** lanjutkan M1 dengan memeriksa isi paket aset v2 dan daftar file media secara terarah, lalu cocokkan kebutuhan event/gift. Jangan gunakan paket v1 yang sudah ditandai usang. Jangan mulai M2 sebelum gerbang M1 terpenuhi.
+
+**Pemeriksaan branch:** HEAD `main` yang terakhir diperiksa adalah `4f5b6a246493b884a39a4ebfafa0b1d965af026d`. HEAD `project-notes` harus selalu dibaca langsung dari GitHub saat chat dimulai karena dokumen ini tidak dapat mencatat SHA commit yang sedang memuat dirinya sendiri.
+
+
 - Semua chat wajib menggunakan Bahasa Indonesia sederhana dan menganggap pengguna tidak memahami pemrograman. Jelaskan istilah teknis dengan bahasa sehari-hari.
 - Proyek: pembangunan ulang PFP Printer Android dari nol.
 - Repository: yogaadiari-sys/Printer-Live.
@@ -130,10 +166,10 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
 | M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset gambar/video/audio; kunci aturan gift, video, suara, sumber event, dan bentuk data; siapkan fondasi Flutter. | READY TO START; belum dimulai |
-| M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, dan suara yang mengikuti gerakan. | Menunggu M1 |
+| M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, suara yang mengikuti gerakan, dan APK uji untuk penilaian langsung di HP. | Menunggu M1 |
 | M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
 | M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
-| M5 — Uji dan perbaiki seluruh aplikasi | Uji alur utuh, semua kartu, antrean, video, suara, APK uji, kelancaran, memori, dan perangkat sasaran. | Menunggu M4 |
+| M5 — Uji dan perbaiki seluruh aplikasi | Uji alur utuh, semua kartu, antrean, video, suara melalui APK di HP, kelancaran, memori, dan perangkat sasaran. | Menunggu M4 |
 | M6 — APK final | Siapkan rilis, cek izin/media, buat dan uji APK, lalu serahkan APK. | Menunggu M5 |
 
 ### Hubungan tahap dan cara mencegah blocker

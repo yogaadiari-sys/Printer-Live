@@ -146,30 +146,16 @@ Belum tersedia sumber terverifikasi untuk:
 
 Jangan mengisi angka atau perilaku ini berdasarkan tebakan. Struktur konfigurasi dan tes bisa disiapkan, tetapi aturan produksi menunggu sumber yang sah.
 
-## I. Roadmap pembangunan ulang
+## I. Persetujuan roadmap pembangunan ulang
 
-### DITERIMA — enam milestone berurutan
+### DITERIMA — roadmap resmi enam milestone
 
-1. M1 Fondasi proyek dan penguncian kebutuhan.
-2. M2 Mesin cetak dan hasil visual inti.
-3. M3 Sistem gift, coin, dan prioritas antrean.
-4. M4 Integrasi alur aplikasi secara utuh.
-5. M5 Validasi menyeluruh dan optimasi.
-6. M6 APK final dan kesiapan rilis.
+Pengguna menyetujui roadmap M1 → M2 → M3 → M4 → M5 → M6 pada 31 Desember 2026. Roadmap berlaku untuk pembangunan baru dari nol; status penyelesaian proyek lama tidak dipindahkan. Rincian tugas, hasil, batas, dan hubungan antar-milestone hanya dijelaskan lengkap pada bagian **K. Roadmap resmi dan batas antar-milestone** di bawah. Jangan membuat salinan roadmap kedua di bagian lain dokumen.
 
-Milestone ini adalah roadmap proyek baru dan tidak mewarisi status penyelesaian proyek lama.
+### DITERIMA — tidak melompat milestone dan tidak memecah pekerjaan secara artifisial
 
-### DITERIMA — tidak melompat milestone
+Selesaikan syarat milestone aktif sebelum berpindah ke tahap berikutnya. Rangkaian yang saling bergantung dikerjakan bersama sebagai satu batch yang utuh. Pisahkan hanya bila ada kebutuhan nyata seperti konfirmasi pengguna, pemeriksaan hasil di HP, dependensi yang belum tersedia, atau risiko yang perlu dipisahkan.
 
-Gerbang milestone harus dipenuhi sebelum implementasi utama milestone berikutnya dimulai. Perbaikan blocker tetap dikerjakan pada milestone aktif. Jangan mengejar fitur lain untuk menghindari masalah milestone aktif.
-
-### DITERIMA — tidak memecah pekerjaan secara artifisial
-
-Rangkaian yang saling bergantung dikerjakan dalam satu batch implementasi yang dapat diuji. Pecah hanya untuk dependensi nyata, persetujuan visual, bukti teknis, atau risiko yang membutuhkan gerbang terpisah. Tidak ada kebutuhan untuk membuat task administratif per file/fungsi.
-
-
-
----
 
 ## J. Aturan konfirmasi dan kesinambungan antarchat
 

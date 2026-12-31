@@ -33,6 +33,8 @@ Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang 
 
 Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak kondisi proyek dan jangan membuat perubahan berisiko. Jelaskan hambatan yang benar-benar ditemukan. Jangan meminta pengguna mengulang informasi yang sudah ada di catatan.
 
+**Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
+
 ## Aturan kerja yang tidak boleh dilanggar
 
 ### A. Tujuan utama adalah menyelesaikan aplikasi
@@ -185,7 +187,9 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 - Baca branch/head aktual dari GitHub; jangan menganggap ingatan chat lebih benar daripada repository.
 - Ikuti urutan wajib baca di atas.
 - Catat milestone aktif dan satu langkah berikutnya dari `CURRENT_STATE.md`.
+- Bedakan keputusan yang sudah disetujui dengan hal yang masih terbuka; jangan menanyakan ulang keputusan yang sudah disetujui.
 - Periksa apakah ada perubahan terbaru di repository sejak sesi sebelumnya.
+- Setelah pemeriksaan awal, jelaskan kepada pengguna dengan bahasa sederhana titik terakhir proyek dan pekerjaan yang akan dilanjutkan.
 - Jangan mulai ulang pekerjaan yang sudah tersimpan dan terverifikasi.
 
 ### Selama pekerjaan
@@ -204,6 +208,7 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 - Perbarui `START_HERE.md` hanya bila aturan tetap berubah.
 - Baca ulang file yang diperbarui dari GitHub untuk memastikan commit berhasil. Jangan menyatakan handoff selesai sebelum verifikasi ini.
 - Jika pekerjaan belum selesai, tandai statusnya sebagai IN PROGRESS/BLOCKED/NOT TESTED; jangan menyebut selesai.
+- Tulis satu langkah berikutnya yang paling berguna dan daftar singkat keputusan yang masih menunggu pengguna. Jangan membuat daftar tugas kecil-kecil.
 - Chat berikutnya harus bisa melanjutkan dari repository tanpa meminta pengguna menjelaskan ulang riwayat.
 
 ### Bila chat terputus mendadak
