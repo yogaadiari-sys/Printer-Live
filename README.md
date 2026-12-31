@@ -58,3 +58,16 @@ Efisiensi GitHub Actions adalah syarat wajib:
 6. Bila run gagal, kumpulkan semua penyebab yang benar-benar ditemukan dan seluruh perbaikan/regresi terkait sebelum validasi gabungan berikutnya. Jangan menebak penyebab suspend akun sebelumnya.
 
 Workflow `.github/workflows/dart-core-validation.yml` hanya terpicu untuk perubahan source/paket/workflow pada path yang ditentukan; perubahan README/dokumentasi tidak menjalankan validasi aplikasi. Workflow ini tidak membangun APK.
+
+
+## Pengujian TikTok LIVE manual (tanpa APK)
+
+Workflow **TikTok LIVE observer (manual)** tersedia pada tab Actions dan hanya berjalan melalui tombol **Run workflow**. Masukkan username akun publik yang sedang LIVE dan pilih durasi 180, 300, atau 480 detik. Workflow ini tidak meminta password, cookie, session ID, atau token pribadi.
+
+Pengamat memakai satu koneksi PirateTok/PFP yang sama untuk menerima gift dan aktivitas Free: Follow, Share, Like, Comment, serta Join. Tidak membuat PrintJob, tidak membuka database SQLite, dan tidak mengaktifkan auto-print.
+
+Log memakai fingerprint SHA-256 bersalt acak per sesi untuk perbandingan identitas sementara. Log dan ringkasan tidak mencetak ID mentah, username, nama tampilan, isi komentar, atau payload mentah. Nilai gift mentah tetap dipisahkan dari Coins.
+
+Katalog publik `webcast/gift/list/` hanya dicoba tanpa signing dan tanpa cookie. Hasil yang cocok pada `giftId` dan field `diamond_count` hanya menunjukkan kecocokan sumber-katalog; harga Coins masih perlu dicocokkan dengan panel TikTok. Jika endpoint menolak/ kosong, alat melaporkan tidak tersedia dan tidak memakai signing service.
+
+Workflow ini belum dijalankan pada LIVE nyata. Pengujian tersebut baru dapat dilakukan ketika username publik yang sedang LIVE diberikan. 
