@@ -1,6 +1,7 @@
 export 'src/live/gift_event_processor.dart';
 export 'src/live/gift_event_store.dart';
 export 'src/live/live_connector.dart';
+export 'src/live/live_session_manager.dart';
 export 'src/live/normalized_gift_event.dart';
 export 'src/live/normalized_live_activity_event.dart';
 export 'src/live/piratetok_gift_payload_adapter.dart';

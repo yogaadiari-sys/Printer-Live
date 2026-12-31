@@ -106,33 +106,41 @@ class SqliteGiftEventStore {
 
   /// Called by the coordinator. The state used to calculate the transition is
   /// read inside the same transaction as the deduplication check and writes.
+  /// Commits one event using the coordinator's last committed snapshot.
+  ///
+  /// A single [GiftEventCoordinator] must own this store while a LIVE session
+  /// is active. The coordinator serializes event acceptance, so this snapshot
+  /// stays in step with successful SQLite commits. Loading every combo row
+  /// inside every event transaction would repeat work proportional to the
+  /// number of active combos.
   Future<GiftEventCommitResult> commitEvent({
     required NormalizedGiftEvent event,
     required GiftEventProcessor processor,
     required PrintJobFactory jobFactory,
+    required GiftProcessorSnapshot currentSnapshot,
     int? nowMs,
   }) async {
     _ensureOpen();
     final timestamp = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final plan = processor.prepare(
+      event,
+      snapshot: currentSnapshot,
+    );
+
+    final messageKey = plan.messageKey;
+    if (!plan.shouldPersistMessage || messageKey == null) {
+      // In particular, commonMsgIdVerified=false stops here: no SQLite
+      // transaction, processed-message row, combo write, or PrintJob.
+      return GiftEventCommitResult(
+        status: plan.status,
+        persisted: false,
+        snapshot: currentSnapshot,
+        giftUnits: plan.giftUnits,
+        sourceDiamondUnits: plan.sourceDiamondUnits,
+      );
+    }
 
     return _database.transaction((txn) async {
-      final currentSnapshot = await _loadSnapshot(txn);
-      final plan = processor.prepare(
-        event,
-        snapshot: currentSnapshot,
-      );
-
-      final messageKey = plan.messageKey;
-      if (!plan.shouldPersistMessage || messageKey == null) {
-        return GiftEventCommitResult(
-          status: plan.status,
-          persisted: false,
-          snapshot: currentSnapshot,
-          giftUnits: plan.giftUnits,
-          sourceDiamondUnits: plan.sourceDiamondUnits,
-        );
-      }
-
       final previousMessage = await txn.query(
         'processed_messages',
         columns: ['message_key'],
@@ -248,13 +256,16 @@ class SqliteGiftEventStore {
 
   /// Must only be called after an explicit LIVE-ended signal, never on a
   /// network disconnect/reconnect. PrintJob history is intentionally retained.
-  Future<GiftProcessorSnapshot> clearEndedRoom(String roomId) async {
+  Future<GiftProcessorSnapshot> clearEndedRoom(
+    String roomId, {
+    required GiftProcessorSnapshot currentSnapshot,
+  }) async {
     _ensureOpen();
     final cleanRoomId = roomId.trim();
     if (cleanRoomId.isEmpty) {
       throw ArgumentError.value(roomId, 'roomId', 'must not be empty');
     }
-    return _database.transaction((txn) async {
+    await _database.transaction((txn) async {
       await txn.delete(
         'processed_messages',
         where: 'room_id = ?',
@@ -265,8 +276,10 @@ class SqliteGiftEventStore {
         where: 'room_id = ?',
         whereArgs: [cleanRoomId],
       );
-      return _loadSnapshot(txn);
     });
+    // The in-memory state is the same committed snapshot used by the one
+    // session coordinator; remove this room without re-reading the full table.
+    return currentSnapshot.withoutRoom(cleanRoomId);
   }
 
   Future<void> close() async {
@@ -333,6 +346,9 @@ class GiftEventCoordinator {
 
   GiftProcessorSnapshot get snapshot => _snapshot;
 
+  /// Completes after every event/room-cleanup operation already enqueued.
+  Future<void> drain() => _tail;
+
   Future<GiftEventCommitResult> accept(NormalizedGiftEvent event) {
     final completer = Completer<GiftEventCommitResult>();
     _tail = _tail.then((_) async {
@@ -341,6 +357,7 @@ class GiftEventCoordinator {
           event: event,
           processor: processor,
           jobFactory: jobFactory,
+          currentSnapshot: _snapshot,
         );
         // The database commit has completed before this assignment.
         _snapshot = result.snapshot;
@@ -358,7 +375,10 @@ class GiftEventCoordinator {
     final completer = Completer<void>();
     _tail = _tail.then((_) async {
       try {
-        _snapshot = await store.clearEndedRoom(roomId);
+        _snapshot = await store.clearEndedRoom(
+          roomId,
+          currentSnapshot: _snapshot,
+        );
         completer.complete();
       } on Object catch (error, stackTrace) {
         completer.completeError(error, stackTrace);
