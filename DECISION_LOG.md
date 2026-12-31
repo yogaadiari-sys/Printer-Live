@@ -543,12 +543,15 @@ Rujukan: https://pub.dev/packages/piratetok_live/versions/0.2.1 ; https://in.tik
 - Pada layout Large+ APK lama, font variations mencatat width 62.5 untuk Gratitude dan 75 untuk Follow. Nama keluarga condensed pada layout v2 perlu diimplementasikan dengan font variabel dan axis width yang sesuai, bukan menggandakan banyak font static.
 - Paket artwork master/runtime tidak menyertakan font `.ttf` atau `.otf` yang dirujuk JSON. APK lama hanya menyertakan Roboto Serif Variable dan Roboto Variable. Jangan mengandalkan fallback perangkat karena hasil bisa berbeda antar-HP.
 
-### DITERIMA SEBAGAI METODE IMPLEMENTASI — font lokal yang ringan
+### DIGANTIKAN — usulan font Noto dari metadata v2 tidak dipakai
 
-- Siapkan satu font variabel Noto Serif Display normal, satu italic, dan satu Noto Sans Display normal dari sumber resmi Noto/Google Fonts berlisensi SIL Open Font License.
-- Sertakan lisensi OFL di repository dan bundel file font yang diperlukan di APK. Jangan mengunduh font saat aplikasi berjalan.
-- Gunakan axis width sesuai kebutuhan nama layout; keluarga ExtraCondensed memakai width 62.5 dan Condensed memakai width 75. Ini lebih ringkas daripada bundling banyak file font statis.
-- Penggunaan file font belum dilakukan. Ukuran akhir APK dan hasil render perlu diuji setelah source Flutter tersedia.
+JSON v2 memang menyebut Noto Serif Display/Noto Sans Display, tetapi pengguna menjelaskan Noto pernah diganti karena terlalu tipis dan hasil cetaknya kurang jelas. Jangan bundel atau menerapkan Noto hanya karena nama keluarga font terdapat pada JSON.
+
+### REKOMENDASI UNTUK KOREKSI PENGGUNA — Roboto Serif Variable + Roboto Variable
+
+APK lama membundel Roboto Serif Variable (normal dan italic) serta Roboto Variable. Usulan awal: Roboto Serif bobot 700 (uji rentang 650–750) untuk nama/Gratitude, gunakan grade positif ringan jika perlu menambah ketebalan tanpa mengubah lebar; Roboto bobot 600–700 untuk Follow dan label. Hindari Thin/Light/Regular 400 untuk teks utama yang dicetak. Ini belum dikunci sebagai keputusan final sampai pengguna menilai hasil cetaknya. Ambil font dari sumber resmi dan sertakan lisensi; jangan mengandalkan font sistem.
+
+
 
 ### BATASAN — `04_large_spotlight`
 
@@ -562,3 +565,13 @@ Pertahankan geometri yang telah disetujui: artboard 1640 × 1500, footer 390 px,
 - Keputusan implementasi: adapter harus mempertahankan `diamondCount` mentah sebagai field terpisah. Jangan mengisi `individualCoinPrice` atau menentukan tier dari nilai itu sampai giftId yang sama dicocokkan dengan jumlah Coins yang terlihat di gift panel/katalog yang relevan. Jangan menerapkan konversi 1:1 atau faktor lain berdasarkan tebakan.
 
 Rujukan: PirateTok 0.2.1 https://pub.dev/packages/piratetok_live/versions/0.2.1 ; TikTok Virtual Items Policy (diperbarui 22 Januari 2026) https://in.tiktok.com/legal/page/row/virtual-items/en?lang=en ; analisis pihak ketiga tentang katalog/player https://reelshift.app/blog/tiktok-gift-values .
+
+## AD. Penyelesaian sumber harga coin dari PirateTok — METODE DITETAPKAN, UJI LIVE MASIH WAJIB
+
+- Source PirateTok 0.2.1 menunjukkan `GiftStruct` membawa `id`, `name`, `type`, dan `diamondCount`; nilai `diamondCount` berasal dari GiftStruct protobuf field 12. `decodeGift` juga mengeluarkan `giftId` pada event. Helper menghitung total event dengan `diamondCount × repeatCount`, sehingga `diamondCount` adalah nilai per-unit dan `repeatCount` adalah kuantitas terpisah.
+- Dokumentasi teknis katalog TikTok LIVE web player menyatakan field `diamond_count` menyimpan angka harga gift yang tampil di gift panel dalam Coins. Ini menjelaskan mengapa nama field protokol memakai kata diamond walau angka katalog dipakai sebagai harga gift. Kebijakan resmi TikTok tetap membedakan Coins yang digunakan untuk mengaktifkan gift dari Diamonds yang digunakan untuk mengukur popularitas/creator; jangan tertukar dengan saldo Diamonds payout creator.
+- Jalur solusi: di `TikTokLiveConnector`, pertahankan `giftId`, `gift.name`, `gift.diamondCount` mentah, dan delta kuantitas. Cocokkan `giftId` dengan catalog row serta nilai Coins yang tampak untuk gift yang sama pada tes live; bila angka `diamondCount` sama dengan harga panel, map angka per-unit itu ke `individualCoinPrice` internal. Bila tidak sama, gunakan pemetaan katalog lokal `giftId → coinPrice`. Jangan menggunakan faktor konversi uang, payout Diamonds, `diamondTotal`, atau akumulasi combo sebagai tier harga individual.
+- Tier dibandingkan dengan harga satu gift: 1–49, 50–299, 300–499, dan 500+. `repeatCount` dipakai untuk menentukan jumlah unit baru melalui `GiftStreakTracker`; total combo tidak menaikkan tier unit. Total event hanya dihitung terpisah bila diperlukan oleh aturan antrean yang kelak disetujui.
+- Tes otomatis: batas 1, 49, 50, 299, 300, 499, 500; unknown/zero gift value; giftId yang sama; `repeatCount` kumulatif; delta streak; event final/duplikat. Tes live harus mencocokkan beberapa gift berbeda dan menyimpan sampel non-pribadi (`giftId`, `giftName`, `diamondCount`, harga coin panel) tanpa username/token.
+
+Rujukan: PirateTok source (GiftStruct and decoder) https://github.com/PirateTok/live-dart ; TikTok Virtual Items Policy https://in.tiktok.com/legal/page/row/virtual-items/en?lang=en ; dokumentasi teknis katalog/player pihak ketiga yang menjelaskan `diamond_count` sebagai harga coin panel https://reelshift.app/blog/tiktok-gift-values . Pengamatan katalog webplayer adalah bukti teknis yang kuat untuk arah implementasi, tetapi tes live dengan `giftId` aktual tetap wajib sebelum produksi.
