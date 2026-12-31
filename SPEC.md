@@ -12,7 +12,7 @@ Aplikasi bukan sekadar galeri gambar atau slideshow. Gerakan mekanis dan kemuncu
 
 - Aplikasi dan source code baru berada di GitHub `main`.
 - Empat catatan kesinambungan berada di branch `project-notes`.
-- Artwork master, layer, video, dan referensi visual disediakan pengguna di Dropbox.
+- Template tata letak dan artwork master/layer kartu disediakan pengguna di Dropbox. Video referensi mekanisme yang diperlukan saat ini berada di Library; Dropbox bukan sumber video atau efek suara untuk proyek ini.
 - Dropbox adalah sumber bahan kerja, bukan dependency saat aplikasi berjalan dan bukan lokasi catatan proyek.
 - Aset yang telah diverifikasi dan digunakan aplikasi harus dimasukkan ke repository pada direktori aset yang sesuai.
 - Pembangunan ulang dimulai dari nol. Jangan menyalin implementasi lama sebagai fondasi. Keputusan visual yang telah disetujui tetap menjadi persyaratan, bukan kewajiban mempertahankan kode lama.
