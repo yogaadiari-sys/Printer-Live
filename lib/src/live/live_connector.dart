@@ -1,4 +1,5 @@
 import 'normalized_gift_event.dart';
+import 'normalized_live_activity_event.dart';
 
 enum LiveConnectionState {
   disconnected,
@@ -9,12 +10,12 @@ enum LiveConnectionState {
 }
 
 /// Platform-neutral boundary for the single active LIVE connection.
-///
-/// Print queues, jobs, rendering, and UI must depend on this contract rather
-/// than on PirateTok classes or decoded package maps.
 abstract interface class LiveConnector {
   Stream<LiveConnectionState> get connectionStates;
   Stream<NormalizedGiftEvent> get giftEvents;
+
+  /// Privacy-minimized Follow, Share, Like, Comment, and Join activity.
+  Stream<NormalizedLiveActivityEvent> get activityEvents;
 
   /// Room IDs whose LIVE session ended normally, distinct from network loss.
   Stream<String> get liveEnded;
