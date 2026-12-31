@@ -476,3 +476,27 @@ File APK tidak menyertakan database SQLite, katalog/config gift JSON terpisah, a
 
 **Status keputusan:** struktur antrean dan kelompok cetak di atas menjadi bukti rekonstruksi. Threshold default ditetapkan pengguna; pemetaan katalog/override lama dan semantik kuantitas tetap terbuka.
 
+## Z. Template acak ringan dan konektor LIVE yang dapat diganti — DITERIMA 31 Desember 2026
+
+### DITERIMA — pilihan acak dari dua template pada setiap tingkatan
+
+Pengguna menetapkan bahwa masing-masing tingkatan gift berbayar hanya mempunyai dua template. Aplikasi memilih satu dari dua template itu secara acak sederhana dengan peluang seimbang (sekitar 50:50) untuk setiap pekerjaan/kartu yang memerlukan template pada tingkatan tersebut.
+
+Batas implementasi:
+- Pilih ID template sekali ketika pekerjaan dibentuk dan simpan di pekerjaan; jangan mengacak ulang selama animasi atau setiap frame.
+- Pengulangan template yang sama secara berurutan diperbolehkan. Jangan menambah riwayat, sistem anti-pengulangan, shuffle bag, atau mekanisme rumit lain.
+- Pengacakan hanya memilih salah satu ID aset yang sudah tersedia. Tidak boleh membuat gambar baru atau memproses ulang artwork dan tidak boleh menambah beban render per-frame.
+- Tetap petakan dua ID template yang benar untuk setiap tingkatan dari paket artwork sebelum implementasi final.
+
+### DITERIMA — konektor LIVE dapat diganti tanpa membangun ulang inti aplikasi
+
+Pengguna ingin konektor LIVE dapat diganti pada masa mendatang bila PirateTok tidak lagi dapat diandalkan.
+
+Keputusan arsitektur:
+- Gunakan satu kontrak internal `LiveConnector` dan satu model event PFP Printer yang sudah dinormalkan.
+- `piratetok_live 0.2.1` hanya menjadi implementasi adapter pertama (`TikTokLiveConnector`). Jangan biarkan tipe atau struktur data PirateTok masuk ke queue, PrintJob, pengatur prioritas, mesin cetak, renderer, atau UI inti.
+- Konektor pengganti harus mengimplementasikan kontrak yang sama dan memetakan event platform baru ke model internal. Dengan demikian perubahan dibatasi pada adapter, pemetaan, dan tes integrasi; inti cetak dan antrean tidak perlu ditulis ulang.
+- Hanya satu konektor aktif. Jangan menambah plugin dinamis, beberapa koneksi bersamaan, atau paket konektor cadangan ke APK sejak awal tanpa kebutuhan nyata, karena dapat menambah ukuran dan titik kegagalan.
+- Penggantian tetap membutuhkan pekerjaan adapter dan verifikasi; umumnya diperlukan build APK baru. Keputusan ini bukan janji bahwa pergantian bisa dilakukan tanpa kode sama sekali.
+
+**Alasan:** pemisahan batas konektor memberi jalan keluar bila satu paket/platform berubah, tanpa membebani APK sekarang dengan sistem plugin yang lebih berat. Kontrak dan rincian implementasi ada di SPEC.md bagian 13.1.2.
