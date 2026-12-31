@@ -42,7 +42,6 @@ Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan peker
 
 - main: khusus source aplikasi, aset runtime yang disetujui, tes, dan konfigurasi build.
 - project-notes: khusus empat dokumen kesinambungan.
-- HEAD main pada audit ini: 4f5b6a246493b884a39a4ebfafa0b1d965af026d.
 - Branch main berisi hanya .gitignore dasar; belum ada aplikasi atau workflow.
 - Branch project-notes berisi empat dokumen dan .gitignore yang diwarisi dari commit dasar.
 - Branch dan isi repository harus selalu diperiksa ulang pada awal chat; SHA di sini adalah snapshot audit, bukan pengganti pemeriksaan HEAD live.
