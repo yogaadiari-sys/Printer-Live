@@ -414,7 +414,7 @@ Catatan verifikasi dokumentasi pub.dev:
 - `TikTokLiveClient` menerima username dan menyediakan listener berdasarkan `EventType`.
 - `TikTokEvent` memiliki `type`, `data` nullable map, dan `roomId`.
 - Gift data memperlihatkan `gift.name`, `gift.diamondCount`, serta `repeatCount`.
-- Untuk gift combo, `repeatCount` berisi total berjalan. `GiftStreakTracker` menghasilkan delta per event dan total streak sehingga mencegah penghitungan kumulatif berulang.
+- Untuk gift combo, `repeatCount` berisi total berjalan. `GiftStreakTracker` menghasilkan delta per event dan total streak sehingga mencegah penghitungan kumulatif berulang. Helper ini bukan pengganti deduplikasi transport/event duplikat; deduplikasi event sumber tetap memerlukan ID/identitas stabil yang diverifikasi dari payload.
 - Package menyatakan tidak memiliki dependency eksternal dan menggunakan koneksi WSS langsung; ini bukan jaminan layanan TikTok tidak berubah atau selalu tersambung.
 
 Batas implementasi:
