@@ -557,6 +557,10 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 ### 13.1.3 Identitas pesan, deduplikasi, dan kelanjutan combo — audit source upstream PirateTok 0.2.1
 
+**Status aktual setelah LIVE Observer #4 — 1 Januari 2027:** decoder lokal telah memperbaiki tiga ID string; pengamatan pada username publik `abukultsum116gmail.com` berhasil terhubung selama 300 detik dan menerima 123 gift. Hasilnya: `commonMsgId` tersedia/unik 123/123; `commonLogId` dan `giftLogId` tersedia 123/123 dengan 90 fingerprint unik dan 33 pengulangan masing-masing; `orderId` 0/123; `responseMessageMsgId` 123/123 unik; `pushFrameLogId` 123/123 dengan 92 unik/31 pengulangan; `groupId` 117/123. Combo: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final, tanpa payload invalid/count turun/kandidat reuse. Retransmisi dan reconnect tidak teramati; penanda LIVE berakhir juga tidak terlihat sebelum durasi habis.
+
+**Keputusan pengguna:** pengujian praktis replay/reconnect/reuse identitas ditunda sampai APK tersedia untuk uji integrasi/perangkat; jangan menjalankan observasi LIVE mandiri tambahan hanya untuk mengejar bukti tersebut. Penundaan bukan berarti identitas sudah terverifikasi: `commonMsgIdVerified` tetap `false`, dan event LIVE tidak boleh membuat PrintJob produksi/auto-print sampai syarat identitas benar-benar dibuktikan. Jangan memakai `groupId`, `orderId`, timestamp, pengirim, atau harga sebagai fallback ID pesan.
+
 **Catatan status terkini (1 Januari 2027):** bagian ini menyimpan temuan historis tentang source upstream PirateTok 0.2.1. Source upstream memang membuang sejumlah ID, tetapi salinan lokal di `packages/piratetok_live/` sudah dipatch agar keenam ID transport diteruskan secara terpisah. Rekomendasi implementasi pada bagian ini bukan lagi daftar pekerjaan source yang belum dibuat. Status pipeline, transaksi, PrintJob, dan tes yang berlaku ada di bagian 13.1.4. Hal yang masih memerlukan bukti nyata adalah apakah ID tersebut hadir dan stabil pada payload TikTok LIVE.
 
 **DITEMUKAN pada source upstream asli tag `v0.2.1` (commit `39249572ec211349020e5d7a2867f9af3ed71229`):**
@@ -607,7 +611,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 ### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
-**Status source per 1 Januari 2027:** jalur penerimaan gift LIVE tersambung melalui `LiveSessionManager` ke satu `LiveConnector`, satu `GiftEventCoordinator`, dan satu `SqliteGiftEventStore`; fondasi integrasi ini berada pada main SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`. Commit main `d4e99712bccef5257b2b8dcea0a40aab52abd565` menambahkan `TikTokGiftCoinPriceCatalog` dan empat tes unit. Validasi terbaru Actions run #27, ID `53037163007`, berhasil: 62 tes root + 8 tes vendor = 70; formatter dan analyzer root/vendor lulus. Kelas katalog belum memakai profil request jaringan yang berhasil dan belum dihubungkan ke `LiveSessionManager`. Ini tetap integrasi fondasi penerimaan LIVE M1, bukan antrean/consumer produksi, auto-print, atau integrasi Android final.
+**Riwayat implementasi awal per 1 Januari 2027 (telah disusul oleh batch BF/BG):** jalur penerimaan gift LIVE tersambung melalui `LiveSessionManager` ke satu `LiveConnector`, satu `GiftEventCoordinator`, dan satu `SqliteGiftEventStore`. Catatan lama pada paragraf ini menjelaskan keadaan sebelum katalog harga final disambungkan; gunakan status terkini di CURRENT_STATE dan bagian BG–BH DECISION_LOG untuk keadaan sesudah integrasi harga serta koreksi decoder.
 
 **Perhitungan transisi sebelum penyimpanan:**
 - `GiftEventProcessor.prepare(event, snapshot: ...)` adalah fungsi transisi murni. Hasilnya berupa `GiftProcessingPlan`; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
@@ -705,15 +709,21 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - LIVE run #1: akun publik `momskitchenponorogo`, ID `53022745889`, success, handshake berhasil, observasi 300 detik setelah handshake. Gift 109; Follow 5; Share 5; Like 121; Comment 30; Join 510. Tidak ada error/reconnect; akhir LIVE tidak terlihat.
 - LIVE run #2: akun publik `eripras3_`, ID `53028585435`, success, handshake berhasil. Durasi diminta 480 detik tetapi observasi aktif berakhir setelah sekitar 3 menit 31 detik karena penanda LIVE berakhir diterima. Tidak ada error atau reconnect yang tercatat.
 - Event LIVE run #2: Gift 89; Follow 17; Share 8; Like 196; Comment 458; Join 208 (976 event total). Like `count` terlapor 2.164 dan total Like terakhir 160.515; ini bukan jumlah Like unik. Isi 458 komentar tidak disimpan atau dicetak.
-- ID run #2: `commonMsgId` 89/89 tersedia, 89 fingerprint unik, pengulangan 0; `responseMessageMsgId` 89/89 dan 89 unik; `pushFrameLogId` 89/89, 84 fingerprint unik, 5 pengulangan. `commonLogId`, `giftLogId`, dan `orderId` tidak tersedia pada 89/89 event.
+- ID run #2: `commonMsgId` 89/89 tersedia, 89 fingerprint unik, pengulangan 0; `responseMessageMsgId` 89/89 dan 89 unik; `pushFrameLogId` 89/89, 84 fingerprint unik, 5 pengulangan. Angka historis `commonLogId`, `giftLogId`, dan `orderId` 0/89 tidak valid karena decoder pada waktu itu salah membaca field string sebagai varint; jangan gunakan sebagai bukti ketiadaan field.
 - `groupId` run #2 tersedia 85/89, memiliki 9 fingerprint unik dan 76 pengulangan. Ini konsisten dengan update combo dalam sesi; bukan bukti reuse setelah combo final.
 - Combo run #2: 85 event combo, 9 event pertama yang terlihat, 76 pembaruan, 8 penanda final; payload tidak valid 0, count turun 0, kandidat reuse `groupId` 0, ID final yang sama muncul lagi 0. Awal dari semua combo tidak selalu teramati.
 - Koneksi run #2: connecting lalu connected; penanda LIVE berakhir diterima; tidak ada error atau reconnect. Ini bukti sinyal akhir LIVE pada sesi tersebut, tetapi reconnect nyata tetap belum teruji.
-- Katalog run #2: HTTP 200, `application/json`, content-length 0, diterima 0 byte, issue `invalid_json`; sembilan giftId teramati tidak dapat dicocokkan. Harga Coins belum terverifikasi.
+- Katalog run #2: HTTP 200, `application/json`, content-length 0, diterima 0 byte, issue `invalid_json`; sembilan giftId pada sesi itu tidak dapat dicocokkan oleh observer versi lama. Temuan ini kemudian ditangani melalui probe katalog global dengan profil browser lengkap dan integrasi harga Coins Indonesia pada `main` (lihat bagian 13.2 dan keputusan BE–BF).
 - Bukti LIVE ini membuktikan penerimaan dan bentuk event pada dua sesi/akun/sampel tertentu, bukan jaminan semua variasi protokol. Tidak ada PrintJob diproses, SQLite/queue/renderer/controller yang disentuh, APK dibangun, atau auto-print dijalankan.
 
 **Batas yang tetap berlaku:** `commonMsgIdVerified=false`; katalog TikTok Coins Indonesia sudah dimuat oleh factory default, tetapi region lain tidak otomatis dipercaya; reuse `groupId` setelah final, retransmisi, dan reconnect nyata belum teramati. Hasil pengamat tidak boleh mengaktifkan produksi secara otomatis.
 
+
+**Pengamatan LIVE #4 setelah koreksi decoder — 1 Januari 2027:**
+- Actions [run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53048668480) pada SHA `7bdea2cf8783cfea76fba8875c4d3427f06571ef`: success; username publik `abukultsum116gmail.com`; handshake berhasil; observasi 300 detik; 123 Gift; disconnect 0; reconnect 0; error 0.
+- Identitas: `commonMsgId` 123/123 tersedia, unik 123, pengulangan 0; `commonLogId` 123/123 tersedia, unik 90, pengulangan 33; `giftLogId` 123/123 tersedia, unik 90, pengulangan 33; `orderId` 0/123; `responseMessageMsgId` 123/123 unik; `pushFrameLogId` 123/123, unik 92, pengulangan 31; `groupId` 117/123, unik 38, pengulangan 79.
+- Combo: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final, payload tidak valid 0, count turun 0, kandidat penggunaan ulang `groupId` 0, ID final sama muncul lagi 0. Penanda LIVE berakhir belum terlihat; observasi berhenti karena durasi yang diminta selesai.
+- Tidak ada retransmisi atau reconnect yang teramati. Keunikan `commonMsgId` 123/123 hanya menggambarkan sesi ini, bukan kontrak replay server.
 
 **Batas observer, retensi, dan bukti identitas — pembaruan 1 Januari 2027:**
 - Observer membandingkan shape ternormalisasi dengan shape pertama untuk room+commonMsgId, bukan byte protobuf mentah. Shape/fingerprint berulang adalah petunjuk, bukan bukti retransmisi. Set tag identifier dibatasi 10.000 tetapi tidak memberi counter overflow khusus.
