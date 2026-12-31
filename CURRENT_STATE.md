@@ -28,7 +28,8 @@
 - Katalog gift mencoba endpoint publik `webcast/gift/list/` tanpa cookie, session login, token, atau signing. Pencocokan memakai `giftId`, mempertahankan entri ganda sebagai ambigu, dan membandingkan nilai sumber dengan `diamond_count`; harga Coins tetap belum terverifikasi sampai dibandingkan dengan panel gift LIVE.
 
 ### Bukti pengujian terbaru
-- GitHub Actions run #22, ID `53020594224`, pada commit `b9c110c43afdc87deb7d5eeaf6152511fac778d7` selesai **success**. Formatter: 22 file, 0 berubah; analyzer root: tanpa masalah; tes root: 46 lulus; analyzer PirateTok: tanpa masalah; tes vendor: 2 lulus. Total **48 tes**.
+- GitHub Actions run #22, ID `53020594224`, pada commit `b9c110c43afdc87deb7d5eeaf6152511fac778d7` selesai **success**. Formatter: 22 file, 0 berubah; analyzer root: tanpa masalah; tes root: 46 lulus; analyzer PirateTok: tanpa masalah; tes vendor: 2 lulus. Total **48 tes**. Bukti ini tetap merujuk SHA tersebut.
+- HEAD `main` saat ini `e016df25dd5f848beeef967762ec5d1de5911711`, hanya mengubah nilai default input workflow LIVE manual agar username sumber uji terisi otomatis; source Dart tidak berubah. Perubahan ini tidak menjalankan sesi LIVE atau CI core karena file workflow pengamat tidak termasuk filter path CI core.
 - Run #22 memvalidasi model/adapter Free Event, integrasi stream aktivitas pada konektor tunggal, pengamat CLI, parser katalog, privasi log/fingerprint, serta tes lama root dan vendor dalam satu workflow gabungan.
 - Run #17–#20 gagal sebelum tes karena path/format belum siap; run #21 mencapai analyzer dan menemukan nilai Future katalog nullable. Semua penyebab tersebut diperbaiki sebelum run #22. Jangan mengulang percobaan ini.
 - Tes pengamat dan konektor memakai data/fake lokal; tes katalog hanya menguji parser. Ini bukan pengujian akun TikTok LIVE nyata, bukan bukti endpoint katalog unsigned berhasil, bukan pengujian SQLite Android, dan bukan bukti aplikasi siap mencetak.
@@ -172,7 +173,7 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 Alat pengamatan LIVE manual sudah dibuat dan tervalidasi secara teknis. Tidak ada sesi LIVE sungguhan yang dijalankan.
 
-1. Saat username akun publik yang sedang LIVE diberikan oleh pengguna, jalankan workflow `TikTok LIVE observer (manual)` dengan durasi 300 detik sebagai awal pengamatan (atau pilih durasi lain yang tersedia bila ada alasan).
+1. Username sumber uji sudah diberikan dan diatur sebagai nilai bawaan pada workflow `TikTok LIVE observer (manual)`. Untuk memulai pengamatan nyata, pengguna cukup membuka workflow lalu menekan `Run workflow`; username sudah terisi dan durasi 300 detik menjadi default. Belum ada sesi LIVE yang dijalankan.
 2. Dari hasil sesi, pisahkan perilaku yang terbukti diamati, belum teramati, dan tidak dapat disimpulkan. Jangan mengubah `commonMsgIdVerified`, validasi combo, atau aturan pemrosesan produksi hanya karena satu event.
 3. Cocokkan `giftId`, nilai sumber, dan katalog dengan harga pada panel gift. Bila endpoint unsigned ditolak/kosong, catat tidak tersedia; jangan memakai signing service.
 4. Bila belum ada username LIVE untuk diuji, selesaikan gerbang M1 non-LIVE yang masih terbuka. Jangan membangun APK atau memulai M2.
@@ -181,7 +182,7 @@ Alat pengamatan LIVE manual sudah dibuat dan tervalidasi secara teknis. Tidak ad
 
 **Aturan mutlak penggunaan GitHub Actions:** inventarisasikan cakupan sebelum run; satu workflow validasi gabungan pada satu SHA setelah preflight source/format/dependensi/workflow. Jangan mengulang bukti yang masih berlaku dan jangan memakai Actions untuk debugging bertahap atau dokumentasi.
 
-- HEAD `main`: `b9c110c43afdc87deb7d5eeaf6152511fac778d7`. HEAD `project-notes` sebelum pembaruan dokumentasi ini: `8d92b5f22857c94604c809baf3cb66888a8eed6b`.
+- HEAD `main`: `e016df25dd5f848beeef967762ec5d1de5911711`. HEAD `project-notes` sebelum pembaruan dokumentasi ini: `d00c281dd0c4f4b96b3b1e417d78e2b2228f5d4e`.
 - GitHub Actions run #22, ID `53020594224`, memvalidasi SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7` dan selesai **success**: formatter 22 file tanpa perubahan; analyzer root lulus; 46 tes root lulus; analyzer PirateTok lulus; 2 tes vendor lulus. Total **48 tes lulus**.
 - Root dependency menambahkan `crypto ^3.0.6` untuk fingerprint HMAC bersalt per sesi. Paket PirateTok tetap menggunakan path lokal; tidak ada token/kredensial baru.
 - File utama baru: `lib/src/live/normalized_live_activity_event.dart`, `lib/src/live/piratetok_live_activity_payload_adapter.dart`, `test/live/piratetok_live_activity_payload_adapter_test.dart`, `test/live/live_activity_connector_test.dart`, `test/live/live_observer_test.dart`, `tool/live_observer.dart`, dan `.github/workflows/tiktok-live-observer.yml`. Kontrak `LiveConnector` dan `TikTokLiveConnector` diperluas dengan `activityEvents`; tidak ada koneksi kedua.

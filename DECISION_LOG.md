@@ -1150,3 +1150,13 @@ Pengguna meminta alat uji TikTok LIVE mandiri melalui Dart, tanpa APK, dengan us
 
 ### Kelanjutan
 Saat pengguna memberikan username akun publik yang sedang LIVE, jalankan workflow manual dan klasifikasikan setiap perilaku sebagai terbukti diamati, belum teramati, atau tidak dapat disimpulkan. Jangan meminta username sebelum pengguna siap, jangan mengarang hasil, dan jangan mengubah aturan produksi tanpa bukti yang cukup.
+
+
+## AY. Default username pengamat LIVE — 1 Januari 2027
+
+- Pengguna memberikan username akun TikTok publik `momskitchenponorogo` sebagai sumber uji.
+- File `.github/workflows/tiktok-live-observer.yml` diperbarui pada branch `main` agar input `username` memiliki default `momskitchenponorogo`. Input durasi tetap menawarkan 180/300/480 detik dan default 300 detik.
+- Workflow tetap `workflow_dispatch` saja. Tidak ada run LIVE yang dimulai oleh commit konfigurasi ini; pengguna memulai sesi dengan membuka Actions dan menekan `Run workflow`. Username sudah terisi, jadi tidak perlu mengetik ulang.
+- Commit konfigurasi: `e016df25dd5f848beeef967762ec5d1de5911711`. File dibaca ulang setelah commit dan nilai default terverifikasi.
+- Workflow validasi inti tidak terpanggil oleh perubahan ini karena filter path-nya tidak mencakup file observer. Tidak ada alasan mengulang Run #22; bukti 48 tes tetap berlaku untuk source Dart pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`.
+- Repository bersifat public; nilai default username tercantum pada file workflow yang dapat dibaca publik. Belum ada sesi LIVE nyata dan tidak ada APK yang dibuat.

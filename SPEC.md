@@ -639,7 +639,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 ### 13.1.5 Pengamat LIVE manual dan normalisasi Free Event — 1 Januari 2027
 
-**Tujuan:** menyediakan alat diagnostik Dart kecil yang berjalan melalui GitHub Actions secara manual, tanpa APK dan tanpa membuat sistem koneksi/pemrosesan produksi kedua. Pengamat dipakai untuk mengumpulkan bukti protokol dari username akun TikTok publik yang sedang LIVE; pengujian nyata belum dilakukan sampai pengguna memberikan username sumber uji.
+**Tujuan:** menyediakan alat diagnostik Dart kecil yang berjalan melalui GitHub Actions secara manual, tanpa APK dan tanpa membuat sistem koneksi/pemrosesan produksi kedua. Pengamat dipakai untuk mengumpulkan bukti protokol dari username akun TikTok publik yang sedang LIVE. Username sumber uji sudah diberikan dan menjadi nilai bawaan input workflow; pengujian nyata tetap menunggu pengguna menekan `Run workflow`.
 
 **Event yang dinormalkan dari satu koneksi yang sama:**
 - Gift tetap mengalir melalui `giftEvents` sebagai `NormalizedGiftEvent`; keenam ID transport tetap terpisah.
@@ -651,7 +651,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 **Program dan workflow:**
 - Program: `tool/live_observer.dart`.
-- Workflow: `.github/workflows/tiktok-live-observer.yml`, pemicu `workflow_dispatch` saja. Input wajib username publik dan durasi 180, 300, atau 480 detik. Tidak ada pemicu push, pull_request, schedule, atau workflow otomatis pada commit.
+- Workflow: `.github/workflows/tiktok-live-observer.yml`, pemicu `workflow_dispatch` saja. Input username publik sudah memiliki nilai default `momskitchenponorogo`; durasi pilihan 180/300/480 detik dengan default 300 detik. Tidak ada pemicu push, pull_request, schedule, atau workflow otomatis pada commit. Karena repository public, nilai default username di file workflow dapat dilihat publik.
 - Timeout koneksi awal dibatasi 2 menit di dalam program; batas langkah Actions 11 menit dan batas job 12 menit. Program melakukan disconnect dan menutup stream setelah durasi habis atau sinyal LIVE berakhir.
 - Koneksi memakai `TikTokLiveConnector` dan PirateTok lokal. PirateTok memperoleh `ttwid` transport lewat permintaan publik anonim; workflow tidak meminta password, cookie login, session ID, token pribadi, API key, atau layanan signing.
 - Program dapat melaporkan state connected/reconnecting/disconnected/failed, gangguan, jumlah gift dan event Free, ketersediaan keenam ID, fingerprint ID yang berulang, bentuk event pesan yang sama/berubah, perubahan combo, serta kandidat penggunaan ulang groupId.
