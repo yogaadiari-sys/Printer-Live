@@ -43,16 +43,16 @@ Tes menggunakan data lokal/fake dan SQLite FFI pada runner Linux. Hasil ini tida
 
 ## Pengamatan TikTok LIVE nyata
 
-Dua sesi publik telah dijalankan menggunakan workflow manual tanpa APK:
+Tiga sesi publik yang menghasilkan data observasi telah dijalankan menggunakan workflow manual tanpa APK (Run #3 gagal pada validasi input sebelum koneksi, sehingga bukan sesi observasi):
 
 | Sesi | Akun publik | Durasi aktif | Gift | Follow | Share | Like | Comment | Join |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | [Run #1](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53022745889) | `momskitchenponorogo` | 5 menit | 109 | 5 | 5 | 121 | 30 | 510 |
-| [Run #2](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53028585435) | `eripras3_` | sekitar 3 menit 31 detik | 89 | 17 | 8 | 196 | 458 | 208 |
+| [Run #2](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53028585435) | `eripras3_` | sekitar 3 menit 31 detik | 89 | 17 | 8 | 196 | 458 | 208 |\n| [Run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53048668480) | `abukultsum116gmail.com` | 5 menit | 123 | — | — | — | — | — |
 
 Run #2 diminta berjalan 480 detik, tetapi berhenti lebih awal karena penanda LIVE berakhir diterima. Tidak ada error atau reconnect yang tercatat. Delapan penanda final combo diterima; total 85 event combo (9 pertama terlihat, 76 pembaruan, 8 final).
 
-`commonMsgId` tersedia dan unik pada semua gift di kedua sesi (109/109 dan 89/89), tetapi retransmisi tidak teramati. `commonMsgIdVerified` karena itu tetap `false`. Pada Run #2, `groupId` ada pada 85/89 gift; pemakaian ulang setelah final belum terbukti.
+`commonMsgId` tersedia dan unik pada semua gift di Run #1/#2/#4 (109/109, 89/89, dan 123/123). Pada Run #4, `commonLogId` dan `giftLogId` masing-masing tersedia 123/123 dengan 90 fingerprint unik/33 pengulangan; `orderId` tidak tersedia pada 123 gift. Combo Run #4: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final. Retransmisi dan reconnect nyata tidak teramati; `commonMsgIdVerified` tetap `false`.
 
 Katalog global TikTok sekarang diambil lewat endpoint resmi `webcast/gift/list/` dengan profil browser lengkap, batas 8 MiB, dan cache lokal 24 jam. Probe terpisah pada 1 Januari 2027 menghasilkan 897 baris, 889 ID dengan harga positif yang tidak ambigu, serta 3/3 sampel event lama yang cocok berdasarkan `giftId`.
 
@@ -67,9 +67,9 @@ Pengamat LIVE hanya mengumpulkan bukti. Ia tidak membuat PrintJob, membuka SQLit
 - Harga Coins Indonesia kini dapat dipetakan dari katalog global resmi berdasarkan bukti semantik regional dan kecocokan tiga sampel lama. Harga panel langsung tetap dibedakan dari bukti pemetaan field.
 - Katalog wilayah selain Indonesia tidak otomatis dianggap harga Coins.
 - Belum ada reconnect nyata yang teramati. Tes reconnect pada Run #28 adalah tes tiruan.
-- Fokus kerja berikutnya tetap LIVE M1 yang belum selesai; jangan membuka APK/M2, UI, audio, atau aset tanpa arahan baru.
-
-Fokus kerja yang sedang diminta pengguna adalah **LIVE M1 saja**. Jangan mengerjakan non-LIVE M1, Dropbox/aset/audio, APK, atau M2 tanpa arahan baru.
+- Uji replay/reconnect/reuse identitas ditunda sampai APK tersedia untuk pengujian integrasi/perangkat. Keputusan ini tidak membuka `commonMsgIdVerified`; gate tetap `false` dan auto-print tetap dilarang sampai bukti cukup.
+- Pengguna menyetujui untuk kembali menuntaskan sisa M1. Fokus berikutnya: Free/Like dan integrasi lembar Free/Small 4/5/6; kapasitas antrean dan penanganan saat penuh; audit aset video/audio dan kunci aturan media; audit override gift; fondasi Flutter/Android minimal serta verifikasi build dasar.
+- Jangan ulangi decoder, observer #1/#2/#4, atau katalog Coins. Jangan mulai M2 sebelum M1 selesai menurut SPEC. APK uji untuk penilaian visual menjadi deliverable M2.
 
 ## Workflow TikTok LIVE manual
 
