@@ -415,6 +415,26 @@ Data minimal yang perlu tersedia:
 
 Jangan mengikat logika inti antrean ke satu platform. Buat adapter tipis untuk sumber event; setelah dinormalisasi, queue hanya menerima model event internal.
 
+
+### 13.1.1 Bukti implementasi dari APK lama — audit 31 Desember 2026
+
+Pengguna menyerahkan `app-release.apk` sebagai APK aplikasi sebelumnya. File ini adalah build Flutter release untuk ARM64 dengan kode Dart AOT di `libapp.so`; snapshot memuat fingerprint Dart 3.14.0. APK lama dipakai sebagai bukti perilaku bisnis dan struktur data, bukan sebagai source code dasar untuk pembangunan ulang.
+
+Temuan yang dapat dibuktikan dari kode/string dan skema SQLite yang tertanam:
+
+- Snapshot memuat `NormalizedGiftEvent`, `GiftStreakDelta`, `GiftPrintRuleEngine`, `GiftTierThresholds`, `GiftTierOverrides`, dan `GiftTierResolution`.
+- Nama field yang ditemukan dalam snapshot meliputi `giftId`, `giftName`, `individualCoinPrice`, `streakId`, `repeatCount`, `senderUserId`, `senderUsername`, `senderDisplayName`, dan `liveSessionId`. Nama-nama ini adalah bukti struktur yang pernah dipakai; hubungan lengkap tiap field dan sumber pemetaannya masih perlu diturunkan dari kode AOT.
+- Pesan validasi lama secara eksplisit menyebut harga koin individual dan batas tier. Artinya, implementasi lama menggunakan konsep harga koin per gift untuk resolusi tier. Ini belum membuktikan bagaimana nilai itu diperoleh dari payload PirateTok, dan tidak membuktikan bahwa nilainya identik dengan `diamondCount`.
+- Tabel `gift_streaks` menyimpan `streak_id`, `last_repeat_count`, dan `updated_at_ms`. Ini membuktikan aplikasi menyimpan kemajuan combo/streak, tetapi bukan bukti adanya ID unik untuk setiap event transport.
+- Tabel `print_jobs` memiliki nomor urut otomatis, prioritas, status `pending/active/completed`, dan payload. Indeks dispatch memakai `priority ASC, sequence ASC`, sehingga nomor urut menjadi pemecah urutan ketika nilai prioritas sama pada jalur database tersebut.
+- Tabel `print_segments` membatasi kapasitas lembar pada 4, 5, atau 6 dan menyimpan urutan job pertama. Kode memvalidasi bahwa hanya gift berprioritas Small serta job Free/Like dapat masuk lembar gabungan. Pesan validasi juga menyatakan hanya gift Large+ yang boleh menjadi job mandiri.
+- Job Large+ membawa artwork/konten dedication; urutan cetak mengharuskan profil selesai sebelum tahap FEED dedication.
+- `free_event_preferences` mengenal Join, Follow, Like, dan Share. `free_event_claims` memakai kunci gabungan sesi LIVE, jenis event, dan ID pengguna untuk mencegah klaim Join/Follow/Share berulang dalam sesi yang sama. `like_session_progress` menyimpan jumlah Like tertinggi per sesi, sejalan dengan pemrosesan Like berbasis milestone agregat.
+
+**Batas pemulihan:** APK yang diberikan tidak berisi file database SQLite, katalog/konfigurasi gift JSON terpisah, atau `pubspec.yaml`. Nama kelas threshold/override dan validasi harga koin ditemukan, tetapi angka threshold, rentang inklusif/eksklusif, tabel gift-ke-tier, serta nilai konfigurasi aktual belum diekstrak. Jangan mengarang angka atau menyimpulkan isi data aplikasi yang mungkin tersimpan di penyimpanan privat HP dari file APK saja. Lanjutkan analisis AOT atau gunakan ekspor/pembacaan pengaturan dari instalasi lama bila tersedia.
+
+Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah aset build terdahulu; keduanya **bukan** pengganti latar resmi `15045.png` dan empat PNG dinamis v4 yang kini telah disetujui.
+
 ### 13.2 Perhitungan nilai coin
 
 - Gunakan total coin event yang valid jika sumber event memang menyediakan nilai total yang otoritatif.
