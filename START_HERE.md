@@ -57,7 +57,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Pertahankan satu print queue, satu consumer, satu alur Canvas renderer, satu controller/timebase, dan satu ticker animasi.
 - Pasangan template utama per tier sudah tercantum di `SPEC.md` bagian 13.3: Small `02_small_rose`/`03_small_ribbon`; Large `04_large_spotlight`/`05_large_comet`; Very Large `06_very_large_emerald`/`07_very_large_diamond`; Super `08_super_ruby_crown`/`09_super_ruby_flourish`. Free tetap `01_free_classic`; dedication Large+ memakai artwork tetap yang sesuai tier dan tidak ikut diacak.
 - Untuk setiap kartu individual dari suatu tingkatan gift berbayar, pilih satu ID template dari pasangannya secara acak sederhana dan seimbang sekali saat kartu dibuat. Pengulangan template yang sama boleh terjadi; jangan menambah sistem anti-pengulangan atau mengacak ulang setiap frame.
-- Pertahankan geometri khusus `04_large_spotlight` yang sudah disetujui: artboard 1640×1500, footer 390 px, baseline Follow 1436 px; jangan menggantinya dengan angka berbeda yang ada dalam JSON ZIP v2.
+- Pertahankan geometri khusus `04_large_spotlight` yang sudah disetujui: artboard 1640×1500, footer 390 px, baseline Follow 1436 px, Gratitude minimum 96 px; jangan menggantinya dengan angka berbeda yang ada dalam JSON ZIP v2. Bila `fit` menyebut min88, selaraskan ke min96.
 - Konektor LIVE harus terpisah dari antrean dan mesin cetak melalui satu bentuk event internal yang stabil. Paket konektor tertentu hanya boleh digunakan di dalam adapter miliknya.
 - Gunakan pendekatan paling sederhana yang memenuhi hasil visual. Default-nya adalah Canvas 2D dan raster siap gambar.
 - Jangan menambah renderer, ticker, controller, queue, service, paket, shader, atau simulasi fisika paralel tanpa kebutuhan terukur.
@@ -95,6 +95,8 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - PNG dinamis v4 telah diperiksa sebagai gambar RGBA dengan transparansi alpha. Jangan menggunakan versi draft terdahulu atau menghasilkan ulang aset ini tanpa permintaan pengguna.
 - Periksa dimensi, transparansi, urutan layer, ruang warna, dan geometri sebelum mengintegrasikan aset.
 - Aset runtime yang sudah dipilih harus dibundel di repository/APK setelah izin publikasi dipastikan; aplikasi tidak boleh membutuhkan Dropbox atau Library saat berjalan.
+- Metadata 12 layout v2 sekarang memakai keluarga font Noto, tetapi paket artwork v2 tidak menyertakan file font. Bundel file font Noto yang tepat secara lokal di APK (lisensi OFL), jangan mengandalkan font bawaan HP atau koneksi internet. Gunakan font variabel seperlunya; jangan membuat font raster per frame.
+- Untuk `04_large_spotlight`, pertahankan font minimum Gratitude 96 px yang sudah disetujui. Jika `min_font_size_px` dan teks `fit` dalam JSON tidak konsisten (JSON v2 saat ini menulis 96 vs `min_88`), gunakan batas numerik 96 dan selaraskan aturan fit saat normalisasi.
 - Bingkai harus mempertahankan piksel dan geometri artwork asli. Jangan menggantinya dengan stroke buatan atau angka ketebalan perkiraan.
 - Periksa apakah bingkai sudah ada di artwork/layer sebelum menggambar elemen tambahan agar tidak terjadi bingkai ganda.
 
