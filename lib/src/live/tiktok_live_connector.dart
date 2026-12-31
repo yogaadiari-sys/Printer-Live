@@ -32,8 +32,7 @@ final class TikTokLiveConnector implements LiveConnector {
   bool _receivedDisconnected = false;
 
   @override
-  Stream<LiveConnectionState> get connectionStates =>
-      _connectionStates.stream;
+  Stream<LiveConnectionState> get connectionStates => _connectionStates.stream;
 
   @override
   Stream<NormalizedGiftEvent> get giftEvents => _giftEvents.stream;
@@ -49,8 +48,7 @@ final class TikTokLiveConnector implements LiveConnector {
     if (_started) {
       throw StateError('TikTokLiveConnector instances can connect only once');
     }
-    final cleanUsername =
-        username.trim().replaceFirst(RegExp(r'^@'), '');
+    final cleanUsername = username.trim().replaceFirst(RegExp(r'^@'), '');
     if (cleanUsername.isEmpty) {
       throw ArgumentError.value(username, 'username', 'must not be empty');
     }
@@ -111,8 +109,7 @@ final class TikTokLiveConnector implements LiveConnector {
           commonLogId: _identifier(data['commonLogId']),
           giftLogId: _identifier(data['giftLogId']),
           orderId: _identifier(data['orderId']),
-          responseMessageMsgId:
-              _identifier(data['responseMessageMsgId']),
+          responseMessageMsgId: _identifier(data['responseMessageMsgId']),
           pushFrameLogId: _identifier(data['pushFrameLogId']),
         ),
       );
