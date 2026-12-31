@@ -2,7 +2,7 @@
 
 ## 1. Tujuan produk
 
-Membangun aplikasi Android yang menampilkan simulasi printer kartu PFP. Pengguna harus melihat proses cetak yang meyakinkan: printhead bergerak, tinta/ornamen/bingkai muncul sinkron dengan sapuan, kertas keluar dari mulut printer, lalu melengkung dan mencapai posisi akhir.
+Membangun aplikasi Android yang menampilkan simulasi printer kartu PFP. Pengguna harus melihat proses cetak yang meyakinkan: printhead bergerak, tinta/ornamen/bingkai muncul sinkron dengan sapuan, dan kartu tampak tercetak pada kertas yang perspektif serta lengkungannya sudah menyatu di gambar latar statis. Kertas tidak bergerak; yang bergerak adalah mekanisme printer dan proses kemunculan/posisi hasil cetak.
 
 Hasil harus mengutamakan realisme visual, ketepatan artwork, respons yang halus, konsumsi memori yang terkendali, dan implementasi yang sederhana untuk dipelihara.
 
@@ -29,7 +29,7 @@ Aturan:
 - Tampilan printer virtual adalah bagian utama pengalaman aplikasi. Bentuk printer, kepala cetak, rel/penggeser kiri-kanan, batang penghubung, kertas, dan kartu harus mengikuti referensi visual sebelumnya.
 - Posisi standby kepala cetak dan bentuk mekanisme harus dicocokkan dengan referensi lama yang benar, bukan dibuat berdasarkan perkiraan.
 - Lampu di bawah kepala cetak mati ketika standby dan hanya menyala pada waktu pencetakan yang tepat.
-- Kertas keluar dari mulut printer, tersambung dengan bagian kertas yang terlihat, dan bergerak/melengkung secara alami selama proses cetak.
+- Kertas dan lengkungan depannya merupakan bagian dari gambar latar statis resmi. Kertas tidak bergerak selama proses cetak; kartu yang dicetak harus tampak menempel pada permukaannya dan mengikuti perspektif/lengkungan tersebut.
 - Jenis kartu, status cetak, dan kontrol aplikasi tetap menggunakan tampilan yang sama; perbedaan perilaku kartu tidak menjadi alasan membuat layar atau mesin baru.
 
 **Batas ingatan yang harus dijaga:** referensi proyek sebelumnya mengingatkan secara jelas tentang tampilan printer, kepala cetak, rel/penggeser, batang penghubung, lampu standby, kertas keluar, dan gerak curl. Susunan persis semua tombol, menu, tulisan, font, jarak, dan navigasi belum dapat dinyatakan terverifikasi hanya dari ingatan. Periksa screenshot/video atau referensi visual yang tersedia pada M1. Jika bukti tidak cukup untuk menentukan tampilan suatu bagian, tanyakan kepada pengguna sebelum mendesain ulang bagian itu.
@@ -155,7 +155,7 @@ Gunakan satu alur utama:
 3. **Print job/profile:** membawa identitas kartu, aset komposisi, dimensi, dan konfigurasi fase.
 4. **Satu controller/timebase:** menjadi sumber waktu dan progres seluruh gerakan.
 5. **Satu ticker:** meminta frame hanya selama animasi aktif.
-6. **Satu Canvas renderer:** menggambar mekanisme printer, kertas, printhead, dan reveal hasil cetak dalam satu scene.
+6. **Satu Canvas renderer:** menggambar mekanisme printer yang bergerak, printhead, dan reveal hasil cetak di atas gambar latar statis resmi. Kertas sudah menjadi bagian dari gambar latar dan tidak digambar atau dianimasikan sebagai layer tersendiri.
 
 Kode boleh dipisah menjadi helper/fungsi yang terorganisasi, tetapi helper tersebut tetap bekerja di dalam satu alur renderer dan tidak membuat sistem render atau ticker terpisah.
 
@@ -217,7 +217,7 @@ Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terp
 - Semua gerakan mengambil progres dari satu timebase yang sama.
 - Progres dihitung berdasarkan waktu berlalu, bukan jumlah frame yang sudah digambar. Dengan demikian, gerakan tidak bergantung pada frame rate perangkat.
 - Fase scan, jeda, transisi, return, dan feed didefinisikan sebagai data/tahapan dalam satu job.
-- Posisi printhead, reveal cetak, pencahayaan, dan gerakan kertas harus sinkron terhadap timeline tersebut.
+- Posisi printhead, gerakan rakitan crossbar-slider, reveal cetak, dan pencahayaan harus sinkron terhadap timeline tersebut. Kertas tetap statis sebagai bagian latar.
 - Ticker berhenti saat tidak ada animasi aktif.
 - Gerakan standby, scan, perpindahan, return, dan feed harus konsisten dan tidak saling melompat.
 
@@ -227,37 +227,42 @@ Kecepatan gerakan SCAN dari Run #63/64 adalah acuan kalibrasi yang telah diterim
 
 Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menyatakan angka kecepatan pasti sebelum perbandingan hasil uji langsung melalui APK mendukungnya.
 
-### Detail printer
+### Detail printer dan geometri komponen
 
-- Posisi standby printhead, rel/slider kiri-kanan, dan crossbar harus mengikuti referensi visual terverifikasi.
+- Gambar latar statis resmi memuat rel kiri dan kanan. Rel tersebut tidak dibuat ulang sebagai aset bergerak.
+- Empat aset dinamis adalah file PNG terpisah: crossbar, slider kiri, slider kanan, dan print head. Semua PNG dinamis harus mempertahankan transparansi alpha aslinya.
+- Crossbar dan kedua slider bergerak bersama sebagai satu rakitan di sepanjang rel statis kiri-kanan. Slider berupa dudukan/bantalan yang meluncur mengitari rel statis; bukan komponen yang menjepit crossbar.
+- Print head bergerak kiri-kanan di atas crossbar sebagai gerakan terpisah. Bagian nozzle menghadap ke bawah, sedikit ke arah dalam permukaan kertas.
+- Crossbar memakai batang berdiameter lebih ramping seperti aset yang disetujui. Jangan mempertebalnya tanpa bukti dan persetujuan.
+- Posisi standby printhead, slider kiri/kanan, dan crossbar harus mengikuti latar serta video LIVE referensi yang benar.
 - Lampu di bawah printhead mati ketika standby dan menyala hanya pada fase pencetakan yang sesuai.
-- Geometri mekanis tidak boleh dikarang dari screenshot yang tidak memiliki skala atau detail cukup.
+- Geometri mekanis tidak boleh dikarang dari screenshot yang tidak memiliki skala atau detail cukup. Kalibrasikan anchor, ukuran, dan batas gerak terhadap gambar latar 1536 × 1536 serta video referensi sebelum menilai gerakan.
 
-## 7. Kertas, mulut printer, dan curl
+## 7. Kertas statis, lengkungan, dan kartu
 
-Prioritaskan satu permukaan kertas visual yang konsisten dan transformasi Canvas ringan; tidak perlu simulasi fisika penuh.
+### Keputusan pengguna — kertas menjadi bagian gambar latar statis
 
-Persyaratan:
+- Gunakan gambar latar statis resmi yang terakhir dikirim dan disetujui pengguna. File di Library: /PFP Printer - Aset APK Baru/PFP_Printer_Static_Background_With_Paper.png, 1536 × 1536 piksel.
+- Kertas dan lengkungan depannya sudah menyatu dengan gambar latar. Jangan membuat lapisan kertas bergerak, gambar kertas terpisah, GIF/video kertas, feed kertas, curl animation, atau ticker khusus kertas.
+- Jangan mengganti latar resmi dengan versi gambar sebelumnya atau membuat ulang gambar tanpa permintaan pengguna.
+- Gambar latar harus dimuat sekali dan digunakan ulang. Hindari decode ulang atau memproses ulang tekstur latar setiap frame.
 
-- Kertas yang muncul dari mulut printer harus menyentuh dan menyambung dengan bagian kertas yang sudah terlihat.
-- Saat kertas penuh dan curl bergerak, segmen lanjutan yang muncul dari mulut printer bergerak sinkron dengan curl depan sampai mencapai posisi awal kertas statis.
-- Sambungan harus opaque, tanpa celah, garis seam, overlap yang terlihat, beda lebar, atau perbedaan tekstur/pencahayaan.
-- Perspektif, lebar, tekstur, dan pencahayaan harus konsisten.
-- Bagian depan kartu mengikuti perspektif kertas dan menghilang pada batas hitam/mulut printer sesuai referensi.
-- Setelah mencapai posisi awal kertas statis, transisi harus berhenti tanpa loncatan.
+### Persyaratan hasil cetak di atas kertas yang melengkung
 
-Metode awal yang disarankan adalah crop/segmen bitmap dan transformasi Canvas yang sederhana. Prinsip sambungan crop-based dari Run #179 diterima sebagai perilaku visual, bukan sebagai kewajiban menyalin kode lama. Jangan memakai dua renderer atau simulasi fisika berat untuk membuat curl.
+- Artwork kartu harus tampak tercetak pada bidang kertas yang terlihat di latar, bukan seperti gambar yang melayang atau ditempel sebagai kartu datar di atas foto.
+- Posisi, ukuran, perspektif, dan batas kartu harus mengikuti bidang kertas serta lengkungan depan yang sudah tampak pada gambar latar.
+- Saat hasil cetak mencapai area lengkungan, tampilannya harus menyesuaikan bentuk permukaan. Jangan hanya menggeser gambar kartu datar melewati lengkungan karena itu akan terlihat mengambang atau menembus kertas.
+- Perubahan bentuk hanya diterapkan sejauh diperlukan pada area lengkung. Jaga artwork, bingkai, dan teks tetap terbaca serta tidak tampak melebar, menebal, terpotong, atau berubah proporsi secara tidak wajar.
+- Siapkan geometri atau parameter yang diperlukan sebelum animasi bila memungkinkan. Gunakan cara Canvas 2D paling sederhana yang menghasilkan tampilan meyakinkan; hindari simulasi fisika penuh, decode ulang, atau pembuatan bitmap besar setiap frame.
+- Area hitam dan tepi depan latar/kertas harus dihormati sebagai batas perspektif. Jangan menggambar bagian kartu di luar permukaan kertas.
+- Detail pemetaan perspektif kartu ke lengkungan masih harus dibuktikan melalui prototipe APK. Jangan menyebutnya selesai sebelum diuji untuk Free/Small, Gift Large+, dan Dedication.
 
-### Aset kertas dan perilaku saat diam
+### Performa ketika diam
 
-- Kertas adalah aset gambar/tekstur terpisah dari latar printer. Jangan menyatukan kertas ke gambar latar karena permukaan kertas perlu bergerak, keluar dari mulut printer, dan melengkung.
-- Kertas bukan video/GIF. Gunakan satu gambar kertas yang sudah di-decode dan disimpan dalam cache terbatas sebelum animasi.
-- Selama bergerak, Canvas cukup memakai ulang gambar tersebut dengan perubahan posisi, clipping, dan transformasi bentuk yang ringan. Jangan decode ulang, menyusun ulang tekstur, atau membuat bitmap baru pada setiap frame.
-- Gerakan curl memakai geometri/transformasi sederhana yang parameternya dapat dipersiapkan; hindari simulasi fisika penuh.
-- Saat kertas dan seluruh scene printer tidak bergerak, hentikan ticker. Kertas tetap tampil sebagai gambar diam tanpa siklus animasi atau repaint periodik yang dipicu oleh kertas.
-- Bila komponen lain masih bergerak, scene boleh menggambar ulang frame untuk gerakan tersebut. Gambar tekstur kertas tetap digunakan ulang; tidak boleh dihitung atau diproses ulang. Pisahkan/cache latar statis agar tidak dibuat ulang pada setiap frame aktif.
-- Gunakan ticker tunggal yang sudah menjadi bagian dari controller/timebase; jangan membuat ticker khusus kertas.
-- Performa belum terbukti hanya dari rancangan. Ukur kelancaran, frame drop, CPU, dan penggunaan memori pada Redmi 13C melalui APK. Jika pengukuran menunjukkan berat, sederhanakan transformasi sebelum menambah teknik kompleks.
+- Kertas tidak mempunyai animasi atau ticker karena ia adalah bagian dari gambar latar statis.
+- Ketika seluruh scene printer diam, ticker tunggal berhenti. Tidak boleh ada repaint periodik yang dipicu oleh kertas.
+- Ketika printhead/rakitan crossbar-slider bergerak, renderer boleh menggambar frame baru untuk komponen dan reveal yang berubah; gambar latar statis digunakan kembali, bukan dibuat ulang.
+- Klaim ringan harus dibuktikan melalui APK pada Redmi 13C. Ukur kelancaran, frame drop, CPU, dan penggunaan memori; jangan mengklaim performa teruji sebelum pengujian perangkat.
 
 ## 8. Strategi performa dan memori
 
@@ -317,13 +322,14 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 - Reveal bergerak sejalan dengan printhead.
 - Titik keluarnya efek cetak berasal dari area nozzle yang benar.
 - Tidak ada bagian yang muncul sebelum atau tertinggal dari scan.
-- Fase scan, jeda, return, feed, dan curl tersambung alami.
+- Fase scan, jeda, return, dan perpindahan mekanisme tersambung alami. Kertas/curl tidak bergerak; hasil cetak harus mengikuti lengkungan statis.
 
-### Kertas dan mekanik
+### Kertas statis dan mekanik
 
-- Kertas terhubung dengan mulut printer.
-- Tidak ada seam, transparansi tak disengaja, overlap, atau perubahan lebar.
-- Perspektif kartu dan kertas konsisten sepanjang gerakan.
+- Latar statis resmi menampilkan kertas yang sudah keluar dan melengkung; tidak ada animasi kertas.
+- Kartu tampak menyatu dengan permukaan kertas, mengikuti perspektif dan lengkungan tanpa efek melayang, menembus, atau berubah bentuk secara aneh.
+- Crossbar dan kedua slider bergerak sebagai satu rakitan pada rel statis; print head bergerak sendiri sepanjang crossbar.
+- Tidak ada latar/bercak transparansi yang kotor di PNG komponen dinamis.
 - Lampu printer hanya aktif pada fase yang tepat.
 
 ### Video pendamping dan suara
@@ -354,7 +360,7 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 - Pada M2, siapkan APK uji untuk seluruh bagian visual yang perlu dinilai pengguna. Setelah satu batch perbaikan visual yang bermakna, berikan APK uji yang baru.
 - Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan yang saling berkaitan dan buat APK pada titik penilaian yang jelas setelah pemeriksaan lokal.
 - Review Free/Small memakai beberapa template nyata (target 4–6 variasi bila aset tersedia), bukan satu kartu saja.
-- Untuk perubahan yang memengaruhi kertas/curl, pengguna harus dapat menguji seluruh transisi langsung melalui APK, dari kertas statis sampai segmen yang keluar dari mulut printer menyatu.
+- Untuk perubahan yang memengaruhi penempatan kartu pada kertas/curl statis, pengguna harus dapat menguji hasilnya langsung melalui APK, terutama ketika artwork melintasi bidang lengkung.
 - APK harus diberikan sebagai file yang bisa diunduh langsung dan dipasang; tautan Actions atau repository saja tidak cukup.
 - Catat batasan yang belum diuji. Jangan menyamakan tes lulus dengan kualitas visual yang sudah diterima pengguna.
 
@@ -533,7 +539,7 @@ Cakupan kerja terpadu:
 - Menyiapkan gambar akhir dari aset yang sudah diperiksa pada M1.
 - Membuat satu mesin cetak dengan Canvas 2D, satu pengatur waktu, dan satu penggambar.
 - Menampilkan hasil gambar sedikit demi sedikit mengikuti gerakan printhead.
-- Menyelesaikan tampilan standby, gerakan printhead, cahaya, kertas keluar, sambungan kertas, dan curl.
+- Menyelesaikan tampilan standby, gerakan crossbar-slider dan printhead, cahaya, serta penempatan/reveal kartu yang mengikuti kertas statis dan lengkungannya.
 - Mendukung Free Classic, Small Rose, Small Ribbon, Gift Small, Gift Large+, dan dedication menggunakan profil kartu, bukan mesin terpisah.
 - Menggunakan satu contoh permintaan cetak untuk menjalankan preview yang hasilnya dapat diuji langsung melalui APK uji.
 - Membangun kembali susunan tampilan utama dan gaya visual aplikasi lama berdasarkan screenshot/video/referensi yang berhasil diverifikasi; jangan mengganti desainnya dengan rancangan baru.
@@ -554,7 +560,7 @@ Cakupan kerja terpadu:
 - Video default dapat berulang, perpindahan dapat diuji dengan perintah gift contoh, dan suara printer mengikuti gerakan tanpa memerlukan koneksi platform live.
 - Menu Pengaturan untuk menambah/mengelola koleksi video belum dibuat pada M2; itu masuk M4.
 
-**M2 selesai bila:** mesin cetak bekerja untuk semua jenis kartu yang tersedia, hasilnya sesuai artwork, gerakan kertas menyatu, kualitas visual diterima, video default dan pergantian contoh berfungsi, suara mengikuti gerakan, dan tampilan mengikuti proporsi yang sudah dikonfirmasi.
+**M2 selesai bila:** mesin cetak bekerja untuk semua jenis kartu yang tersedia, hasilnya sesuai artwork dan tampak menyatu dengan kertas serta lengkungan statis, gerakan mekanisme diterima, kualitas visual diterima, video default dan pergantian contoh berfungsi, suara mengikuti gerakan, dan tampilan mengikuti proporsi yang sudah dikonfirmasi.
 
 ### M3 — Buat antrean gift, coin, dan prioritas
 
@@ -615,7 +621,7 @@ Cakupan kerja terpadu:
 Cakupan kerja terpadu:
 - Menguji seluruh template kartu yang tersedia, bukan hanya satu contoh.
 - Menguji prioritas gift, coin, batas ambang, kuantitas, event duplikat, antrean padat, dan kegagalan.
-- Menguji langsung melalui APK pada HP untuk scan, jeda, return, feed, curl, dedication, dan standby; setiap temuan visual diperbaiki sebagai satu batch yang saling berkaitan, kemudian diuji lewat APK terbaru.
+- Menguji langsung melalui APK pada HP untuk scan, jeda, return, gerak crossbar-slider, printhead, pemunculan kartu di bidang datar dan lengkung, dedication, dan standby; setiap temuan visual diperbaiki sebagai satu batch yang saling berkaitan, kemudian diuji lewat APK terbaru.
 - Menguji video default berulang, pergantian video gift, kembali ke default, dan pengelolaan video melalui Pengaturan.
 - Menguji suara printhead, proses cetak, slider/rel, dan kertas; pastikan tepat waktu dan berhenti pada fase yang benar.
 - Mengukur kelancaran animasi dan video saat suara aktif bersamaan, ukuran gambar/video, penggunaan memori, cache, dan kestabilan pada perangkat sasaran.
