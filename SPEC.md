@@ -302,6 +302,9 @@ Multimedia tidak boleh membuat gerakan printer atau aplikasi menjadi berat.
 - Video default harus berulang dan dapat berganti dengan bersih tanpa membuat pemutar baru terus-menerus.
 - Suara printer dikelola satu sistem sederhana; jumlah suara yang berjalan bersamaan dibatasi pada kebutuhan nyata.
 - File video/suara yang sudah diimpor diputar dari penyimpanan lokal, tanpa ketergantungan pada Dropbox atau internet.
+- Audit APK lama tidak menemukan file video, MP3, WAV, M4A, atau aset audio lain yang dibundel. String `VIDEO PENDAMPING`/slot companion dan `SystemSound.play` bukan bukti bahwa efek suara printer sudah tersedia.
+- Rekaman LIVE acuan memiliki track AAC mono 44,1 kHz, tetapi isi audionya belum diidentifikasi. Jangan memakai track itu sebagai efek mekanisme atau audio video pendamping sebelum sumber/isinya dinilai dan disetujui.
+- Jangan membuat efek suara sementara dari tebakan atau memakai suara sistem sebagai pengganti efek mekanisme natural. Bila sumber suara belum tersedia, statusnya harus dinyatakan belum tersedia, bukan mengklaim fitur suara selesai.
 - Uji video, suara, dan animasi berjalan bersamaan pada perangkat sasaran. Hasil harus jelas, sinkron, tidak patah-patah, dan tidak menghabiskan memori secara berlebihan.
 - Jangan menyatakan performa ringan hanya dari tes komputer atau pemeriksaan kode; uji pada HP sasaran.
 
