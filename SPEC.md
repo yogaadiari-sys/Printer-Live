@@ -401,15 +401,15 @@ Bagian ini mengatur perilaku bisnis di atas arsitektur satu queue/consumer/rende
 
 Sumber event yang dipilih pengguna adalah **TikTok LIVE melalui paket Dart `piratetok_live` versi tepat 0.2.1**. Package dipakai pada lapisan koneksi saja; mesin cetak dan antrean tidak boleh bergantung langsung pada tipe `TikTokEvent` atau struktur map dari package. Buat adapter tipis yang mengubah event ke bentuk internal PFP Printer.
 
-Dokumentasi package menyatakan event diterima sebagai `TikTokEvent` dengan `type`, `data` (map yang bisa null), dan `roomId`. Gift ditampilkan pada `data['gift']`, termasuk `diamondCount` dan `name`, sedangkan kuantitas kombo menggunakan `repeatCount`. Untuk gift kombo, `repeatCount` adalah total berjalan dan event bisa datang berulang; jangan menjumlahkan nilai berjalan tersebut secara langsung. Gunakan `GiftStreakTracker.process(data)` untuk memperoleh delta per event, `totalGiftCount`, `eventGiftCount`, `totalDiamondCount`, `eventDiamondCount`, dan tanda `isFinal`. Verifikasi bentuk payload aktual dengan tes/rekaman event sebelum memetakan seluruh field ke model internal. Dokumentasi API: https://pub.dev/packages/piratetok_live/versions/0.2.1
+Dokumentasi package menyatakan event diterima sebagai `TikTokEvent` dengan `type`, `data` (map yang bisa null), dan `roomId`. Gift berada pada `data['gift']`; kode paket membaca `gift.name`, `gift.type`, dan `gift.diamondCount`, sementara data event juga memakai `repeatCount`, `repeatEnd`, dan `groupId`. Untuk combo (gift type 1), `repeatCount` adalah total berjalan; `GiftStreakTracker` melacak berdasarkan `groupId`, menghitung delta, menganggap `repeatEnd == 1` sebagai akhir streak, dan membersihkan entri yang tidak aktif selama 60 detik. Untuk gift non-combo, helper menghasilkan satu gift per event. Gunakan hasil helper (`eventGiftCount`, `totalGiftCount`, `eventDiamondCount`, `totalDiamondCount`, `isFinal`) dan jangan menjumlahkan `repeatCount` kumulatif berulang kali. Helper ini hanya memori lokal, bukan deduplikasi permanen: pemrosesan ulang event final setelah state streak dihapus dapat menghasilkan total yang sama lagi. Karena itu lapisan adapter tetap memerlukan deduplikasi terpisah berdasarkan ID/identitas stabil yang benar-benar ditemukan pada payload. Dokumentasi/source: https://pub.dev/packages/piratetok_live/versions/0.2.1 dan https://github.com/PirateTok/live-dart
 
-Paket hanya mensyaratkan Dart SDK >= 3.0.0, mencantumkan Android sebagai platform, dan menyatakan tanpa dependency eksternal. Ini belum membuktikan koneksi TikTok akan selalu stabil di Android; kompatibilitas, koneksi, reconnect, dan penghentian bersih wajib diuji pada APK. Publisher pub.dev ditandai belum terverifikasi, jadi periksa source/izin paket sebelum rilis publik.
+Paket hanya mensyaratkan Dart SDK >= 3.0.0, mencantumkan Android sebagai platform, dan menyatakan tanpa dependency eksternal. Ini belum membuktikan koneksi TikTok akan selalu stabil di Android; kompatibilitas, koneksi, reconnect, dan penghentian bersih wajib diuji pada APK. `diamondCount` yang disediakan paket adalah jumlah diamonds, bukan bukti otomatis bahwa angka tersebut identik dengan harga coin gift; jangan gunakan sebagai threshold coin tanpa keputusan/aturan yang diverifikasi. Publisher pub.dev ditandai belum terverifikasi, jadi periksa source/izin paket sebelum rilis publik.
 
 Data minimal yang perlu tersedia:
 - ID event unik dari sumber bila memang tersedia dan terbukti ada pada payload. Jika tidak tersedia, aturan deduplikasi harus didasarkan pada field/identitas yang bisa dibuktikan; jangan mengarang nama field.
 - Identitas gift atau kode gift yang bisa dicocokkan dengan katalog.
 - Kuantitas gift bila event mendukung pengiriman beberapa unit; untuk gift combo, hitung delta dengan `GiftStreakTracker`, bukan menjumlahkan `repeatCount` kumulatif.
-- Nilai coin per unit atau total coin event yang tervalidasi.
+- Nilai coin per unit atau total coin event yang tervalidasi. `diamondCount` dari PirateTok wajib dipisahkan dari coin sampai pengguna menyetujui pemakaiannya sebagai dasar.
 - Waktu diterima/urutan masuk yang stabil.
 - Profil cetak/kelas hadiah yang dipetakan dari aturan konfigurasi.
 
@@ -471,7 +471,7 @@ Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwala
 
 ### 13.5 Duplikasi, event invalid, dan kestabilan antrean
 
-- ID event yang sama hanya boleh menghasilkan satu keputusan/job, termasuk saat koneksi sumber mengirim ulang event. Pada integrasi PirateTok, verifikasi dahulu apakah payload mentah memuat ID yang stabil; `TikTokEvent` sendiri hanya mendokumentasikan `type`, `data`, dan `roomId`.
+- ID event yang sama hanya boleh menghasilkan satu keputusan/job, termasuk saat koneksi sumber mengirim ulang event. Pada integrasi PirateTok, verifikasi dahulu apakah payload mentah memuat ID yang stabil; `TikTokEvent` sendiri hanya memiliki `type`, `data`, dan `roomId`. `GiftStreakTracker` melacak combo dengan `groupId`, bukan ID event unik, sehingga tidak menggantikan deduplikasi permanen.
 - Event invalid, tidak dikenal, atau tanpa data coin yang dapat diverifikasi tidak boleh diam-diam menghasilkan cetakan dengan profil yang salah.
 - Catat alasan penolakan secara ringkas untuk diagnosis; jangan menyimpan log tanpa batas.
 - Queue harus tetap terbatas agar lonjakan event tidak menghabiskan RAM. Batas dan perilaku saat penuh harus ditentukan dari kebutuhan nyata, serta tidak boleh membuang job secara diam-diam.
@@ -693,7 +693,7 @@ Artinya:
 | Mapping threshold/gift ke jenis atau kelas kartu | Belum ditemukan sumber yang dapat diverifikasi |
 | Apakah coin dinilai per gift, per kuantitas, per event, atau akumulasi | Belum dipastikan |
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
-| Sumber platform | TikTok LIVE melalui `piratetok_live 0.2.1` — dipilih pengguna; payload mentah/field deduplikasi masih harus diverifikasi |
+| Sumber platform | TikTok LIVE melalui `piratetok_live 0.2.1` — dipilih pengguna; struktur kode package sudah diperiksa, event live aktual dan field deduplikasi masih harus diuji |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
 | Area visual printer menempati 50% tinggi area konten APK; lebar hampir penuh | Dikonfirmasi pengguna pada 31 Desember 2026 |
 
