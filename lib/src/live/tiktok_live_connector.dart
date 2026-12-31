@@ -130,7 +130,9 @@ final class TikTokLiveConnector implements LiveConnector {
             firstConnection.complete();
           } else {
             firstConnection.completeError(
-              StateError('TikTok LIVE ended before the initial connection event'),
+              StateError(
+                'TikTok LIVE ended before the initial connection event',
+              ),
             );
           }
         }

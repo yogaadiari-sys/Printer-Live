@@ -111,8 +111,9 @@ class GiftEventProcessor {
     GiftProcessorSnapshot? snapshot,
   })  : _processedMessageKeys =
             Set<String>.of(snapshot?.processedMessageKeys ?? const {}),
-        _comboProgress =
-            Map<String, GiftComboProgress>.of(snapshot?.comboProgress ?? const {});
+        _comboProgress = Map<String, GiftComboProgress>.of(
+          snapshot?.comboProgress ?? const {},
+        );
 
   final bool commonMsgIdVerified;
   final Set<String> _processedMessageKeys;

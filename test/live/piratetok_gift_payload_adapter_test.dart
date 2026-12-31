@@ -86,7 +86,8 @@ void main() {
       expect(event.responseMessageMsgId, '604');
       expect(event.pushFrameLogId, '605');
 
-      final result = GiftEventProcessor(commonMsgIdVerified: true).process(event);
+      final result =
+          GiftEventProcessor(commonMsgIdVerified: true).process(event);
       expect(result.status, GiftProcessStatus.messageIdentityMissing);
       expect(result.giftUnits, 0);
     });

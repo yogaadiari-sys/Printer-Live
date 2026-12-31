@@ -40,9 +40,12 @@ jobs:
         run: dart pub get
 
       - name: Check Dart formatting
+        # Preserve the pinned vendor library's upstream formatting. Check all
+        # PFP-owned Dart files, the locally patched client, and vendor tests.
         run: >
           dart format --output=none --set-exit-if-changed
-          lib test packages/piratetok_live/lib packages/piratetok_live/test
+          lib test packages/piratetok_live/lib/src/client.dart
+          packages/piratetok_live/test
 
       - name: Analyze root package
         run: dart analyze lib test
