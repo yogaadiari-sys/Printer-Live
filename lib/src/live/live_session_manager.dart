@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:sqflite_common/sqlite_api.dart';
 
-import 'gift_event_processor.dart';
 import 'gift_event_store.dart';
 import 'live_connector.dart';
 import 'normalized_gift_event.dart';

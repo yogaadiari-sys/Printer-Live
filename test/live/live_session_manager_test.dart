@@ -98,6 +98,8 @@ Future<void> _seedCommittedRoomState(String databasePath) async {
     databaseFactory: databaseFactoryFfi,
     path: databasePath,
   );
+  // This verified coordinator creates fixture rows only. The runtime
+  // LiveSessionManager in every integration test remains locked to false.
   final coordinator = await GiftEventCoordinator.open(
     store: store,
     commonMsgIdVerified: true,

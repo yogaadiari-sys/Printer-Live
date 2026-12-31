@@ -104,9 +104,10 @@ class SqliteGiftEventStore {
     return SqliteGiftEventStore._(database);
   }
 
-  /// Called by the coordinator. The state used to calculate the transition is
-  /// read inside the same transaction as the deduplication check and writes.
-  /// Commits one event using the coordinator's last committed snapshot.
+  /// Called by the single session coordinator with its last committed
+  /// snapshot. The transaction checks the message key and atomically writes
+  /// the message, combo update, and any generated PrintJobs. Combo rows are
+  /// not reloaded from SQLite for each event.
   ///
   /// A single [GiftEventCoordinator] must own this store while a LIVE session
   /// is active. The coordinator serializes event acceptance, so this snapshot
