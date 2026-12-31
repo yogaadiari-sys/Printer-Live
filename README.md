@@ -37,7 +37,7 @@ Prinsipnya adalah **metode paling ringan dan mudah dipelihara dengan kualitas vi
 | [Run #28](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53041204867) | `6ab2e2d` | 70 tes root + 8 vendor = 78, success |
 | [Run #29](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53043311271) | `1aecfb5` | 71 tes root + 8 vendor = 79, success |
 
-Run #28 memvalidasi integrasi katalog global, cache, batas respons, dan pengamanan harga. Output formatter dari runner sebelumnya disinkronkan hanya untuk file M1 pada batch source berikutnya; jangan membuat run khusus formatter.
+Run #29 memvalidasi pemetaan harga Coins Indonesia, batas region, formatter, analyzer, dan seluruh tes. Step terakhir menyinkronkan empat file M1 yang diformat pada runner ke commit `3de4a08`; lima file lain di luar cakupan sengaja tidak diubah. Tidak ada workflow formatter-only.
 
 Tes menggunakan data lokal/fake dan SQLite FFI pada runner Linux. Hasil ini tidak membuktikan performa APK atau adapter SQLite Android.
 
