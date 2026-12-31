@@ -571,6 +571,17 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - CommonMessageData field map: https://ttlj.docs.isaackogan.com/schema/data/commonmessagedata/
 - Rekaman uji dan manifest PirateTok: https://github.com/PirateTok/live-testdata
 
+
+**Implementasi core awal di repository — 31 Desember 2026 (belum siap auto-print):**
+- lib/src/live/normalized_gift_event.dart mendefinisikan model PFP dengan properti terpisah untuk commonMsgId, commonLogId, gift-level giftLogId, orderId, responseMessageMsgId, dan pushFrameLogId.
+- lib/src/live/piratetok_gift_payload_adapter.dart memetakan map gift PirateTok 0.2.1 ke model internal. Adapter menerima metadata envelope terpisah karena callback stock 0.2.1 tidak memberikannya; adapter tidak membuat ID pengganti.
+- lib/src/live/live_connector.dart menetapkan kontrak platform-independen. Implementasi transport TikTok yang sudah dipatch belum tersedia.
+- lib/src/live/gift_event_processor.dart menolak pemrosesan jika commonMsgIdVerified belum true atau commonMsgId kosong. Deduplikasi pesan dilakukan sebelum perhitungan delta combo. Non-combo berbeda tetap dapat diterima walau groupId = 0. Combo saat ini memerlukan groupId nonzero dan senderUserId; pengulangan count yang turun atau pesan setelah streak final ditahan agar tidak membuat cetakan ganda. Perilaku penggunaan ulang groupId tetap perlu diverifikasi pada LIVE nyata.
+- Kunci deduplikasi implementasi awal adalah roomId + commonMsgId. commonLogId, giftLogId, orderId, responseMessageMsgId, dan pushFrameLogId tidak digunakan sebagai fallback. orderId tidak dipakai untuk menolak seluruh pembaruan combo.
+- GiftProcessorSnapshot dapat diekspor/diimpor, tetapi belum ada penyimpanan database yang atomik dengan pembuatan PrintJob. Karena itu ini belum tahan crash dan tidak mengizinkan auto-print.
+- diamondCount tetap nilai mentah sumber; kode tidak memetakannya ke Coins atau individualCoinPrice.
+
+Ada 14 kasus tes tertulis pada test/live/, mencakup normalisasi payload, ID tanpa fallback, deduplikasi, combo 1→2→2-final, pesan final berulang, orderId yang sama pada update, room terpisah, regresi count, pemulihan snapshot, dan pembersihan sesi. **Tes tersebut belum dieksekusi** karena Dart/Flutter tidak tersedia dalam lingkungan kerja sesi ini. Perubahan core dibuat pada commit 29d44b4f91bf4ca9a2d98553ecfc78f8192dca79 di branch main; tidak ada GitHub Actions yang dijalankan dan tidak ada APK yang dibuat.
 ### 13.2 Perhitungan nilai coin
 
 - Penentuan tier gift menggunakan nilai koin untuk satu gift individual (individualCoinPrice), sesuai jejak field yang ditemukan pada APK lama dan rentang default yang diberikan pengguna.

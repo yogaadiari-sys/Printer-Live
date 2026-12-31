@@ -794,3 +794,26 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Pengguna menyatakan GIF dan pemasangan mekanik v2 sudah sesuai pada 31 Desember 2026. Hubungan crossbar–kuping printhead, ujung crossbar–lubang slider, dan pemanjangan batang saat turun diterima. Tidak perlu meminta persetujuan ulang untuk hubungan mekanik tersebut.
 - Titik turun dan tempo pada GIF bukan angka final runtime. Kecepatan, percepatan, batas scan, dan kelancaran perangkat diukur saat implementasi pada satu Canvas 2D renderer.
 - Aset PNG asli dan latar statis resmi tidak diubah. Tidak ada APK atau source aplikasi yang dibangun pada pekerjaan ini.
+
+## AM. Implementasi awal core Dart M1 — 31 Desember 2026
+
+### PERUBAHAN SOURCE DI BRANCH MAIN
+- Commit pertama: 0de9c6c241e982ca539853f6420a0334f786fb30.
+- Commit tes adapter: 29d44b4f91bf4ca9a2d98553ecfc78f8192dca79.
+- File yang ditambahkan: pubspec.yaml, README.md, lib/pfp_printer.dart, lib/src/live/normalized_gift_event.dart, lib/src/live/piratetok_gift_payload_adapter.dart, lib/src/live/live_connector.dart, lib/src/live/gift_event_processor.dart, serta dua file tes di test/live/.
+- Ini adalah core Dart platform-independen untuk M1, bukan UI Flutter atau scaffold Android. Belum ada implementasi transport WSS yang dimodifikasi.
+
+### PERILAKU YANG TELAH DITULIS
+- Semua identitas protokol disimpan sebagai field berbeda; kunci deduplikasi awal hanya roomId + commonMsgId.
+- Kode tidak mengganti commonMsgId yang hilang dengan commonLogId, giftLogId, orderId, responseMessageMsgId, atau pushFrameLogId.
+- Gerbang commonMsgIdVerified harus tetap false sampai payload LIVE nyata membuktikan stabilitas ID tersebut.
+- Pemeriksaan duplikasi terjadi sebelum delta combo. Gift non-combo berbeda dengan groupId = 0 tetap diterima. Combo membutuhkan groupId nonzero dan ID pengirim; update count yang mundur serta pesan untuk streak final ditahan.
+- orderId tidak dipakai sebagai kunci deduplikasi pesan atau alasan menolak semua pembaruan combo.
+- State pesan dan combo dapat diekspor/diimpor, tetapi belum ada penyimpanan database atomik dengan pembuatan PrintJob. Belum aman untuk auto-print.
+- diamondCount tetap nilai mentah; tidak ada konversi ke Coins.
+
+### PEMERIKSAAN DAN BATAS
+- 14 kasus tes regresi ditulis, tetapi belum dijalankan. Lingkungan kerja sesi pada 31 Desember 2026 memiliki Java 21, tidak memiliki Flutter/Dart/ADB, tidak memiliki ANDROID_HOME/ANDROID_SDK_ROOT, serta gagal resolve DNS untuk pub.dev, github.com, dan storage.googleapis.com.
+- Tidak ada formatter, analyzer, unit test, APK, atau uji LIVE yang berhasil dijalankan pada perubahan ini.
+- Tidak ada GitHub Actions yang dijalankan.
+- Keputusan penggunaan ulang groupId sesudah streak final, kelengkapan common.msgId, perilaku transport saat reconnect, harga Coins, dan hubungan katalog/payload tetap memerlukan pembuktian LIVE. Jangan anggap tes source yang belum dijalankan sebagai hasil lulus.
