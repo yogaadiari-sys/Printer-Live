@@ -84,18 +84,22 @@ final class TikTokLiveConnector implements LiveConnector {
     client.on('error', (event) {
       if (_disposed) return;
       final message = event.data?['error'];
-      _errors.add(StateError(
-        message is String && message.isNotEmpty
-            ? message
-            : 'TikTok LIVE reported an unspecified error',
-      ));
+      _errors.add(
+        StateError(
+          message is String && message.isNotEmpty
+              ? message
+              : 'TikTok LIVE reported an unspecified error',
+        ),
+      );
     });
 
     client.on(EventType.gift, (event) {
       if (_disposed) return;
       final data = event.data;
       if (data == null) {
-        _errors.add(StateError('TikTok LIVE gift event has no data'));
+        _errors.add(
+          StateError('TikTok LIVE gift event has no data'),
+        );
         return;
       }
 
@@ -114,9 +118,11 @@ final class TikTokLiveConnector implements LiveConnector {
       );
 
       if (normalized == null) {
-        _errors.add(StateError(
-          'TikTok LIVE gift payload could not be normalized',
-        ));
+        _errors.add(
+          StateError(
+            'TikTok LIVE gift payload could not be normalized',
+          ),
+        );
         return;
       }
       _giftEvents.add(normalized);
