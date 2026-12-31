@@ -384,3 +384,17 @@ Aturan mekanik:
 - PNG dinamis v4 sudah diperiksa memakai RGBA dengan area transparan alpha 0. Ini membuktikan transparansi file, bukan kecocokan mekanis atau kelancaran animasi.
 - Ukuran/anchor/batas gerak belum dikalibrasi terhadap latar dan belum diuji dalam APK. Lakukan kalibrasi di M2 tanpa membuat ulang aset kecuali pengguna meminta.
 
+
+
+## U. Batas penggunaan Dropbox untuk M1 — 31 Desember 2026
+
+### DITETAPKAN — Dropbox hanya untuk template tata letak dan artwork kartu
+
+Pengguna menegaskan bahwa bahan yang dibutuhkan dari Dropbox hanya template tata letak dan artwork kartu. Jangan mengunduh atau mencari video pendamping maupun efek suara printer dari Dropbox. Video referensi mekanisme yang sudah tersedia di Library tetap menjadi sumber referensi visual terpisah.
+
+Paket `PFP_Printer_Visual_Motion_Assets_v2.zip` yang diunggah pengguna berisi:
+- lembar enam susunan Free/Small;
+- 12 layout JSON dan 12 WebP artwork runtime dari master artwork v1.2;
+- arsip master SVG/PNG dan manifest untuk sumber serta pemeriksaan.
+
+Pemeriksaan paket: seluruh 32 checksum pada runtime package lulus; 12 WebP dan 12 JSON sama persis dengan salinan pada master artwork v1.2. Jangan gunakan latar 720×800 atau empat motion asset lama di dalam paket karena aset tersebut telah digantikan oleh latar statis 15045.png dan empat PNG dinamis v4 yang disetujui di Library. Arsip artwork referensi lama yang turut disertakan bukan sumber runtime utama.
