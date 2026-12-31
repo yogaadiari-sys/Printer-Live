@@ -8,7 +8,7 @@ Dokumen ini adalah pintu masuk wajib untuk setiap sesi ChatGPT yang mengerjakan 
 - Branch aplikasi: `main`
 - Branch dokumentasi: `project-notes`
 - Status: pembangunan ulang dari nol. Tidak ada source code lama yang menjadi fondasi implementasi baru.
-- Sumber artwork dan video referensi: Dropbox milik pengguna. Aset yang sudah diverifikasi dan diperlukan aplikasi akan dimasukkan ke repository agar aplikasi tidak bergantung pada koneksi Dropbox ketika berjalan.
+- Sumber artwork master lama dan paket sumber: Dropbox milik pengguna. Aset visual yang sudah dipilih untuk rekonstruksi saat ini berada di Library ChatGPT pada folder `/PFP Printer - Aset APK Baru`; video LIVE acuan berada di Library root. Aset runtime yang diverifikasi dan diizinkan harus dimasukkan ke repository agar aplikasi tidak bergantung pada Dropbox/Library saat berjalan.
 - Bahasa catatan: Indonesia.
 
 ## Cara berkomunikasi dengan pengguna
@@ -83,10 +83,14 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### F. Sumber aset dan kesetiaan artwork
 
-- Dropbox adalah tempat sumber artwork dan video referensi yang disediakan pengguna. Jangan memakai Dropbox untuk menyimpan catatan kesinambungan.
-- Jangan mengunduh seluruh arsip besar jika cukup memeriksa daftar file, metadata, preview, atau aset tertentu.
+- Dropbox tetap menjadi tempat paket sumber artwork lama dan bahan referensi pengguna; Library ChatGPT saat ini menyimpan video TikTok LIVE acuan dan aset visual baru yang sudah dipilih. Jangan memakai Dropbox/Library sebagai tempat catatan kesinambungan.
+- Aset visual yang sedang disetujui berada di Library folder `/PFP Printer - Aset APK Baru`: `PFP_Printer_Static_Background_With_Paper.png` (latar statis resmi dengan kertas dan curl menyatu), `01_crossbar.png`, `02_slider_left.png`, `03_slider_right.png`, `04_print_head.png`, serta paket `PFP_Printer_Dynamic_Transparent_v4.zip`.
+- Video LIVE acuan ada di Library root sebagai `Screenrecorder-2026-12-10-05-44-04-957.mp4` (durasi sekitar 4 menit 26 detik).
+- Kertas adalah bagian gambar latar statis resmi. Jangan membuat/menjalankan animasi kertas atau memakai aset kertas bergerak terdahulu.
+- Rel kiri dan kanan adalah bagian latar statis, bukan aset bergerak. Empat aset dinamis hanya crossbar, slider kiri, slider kanan, dan print head. Crossbar bergerak bersama kedua slider sepanjang rel statis; print head bergerak kiri-kanan di atas crossbar.
+- PNG dinamis v4 telah diperiksa sebagai gambar RGBA dengan transparansi alpha. Jangan menggunakan versi draft terdahulu atau menghasilkan ulang aset ini tanpa permintaan pengguna.
 - Periksa dimensi, transparansi, urutan layer, ruang warna, dan geometri sebelum mengintegrasikan aset.
-- Aset runtime yang sudah dipilih harus dibundel di repository/APK; aplikasi tidak boleh membutuhkan Dropbox untuk menampilkan kartu.
+- Aset runtime yang sudah dipilih harus dibundel di repository/APK setelah izin publikasi dipastikan; aplikasi tidak boleh membutuhkan Dropbox atau Library saat berjalan.
 - Bingkai harus mempertahankan piksel dan geometri artwork asli. Jangan menggantinya dengan stroke buatan atau angka ketebalan perkiraan.
 - Periksa apakah bingkai sudah ada di artwork/layer sebelum menggambar elemen tambahan agar tidak terjadi bingkai ganda.
 
