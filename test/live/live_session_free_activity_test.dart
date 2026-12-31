@@ -64,6 +64,25 @@ NormalizedLiveActivityEvent _follow(String hash) {
   );
 }
 
+Future<FreeActivityCommitResult> _nextFreeResult(
+  LiveSessionManager manager,
+) {
+  final completer = Completer<FreeActivityCommitResult>();
+  late StreamSubscription<FreeActivityCommitResult> subscription;
+  subscription = manager.freeActivityResults.listen((result) {
+    if (completer.isCompleted) return;
+    completer.complete(result);
+    unawaited(subscription.cancel());
+  });
+  return completer.future.timeout(
+    const Duration(seconds: 2),
+    onTimeout: () {
+      unawaited(subscription.cancel());
+      throw TimeoutException('Free activity result was not emitted.');
+    },
+  );
+}
+
 void main() {
   late Directory directory;
   late String databasePath;
@@ -90,11 +109,9 @@ void main() {
       databasePath: databasePath,
       jobFactory: PrintJobFactory(),
     );
-    final results = <FreeActivityCommitResult>[];
     final ended = Completer<void>();
     final errors = <Object>[];
     final errorSubscription = manager.errors.listen(errors.add);
-    final resultSubscription = manager.freeActivityResults.listen(results.add);
     final endedSubscription = manager.sessionEnded.listen((_) {
       if (!ended.isCompleted) ended.complete();
     });
@@ -102,28 +119,31 @@ void main() {
     await manager.connect(username: 'public_test');
     expect(connector.hasActivityListener, isTrue);
     expect(await manager.getFreeEventsEnabled(), isFalse);
+    final disabledResultFuture = _nextFreeResult(manager);
     connector.emitActivity(_follow('hash-viewer-a'));
-    await Future<void>.delayed(Duration.zero);
     await manager.drain();
+    final disabledResult = await disabledResultFuture;
     expect(errors, isEmpty, reason: errors.toString());
-    expect(results, hasLength(1), reason: 'errors: $errors');
-    expect(results.single.status, FreeActivityCommitStatus.disabled);
+    expect(disabledResult.status, FreeActivityCommitStatus.disabled);
 
     await manager.setFreeEventsEnabled(true);
+    final duplicateResultFuture = _nextFreeResult(manager);
     connector.emitActivity(_follow('hash-viewer-a'));
-    await Future<void>.delayed(Duration.zero);
     await manager.drain();
+    final duplicateResult = await duplicateResultFuture;
     expect(
-      results.last.status,
+      duplicateResult.status,
       FreeActivityCommitStatus.duplicateViewerClaim,
     );
 
+    final newViewerResultFuture = _nextFreeResult(manager);
     connector.emitActivity(_follow('hash-viewer-b'));
-    await Future<void>.delayed(Duration.zero);
     await manager.drain();
-    expect(results.last.status, FreeActivityCommitStatus.requestCreated);
-    expect(results.last.requests, hasLength(1));
+    final newViewerResult = await newViewerResultFuture;
+    expect(newViewerResult.status, FreeActivityCommitStatus.requestCreated);
+    expect(newViewerResult.requests, hasLength(1));
 
+    final likeResultFuture = _nextFreeResult(manager);
     connector.emitActivity(
       NormalizedLiveActivityEvent(
         roomId: 'room-live',
@@ -133,9 +153,9 @@ void main() {
         likeTotal: 300,
       ),
     );
-    await Future<void>.delayed(Duration.zero);
     await manager.drain();
-    expect(results.last.requests, hasLength(3));
+    final likeResult = await likeResultFuture;
+    expect(likeResult.requests, hasLength(3));
 
     connector.endLive('room-live');
     await manager.drain();
@@ -143,7 +163,6 @@ void main() {
 
     expect(errors, isEmpty, reason: errors.toString());
 
-    await resultSubscription.cancel();
     await endedSubscription.cancel();
     await errorSubscription.cancel();
     await manager.dispose();
