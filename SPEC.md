@@ -32,7 +32,7 @@ Aturan:
 - Kertas dan lengkungan depannya merupakan bagian dari gambar latar statis resmi. Kertas tidak bergerak selama proses cetak; kartu yang dicetak harus tampak menempel pada permukaannya dan mengikuti perspektif/lengkungan tersebut.
 - Jenis kartu, status cetak, dan kontrol aplikasi tetap menggunakan tampilan yang sama; perbedaan perilaku kartu tidak menjadi alasan membuat layar atau mesin baru.
 
-**Batas ingatan yang harus dijaga:** referensi proyek sebelumnya mengingatkan secara jelas tentang tampilan printer, kepala cetak, rel/penggeser, batang penghubung, lampu standby, kertas keluar, dan gerak curl. Susunan persis semua tombol, menu, tulisan, font, jarak, dan navigasi belum dapat dinyatakan terverifikasi hanya dari ingatan. Periksa screenshot/video atau referensi visual yang tersedia pada M1. Jika bukti tidak cukup untuk menentukan tampilan suatu bagian, tanyakan kepada pengguna sebelum mendesain ulang bagian itu.
+**Batas ingatan yang harus dijaga:** referensi proyek sebelumnya mengingatkan tentang tampilan printer, kepala cetak, rel/penggeser, batang penghubung, lampu standby, serta bentuk kertas dan curl statis pada latar yang kini disetujui. Susunan persis semua tombol, menu, tulisan, font, jarak, dan navigasi belum dapat dinyatakan terverifikasi hanya dari ingatan. Periksa screenshot/video atau referensi visual yang tersedia pada M1. Jika bukti tidak cukup untuk menentukan tampilan suatu bagian, tanyakan kepada pengguna sebelum mendesain ulang bagian itu.
 
 Jangan menganggap nama file seperti `14095.jpg`, `13899.webp`, atau `11021.mp4` sebagai bukti fungsi visual tertentu sebelum isi dan konteksnya diperiksa.
 
@@ -109,7 +109,7 @@ Jangan terapkan aturan "lebar panel = 50%" dari catatan sebelumnya; itu adalah s
 - suara kepala cetak bergerak;
 - suara proses cetak/tinta saat hasil muncul;
 - suara slider/rel;
-- suara kertas keluar, bergeser, dan melengkung.
+- suara kertas hanya bila ada di sumber suara dan sesuai dengan tahap cetak yang disepakati; jangan menganggap gambar kertas bergerak.
 
 **Aturan suara:**
 - Suara mengikuti fase gerak dari sumber waktu animasi yang sama. Jangan sampai mendahului, tertinggal, atau berulang tidak wajar.
@@ -338,7 +338,7 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 - Video berganti mengikuti gift yang sedang diproses dan kembali ke default setelah cetak selesai.
 - Pengguna dapat menambahkan dan mengatur video melalui Pengaturan.
 - Hanya satu video berjalan; gambar jelas, tidak buram karena diperbesar, dan tidak tersendat pada perangkat sasaran.
-- Suara printhead, proses cetak, slider/rel, dan kertas natural serta sinkron dengan gerakan.
+- Suara printhead, proses cetak, dan slider/rel natural serta sinkron dengan gerakan. Suara kertas hanya dipakai bila cocok dengan fase cetak yang disepakati dan tidak menyiratkan gerakan kertas.
 - Suara berhenti pada akhir fase dan tidak berulang akibat pemanggilan setiap frame.
 - Video, suara, dan animasi bersama-sama tidak membuat aplikasi tersendat atau boros memori secara berlebihan.
 
@@ -513,7 +513,7 @@ Cakupan kerja terpadu:
 - Periksa video pendamping dan suara printer yang tersedia: format, ukuran, durasi, kejernihan, dan suara. Jangan menebak isi dari nama file.
 - Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
 - Pastikan apakah suara video pendamping diputar atau dibisukan; pastikan juga apakah diperlukan pengaturan senyap/volume untuk suara printer.
-- Petakan suara kepala cetak, proses cetak, slider/rel, dan kertas ke tahap gerakan yang tepat.
+- Petakan suara kepala cetak, proses cetak, dan slider/rel ke tahap gerakan yang tepat. Tentukan apakah efek suara kertas masih diperlukan setelah keputusan kertas statis; jangan menebak.
 - Pastikan sumber gift/platform dan bentuk data yang dikirimnya. Jangan menebak platform atau isi data event.
 - Kunci aturan gift dan coin yang dibutuhkan M3: nilai coin, ambang setiap kelas, hubungan gift dengan jenis kartu, cara menghitung kuantitas, arti “gift lebih besar”, urutan jika nilainya sama, perlakuan job yang sedang dicetak, event tidak dikenal/duplikat, serta batas antrean.
 - Jika suatu aturan belum tersedia dari aset, catatan, atau sumber yang dapat dipercaya, tanyakan kepada pengguna pada tahap ini. Bila pengguna memilih menunda fitur tertentu, tulis batas penundaan itu secara jelas agar tidak dianggap sudah tersedia.
@@ -544,7 +544,7 @@ Cakupan kerja terpadu:
 - Menggunakan satu contoh permintaan cetak untuk menjalankan preview yang hasilnya dapat diuji langsung melalui APK uji.
 - Membangun kembali susunan tampilan utama dan gaya visual aplikasi lama berdasarkan screenshot/video/referensi yang berhasil diverifikasi; jangan mengganti desainnya dengan rancangan baru.
 - Membuat area video 16:9 dengan satu pemutar: video default berulang dan pergantian video diuji memakai perintah gift contoh.
-- Membuat suara printhead, proses cetak, slider/rel, dan kertas yang mengikuti tahap gerakan melalui satu pengelola suara sederhana.
+- Membuat suara printhead, proses cetak, dan slider/rel melalui satu pengelola suara sederhana. Efek suara kertas hanya ditambahkan bila pengguna mengonfirmasi kebutuhan dan sumber yang sesuai.
 - Memeriksa video, suara, dan animasi dapat berjalan bersama dengan jelas dan lancar pada perangkat sasaran jika alat uji tersedia.
 
 **Batas agar tidak bertabrakan dengan M3:**
@@ -702,7 +702,7 @@ Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M3 tidak b
 Tidak boleh ada asumsi tersembunyi pada keputusan yang memengaruhi:
 - perilaku gift, coin, threshold, kuantitas, dan prioritas antrean;
 - hasil artwork, bingkai, geometri, ukuran, dan komposisi;
-- waktu/fase animasi, kecepatan, jalur printhead, gerakan kertas, dan curl;
+- waktu/fase animasi, kecepatan, jalur printhead, gerak rakitan crossbar-slider, dan pemetaan kartu pada lengkungan kertas statis;
 - arsitektur, pilihan library/engine, penggunaan memori, atau target performa;
 - urutan milestone, cakupan fitur, dan perubahan terhadap keputusan yang sudah diterima.
 
