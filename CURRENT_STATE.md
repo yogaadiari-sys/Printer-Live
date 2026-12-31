@@ -154,10 +154,11 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 Lanjutkan M1 sesuai roadmap yang sudah disetujui:
 
 1. Periksa isi paket aset v2 secara terarah; jangan gunakan paket v1 yang sudah superseded.
-2. Inventarisasi artwork dan video yang benar-benar diperlukan: dimensi, alpha, layer, layout/artboard, mapping template, dan sumber frame asli.
-3. Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan; jangan menanyakan ulang pilihan visibilitas repository yang sudah ditetapkan pengguna.
-4. Periksa sumber/kontrak event dan aturan gift yang tersedia. Susun hanya fakta yang dapat dibuktikan; ajukan pertanyaan yang masih material kepada pengguna.
-5. Buat fondasi Flutter/Android minimal dan kontrak data yang sudah dapat dipastikan. Jangan membuat implementasi visual/queue yang bergantung pada aturan yang belum dikunci.
+2. Inventarisasi artwork, video pendamping, dan file suara printer: dimensi, format, ukuran, kejernihan, durasi, susunan layer, mapping template, serta sumber bingkai asli.
+3. Konfirmasi arti ukuran area printer 50% lebarnya sebelum ukuran layar ditetapkan.
+4. Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan; jangan menanyakan ulang pilihan visibilitas repository yang sudah ditetapkan pengguna.
+5. Periksa sumber/kontrak event, aturan gift, pemetaan video, waktu pergantian video, dan kebutuhan suara yang tersedia. Susun hanya fakta yang dapat dibuktikan; ajukan pertanyaan yang masih material kepada pengguna.
+6. Buat fondasi Flutter/Android minimal dan kontrak data yang sudah dapat dipastikan. Jangan membuat implementasi visual/queue yang bergantung pada aturan yang belum dikunci.
 
 Kerjakan pemeriksaan aset dan fondasi M1 sebagai satu rangkaian kerja yang koheren sejauh aman. Jangan mengunduh seluruh arsip jika inspeksi/ekstraksi file terpilih bisa menyelesaikan kebutuhan.
 

@@ -482,6 +482,7 @@ Cakupan kerja terpadu:
 - Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan.
 - Tetapkan daftar semua jenis kartu dan sumber gambar masing-masing.
 - Pastikan kebutuhan aplikasi Android yang penting, termasuk nama/identitas aplikasi dan perangkat sasaran.
+- Konfirmasi arti ukuran area printer 50% lebar sebelum menetapkan proporsi final untuk M2.
 - Periksa video pendamping dan suara printer yang tersedia: format, ukuran, durasi, kejernihan, dan suara. Jangan menebak isi dari nama file.
 - Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
 - Pastikan apakah suara video pendamping diputar atau dibisukan; pastikan juga apakah diperlukan pengaturan senyap/volume untuk suara printer.
@@ -498,7 +499,8 @@ Cakupan kerja terpadu:
 3. Aturan gift/coin dan sumber event sudah dipastikan, atau fitur yang belum pasti sudah secara jelas ditunda dengan persetujuan pengguna.
 4. Bentuk data permintaan cetak dan profil kartu sudah ditetapkan.
 5. Aturan video, suara, pemilihan video gift, pergantian, dan kebutuhan Pengaturan sudah dikunci atau memiliki keputusan penundaan yang disetujui.
-6. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
+6. Proporsi area printer termasuk maksud ukuran 50% sudah dikonfirmasi.
+7. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
 
 **M1 selesai bila:** bahan visual, kebutuhan bisnis, sumber event, dan bentuk data sudah cukup jelas untuk membangun tahap berikutnya tanpa menebak.
 
@@ -531,7 +533,7 @@ Cakupan kerja terpadu:
 - Video default dapat berulang, perpindahan dapat diuji dengan perintah gift contoh, dan suara printer mengikuti gerakan tanpa memerlukan koneksi platform live.
 - Menu Pengaturan untuk menambah/mengelola koleksi video belum dibuat pada M2; itu masuk M4.
 
-**M2 selesai bila:** mesin cetak bekerja untuk semua jenis kartu yang tersedia, hasilnya sesuai artwork, gerakan kertas menyatu, dan kualitas visual diterima.
+**M2 selesai bila:** mesin cetak bekerja untuk semua jenis kartu yang tersedia, hasilnya sesuai artwork, gerakan kertas menyatu, kualitas visual diterima, video default dan pergantian contoh berfungsi, suara mengikuti gerakan, dan tampilan mengikuti proporsi yang sudah dikonfirmasi.
 
 ### M3 — Buat antrean gift, coin, dan prioritas
 
@@ -583,7 +585,7 @@ Cakupan kerja terpadu:
 - Jangan menulis ulang mesin cetak atau aturan antrean yang sudah lulus pengujian.
 - Jika ditemukan masalah pada komponen M2/M3, perbaiki sumber masalahnya; jangan membuat sistem kedua sebagai jalan pintas.
 
-**M4 selesai bila:** satu alur nyata dari event masuk sampai hasil cetak selesai dan kembali standby berhasil dijalankan.
+**M4 selesai bila:** satu alur nyata dari event masuk sampai hasil cetak selesai dan kembali standby berhasil dijalankan; video mengikuti gift yang sedang diproses, kembali ke default setelah selesai, dan video dapat dikelola melalui Pengaturan.
 
 ### M5 — Uji seluruh aplikasi dan perbaiki kekurangan
 
@@ -616,7 +618,7 @@ Cakupan kerja terpadu:
 - Memastikan izin dan pengelolaan file video yang diimpor berjalan aman.
 - Menyerahkan APK langsung beserta nomor versi dan checksum.
 
-**M6 selesai bila:** APK dapat dipasang, dibuka, dan menjalankan alur utama pada perangkat uji; source dan catatan sesuai dengan APK yang diserahkan.
+**M6 selesai bila:** APK dapat dipasang, dibuka, dan menjalankan alur gift, cetak, video, dan suara pada perangkat uji; source dan catatan sesuai dengan APK yang diserahkan.
 
 ### Hubungan antar-milestone dan pencegahan blocker
 

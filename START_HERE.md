@@ -46,6 +46,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 - Sebelum mengubah geometri, bingkai, mask, posisi layer, waktu gerakan, atau ukuran raster, periksa sumber aset, layout, kode, dan hasil visual yang relevan.
 - Jangan mengarang angka ukuran atau durasi. Ukur dari sumber atau kalibrasi dengan hasil yang dapat ditinjau.
+- Ukuran area printer yang disebut pengguna 50% lebarnya belum boleh diterapkan sampai acuan 50% dijelaskan. Tanyakan sebelum membuat tampilan M2.
 - Bedakan fakta terverifikasi, asumsi sementara, dan hal yang belum diketahui.
 - Jangan menyatakan tes, GIF, APK, atau pembaruan dokumentasi berhasil sebelum hasilnya benar-benar tersedia dan diperiksa.
 
