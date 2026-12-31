@@ -83,7 +83,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### F. Sumber aset dan kesetiaan artwork
 
-- Dropbox tetap menjadi tempat paket sumber artwork lama dan bahan referensi pengguna; Library ChatGPT saat ini menyimpan video TikTok LIVE acuan dan aset visual baru yang sudah dipilih. Jangan memakai Dropbox/Library sebagai tempat catatan kesinambungan.
+- Dropbox hanya digunakan untuk paket template tata letak dan artwork kartu. Library ChatGPT menyimpan latar resmi, empat aset gerak v4, serta video referensi mekanisme. TikTok LIVE akan dihubungkan melalui paket Dart `piratetok_live` versi 0.2.1 pada tahap integrasi sumber event. Jangan memakai Dropbox/Library sebagai tempat catatan kesinambungan.
 - Aset visual yang sedang disetujui berada di Library folder `/PFP Printer - Aset APK Baru`: `PFP_Printer_Static_Background_With_Paper.png` (latar statis resmi dengan kertas dan curl menyatu), `01_crossbar.png`, `02_slider_left.png`, `03_slider_right.png`, `04_print_head.png`, serta paket `PFP_Printer_Dynamic_Transparent_v4.zip`.
 - Video LIVE acuan ada di Library root sebagai `Screenrecorder-2026-12-10-05-44-04-957.mp4` (durasi sekitar 4 menit 26 detik).
 - Kertas adalah bagian gambar latar statis resmi. Jangan membuat/menjalankan animasi kertas atau memakai aset kertas bergerak terdahulu.
