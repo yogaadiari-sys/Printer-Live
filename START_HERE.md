@@ -65,6 +65,9 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Jangan memproses ulang artwork, decode gambar, membaca JSON layout, atau membuat bitmap baru pada setiap frame.
 - Batasi cache dan lepaskan resource gambar sementara saat tidak lagi diperlukan.
 - Kehalusan animasi tidak boleh dibeli dengan konsumsi memori yang tidak terkendali.
+- Sasaran performa adalah **pemakaian RAM/CPU serendah mungkin tanpa menurunkan kualitas visual, kejernihan artwork, ketepatan gerakan, atau kelancaran cetak**. Jangan mengecilkan raster, mengurangi detail, memperpendek fase, atau menurunkan kualitas hanya demi angka RAM yang lebih kecil.
+- Pilih metode yang paling sederhana, ringan, stabil, dan mudah dipelihara selama hasil visualnya tetap maksimal. Hilangkan pekerjaan berulang, gunakan ulang aset yang sudah disiapkan, batasi cache/resource, dan hentikan pekerjaan animasi saat idle sebelum mempertimbangkan teknologi yang lebih rumit.
+- Optimasi harus berdasarkan audit source dan pengukuran. Catat beban yang benar-benar diukur; jangan menyebut aplikasi paling ringan atau menjanjikan performa sebelum APK diuji pada HP sasaran.
 
 ### D. GitHub Actions dan penggunaan sumber daya
 
@@ -221,34 +224,36 @@ Repository: https://github.com/yogaadiari-sys/Printer-Live
 Branch aplikasi: main
 Branch dokumentasi: project-notes
 
-Mulai dengan memeriksa HEAD kedua branch langsung dari GitHub. Baca berurutan START_HERE.md, CURRENT_STATE.md, bagian SPEC.md yang relevan, dan DECISION_LOG.md terbaru. Untuk pekerjaan mekanisme, baca MECHANISM_MAPPING.md serta MECHANISM_MAPPING_v2.json; jangan gunakan peta v1. Setelah itu periksa source dan tes aktual. Catatan/memori bukan pengganti pemeriksaan repository.
+Fokus kerja yang sedang diminta pengguna: **LIVE M1 saja**. Jangan melompat ke non-LIVE M1, Dropbox/aset/audio, APK, atau M2 kecuali pengguna mengubah arahan. Dokumentasi sudah boleh diselaraskan karena pengguna meminta secara eksplisit.
+
+Mulai dengan memeriksa HEAD kedua branch langsung dari GitHub. Baca berurutan START_HERE.md, CURRENT_STATE.md, bagian SPEC.md yang relevan, dan DECISION_LOG.md terbaru. Setelah itu periksa source, tes, dan workflow aktual. Catatan/memori bukan pengganti pemeriksaan repository.
 
 Titik kondisi terakhir yang harus diverifikasi:
-- Repository resmi tetap `yogaadiari-sys/Printer-Live`; jangan membuat repo baru atau memindahkan proyek.
-- HEAD branch `main`: `e016df25dd5f848beeef967762ec5d1de5911711`. Commit ini memuat konfigurasi default username observer; source Dart tidak berubah sejak SHA source yang divalidasi pada run #22.
-- GitHub Actions run #22, ID `53020594224`, pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7` selesai **success**: format 22 file tanpa perubahan, analyzer root lulus, 46 tes root lulus, analyzer PirateTok lulus, dan 2 tes vendor lulus; total 48.
-- Workflow `TikTok LIVE observer (manual)` hanya memakai `workflow_dispatch`. Username default `momskitchenponorogo`; durasi default 300 detik (pilihan 180/300/480). Workflow tidak otomatis berjalan.
-- Sesi LIVE nyata pertama sudah selesai: Actions run #1, ID `53022745889`, status **success**, pada SHA `e016df25dd5f848beeef967762ec5d1de5911711`. Handshake berhasil dan pengamatan berlangsung 300 detik; Gift 109, Follow 5, Share 5, Like 121, Comment 30, Join 510. [Hasil run](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53022745889).
-- `commonMsgId` tersedia dan unik pada 109/109 gift, tetapi retransmisi tidak teramati sehingga `commonMsgIdVerified` tetap false. commonLogId/giftLogId/orderId tidak tersedia; responseMessageMsgId ada 109/109; pushFrameLogId ada 109/109 dengan satu fingerprint berulang. Combo dimulai saat sesi sudah berlangsung (first seen repeatCount 101); tidak ada final event/reconnect/LIVE-end yang teramati.
-- Katalog unsigned mengembalikan data malformed; giftId 5655 dan 7934 tidak dapat dicocokkan. Harga Coins tetap belum terverifikasi.
-- Program hanya mengamati; tidak membuat PrintJob, tidak mengubah SQLite, tidak menjalankan antrean/auto-print. Isi komentar dan identitas penonton tidak dicetak atau disimpan sebagai teks mentah.
-- Run #17–#20 berhenti sebelum analyzer/tes karena path/format; run #21 menemukan satu masalah null-safety pada pengamat. Run #22 adalah validasi gabungan yang lulus. Jangan mengulang masalah atau run lama pada source yang tidak berubah.
-- M1 tetap IN PROGRESS; M2 belum dimulai. Tidak ada APK, scaffold Android, atau pengujian perangkat baru.
+- HEAD branch main terakhir yang diperiksa: `1effafeb1d3a5d90e8cf22aa9c231d3250b88e69`. Commit ini hanya memperbarui default input workflow pengamatan menjadi username `eripras3_` dan durasi 480 detik; pastikan HEAD masih sama sebelum bekerja.
+- Validasi gabungan terbaru: Actions run #24, ID `53026738174`, pada source/test commit `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`, success; 55 tes root dan 8 tes PirateTok lulus (63 total), analyzer root/vendor lulus. Run #23, ID `53026115199`, sebelumnya lulus dengan 55 tes root + 2 vendor (57 total). Run #22, ID `53020594224`, sebelumnya 48 tes lulus.
+- Catatan formatter: pada run #23 dan #24, formatter mengubah lima file di worktree sementara runner; hasil format itu tidak disalin kembali ke repository. Jangan buat run formatter-only. Sinkronkan format saat batch source berikutnya yang memang diperlukan, sebelum satu validasi gabungan.
+- Pengujian LIVE nyata pertama: run #1, ID `53022745889`, akun publik `momskitchenponorogo`, pengamatan 300 detik; Gift 109, Follow 5, Share 5, Like 121, Comment 30, Join 510.
+- Pengujian LIVE nyata kedua: run #2, ID `53028585435`, akun publik `eripras3_`, durasi diminta 480 detik. Handshake berhasil; pengamatan aktif 3 menit 31 detik lalu berhenti karena penanda LIVE berakhir. Hasil: Gift 89, Follow 17, Share 8, Like 196, Comment 458, Join 208.
+- Run #2: `commonMsgId` dan `responseMessageMsgId` tersedia 89/89 serta unik dalam sesi; `pushFrameLogId` tersedia 89/89 dengan 84 sidik unik/5 pengulangan; `groupId` tersedia 85/89 dengan 9 sidik unik/76 pengulangan. Combo: 85 event, 9 pertama terlihat, 76 pembaruan, 8 final; tidak ada count turun/payload tidak valid/kandidat reuse groupId/ID final yang muncul lagi. Pengulangan groupId dalam sesi cocok dengan update combo; reuse setelah final belum terbukti.
+- Run #2: tidak ada error atau reconnect yang tercatat; sinyal LIVE berakhir diterima. Katalog unsigned: HTTP 200, `application/json`, badan 0 byte. Sembilan giftId yang terlihat tidak berhasil dicocokkan. Penyebab respons kosong belum diketahui.
+- `commonMsgIdVerified` tetap `false`; `EmptyGiftCoinPriceCatalog` tetap aktif. `diamondCount` bukan harga Coins otomatis. Belum ada PrintJob yang dibuat dari pengamatan LIVE, antrean/consumer produksi, SQLite Android, UI Flutter, APK, atau auto-print.
+- Main masih berupa core Dart platform-independen, bukan APK lengkap. M1 masih IN PROGRESS; M2 belum dimulai.
+- Pengguna meminta optimasi performa yang seimbang: metode paling ringan dan sederhana yang tetap menjaga kualitas visual/gerakan maksimal. Tidak boleh mengorbankan kejernihan, detail artwork, atau kelancaran hanya demi RAM/CPU. Klaim performa harus menunggu pengukuran APK pada perangkat sasaran.
 
-Pekerjaan pertama chat berikutnya:
-1. Baca hasil LIVE run #1 dari CURRENT_STATE/SPEC; jangan mengulang sesi akun yang sama atau menjalankan ulang Actions tanpa hipotesis uji baru.
-2. Pertahankan `commonMsgIdVerified=false` dan aturan combo fail-closed. Sesi ini tidak membuktikan retransmisi, event final combo, reuse groupId, reconnect, atau akhir LIVE.
-3. Telusuri mengapa respons katalog unsigned malformed atau gunakan bukti harga gift panel yang sah; jangan menganggap diamondCount sebagai Coins dan jangan memakai signing service.
-4. Lanjutkan gerbang M1 non-LIVE (keputusan media/audio dan izin publikasi aset). M2 dan APK tetap ditahan.
+Pekerjaan berikutnya:
+1. Audit dan selesaikan sambungan satu `LiveConnector` ke satu pengelola sesi LIVE/`GiftEventCoordinator`/`SqliteGiftEventStore`. Pertahankan satu koneksi dan satu alur; `commonMsgIdVerified=false` harus tetap menahan pembentukan PrintJob.
+2. Dalam batch yang sama, rapikan jalur penyimpanan agar tidak membaca seluruh tabel perkembangan combo pada setiap event bila hanya satu combo yang perlu diperiksa. Jaga transaksi tetap atomik, pemrosesan berurutan, dan state baru hanya diterbitkan setelah commit. Ini temuan potensi kerja berulang dari source, bukan bottleneck yang sudah diukur.
+3. Tambahkan tes integrasi/fake untuk aliran event → coordinator → SQLite, lonjakan event, reconnect tanpa menghapus state, dan `liveEnded` yang membersihkan room tepat satu kali. Pastikan tidak ada PrintJob saat gerbang identitas masih false.
+4. Setelah seluruh source, format, import, dependency, tes, dan workflow diaudit, lakukan satu validasi gabungan pada satu SHA. Jangan mengulang tes yang sudah lulus tanpa perubahan atau alasan baru. Jangan membuat Actions hanya untuk dokumentasi.
+5. Jangan mengulang LIVE sekarang. Sesi baru hanya diperlukan bila ada hipotesis uji baru yang belum dapat dijawab oleh dua sesi yang tersedia. Harga Coins tetap menunggu bukti katalog/panel yang sah; jangan memakai signing service.
 
 Aturan wajib:
-- Gunakan Bahasa Indonesia sederhana. Jelaskan istilah teknis dengan bahasa sehari-hari.
+- Gunakan Bahasa Indonesia sederhana. Jelaskan istilah teknis dengan kalimat sehari-hari.
 - Jangan mengulang pekerjaan yang sudah selesai atau menanyakan keputusan yang sudah tercatat.
-- Kerjakan bagian yang saling berkaitan sebagai satu rangkaian; jangan memecahnya menjadi micro-task.
-- Efisiensi GitHub Actions adalah syarat mutlak. Inventarisasi tes lulus/belum diuji terlebih dahulu; kumpulkan seluruh tes aman yang belum diuji dalam satu batch; lakukan preflight menyeluruh; satu run gabungan saja setelah siap. Jangan gunakan Actions untuk formatter interaktif, debugging, tes kecil, dokumentasi, run paralel, atau perubahan setengah jadi. Penyebab suspend akun terdahulu tidak diketahui—jangan mengklaim sebabnya.
-- Jangan membangun APK atau mulai M2 sebelum gerbang M1 dan kebutuhan perangkat mengharuskannya.
-- Jika ada hal material yang tidak jelas setelah memeriksa bukti, hentikan hanya bagian yang terdampak dan tanyakan satu hal paling penting. Jangan menebak.
-- Simpan kemajuan dan sinkronkan catatan repository sebelum chat berakhir. Jangan menyatakan hasil lulus sebelum memeriksanya.
+- Gabungkan pekerjaan teknis yang saling bergantung; hindari micro-task buatan.
+- Efisiensi GitHub Actions adalah syarat mutlak: audit semua tes terlebih dahulu, selesaikan pemeriksaan statis/format sebelum run, satu batch koheren = satu workflow gabungan. Branch project-notes tidak boleh memicu workflow aplikasi.
+- Jangan memperbarui dokumentasi lagi kecuali ada kemajuan/permintaan yang memang membutuhkannya. Jangan membangun APK atau memulai M2 tanpa arahan pengguna.
+- Jangan mengklaim performa atau hasil tes yang belum diukur/dijalankan. Bedakan bukti, potensi risiko, dan hal yang belum diketahui.
 ```
 
 
