@@ -24,8 +24,10 @@ A lifecycle correction now records disconnect requests before the room lookup fi
 - No live payload has verified the presence and stability of `common.msgId`; production processing must keep `commonMsgIdVerified: false` until that verification is complete.
 - The processor can export/import its state, but a durable local store that atomically persists deduplication state with created print jobs is not implemented yet.
 - `diamondCount` remains raw source data. It is not converted into a Coins price or used for gift-tier selection.
-- 17 focused regression tests are written across the root and vendored package; they have not been executed yet.
-- A Dart validation workflow is now present at `.github/workflows/dart-core-validation.yml`. It checks formatting, analysis, and tests on relevant pushes to `main`. The workflow is registered, but no run is currently recorded for the lifecycle-fix commit.
-- No Flutter scaffold, Android build configuration, or new APK was included in this change.
+- 17 focused regression tests are written and passed in GitHub Actions run [#6](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53005943653), on source commit `8597d61dde57bf447264c655eda771b5a05c9eff`: 15 root tests and 2 vendored-package tests.
+- The same run passed Dart formatting for 12 files in the declared PFP-owned/vendor-test scope, root analyzer, and vendored-package analyzer. Both analyzers reported no issues. This does not test a real TikTok LIVE session or the WSS/reconnect path.
+- The workflow `.github/workflows/dart-core-validation.yml` has one path-filtered push trigger on `main`, one job, read-only repository permission, and pinned action revisions. It validates Dart core; it does not build an APK. The vendored upstream library is not reformatted wholesale; the locally patched `client.dart` and vendored tests are included in the formatting check.
+- The lifecycle correction was added in `01c92b4c14ec8d83d1a39b56eb54c7be5a865e11`; formatting corrections and the final passing validation are on `8597d61dde57bf447264c655eda771b5a05c9eff`.
+- No Flutter scaffold, Android build configuration, or new APK exists yet.
 
 These gates are intentional. Do not enable automatic printing until message identity, persistent transaction handling, and individual Coins prices are verified.
