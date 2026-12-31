@@ -127,6 +127,7 @@ Future<void> main() async {
   stdout.writeln('REQUEST_LANGUAGE=id');
   stdout.writeln('ROOM_ID=omitted');
   stdout.writeln('ACCOUNT_SESSION=omitted');
+  stdout.writeln('BROWSER_PARAMETER_COUNT=${_browserParams.length}');
   stdout.writeln('SIGNING=omitted');
   stdout.writeln('HTTP_STATUS=$httpStatus');
   stdout.writeln('RESPONSE_BYTES=$receivedBytes');
