@@ -634,14 +634,3 @@ Tes: dua gift non-combo berbeda dengan groupId 0 tetap diterima; duplicate messa
 ### STATUS IMPLEMENTASI
 
 Temuan di atas adalah hasil audit source/protokol dan aset, bukan uji live di akun pengguna. M1 tetap berjalan. Belum ada patch aplikasi, build, test APK, atau hasil visual baru. Lingkungan kerja yang diperiksa memiliki Java 21 tetapi tidak memiliki Flutter, Dart, atau ADB; resolusi DNS `pub.dev` juga gagal. Lakukan verifikasi payload LIVE dan keputusan media yang tersisa sebelum menyatakan M1 selesai.
-### DITEMUKAN — identitas Android APK lama
-
-Ekstraksi AndroidManifest.xml dari `app-release.apk` memastikan metadata berikut:
-- Label aplikasi: `PFP Printer`.
-- Application ID/package: `id.pfpprinter.android`.
-- `versionName`: `0.1.1`; `versionCode`: `2`.
-- `minSdkVersion`: `24`; `targetSdkVersion`: `36`.
-- Activity utama: `id.pfpprinter.android.MainActivity`.
-- APK menggunakan APK Signature Scheme v2. Sertifikat penandatangan yang tertanam memiliki fingerprint SHA-256 `b72b7854e260e7d93867b9f634f4d3ec5172f94863d924a7fca552200805fff4`.
-
-Identitas ini adalah fakta tentang APK lama dan kandidat untuk dipertahankan pada rebuild. Sertifikat publik di dalam APK memungkinkan fingerprint diperiksa, tetapi private signing key tidak disimpan di APK dan tidak dapat dipulihkan darinya. Karena itu kemampuan memasang APK baru sebagai pembaruan memerlukan keystore asli. Sampai keystore tersedia dan kecocokan tanda tangan terbukti, jangan mengklaim APK baru bisa menimpa instalasi lama. Jika keystore tidak tersedia, APK baru dengan ID paket sama akan ditolak Android sebagai update; pilihan pemasangan baru/migrasi perlu ditetapkan sebelum rilis.
