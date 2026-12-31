@@ -1,0 +1,40 @@
+name: Gift coin regional catalog probe
+
+on:
+  push:
+    branches:
+      - "diagnostics/gift-coins-regional-catalog-20270101"
+    paths:
+      - ".github/workflows/gift-catalog-probe.yml"
+      - "tool/gift_catalog_probe.dart"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gift-coin-regional-catalog-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe Indonesia gift catalog endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out the diagnostic commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Dart SDK
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: "3.14.5"
+          cache: false
+
+      - name: Resolve Dart dependencies
+        run: dart pub get
+
+      - name: Request and inspect the regional catalog
+        timeout-minutes: 1
+        run: dart run tool/gift_catalog_probe.dart
