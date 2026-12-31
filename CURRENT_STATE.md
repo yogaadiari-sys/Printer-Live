@@ -8,9 +8,10 @@
 
 ### Repository dan commit terverifikasi
 - Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repo baru).
-- Branch aplikasi: `main`. HEAD terakhir diperiksa: `1effafeb1d3a5d90e8cf22aa9c231d3250b88e69`.
-- Branch dokumentasi: `project-notes`. HEAD harus selalu dibaca langsung dari GitHub; catatan ini sedang diselaraskan pada branch tersebut.
-- Main HEAD `1effafeb` adalah commit konfigurasi workflow pengamatan LIVE (default username `eripras3_`, durasi `480` detik), bukan perubahan pada core Dart setelah validasi run #24.
+- Branch aplikasi: `main`. HEAD terakhir diperiksa setelah sinkronisasi README: `b4e9a4cedcaaad3639f9f5fd8dbe95a3fc3d0c69`.
+- Branch dokumentasi: `project-notes`. HEAD harus selalu dibaca langsung dari GitHub; catatan ini diperbarui pada branch tersebut.
+- Main commit `1effafeb` mengatur default workflow pengamatan LIVE (`eripras3_`, durasi 480 detik). Main commit `b4e9a4c` sesudahnya hanya memperbarui README; keduanya tidak mengubah core Dart setelah validasi run #24.
+- README tidak termasuk path pemicu `dart-core-validation.yml`; perubahan dokumentasi ini tidak membutuhkan workflow aplikasi.
 - Jangan mengandalkan SHA di dokumen untuk menggantikan pemeriksaan HEAD terbaru pada chat berikutnya.
 
 ### Implementasi yang sudah ada di main
