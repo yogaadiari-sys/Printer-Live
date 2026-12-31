@@ -47,6 +47,19 @@ jobs:
           lib test packages/piratetok_live/lib/src/client.dart
           packages/piratetok_live/test
 
+      - name: Show formatter diff when formatting fails
+        if: failure()
+        shell: bash
+        run: |
+          while IFS= read -r file; do
+            formatted="$RUNNER_TEMP/formatted.dart"
+            dart format --output=show "$file" > "$formatted"
+            diff -u "$file" "$formatted" || true
+          done < <(find lib test packages/piratetok_live/test -type f -name '*.dart' | sort)
+          formatted="$RUNNER_TEMP/formatted.dart"
+          dart format --output=show packages/piratetok_live/lib/src/client.dart > "$formatted"
+          diff -u packages/piratetok_live/lib/src/client.dart "$formatted" || true
+
       - name: Analyze root package
         run: dart analyze lib test
 
