@@ -161,7 +161,7 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 
 **Belum final dan tidak boleh ditebak:**
 - Dasar comparator untuk “gift lebih besar”: coin per unit, total coin event/kuantitas, kelas katalog, atau pemetaan lain.
-- Nilai threshold coin dan mapping gift ke profil/kelas cetak.
+- Mapping gift ke tier/profil, field coin dari payload TikTok, aturan kuantitas/combo, dan editor threshold di Pengaturan.
 - Perhitungan coin per gift/per unit/per event/akumulasi.
 - Perlakuan kuantitas gift dalam satu event.
 - Sumber platform dan versi package sudah dipilih: TikTok LIVE melalui `piratetok_live 0.2.1`. `TikTokEvent` memiliki `type`, `data`, dan `roomId`; `GiftStreakTracker` memakai `groupId`, `repeatCount`, dan `repeatEnd`, tetapi bukan event-ID deduplikasi permanen. Payload live aktual, ID stabil, serta apakah `diamondCount` dipakai sebagai coin masih belum dipastikan.
@@ -206,7 +206,7 @@ Lanjutkan M1 sebagai satu rangkaian kerja yang koheren:
 3. Tinjau video LIVE berdurasi sekitar 4:26 di Library sebagai acuan mekanisme dan perspektif. Jangan menyamakan video acuan printer ini dengan video pendamping 16:9 yang akan diputar di aplikasi.
 4. Cocokkan geometri empat komponen dinamis dengan latar statis: rel kiri-kanan tetap di latar; crossbar dan kedua slider meluncur bersama; print head bergerak kiri-kanan pada crossbar. Kertas tidak bergerak; kartu harus mengikuti permukaan serta lengkungannya.
 5. Terapkan ukuran area visual printer 50% dari tinggi area konten APK dan pertahankan lebar hampir penuh seperti screenshot; ukur responsif, bukan dengan pixel tetap.
-6. Pulihkan aturan coin, ambang, dan pemetaan gift dari source/artefak APK sebelumnya. Jangan meminta pengguna menjawab istilah teknis diamond-vs-coin dan jangan menebak konversi. Secara paralel, uji payload TikTok LIVE dari `piratetok_live 0.2.1` pada event nyata dan verifikasi ID stabil/deduplikasi. Kunci keputusan media yang masih material.
+6. Gunakan threshold default yang sudah ditetapkan pengguna; pulihkan pemetaan gift, override, dan alur field coin dari source/artefak APK sebelumnya. Jangan meminta pengguna menjawab istilah teknis diamond-vs-coin dan jangan menebak konversi. Secara paralel, uji payload TikTok LIVE dari `piratetok_live 0.2.1` pada event nyata dan verifikasi ID stabil/deduplikasi. Kunci keputusan media yang masih material.
 7. Buat fondasi Flutter/Android minimal dan kontrak data PrintJob setelah masukan M1 cukup jelas. Build lokal bila Flutter, Dart, dan Android SDK tersedia. Pemeriksaan lingkungan 31 Desember 2026 menemukan ketiganya belum terpasang dan DNS keluar tidak tersedia, sehingga build lokal tidak dapat dilakukan pada sesi ini. Jangan mengklaim tes/build berhasil; bila masih tidak tersedia setelah source siap, gunakan satu workflow build yang terkendali untuk menghasilkan APK, bukan rangkaian percobaan.
 
 M1 belum selesai sampai aset, kebutuhan bisnis/media, kontrak data, dan fondasi aplikasi sudah diverifikasi. Jangan mulai M2 hanya karena aset visual sudah dipilih.
