@@ -64,7 +64,7 @@ Listing folder /PFP Printer Project pernah berhasil dibaca pada audit 31 Desembe
 - Kecepatan sapuan SCAN Run #63/64 adalah acuan kalibrasi speed saja; lintasan/geometri lama tidak otomatis dipakai.
 - Prinsip visual sambungan static-paper-to-mouth Run #179 diterima sebagai acuan perilaku, bukan kode.
 - Gift Large+ memiliki sapuan tambahan untuk area bawah frame. Dedication memiliki urutan cetak teks tersendiri dengan renderer/timebase yang sama.
-- Setiap penilaian visual yang membutuhkan pengguna wajib memakai APK yang bisa dipasang dan diuji langsung di HP. Pada M2, APK uji menjadi hasil utama untuk penilaian visual; tidak menggunakan GIF sebagai pengganti.
+- Setiap penilaian visual yang membutuhkan pengguna wajib memakai APK yang bisa dipasang dan diuji langsung di HP. Pada M2, APK uji menjadi hasil utama untuk penilaian visual.
 - Perangkat sasaran yang pernah tercatat: Redmi 13C, Android 15, RAM 6 GB. Verifikasi kembali sebelum menjadikan spesifikasi ini batas performa final.
 
 Detail teknis dan kriteria penerimaan berada di SPEC.md; keputusan terdahulu berada di DECISION_LOG.md.

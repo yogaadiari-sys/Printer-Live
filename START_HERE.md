@@ -72,7 +72,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### E. Hasil visual dan deliverable
 
-- Setiap penilaian visual yang membutuhkan keputusan pengguna harus diserahkan sebagai APK yang bisa dipasang dan diuji langsung di HP, bukan GIF atau rekaman sebagai pengganti APK.
+- Setiap penilaian visual yang membutuhkan keputusan pengguna harus diserahkan sebagai APK yang bisa dipasang dan diuji langsung di HP.
 - Pada M2, hasil visual utama wajib diserahkan dalam APK uji yang bisa dipasang. Setelah satu batch perbaikan visual yang bermakna, buat APK uji terbaru agar pengguna dapat memeriksa hasilnya langsung.
 - Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan visual yang saling berkaitan, lakukan pemeriksaan lokal dahulu, lalu buat satu APK untuk satu titik penilaian yang jelas.
 - Tinjau beberapa template kartu nyata yang relevan; jangan menyimpulkan semua Free/Small hanya dari satu template.

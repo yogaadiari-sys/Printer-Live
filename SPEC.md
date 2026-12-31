@@ -331,7 +331,7 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 - Tes logika queue, timeline, pemetaan profil, dan geometri yang deterministik.
 - Gunakan tes Dart biasa (`test()`) untuk logika async non-widget; jangan memaksa pekerjaan engine non-widget ke pola `testWidgets/tester.runAsync` tanpa kebutuhan.
 - Jalankan formatter, analyzer, dan tes yang relevan sebelum CI.
-- Setiap penilaian visual yang membutuhkan keputusan pengguna harus dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP. GIF atau rekaman video tidak boleh menggantikan APK untuk penilaian tersebut.
+- Setiap penilaian visual yang membutuhkan keputusan pengguna harus dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP.
 - Pada M2, siapkan APK uji untuk seluruh bagian visual yang perlu dinilai pengguna. Setelah satu batch perbaikan visual yang bermakna, berikan APK uji yang baru.
 - Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan yang saling berkaitan dan buat APK pada titik penilaian yang jelas setelah pemeriksaan lokal.
 - Review Free/Small memakai beberapa template nyata (target 4–6 variasi bila aset tersedia), bukan satu kartu saja.
@@ -516,7 +516,7 @@ Cakupan kerja terpadu:
 - Menampilkan hasil gambar sedikit demi sedikit mengikuti gerakan printhead.
 - Menyelesaikan tampilan standby, gerakan printhead, cahaya, kertas keluar, sambungan kertas, dan curl.
 - Mendukung Free Classic, Small Rose, Small Ribbon, Gift Small, Gift Large+, dan dedication menggunakan profil kartu, bukan mesin terpisah.
-- Menggunakan satu contoh permintaan cetak untuk menjalankan preview dan membuat GIF.
+- Menggunakan satu contoh permintaan cetak untuk menjalankan preview yang hasilnya dapat diuji langsung melalui APK uji.
 - Membangun kembali susunan tampilan utama dan gaya visual aplikasi lama berdasarkan screenshot/video/referensi yang berhasil diverifikasi; jangan mengganti desainnya dengan rancangan baru.
 - Membuat area video 16:9 dengan satu pemutar: video default berulang dan pergantian video diuji memakai perintah gift contoh.
 - Membuat suara printhead, proses cetak, slider/rel, dan kertas yang mengikuti tahap gerakan melalui satu pengelola suara sederhana.

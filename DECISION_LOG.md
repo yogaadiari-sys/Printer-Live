@@ -310,9 +310,9 @@ Pengguna menyebut area/layar printer harus "50% lebarnya". Acuan pembanding belu
 
 ## N. APK sebagai satu-satunya sarana penilaian visual oleh pengguna
 
-### DITERIMA — APK uji, bukan GIF
+### DITERIMA — APK uji untuk penilaian visual
 
-Pengguna secara tegas meminta agar penilaian visual yang membutuhkan keterlibatan pengguna, terutama pada M2, dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP. GIF tidak boleh dipakai sebagai pengganti APK untuk tujuan ini.
+Pengguna secara tegas meminta agar penilaian visual yang membutuhkan keterlibatan pengguna, terutama pada M2, dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP.
 
 Aturan pelaksanaan:
 - M2 wajib menghasilkan APK uji untuk penilaian tampilan dan gerakan printer, hasil cetak, kertas/curl, video pendamping, serta suara.
@@ -323,4 +323,4 @@ Aturan pelaksanaan:
 - APK harus diberikan sebagai file yang dapat diunduh dan dipasang, bukan hanya tautan repository atau workflow.
 - Catat versi, sumber commit, dan hasil pemeriksaan APK di CURRENT_STATE.
 
-Tidak ada lagi kewajiban menghasilkan GIF untuk penilaian visual pengguna.
+Penilaian visual oleh pengguna dilakukan melalui APK uji yang dapat dipasang langsung.
