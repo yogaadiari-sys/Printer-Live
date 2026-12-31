@@ -1022,7 +1022,7 @@ Bila belum tersedia room LIVE sumber uji, jangan mengarang data atau mengklaim b
 
 ## AU. Transaksi SQLite dan kontrak PrintJob gift — 1 Januari 2027
 
-**Source:** repository yogaadiari-sys/Printer-Live, branch main, commit tervalidasi c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed.
+**Source:** repository yogaadiari-sys/Printer-Live, branch main, commit tervalidasi eb27d89aa3c3c999f172ff916c730674424e5199.
 
 ### Keputusan implementasi
 
@@ -1044,13 +1044,13 @@ Bila belum tersedia room LIVE sumber uji, jangan mengarang data atau mengklaim b
 
 ### Bukti
 
-GitHub Actions run #11, ID 53010393189, pada SHA c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed lulus:
+GitHub Actions run #15, ID 53011397459, pada SHA eb27d89aa3c3c999f172ff916c730674424e5199 lulus:
 - Formatter Dart: 16 file, 0 berubah.
 - Analyzer root: tanpa masalah.
 - Tes root: 26 lulus.
 - Analyzer PirateTok: tanpa masalah.
 - Tes package PirateTok: 2 lulus.
-- Tes transaksi FFI membuktikan restart/replay tidak membuat job kedua, combo 1 → 2 → 2-final memberi delta 1 → 1 → 0, kegagalan pembuatan job me-rollback pesan/combo, dan kegagalan insert job kedua me-rollback job pertama bersama pesan/combo.
+- Tes transaksi FFI membuktikan restart/replay tidak membuat job kedua, combo 1 → 2 → 2-final memberi delta 1 → 1 → 0, transaksi yang gagal setelah state combo sebelumnya tersimpan mempertahankan snapshot memori lama serta memungkinkan event dicoba ulang, dan benturan insert job kedua me-rollback job pertama bersama pesan/combo/ID.
 
-Semua bukti di atas berasal dari tes lokal/fake dan SQLite FFI pada runner CI. Ini **tidak** membuktikan common.msgId, retransmisi, combo/groupId reuse, reconnect, atau harga Coins pada TikTok LIVE nyata. M1 tetap IN PROGRESS. Jangan mulai M2 atau menyebut core ini siap auto-print.
+Semua kelompok validasi dijalankan dalam satu workflow Actions gabungan. Run #12–#14 berhenti pada pemeriksaan format sebelum analyzer/tes; run #15 adalah run penuh yang lulus. Langkah diagnostik formatter sementara telah dihapus dari workflow. Semua bukti di atas berasal dari tes lokal/fake dan SQLite FFI pada runner CI. Ini **tidak** membuktikan common.msgId, retransmisi, combo/groupId reuse, reconnect, atau harga Coins pada TikTok LIVE nyata. M1 tetap IN PROGRESS. Jangan mulai M2 atau menyebut core ini siap auto-print.
 

@@ -593,7 +593,7 @@ Ada 18 kasus tes: 16 root (11 pemroses gift, 3 adapter payload, 2 lifecycle kone
 
 ### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
-**Status source per 1 Januari 2027:** implementasi awal telah masuk ke branch main dan lulus CI run #11 pada commit c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed. Ini adalah fondasi transaksi dan kontrak gift per unit, bukan queue produksi atau integrasi Android final.
+**Status source per 1 Januari 2027:** implementasi awal telah masuk ke branch main dan lulus CI run #15 pada commit eb27d89aa3c3c999f172ff916c730674424e5199. Ini adalah fondasi transaksi dan kontrak gift per unit, bukan queue produksi atau integrasi Android final.
 
 **Perhitungan transisi sebelum penyimpanan:**
 - GiftEventProcessor.prepare(event, snapshot: ...) adalah fungsi transisi murni. Hasilnya berupa GiftProcessingPlan; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
@@ -625,7 +625,7 @@ Ada 18 kasus tes: 16 root (11 pemroses gift, 3 adapter payload, 2 lifecycle kone
 - SQLite yang diuji menggunakan sqflite_common_ffi pada runner Linux. Adapter database Android melalui Flutter dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
 - Tidak ada cetak otomatis. Implementasi ini hanya menyimpan pekerjaan; mesin cetak/consumer produksi belum dibuat.
 
-**Bukti CI:** Actions run #11 53010393189 pada SHA c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed: formatter 16 file (0 berubah), analyzer root dan vendor tanpa masalah, 26 tes root lulus, 2 tes PirateTok lulus. Tes transaksi mencakup restart/replay, update combo, kegagalan pembuatan job, dan kegagalan insert job lanjutan yang harus me-rollback seluruh transaksi. Seluruhnya tes lokal/fake; bukan bukti LIVE nyata.
+**Bukti CI terbaru:** Actions run #15 53011397459 pada SHA eb27d89aa3c3c999f172ff916c730674424e5199: formatter 16 file (0 berubah), analyzer root dan vendor tanpa masalah, 26 tes root lulus, 2 tes PirateTok lulus. Tes transaksi mencakup restart/replay, update combo, kegagalan transaksi setelah state sebelumnya tersimpan (snapshot memori harus tetap sama dan pesan bisa dicoba ulang), serta benturan insert job kedua yang harus me-rollback seluruh transaksi termasuk job pertama. Seluruhnya tes lokal/fake dengan SQLite FFI; bukan bukti LIVE nyata. Seluruh kelompok tes dijalankan melalui satu workflow gabungan, bukan workflow terpisah per tes.
 
 ### 13.2 Perhitungan nilai coin
 
