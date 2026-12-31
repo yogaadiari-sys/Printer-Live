@@ -13,6 +13,11 @@ const _defaultCdn = 'webcast-ws.tiktok.com';
 
 class TikTokLiveClient {
   final String _username;
+
+  /// Optional room resolver for deterministic connection-lifecycle tests.
+  /// Production clients should leave this unset.
+  final Future<RoomIdResult> Function(String username)? _roomResolver;
+
   String _cdnHost = _defaultCdn;
   Duration _timeout = const Duration(seconds: 10);
   Duration _heartbeatInterval = const Duration(seconds: 10);
@@ -27,7 +32,10 @@ class TikTokLiveClient {
   Completer<void>? _stop;
   final _listeners = <String, List<void Function(TikTokEvent)>>{};
 
-  TikTokLiveClient(this._username);
+  TikTokLiveClient(
+    this._username, {
+    Future<RoomIdResult> Function(String username)? roomResolver,
+  }) : _roomResolver = roomResolver;
 
   TikTokLiveClient cdnEu() {
     _cdnHost = 'webcast-ws.eu.tiktok.com';
@@ -140,25 +148,49 @@ class TikTokLiveClient {
   /// the final disconnect ([disconnect] or max retries exhausted). The
   /// [EventType.connected] event is emitted only after a WSS handshake succeeds.
   Future<String> connect() async {
-    final room = await checkOnline(
-      _username,
-      timeout: _timeout,
-      proxy: _proxy,
-      userAgent: _userAgent,
-      language: _language,
-      region: _region,
-    );
-    _stop = Completer<void>();
-    await runReconnectLoop(
-      roomId: room.roomId,
-      maxRetries: _maxRetries,
-      fresh: _freshSession,
-      run: (session) => _runSession(room.roomId, session),
-      delay: (d) => Future<void>.delayed(d),
-      emit: _emit,
-      stop: _stop!,
-    );
-    return room.roomId;
+    if (_stop != null) {
+      throw StateError('TikTokLiveClient is already connecting or connected');
+    }
+
+    // Create the stop signal before the HTTP room lookup so an early
+    // disconnect is remembered while checkOnline() is still pending.
+    final stop = Completer<void>();
+    _stop = stop;
+
+    try {
+      final room = await (_roomResolver?.call(_username) ??
+          checkOnline(
+            _username,
+            timeout: _timeout,
+            proxy: _proxy,
+            userAgent: _userAgent,
+            language: _language,
+            region: _region,
+          ));
+
+      // An early disconnect must not continue into WSS/reconnect work.
+      if (stop.isCompleted) {
+        _emit(TikTokEvent(
+          EventType.disconnected,
+          {'room_id': room.roomId},
+          room.roomId,
+        ));
+        return room.roomId;
+      }
+
+      await runReconnectLoop(
+        roomId: room.roomId,
+        maxRetries: _maxRetries,
+        fresh: _freshSession,
+        run: (session) => _runSession(room.roomId, session),
+        delay: (d) => Future<void>.delayed(d),
+        emit: _emit,
+        stop: stop,
+      );
+      return room.roomId;
+    } finally {
+      if (identical(_stop, stop)) _stop = null;
+    }
   }
 
   /// Returns null when the ttwid fetch failed — a failed attempt, not an abort.
@@ -215,8 +247,9 @@ class TikTokLiveClient {
 
   /// Clean disconnect — exits the reconnect loop.
   void disconnect() {
-    if (_stop != null && !_stop!.isCompleted) {
-      _stop!.complete();
+    final stop = _stop;
+    if (stop != null && !stop.isCompleted) {
+      stop.complete();
     }
   }
 }

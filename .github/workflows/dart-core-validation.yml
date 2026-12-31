@@ -1,0 +1,63 @@
+name: Dart core validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/dart-core-validation.yml"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "lib/**"
+      - "test/**"
+      - "packages/piratetok_live/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dart-core-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Format, analyze, and test Dart core
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the triggering commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Dart SDK
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: "3.14.5"
+          cache: false
+
+      - name: Resolve root dependencies
+        run: dart pub get
+
+      - name: Check Dart formatting
+        run: >
+          dart format --output=none --set-exit-if-changed
+          lib test packages/piratetok_live/lib packages/piratetok_live/test
+
+      - name: Analyze root package
+        run: dart analyze lib test
+
+      - name: Test root package
+        run: dart test
+
+      - name: Resolve vendored package dependencies
+        working-directory: packages/piratetok_live
+        run: dart pub get
+
+      - name: Analyze vendored package
+        working-directory: packages/piratetok_live
+        run: dart analyze lib test
+
+      - name: Test vendored package
+        working-directory: packages/piratetok_live
+        run: dart test

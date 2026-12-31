@@ -11,9 +11,14 @@ import 'piratetok_gift_payload_adapter.dart';
 /// This adapter does not authorize automatic printing by itself. Downstream
 /// processing must keep commonMsgIdVerified=false until real LIVE data proves
 /// common.msgId is complete and stable.
-final class TikTokLiveConnector implements LiveConnector {
-  TikTokLiveConnector();
+typedef TikTokLiveClientFactory = TikTokLiveClient Function(String username);
 
+final class TikTokLiveConnector implements LiveConnector {
+  TikTokLiveConnector({TikTokLiveClientFactory? clientFactory})
+      : _clientFactory =
+            clientFactory ?? ((username) => TikTokLiveClient(username));
+
+  final TikTokLiveClientFactory _clientFactory;
   final _adapter = const PirateTokGiftPayloadAdapter();
   final _connectionStates =
       StreamController<LiveConnectionState>.broadcast();
@@ -24,6 +29,8 @@ final class TikTokLiveConnector implements LiveConnector {
   Future<void>? _run;
   bool _started = false;
   bool _disposed = false;
+  bool _disconnectRequested = false;
+  bool _receivedDisconnected = false;
 
   @override
   Stream<LiveConnectionState> get connectionStates =>
@@ -52,7 +59,7 @@ final class TikTokLiveConnector implements LiveConnector {
     _started = true;
     _connectionStates.add(LiveConnectionState.connecting);
 
-    final client = TikTokLiveClient(cleanUsername);
+    final client = _clientFactory(cleanUsername);
     final firstConnection = Completer<void>();
     _client = client;
 
@@ -69,6 +76,7 @@ final class TikTokLiveConnector implements LiveConnector {
     });
 
     client.on(EventType.disconnected, (_) {
+      _receivedDisconnected = true;
       if (!_disposed) {
         _connectionStates.add(LiveConnectionState.disconnected);
       }
@@ -118,15 +126,23 @@ final class TikTokLiveConnector implements LiveConnector {
     _run = client.connect().then<void>(
       (_) {
         if (!firstConnection.isCompleted) {
-          firstConnection.completeError(
-            StateError('TikTok LIVE ended before the initial connection event'),
-          );
+          if (_disconnectRequested) {
+            firstConnection.complete();
+          } else {
+            firstConnection.completeError(
+              StateError('TikTok LIVE ended before the initial connection event'),
+            );
+          }
         }
       },
       onError: (Object error, StackTrace stackTrace) {
         if (!firstConnection.isCompleted) {
-          firstConnection.completeError(error, stackTrace);
-        } else if (!_disposed) {
+          if (_disconnectRequested) {
+            firstConnection.complete();
+          } else {
+            firstConnection.completeError(error, stackTrace);
+          }
+        } else if (!_disposed && !_disconnectRequested) {
           _errors.add(error);
         }
       },
@@ -135,6 +151,19 @@ final class TikTokLiveConnector implements LiveConnector {
     try {
       await firstConnection.future;
     } catch (error) {
+      if (_disconnectRequested) {
+        client.disconnect();
+        final run = _run;
+        if (run != null) await run;
+        _client = null;
+        _run = null;
+        if (!_disposed && !_receivedDisconnected) {
+          _receivedDisconnected = true;
+          _connectionStates.add(LiveConnectionState.disconnected);
+        }
+        return;
+      }
+
       if (!_disposed) _connectionStates.add(LiveConnectionState.failed);
       client.disconnect();
       final run = _run;
@@ -150,12 +179,17 @@ final class TikTokLiveConnector implements LiveConnector {
     final client = _client;
     if (client == null) return;
 
+    _disconnectRequested = true;
     client.disconnect();
     final run = _run;
     if (run != null) await run;
 
     _client = null;
     _run = null;
+    if (!_disposed && !_receivedDisconnected) {
+      _receivedDisconnected = true;
+      _connectionStates.add(LiveConnectionState.disconnected);
+    }
   }
 
   @override
