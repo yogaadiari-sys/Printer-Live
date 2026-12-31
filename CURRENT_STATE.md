@@ -16,6 +16,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 
 - Aset visual resmi sudah diperiksa ulang langsung dari Library: latar statis PNG RGB 1536×1536; crossbar PNG RGBA 1490×54; slider kiri 252×265; slider kanan 253×265; print head 476×309. Empat aset gerak memiliki transparansi alpha. File belum masuk ke repository aplikasi dan posisi mekanisnya belum dikalibrasi/diuji dalam APK.
 - Tidak ada hasil integrasi visual dari desain aset baru yang sudah diuji di APK.
+- Pemetaan proyeksi 2D kertas statis telah dilakukan dari latar resmi 1536×1536. Batas sisi bidang utama terukur dengan pendekatan `x_left(y)=338.8−0.22569y` dan `x_right(y)=1196.1+0.22549y` pada y220–1260; transisi curl diperkirakan y1220–1300 dan muka curl terlihat hingga sekitar y1436. Batas atas tertutup rol; kedalaman/radius fisik, area aman cetak, serta transformasi artwork belum ditetapkan. Video cuplikan sekitar detik 100/105/180 hanya dipakai sebagai pemeriksaan bentuk kualitatif. Detail ukur berada di SPEC.md bagian 7.
 
 **Keputusan yang sudah disetujui; jangan ditanyakan ulang:**
 - Repository tetap public.
@@ -207,7 +208,7 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 Lanjutkan M1 sebagai satu rangkaian kerja yang koheren:
 
-1. Pemeriksaan ulang Library selesai pada tingkat file: latar RGB 1536×1536 dan empat aset RGBA v4 memiliki dimensi yang sesuai aset terpisahnya. README aset menyatakan komponen ini belum dikalibrasi secara mekanis dan belum diuji di APK; langkah berikut adalah pemetaan posisi/layer terukur terhadap latar statis, lalu evaluasi visual melalui APK dan GIF animasi. Jangan menganggap koordinat gerak sudah tervalidasi.
+1. Pemetaan proyeksi 2D kertas statis sudah dilakukan dari latar resmi: tepi sisi utama terukur pada y220–1260, zona transisi curl kira-kira y1220–1300, dan muka curl terlihat sampai sekitar y1436. Tepi atas tertutup rol. Langkah berikut adalah menetapkan cara artwork mengikuti bidang utama dan curl melalui transformasi yang ringan; peta 2D bukan ukuran fisik atau model kedalaman 3D, dan area aman cetak belum ditentukan. Setelah model permukaan disusun, lanjutkan pemetaan posisi/layer empat aset dinamis v4 terhadap latar. Preview mekanisme tetap harus diuji melalui APK dan GIF animasi. Jangan menganggap koordinat gerak sudah tervalidasi.
 2. Paket Dropbox v2 sudah diunggah dan diperiksa. Jangan ulang audit arsip atau mencari suara/video di Dropbox. Gunakan hanya 12 layout JSON dan 12 WebP artwork master v1.2; abaikan latar 720×800 dan empat komponen gerak lama di dalam paket.
 3. Metadata video LIVE sudah diverifikasi (720×1600 HEVC, sekitar 23,96 fps, 266,51 detik, AAC mono 44,1 kHz); beberapa cuplikan representatif sudah dilihat. Belum seluruh video ditinjau dan sumber isi audionya belum dikenal. Video ini hanya acuan mekanisme/perspektif, bukan video pendamping 16:9.
 4. Cocokkan geometri empat komponen dinamis dengan latar statis: rol horizontal atas tetap diam; crossbar horizontal kedua bergerak naik-turun bersama slider pada rel pemandu sisi kiri/kanan; print head bergerak kiri-kanan pada crossbar. Temuan mekanik ini terlihat di beberapa cuplikan video referensi, tetapi koordinat, ukuran, titik standby, dan batas gerak belum diukur. Kertas tidak bergerak; kartu harus mengikuti permukaan serta lengkungannya.
