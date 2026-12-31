@@ -1122,7 +1122,7 @@ Semua tahap berada dalam satu workflow gabungan. Tidak ada run tambahan untuk sa
 - Langkah berikutnya adalah bukti LIVE nyata dan penyelesaian gerbang M1 lain yang masih terbuka. Jangan mengulang audit/test batch ini atau menjalankan ulang run #16 bila source terkait tidak berubah. Jika room LIVE belum tersedia, minta satu informasi sumber uji ketika benar-benar diperlukan; jangan mengarang payload atau harga.
 
 
-## AX. Pengamat TikTok LIVE manual dan Free Event — 1 Januari 2027
+## AX. Pengamat TikTok LIVE manual dan Free Event — 1 Januari 2027 (HISTORIS; status uji kemudian diperbarui pada AZ)
 
 ### Implementasi yang diminta pengguna
 Pengguna meminta alat uji TikTok LIVE mandiri melalui Dart, tanpa APK, dengan username akun publik yang sedang LIVE sebagai input workflow manual. Cakupan awal gift kemudian diperluas untuk mencakup event gratis: Follow, Share, Like, Comment, dan Join. Repository tetap `yogaadiari-sys/Printer-Live`; tidak dibuat repo baru.
@@ -1152,14 +1152,14 @@ Pengguna meminta alat uji TikTok LIVE mandiri melalui Dart, tanpa APK, dengan us
 Username publik `momskitchenponorogo` sudah diuji pada run #1. Jangan mengulang sesi yang sama tanpa alasan yang jelas. Klasifikasikan temuan sesuai bukti; pertahankan `commonMsgIdVerified=false`, jangan mengarang harga Coins, dan jangan mengubah aturan produksi tanpa bukti yang cukup.
 
 
-## AY. Default username pengamat LIVE — 1 Januari 2027
+## AY. Default username pengamat LIVE — 1 Januari 2027 (HISTORIS; hasil sesi diperbarui pada AZ)
 
 - Pengguna memberikan username akun TikTok publik `momskitchenponorogo` sebagai sumber uji.
 - File `.github/workflows/tiktok-live-observer.yml` diperbarui pada branch `main` agar input `username` memiliki default `momskitchenponorogo`. Input durasi tetap menawarkan 180/300/480 detik dan default 300 detik.
 - Workflow tetap `workflow_dispatch` saja. Tidak ada run LIVE yang dimulai oleh commit konfigurasi ini; pengguna memulai sesi dengan membuka Actions dan menekan `Run workflow`. Username sudah terisi, jadi tidak perlu mengetik ulang.
 - Commit konfigurasi: `e016df25dd5f848beeef967762ec5d1de5911711`. File dibaca ulang setelah commit dan nilai default terverifikasi.
 - Workflow validasi inti tidak terpanggil oleh perubahan ini karena filter path-nya tidak mencakup file observer. Tidak ada alasan mengulang Run #22; bukti 48 tes tetap berlaku untuk source Dart pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`.
-- Repository bersifat public; nilai default username tercantum pada file workflow yang dapat dibaca publik. Belum ada sesi LIVE nyata dan tidak ada APK yang dibuat.
+- Repository bersifat public; nilai default username tercantum pada file workflow yang dapat dibaca publik. Pada saat catatan AY ini dibuat belum ada sesi LIVE nyata; sesi pertama kemudian dijalankan dan hasilnya dicatat pada bagian AZ. Tidak ada APK yang dibuat.
 
 
 ## AZ. Hasil sesi TikTok LIVE nyata pertama — 1 Januari 2027

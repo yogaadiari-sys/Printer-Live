@@ -9,7 +9,7 @@
 ### Repository dan commit terverifikasi
 - Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repository baru).
 - Branch aplikasi: `main`. HEAD terverifikasi: `e016df25dd5f848beeef967762ec5d1de5911711`.
-- Branch dokumentasi: `project-notes`. Pembaruan catatan ini dibuat di atas HEAD `e779a5d38cea7890766a44eacee6b2778e477cd8`; verifikasi baca-balik dilakukan setelah commit dokumentasi.
+- Branch dokumentasi: `project-notes`. Selalu periksa HEAD branch ini langsung dari GitHub sebelum bekerja; snapshot ini diperbarui setelah sesi LIVE nyata run #1.
 - Jangan mengandalkan SHA di dokumen untuk menggantikan pemeriksaan HEAD terbaru pada chat berikutnya.
 
 ### Implementasi yang sudah ada di main
@@ -39,14 +39,14 @@
 - Katalog unsigned mengembalikan data malformed; giftId 5655 dan 7934 tidak dapat dicocokkan. Harga Coins belum terverifikasi; `diamondCount=1` dari event bukan bukti harga Coins. Sesi ini tidak mengubah pemrosesan produksi, transaksi SQLite, PrintJob, queue, atau auto-print. Tidak ada APK yang dibuat.
 
 ### Batas yang masih berlaku
-- `commonMsgIdVerified` wajib tetap `false`. Belum ada payload LIVE nyata yang membuktikan `common.msgId` selalu tersedia, berbeda pada setiap update combo yang sah, dan sama saat retransmisi.
+- `commonMsgIdVerified` wajib tetap `false`. Pada sampel nyata run #1, `commonMsgId` tersedia dan unik pada 109/109 event gift. Namun belum ada retransmisi atau sampel final combo yang membuktikan semantik, keunikan antar-update yang terjamin, dan stabilitas saat pengiriman ulang.
 - Harga Coins per `giftId` belum diverifikasi. Pada sesi nyata, permintaan katalog unsigned mengembalikan data malformed dan giftId yang teramati belum dapat dicocokkan. `diamondCount` tetap nilai sumber mentah, bukan harga Coins otomatis. Katalog produksi tetap kosong.
 - Pemakaian ulang gabungan room + pengirim + gift + `groupId` setelah combo final masih ditahan secara fail-closed. Pengamat hanya menandai kandidat reuse; tidak mengubah aturan produksi.
 - Event Free sudah dapat diterima dan diamati, tetapi belum menghasilkan PrintJob Free/Like. Follow, Share, Like, Comment, dan Join dalam pengamat adalah observasi saja; antrean produksi, kapasitas, dispatch, consumer, dan aturan klaim Free belum dibuat.
 - Pengamat sudah diuji pada akun LIVE publik `momskitchenponorogo` selama 300 detik setelah handshake. Perilaku reconnect, sinyal LIVE berakhir, retransmisi, event final combo, penggunaan ulang `groupId`, dan harga Coins masih belum diamati atau tidak dapat disimpulkan.
 - Tidak ada payload mentah, ID pribadi, username/nama tampilan penonton, atau isi komentar yang ditulis oleh program ke log/ringkasan. Username akun publik tetap menjadi input workflow manual.
 - Tes lifecycle memakai fake client. Adapter SQLite Android dan ketahanan database saat aplikasi dihentikan paksa belum diuji.
-- M1 masih memiliki gerbang LIVE nyata, harga Coins, beberapa keputusan media/audio, izin publikasi aset, dan fondasi Flutter/Android. Jangan pindah ke M2 sebelum gerbang M1 terpenuhi atau penundaan disetujui secara eksplisit.
+- M1 masih memiliki bukti LIVE lanjutan (retransmisi, final combo, reuse `groupId`, reconnect, akhir LIVE), harga Coins, keputusan media/audio, izin publikasi aset, dan fondasi Flutter/Android. Sesi LIVE pertama telah membuktikan penerimaan event, tetapi belum menutup semua gerbang M1. Jangan pindah ke M2 sebelum gerbang M1 terpenuhi atau penundaan disetujui secara eksplisit.
 
 ### Aturan wajib GitHub Actions
 Efisiensi Actions adalah **syarat mutlak** untuk menghindari workflow yang tidak perlu dan mengurangi risiko pembatasan akun. Jangan menebak penyebab suspend terdahulu.
@@ -153,7 +153,7 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
-| M1 — Kunci kebutuhan dan fondasi aplikasi | Kunci kebutuhan/asset/media, identitas event dan harga, fondasi Flutter/Android, serta kontrak inti | IN PROGRESS; adapter LIVE, lifecycle, pemroses transisi murni, transaksi SQLite, kontrak awal PrintJob gift, dan 36 tes otomatis lulus pada run #16. Audit coverage source/test aman sudah selesai. Gerbang LIVE nyata, harga Coins, keputusan media/audio, hak publikasi aset, scaffold Android, dan verifikasi perangkat masih terbuka |
+| M1 — Kunci kebutuhan dan fondasi aplikasi | Kunci kebutuhan/asset/media, identitas event dan harga, fondasi Flutter/Android, serta kontrak inti | IN PROGRESS; adapter LIVE, lifecycle, pemroses transisi murni, transaksi SQLite, kontrak awal PrintJob gift, 48 tes otomatis lulus pada run #22, dan sesi LIVE nyata pertama menerima keenam jenis event. Bukti lanjutan identitas/combo, harga Coins, keputusan media/audio, hak publikasi aset, scaffold Android, dan verifikasi perangkat masih terbuka |
 | M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, suara yang mengikuti gerakan, dan APK uji untuk penilaian langsung di HP. | Menunggu M1 |
 | M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
 | M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
@@ -186,7 +186,7 @@ Pengamatan LIVE nyata pertama telah selesai pada Actions run #1. Konektor berhas
 
 **Aturan mutlak penggunaan GitHub Actions:** inventarisasikan cakupan sebelum run; satu workflow validasi gabungan pada satu SHA setelah preflight source/format/dependensi/workflow. Jangan mengulang bukti yang masih berlaku dan jangan memakai Actions untuk debugging bertahap atau dokumentasi.
 
-- HEAD `main`: `e016df25dd5f848beeef967762ec5d1de5911711`. HEAD `project-notes` sebelum pembaruan dokumentasi ini: `e779a5d38cea7890766a44eacee6b2778e477cd8`.
+- HEAD `main`: `e016df25dd5f848beeef967762ec5d1de5911711`. Branch `project-notes` memuat snapshot ini; periksa HEAD aktual langsung dari GitHub.
 - GitHub Actions run #22, ID `53020594224`, memvalidasi SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7` dan selesai **success**: formatter 22 file tanpa perubahan; analyzer root lulus; 46 tes root lulus; analyzer PirateTok lulus; 2 tes vendor lulus. Total **48 tes lulus**.
 - Root dependency menambahkan `crypto ^3.0.6` untuk fingerprint HMAC bersalt per sesi. Paket PirateTok tetap menggunakan path lokal; tidak ada token/kredensial baru.
 - File utama baru: `lib/src/live/normalized_live_activity_event.dart`, `lib/src/live/piratetok_live_activity_payload_adapter.dart`, `test/live/piratetok_live_activity_payload_adapter_test.dart`, `test/live/live_activity_connector_test.dart`, `test/live/live_observer_test.dart`, `tool/live_observer.dart`, dan `.github/workflows/tiktok-live-observer.yml`. Kontrak `LiveConnector` dan `TikTokLiveConnector` diperluas dengan `activityEvents`; tidak ada koneksi kedua.
@@ -196,7 +196,7 @@ Pengamatan LIVE nyata pertama telah selesai pada Actions run #1. Konektor berhas
 - Pengujian akun publik nyata selesai pada Actions run #1, ID `53022745889`, status **success**, observasi 300 detik setelah handshake. Hasil rinci dan batas bukti tercantum di atas serta pada SPEC §13.1.5.
 - Koneksi publik memakai mekanisme transport anonim PirateTok yang memperoleh cookie transport `ttwid` melalui permintaan publik. Alat tidak meminta/menggunakan cookie sesi login, password, session ID akun, token pribadi, atau signing service.
 - Event Free hanya dinormalkan untuk observasi; PrintJob Free/Like, antrean produksi, consumer, Flutter UI, Android SQLite, scaffold Android, APK, dan auto-print belum dibuat. M1 tetap IN PROGRESS; M2 belum dimulai.
-- Tes root/vendor dan katalog parser bersifat lokal/fake. Hasil ini membuktikan kode dapat diformat, dianalisis, dan diuji terhadap kontrak lokal; bukan bukti perilaku LIVE nyata atau harga Coins.
+- Tes root/vendor dan parser katalog bersifat lokal/fake. Uji LIVE nyata terpisah pada run #1 membuktikan penerimaan keenam jenis event pada satu sesi 300 detik, tetapi bukan seluruh variasi protokol atau harga Coins. SQLite Android, perilaku perangkat, dan kesiapan mencetak otomatis tetap belum diuji.
 
 ## Aturan pembaruan status
 

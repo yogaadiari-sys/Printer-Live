@@ -562,9 +562,9 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 **Status implementasi terhadap rancangan di atas:**
 1. **Sudah diterapkan:** PirateTok lokal 0.2.1 berada di batas adapter dan meneruskan enam ID transport ke model internal secara terpisah. Jangan mengubah tipe PirateTok agar masuk ke queue/renderer.
-2. **Belum terbukti:** `common.msgId` perlu diperiksa pada LIVE nyata—harus tersedia, berbeda untuk setiap update combo yang sah, dan stabil saat pesan yang sama diretransmisikan. Sampai bukti itu ada, `commonMsgIdVerified` wajib false dan pemroses tetap fail-closed.
+2. **Terbukti sebagian pada LIVE nyata:** run #1 menemukan `commonMsgId` tersedia dan unik pada 109/109 event gift selama satu sesi. **Belum terbukti:** semantik ID untuk setiap update combo dan kestabilan saat retransmisi, karena retransmisi tidak teramati. Sampai bukti yang cukup ada, `commonMsgIdVerified` wajib false dan pemroses tetap fail-closed.
 3. **Sudah diterapkan sebagai pemisahan data:** `orderId` disimpan terpisah dan bukan pengganti ID pesan. Jangan menggunakannya untuk menolak semua update dari satu pengiriman/combo.
-4. **Fondasi sudah diterapkan:** deduplikasi pesan, state combo, dan PrintJob disimpan dalam satu transaksi SQLite; state memori baru diterbitkan setelah commit. Disconnect/reconnect biasa tidak membersihkan data; hanya sinyal `liveEnded` eksplisit yang boleh membersihkan data sesi. Uji LIVE nyata dan uji adapter SQLite Android tetap belum dilakukan.
+4. **Fondasi sudah diterapkan:** deduplikasi pesan, state combo, dan PrintJob disimpan dalam satu transaksi SQLite; state memori baru diterbitkan setelah commit. Disconnect/reconnect biasa tidak membersihkan data; hanya sinyal `liveEnded` eksplisit yang boleh membersihkan data sesi. Satu sesi LIVE nyata sudah menguji penerimaan event dan sebagian metadata gift; reconnect, final combo, retransmisi, dan sinyal `liveEnded` belum teramati. Adapter SQLite Android tetap belum dibuat/diuji.
 5. **Tetap berlaku:** bila ID tidak tersedia/stabil pada LIVE, jangan membuat fallback dari nama, waktu, harga, `groupId`, atau `orderId`. Event harus tetap ditahan sampai ada aturan yang dibuktikan.
 
 **Tes wajib sebelum konektor dianggap siap:**
@@ -628,18 +628,18 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - queueSequence disimpan dari SQLite AUTOINCREMENT agar tersedia urutan FIFO yang stabil. Ini belum mengimplementasikan dispatch antrean berdasarkan prioritas.
 
 **Batas yang masih terbuka:**
-- commonMsgIdVerified tetap false; belum ada payload LIVE nyata untuk memeriksa ketersediaan/stabilitas ID, retransmisi, update combo, penggunaan ulang groupId, reconnect, dan restart.
+- commonMsgIdVerified tetap false. Run #1 membuktikan `commonMsgId` tersedia dan unik pada 109/109 event gift dalam satu sesi, tetapi tidak menguji retransmisi, semantik ID untuk setiap update combo, final combo, reuse groupId, reconnect, atau restart.
 - Setelah combo final, penggunaan ulang kombinasi room + pengirim + gift + groupId saat ini ditahan secara fail-closed. Ini mencegah hitung ganda berdasarkan asumsi, tetapi dapat menahan combo baru yang sah bila groupId memang dipakai ulang. Jangan mengubahnya tanpa bukti LIVE.
-- EmptyGiftCoinPriceCatalog adalah default; katalog unsigned belum diuji karena belum ada room_id LIVE sumber uji. Tidak ada daftar harga Coins yang dianggap sudah tervalidasi.
+- EmptyGiftCoinPriceCatalog tetap menjadi default. Katalog unsigned sudah dicoba pada run #1, tetapi respons dinyatakan malformed dan giftId 5655/7934 tidak berhasil dicocokkan. Tidak ada daftar harga Coins yang dianggap sudah tervalidasi.
 - PrintJob Free/Like belum dibuat. Penyusunan lembar Free/Small 4/5/6, queue prioritas penuh, kapasitas antrean, status aktif/selesai, dan satu consumer produksi belum diimplementasikan.
 - SQLite yang diuji menggunakan sqflite_common_ffi pada runner Linux. Adapter database Android melalui Flutter dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
 - Tidak ada cetak otomatis. Implementasi ini hanya menyimpan pekerjaan; mesin cetak/consumer produksi belum dibuat.
 
-**Bukti CI terbaru:** Actions run #22, ID 53020594224, pada source SHA b9c110c43afdc87deb7d5eeaf6152511fac778d7: formatter 22 file (0 berubah), analyzer root dan vendor tanpa masalah, 46 tes root lulus, 2 tes PirateTok lulus. Total 48 tes dalam satu workflow gabungan. Run #16 (36 tes) tetap menjadi bukti sebelumnya untuk transaksi core; run #22 menambahkan tes adapter Free Event, stream konektor tunggal, privasi pengamat, fingerprint, dan parser katalog lokal. Seluruhnya memakai data lokal/fake; tidak membuktikan TikTok LIVE nyata, endpoint katalog unsigned, atau SQLite Android.
+**Bukti CI terbaru:** Actions run #22, ID 53020594224, pada source SHA b9c110c43afdc87deb7d5eeaf6152511fac778d7: formatter 22 file (0 berubah), analyzer root dan vendor tanpa masalah, 46 tes root lulus, 2 tes PirateTok lulus. Total 48 tes dalam satu workflow gabungan. Run #16 (36 tes) tetap menjadi bukti sebelumnya untuk transaksi core; run #22 menambahkan tes adapter Free Event, stream konektor tunggal, privasi pengamat, fingerprint, dan parser katalog lokal. Tes pada run #22 memakai data lokal/fake; tes tersebut sendiri tidak membuktikan TikTok LIVE nyata. Bukti sesi LIVE nyata yang terpisah, termasuk kegagalan katalog unsigned, dicatat di §13.1.5. SQLite Android tetap belum diuji.
 
 ### 13.1.5 Pengamat LIVE manual dan normalisasi Free Event — 1 Januari 2027
 
-**Tujuan:** menyediakan alat diagnostik Dart kecil yang berjalan melalui GitHub Actions secara manual, tanpa APK dan tanpa membuat sistem koneksi/pemrosesan produksi kedua. Pengamat dipakai untuk mengumpulkan bukti protokol dari username akun TikTok publik yang sedang LIVE. Username sumber uji sudah diberikan dan menjadi nilai bawaan input workflow; pengujian nyata tetap menunggu pengguna menekan `Run workflow`.
+**Tujuan:** menyediakan alat diagnostik Dart kecil yang berjalan melalui GitHub Actions secara manual, tanpa APK dan tanpa membuat sistem koneksi/pemrosesan produksi kedua. Pengamat dipakai untuk mengumpulkan bukti protokol dari username akun TikTok publik yang sedang LIVE. Sesi LIVE nyata pertama pada akun `momskitchenponorogo` telah selesai pada run #1; hasilnya tercatat di bagian Validasi dan batas bukti.
 
 **Event yang dinormalkan dari satu koneksi yang sama:**
 - Gift tetap mengalir melalui `giftEvents` sebagai `NormalizedGiftEvent`; keenam ID transport tetap terpisah.
