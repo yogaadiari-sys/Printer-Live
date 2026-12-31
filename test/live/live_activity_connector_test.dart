@@ -37,8 +37,9 @@ class _FakeTikTokLiveClient extends TikTokLiveClient {
 }
 
 void main() {
-  test('one connector exposes privacy-minimized Free activity streams',
-      () async {
+  test(
+    'one connector exposes privacy-minimized Free activity streams',
+    () async {
       final fakeClient = _FakeTikTokLiveClient();
       final connector = TikTokLiveConnector(
         clientFactory: (_) => fakeClient,
@@ -64,7 +65,10 @@ void main() {
         EventType.follow,
         TikTokEvent(
           EventType.follow,
-          {'user': {'id': 11, 'nickname': 'PRIVATE NAME'}, 'action': 1},
+          {
+            'user': {'id': 11, 'nickname': 'PRIVATE NAME'},
+            'action': 1
+          },
           'room-1',
         ),
       );
@@ -72,7 +76,10 @@ void main() {
         EventType.share,
         TikTokEvent(
           EventType.share,
-          {'user': {'id': 12, 'nickname': 'PRIVATE NAME'}, 'action': 2},
+          {
+            'user': {'id': 12, 'nickname': 'PRIVATE NAME'},
+            'action': 2
+          },
           'room-1',
         ),
       );
@@ -80,7 +87,11 @@ void main() {
         EventType.like,
         TikTokEvent(
           EventType.like,
-          {'user': {'id': 13}, 'count': 4, 'total': 20},
+          {
+            'user': {'id': 13},
+            'count': 4,
+            'total': 20
+          },
           'room-1',
         ),
       );
@@ -99,7 +110,10 @@ void main() {
         EventType.join,
         TikTokEvent(
           EventType.join,
-          {'user': {'id': 15}, 'action': 1},
+          {
+            'user': {'id': 15},
+            'action': 1
+          },
           'room-1',
         ),
       );

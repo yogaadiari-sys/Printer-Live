@@ -97,9 +97,8 @@ class GiftCatalogResult {
           );
     }
     return GiftCatalogResult(
-      status: items.isEmpty
-          ? GiftCatalogStatus.empty
-          : GiftCatalogStatus.available,
+      status:
+          items.isEmpty ? GiftCatalogStatus.empty : GiftCatalogStatus.available,
       items: items,
     );
   }
@@ -655,9 +654,10 @@ Future<int> runProbe({
   GiftCatalogResult catalog = GiftCatalogResult(
     status: GiftCatalogStatus.unavailable,
   );
-  if (catalogFuture != null) {
+  final pendingCatalog = catalogFuture;
+  if (pendingCatalog != null) {
     try {
-      catalog = await catalogFuture.timeout(const Duration(seconds: 12));
+      catalog = await pendingCatalog.timeout(const Duration(seconds: 12));
     } on Object {
       catalog = GiftCatalogResult(status: GiftCatalogStatus.unavailable);
     }
@@ -746,8 +746,7 @@ Future<void> main(List<String> args) async {
   for (var index = 0; index < args.length; index++) {
     if (args[index] == '--username' && index + 1 < args.length) {
       username = args[++index];
-    } else if (args[index] == '--duration-seconds' &&
-        index + 1 < args.length) {
+    } else if (args[index] == '--duration-seconds' && index + 1 < args.length) {
       final parsed = int.tryParse(args[++index]);
       if (parsed == null) {
         stderr.writeln('Durasi harus berupa angka.');
