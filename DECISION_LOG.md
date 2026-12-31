@@ -629,6 +629,7 @@ Tes: dua gift non-combo berbeda dengan groupId 0 tetap diterima; duplicate messa
 
 - Background resmi di Library berformat PNG RGB 1536×1536 (tidak memiliki alpha channel, memang latar penuh). Empat aset gerak v4 berformat RGBA dengan alpha: crossbar 1490×54; slider kiri 252×265; slider kanan 253×265; print head 476×309. README aset menyatakan potongan PNG ini belum dikalibrasi secara mekanis atau diuji dalam APK. Dimensi/transparansi sudah diperiksa; posisi gerak belum tervalidasi.
 - Video LIVE acuan berukuran 720×1600, codec HEVC sekitar 23,96 fps, durasi 266,51 detik, dengan track AAC mono 44,1 kHz. Metadata dan beberapa cuplikan representatif telah diperiksa; sumber isi audio belum diidentifikasi dan seluruh video belum ditinjau.
+- Pemeriksaan beberapa cuplikan mekanisme (termasuk sekitar 105 detik) bersama latar statis resmi memperlihatkan dua batang horizontal yang berbeda: rol paling atas menyatu dengan background dan tetap diam; crossbar lintang kedua berada lebih bawah, bergerak naik-turun bersama slider kiri/kanan di rel pemandu sisi printer; print head bergerak mendatar di atas crossbar tersebut. Jangan menganimasikan rol atas sebagai crossbar. Ini mengonfirmasi identitas/arah gerak mekanisme, bukan koordinat pixel, ukuran anchor, posisi standby, atau batas lintasan; semuanya masih harus diukur.
 
 ### STATUS IMPLEMENTASI
 
