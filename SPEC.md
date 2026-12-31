@@ -628,7 +628,7 @@ Cakupan kerja terpadu:
 - Periksa paket aset v2 dan video yang benar-benar diperlukan. Kenali gambar utama, lapisan gambar, ukuran, susunan, dan jenis kartu yang cocok.
 - Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan.
 - Tetapkan daftar semua jenis kartu dan sumber gambar masing-masing.
-- Pulihkan identitas Android dari APK lama dan tetapkan metadata pembangunan ulang (nama aplikasi, application ID/package name, versionCode/versionName, minSdk/targetSdk). Jangan mengasumsikan APK baru dapat menimpa instalasi lama sampai sertifikat penandatangan lama dan hak penggunaan application ID diverifikasi; bila tidak sama, perlakukan sebagai pemasangan baru atau rencanakan migrasi secara eksplisit.
+- Tetapkan metadata Android untuk aplikasi baru saat fondasi Flutter dibuat. APK lama hanya dipakai sebagai referensi perilaku dan bukan sebagai source/rebuild target.
 - Terapkan proporsi area printer 50% tinggi area konten APK, dengan lebar hampir penuh seperti screenshot; nilai ini sudah dikonfirmasi pengguna.
 - Periksa video pendamping dan suara printer yang tersedia: format, ukuran, durasi, kejernihan, dan suara. Jangan menebak isi dari nama file.
 - Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
