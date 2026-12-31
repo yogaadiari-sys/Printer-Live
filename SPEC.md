@@ -437,35 +437,42 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 ### 13.2 Perhitungan nilai coin
 
-- Gunakan total coin event yang valid jika sumber event memang menyediakan nilai total yang otoritatif.
-- Jika sumber hanya menyediakan nilai coin per unit dan jumlah, hitung total dari keduanya satu kali.
-- Jangan mengalikan lagi nilai yang sudah berupa total.
-- Validasi nilai sebagai angka yang sah dan tidak negatif.
-- Jangan mencampur nilai satu gift, nilai beberapa unit dalam satu event, dan akumulasi coin dari beberapa event/orang. Ketiganya adalah kebijakan berbeda.
-- Mode perhitungan final harus mengikuti payload sumber dan aturan produk yang diverifikasi.
+- Penentuan tier gift menggunakan nilai koin untuk satu gift individual (individualCoinPrice), sesuai jejak field yang ditemukan pada APK lama dan rentang default yang diberikan pengguna.
+- Jumlah pengulangan/combo (repeatCount) tidak boleh otomatis menaikkan tier. Nilai satu gift dan jumlah gift dalam combo adalah dua hal berbeda; kuantitas diproses terpisah setelah adapter menghitung delta event dengan benar.
+- Nilai coin yang sudah berupa total event tidak boleh dikalikan lagi. Jangan menjumlahkan nilai kumulatif repeatCount berulang kali.
+- Adapter TikTok LIVE masih harus membuktikan field sumber yang benar untuk mengisi individualCoinPrice. Jangan menyamakan diamondCount dengan coin secara otomatis hanya karena namanya tampak berkaitan.
+- Nilai harus berupa bilangan bulat yang sah. Nilai 0 dan event Free/Like tidak masuk ke empat rentang gift berbayar ini; event gratis mengikuti aturan Free yang terpisah.
+- Penentuan tier, kuantitas job, dan prioritas antrean harus disimpan sebagai keputusan yang terpisah. Jangan menggunakan total combo untuk mengubah tier individual tanpa keputusan baru.
 
 ### 13.3 Threshold coin dan pemetaan gift
 
-Threshold disimpan sebagai konfigurasi/tabel data yang mudah diperiksa, bukan tersebar sebagai angka magic di banyak kondisi kode.
+**Nilai bawaan yang DISETUJUI pengguna pada 31 Desember 2026:**
 
-Tabel final minimal memiliki:
-- batas bawah dan batas atas coin;
-- aturan apakah batas bersifat inklusif/eksklusif;
-- kelas/prioritas gift;
-- profil/jenis kartu atau hak cetak yang diperoleh;
-- perlakuan kuantitas gift;
-- tindakan untuk gift yang tidak dikenal atau nilai event yang tidak valid.
+| Tingkatan gift | Nilai satu gift |
+|---|---:|
+| Gift Kecil | 1–49 koin |
+| Gift Besar | 50–299 koin |
+| Gift Sangat Besar | 300–499 koin |
+| Gift Super Besar | 500 koin ke atas |
 
-Pemeriksaan tabel wajib memastikan tidak ada rentang yang tumpang tindih atau celah tak sengaja.
+Rentang ini adalah nilai bawaan, bukan batas permanen. Pengguna harus bisa mengubahnya sendiri melalui menu **Pengaturan** tanpa mengubah kode atau meminta pembuatan APK baru untuk setiap perubahan.
 
-**Nilai threshold numerik dan mapping final BELUM DIVERIFIKASI.** Jangan mengarang angka, nama tier, atau hubungan coin ke jenis kartu. Isi setelah memperoleh aturan yang benar dari catatan lama yang dapat dibaca atau data yang disetujui pengguna. Sampai itu tersedia, buat struktur konfigurasi dan tes validasinya, tetapi jangan mengaktifkan mapping produksi berdasarkan tebakan.
+**Kebutuhan Pengaturan threshold:**
+- Tampilkan tiga batas atas yang dapat diedit: batas atas Gift Kecil (default 49), Gift Besar (default 299), dan Gift Sangat Besar (default 499). Batas bawah setiap tingkatan dihitung otomatis agar tidak ada celah; Gift Super Besar selalu dimulai satu angka di atas batas atas Gift Sangat Besar.
+- Tampilkan rentang efektif semua tingkatan secara langsung setelah angka diubah.
+- Simpan konfigurasi secara lokal di perangkat dan pertahankan nilainya setelah aplikasi ditutup atau HP dinyalakan ulang; pengaturan tetap dapat digunakan tanpa internet.
+- Sediakan tindakan untuk mengembalikan semua batas ke nilai bawaan.
+- Validasi agar nilai berupa bilangan bulat positif dan urut menaik. Tolak penyimpanan bila batas sama, menurun, tumpang tindih, atau membuat rentang tidak sah.
+- Nilai bawaan harus terisi otomatis pada pemasangan pertama atau ketika pengguna memilih pulihkan bawaan.
+- Perubahan ambang di Pengaturan tidak memerlukan perubahan kode atau pembaruan APK.
 
-Perlu dibedakan secara eksplisit:
-- nilai coin yang menentukan kelas/hak cetak;
-- nilai/kelas yang menentukan prioritas antrean;
-- apakah coin dihitung per event, per gift, per kuantitas, atau akumulasi.
+**Pemetaan terpisah yang masih harus ditelusuri:**
+- Bagaimana gift tertentu dari katalog TikTok diterjemahkan ke individualCoinPrice dan salah satu dari empat tingkatan.
+- Apakah aplikasi lama memiliki pengecualian per gift (GiftTierOverrides), dan bagaimana aturan pengecualian tersebut bekerja.
+- Profil/template kartu konkret yang dipakai tiap tingkatan bila satu tingkatan memiliki lebih dari satu desain.
+- Perlakuan kuantitas gift/combo menjadi jumlah print job atau isi lembar cetak.
 
-Jangan menganggap ketiganya identik tanpa bukti.
+Periksa tabel dan validasi agar tidak ada rentang bertumpang tindih atau celah. Default threshold di atas sudah ditetapkan pengguna; jangan menanyakannya ulang atau menggantinya dengan angka yang ditemukan/tidak ditemukan dalam APK.
 
 ### 13.4 Prioritas antrean
 
@@ -627,6 +634,7 @@ Cakupan kerja terpadu:
 - Mempertahankan susunan dan gaya layar lama; tahap ini menghubungkan perilaku, bukan mendesain ulang antarmuka.
 - Memastikan semua jenis gift menggunakan alur yang sama.
 - Membuat menu Pengaturan untuk memasukkan, melihat, menghapus, memilih video default, dan mengatur video untuk gift sesuai aturan M1.
+- Menyediakan editor ambang koin gift sesuai bagian 13.3: ubah batas, lihat rentang yang dihasilkan, simpan lokal, validasi, dan pulihkan nilai bawaan.
 - Menghubungkan status job aktif dari M3 ke satu pemutar video M2: video sesuai gift tampil ketika diproses dan kembali ke default setelah cetakan selesai.
 - Menangani beberapa gift menunggu tanpa menampilkan video yang tidak cocok dengan job yang sedang dikerjakan.
 - Memastikan suara printer dari M2 tetap sinkron selama cetakan gift sebenarnya; jangan membuat pengelola suara kedua.
