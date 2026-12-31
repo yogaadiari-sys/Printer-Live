@@ -117,17 +117,17 @@ Pengguna menetapkan bahwa gift yang lebih besar harus didahulukan cetaknya diban
 
 Prioritas tidak boleh menciptakan queue atau consumer paralel. Semua job diproses oleh satu consumer melalui satu mekanisme renderer.
 
-### DIUSULKAN — FIFO di dalam prioritas yang sama
+### DITERIMA — FIFO untuk gift dengan harga satuan sama
 
-FIFO untuk gift dengan prioritas sama adalah pemecah seri yang sederhana dan dapat diprediksi. Namun, pengguna belum menyetujuinya secara eksplisit. Jangan menganggapnya sebagai keputusan final atau kriteria penerimaan sebelum dikonfirmasi.
+Pengguna menyetujui FIFO sebagai pemecah seri: di antara gift dengan harga coin satuan yang sama, gift yang diterima lebih dahulu dicetak lebih dahulu. FIFO hanya memecahkan seri; gift dengan harga satuan lebih tinggi tetap mendahului gift yang lebih rendah.
 
-### DIUSULKAN — tidak memotong job yang sedang dicetak
+### DITERIMA — job aktif diselesaikan, tidak dipotong
 
-Usulan default: gift lebih besar yang datang saat cetakan berlangsung mendahului job kecil lain yang masih menunggu, tetapi tidak memotong job aktif. Alasannya menghindari pemborosan kertas dan hasil cetak rusak. Kebijakan ini belum disetujui pengguna; konfirmasi sebelum menjadikannya perilaku final.
+Pengguna menyetujui bahwa kartu yang sudah mulai dicetak harus diselesaikan sampai tuntas. Gift dengan prioritas lebih tinggi yang datang ketika proses cetak sedang berjalan tidak boleh memotong atau membatalkan kartu aktif. Setelah kartu aktif selesai, satu consumer memilih job dengan prioritas tertinggi dari antrean yang tersisa.
 
-### BELUM DIVERIFIKASI — dasar pembanding prioritas
+### DITERIMA — dasar pembanding prioritas dan batas verifikasi data
 
-Aturan pengguna bahwa gift yang lebih besar harus lebih diprioritaskan sudah ditetapkan. Namun, comparator implementasinya belum terkunci: nilai coin resmi per gift, total coin event setelah kuantitas, kelas/tier dari katalog, atau dasar lain. Jangan menyamakan nilai per unit, total event, dan kelas/hak cetak. Verifikasi kontrak event/katalog dan minta konfirmasi bila masih ambigu.
+Prioritas bisnis ditentukan oleh harga coin untuk satu gift individual (`individualCoinPrice`), bukan total event/combo atau jumlah pengulangan. Job gift berbayar diurutkan dari harga satuan tertinggi ke terendah; Free menunggu sampai tidak ada gift berbayar yang menunggu. Sumber nilai harga coin tetap harus divalidasi melalui pencocokan `giftId` dan harga yang tampil pada katalog/panel sebelum `diamondCount` dipakai sebagai harga coin.
 
 
 
@@ -587,8 +587,8 @@ Pengguna menegaskan kembali aturan antrean:
 
 Konsekuensi yang diterima dari aturan ini: jika gift berbayar terus datang dan antrean gift tidak pernah kosong, kartu Free dapat tertunda. Free mendapat giliran ketika antrean gift berbayar kosong.
 
-Belum diputuskan oleh pengguna:
-- Urutan beberapa gift dengan harga satuan sama (FIFO direkomendasikan sebagai pilihan paling sederhana, tetapi belum dikunci).
-- Apakah job aktif boleh dipotong oleh gift berprioritas lebih tinggi yang baru datang. Kebijakan ini harus dipastikan sebelum M3; jangan menganggap interupsi maupun non-interupsi sudah disetujui.
+## Konfirmasi lanjutan — DITERIMA 31 Desember 2026
+- FIFO untuk harga satuan sama: gift yang diterima lebih dahulu dicetak lebih dahulu di antara gift dengan harga sama.
+- Job aktif tidak dipotong: selesaikan kartu yang sedang dicetak sampai tuntas. Gift berprioritas lebih tinggi yang masuk selama proses cetak akan dipilih setelah job aktif selesai, dengan tetap mengikuti urutan prioritas antrean.
 
-Aturan ini menjadi dasar comparator antrean M3. Nilai `individualCoinPrice` tetap harus berasal dari pemetaan giftId/katalog yang diverifikasi; jangan mengurutkan berdasarkan `diamondCount` mentah sebelum kecocokan dengan harga coin panel terbukti. Spesifikasi rinci dan tes wajib diperbarui pada SPEC.md bagian 13.4 dan 13.6; CURRENT_STATE.md mencatat status aktif.
+Aturan antrean M3 kini terkunci: harga satu gift individual tertinggi lebih dahulu; FIFO untuk harga sama; job aktif selalu diselesaikan; Free paling akhir ketika tidak ada gift berbayar yang menunggu. `individualCoinPrice` tetap harus berasal dari pemetaan giftId/katalog yang diverifikasi; jangan mengurutkan berdasarkan `diamondCount` mentah sebelum kecocokan dengan harga coin panel terbukti. Spesifikasi dan tes wajib berada di SPEC.md bagian 13.4 dan 13.6; CURRENT_STATE.md mencatat status aktif.
