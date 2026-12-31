@@ -702,3 +702,20 @@ Hasil kerja peta v2 adalah draft geometri, bukan persetujuan implementasi. Revis
 - `PFP_Layout_Mapping_Revision_v2_Bundle.zip` — seluruh file keluaran di atas.
 
 **Status:** seluruh hasil v2 masih DRAFT untuk tinjauan pengguna. Belum menjadi koordinat runtime dan belum diterapkan pada source aplikasi. Setelah pengguna menyetujui peta, langkah berikutnya adalah mengukur posisi awal, anchor, dan batas gerak empat aset dinamis v4.
+
+
+## AI. Persetujuan Gift Besar+/Dedication v2 dan pembesaran Free/Small v3 — 31 Desember 2026
+
+### DISETUJUI PENGGUNA
+- Peta visual Gift Besar+ template 04–09 dan Dedication template 10–12 pada revisi v2 disetujui. Pertahankan rasio artboard, ukuran, proporsi dan posisinya; jangan diubah tanpa instruksi baru.
+- Susunan Free/Small versi v2 sudah dianggap baik dari sisi tata letak, jarak dan ukuran relatif sumber, tetapi pengguna meminta kartu lebih besar.
+- Pengguna menegaskan pembesaran berlaku untuk **semua** pola Free/Small: T1/T2 (4 kartu), T3/T4 (5 kartu), dan T5/T6 (6 kartu). Tidak ada pola yang dikecualikan.
+- Pembesaran harus menjaga ukuran relatif tiga kelas kartu (normal, agak besar, besar), jarak antar-kartu dan susunan dari sheet yang disetujui. Terapkan satu skala seragam per pola terhadap pusat susunan; jangan memperbesar kartu satu per satu atau mengatur ulang jarak.
+- Semua bingkai harus tetap di dalam zona aman: batas atas BIDANG UTAMA y≈250, batas bawah maksimum y1100, margin kiri/kanan 5% dari lebar lokal kertas.
+
+### HASIL DRAFT v3 — BELUM DISETUJUI
+- Faktor skala dari v2: T1 1.169612× (+17.0%); T2 1.155403× (+15.5%); T3 1.133213× (+13.3%); T4 1.144840× (+14.5%); T5 1.116724× (+11.7%); T6 1.129403× (+12.9%).
+- Setiap faktor dibatasi oleh sudut kartu paling dekat dengan tepi quadrilateral area aman, lalu diberi clearance 4% dari faktor maksimum geometris. Clearance minimum kartu terhadap batas area aman adalah 13.4 px; semua slot tervalidasi berada di dalam.
+- Hasil: `PFP_FreeSmall_T1-T6_Layout_Revision_v3.png`, `PFP_FreeSmall_T1-T6_Layout_Revision_v3.gif`, `PFP_NewPaper_Layout_Mapping_Revision_v3.json`, serta `PFP_Layout_Mapping_Revision_v3_Bundle.zip`.
+- GIF v3 adalah pergantian enam preview layout statis, bukan animasi mekanisme printer.
+- Status T1–T6 v3 menunggu penilaian/persetujuan pengguna. Tidak boleh dianggap runtime final atau diterapkan ke kode aplikasi sebelum disetujui.
