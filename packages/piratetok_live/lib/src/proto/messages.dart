@@ -372,9 +372,9 @@ DecodedMessage decodeGift(ProtoMap m) {
       'giftId': m.getVarint(2),
       // Preserve distinct message identifiers before the public callback.
       'commonMsgId': common?.getVarint(2) ?? 0,
-      'commonLogId': common?.getVarint(12) ?? 0,
-      'giftLogId': m.getVarint(16),
-      'orderId': m.getVarint(28),
+      'commonLogId': common?.getString(12) ?? '',
+      'giftLogId': m.getString(16),
+      'orderId': m.getString(28),
       'fanTicketCount': m.getVarint(3),
       'groupCount': m.getVarint(4),
       'repeatCount': repeatCount,

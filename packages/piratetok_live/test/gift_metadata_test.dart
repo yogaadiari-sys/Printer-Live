@@ -6,7 +6,7 @@ void main() {
   test('gift decode preserves protobuf identifiers separately', () {
     final common = protoWrite((writer) {
       writer.writeVarintField(2, 101);
-      writer.writeVarintField(12, 102);
+      writer.writeStringField(12, 'common-log-102');
     });
 
     final gift = protoWrite((writer) {
@@ -22,9 +22,9 @@ void main() {
       writer.writeVarintField(5, 2);
       writer.writeVarintField(9, 0);
       writer.writeVarintField(11, 9001);
-      writer.writeVarintField(16, 103);
+      writer.writeStringField(16, 'gift-log-103');
       writer.writeMessageField(15, gift);
-      writer.writeVarintField(28, 104);
+      writer.writeStringField(28, 'order-104');
     });
 
     final events = decode(
@@ -38,9 +38,9 @@ void main() {
     expect(events, hasLength(1));
     final data = events.single.data!;
     expect(data['commonMsgId'], 101);
-    expect(data['commonLogId'], 102);
-    expect(data['giftLogId'], 103);
-    expect(data['orderId'], 104);
+    expect(data['commonLogId'], 'common-log-102');
+    expect(data['giftLogId'], 'gift-log-103');
+    expect(data['orderId'], 'order-104');
     expect(data['responseMessageMsgId'], 201);
     expect(data['pushFrameLogId'], 202);
     expect(data['giftId'], 77);
