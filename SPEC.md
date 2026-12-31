@@ -599,7 +599,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 ### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
-**Status source per 1 Januari 2027:** jalur penerimaan gift LIVE kini tersambung melalui `LiveSessionManager` ke satu `LiveConnector`, satu `GiftEventCoordinator`, dan satu `SqliteGiftEventStore`. Source final berada pada main SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`. Actions run #26, ID `53033220614`, berhasil: format lulus, analyzer root/vendor tanpa masalah, 58 tes root + 8 tes PirateTok lulus (66 total). Ini integrasi fondasi penerimaan LIVE M1, bukan antrean/consumer produksi, auto-print, atau integrasi Android final.
+**Status source per 1 Januari 2027:** jalur penerimaan gift LIVE tersambung melalui `LiveSessionManager` ke satu `LiveConnector`, satu `GiftEventCoordinator`, dan satu `SqliteGiftEventStore`; fondasi integrasi ini berada pada main SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`. Commit main `d4e99712bccef5257b2b8dcea0a40aab52abd565` menambahkan `TikTokGiftCoinPriceCatalog` dan empat tes unit. Validasi terbaru Actions run #27, ID `53037163007`, berhasil: 62 tes root + 8 tes vendor = 70; formatter dan analyzer root/vendor lulus. Kelas katalog belum memakai profil request jaringan yang berhasil dan belum dihubungkan ke `LiveSessionManager`. Ini tetap integrasi fondasi penerimaan LIVE M1, bukan antrean/consumer produksi, auto-print, atau integrasi Android final.
 
 **Perhitungan transisi sebelum penyimpanan:**
 - `GiftEventProcessor.prepare(event, snapshot: ...)` adalah fungsi transisi murni. Hasilnya berupa `GiftProcessingPlan`; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
@@ -638,7 +638,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 **Batas yang masih terbuka:**
 - `commonMsgIdVerified` tetap false. Run LIVE #1 dan #2 sama-sama menunjukkan `commonMsgId` tersedia dan unik pada semua gift yang tertangkap di masing-masing sesi (109/109 dan 89/89), tetapi tidak ada retransmisi alami yang tertangkap. Keunikan satu sesi belum membuktikan perilaku saat pengiriman ulang.
 - Run #2 menangkap 8 penanda final combo; kombinasi room + pengirim + gift + `groupId` yang sama setelah final belum dipakai ulang dalam sampel. Pemakaian ulang `groupId` setelah final tetap belum terbukti ataupun tersangkal. Kode saat ini menahan kondisi tersebut secara fail-closed.
-- `EmptyGiftCoinPriceCatalog` tetap menjadi default. Katalog unsigned pada run #1 malformed; pada run #2 server memberi HTTP 200 dan `application/json`, tetapi badan respons kosong (0 byte). Sembilan giftId yang terlihat pada run #2 tidak berhasil dicocokkan. Tidak ada signed fallback.
+- `EmptyGiftCoinPriceCatalog` tetap menjadi default karena kelas katalog belum dihubungkan ke jalur runtime. Dua permintaan katalog dari observer lama memakai profil minimal dan tidak memperoleh body yang dapat dibaca. Secara terpisah, probe global dengan profil browser lengkap (run #4, ID `53038597658`) berhasil membaca 897 baris hadiah, 889 ID dengan harga positif yang tidak ambigu, dan mencocokkan 3/3 sampel nilai event lama. Probe itu tidak memakai signed fallback. Namun belum ada pembandingan langsung dengan harga Coins pada panel gift Indonesia, sehingga status harga produksi tetap tertahan.
 - PrintJob Free/Like belum dibuat. Antrean prioritas penuh, kapasitas antrean, status aktif/selesai, dan satu consumer produksi belum diimplementasikan.
 - SQLite diuji dengan `sqflite_common_ffi` pada runner Linux. Adapter SQLite Android dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
 - Sambungan runtime `LiveConnector` → `LiveSessionManager` → `GiftEventCoordinator` → SQLite sudah ada dan diuji dengan fake connector. `commonMsgIdVerified=false` tetap menahan semua pembentukan PrintJob dan penulisan event sampai gerbang identitas dibuktikan.
@@ -650,6 +650,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Run #24, ID `53026738174`, SHA `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: 55 tes root + 8 vendor = 63.
 - Run #25, ID `53033074747`, SHA `c81e66e245055b3c5ae3065672d0cf996293c6e9`: analyzer berhenti karena import yang tidak dipakai; tidak ada tes yang dijalankan.
 - Run #26, ID `53033220614`, SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`: 58 tes root + 8 vendor = 66; format dan analyzer root/vendor lulus. Tiga tes baru mencakup pengelola sesi, burst fail-closed, retensi saat reconnect/disconnect, dan pembersihan room.
+- Run #27, ID `53037163007`, SHA `d4e99712bccef5257b2b8dcea0a40aab52abd565`: 62 tes root + 8 tes vendor = 70; format dan analyzer root/vendor lulus. Empat tes baru mencakup katalog room/regional tiruan, respons invalid, dan kecocokan nilai event-katalog.
 - Semua hasil tersebut adalah tes lokal/fake dan SQLite FFI di runner Linux; tidak membuktikan SQLite Android atau performa pada HP.
 
 
