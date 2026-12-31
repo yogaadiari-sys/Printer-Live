@@ -1,0 +1,21 @@
+import 'normalized_gift_event.dart';
+
+enum LiveConnectionState {
+  disconnected,
+  connecting,
+  connected,
+  reconnecting,
+  failed,
+}
+
+/// Platform-neutral boundary for the single active LIVE connection.
+///
+/// Print queues, jobs, rendering, and UI must depend on this contract rather
+/// than on PirateTok classes or decoded package maps.
+abstract interface class LiveConnector {
+  Stream<LiveConnectionState> get connectionStates;
+  Stream<NormalizedGiftEvent> get giftEvents;
+
+  Future<void> connect({required String username});
+  Future<void> disconnect();
+}
