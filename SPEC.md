@@ -483,10 +483,20 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Dedication Large/Very Large/Super adalah halaman tambahan tetap yang cocok dengan tingkatannya; dedication bukan pilihan ketiga dan tidak ikut diacak. Profil utama Large+ harus selesai lebih dahulu, lalu halaman dedication sesuai urutan yang ditemukan pada APK lama.
 - Dasar pemetaan adalah field `tier` pada layout JSON. Paket menyediakan 9 artwork utama (1 Free + 8 gift berbayar) dan 3 artwork dedication. Seluruh 12 WebP runtime paket v2 cocok byte-per-byte dengan 12 artwork yang tertanam di APK lama.
 
-**Pengecualian geometri yang sudah disetujui sebelumnya — jangan tertimpa metadata arsip:**
-- `04_large_spotlight` memakai artboard khusus **1640 × 1500**, area footer **390 px**, dan baseline Follow **1436 px**. Geometri ini sudah diterima sebelumnya dan cocok dengan JSON `04_large_spotlight` yang tertanam di APK lama.
-- JSON `04_large_spotlight` pada paket ZIP v2 saat ini menyebut 1640 × 1390, footer 260 px, dan baseline Follow 1330 px. Angka arsip tersebut tidak boleh menggantikan geometri khusus yang sudah disetujui. Pertahankan nilai yang disetujui sebagai override khusus ketika layout diintegrasikan.
+**Pengecualian geometri dan teks yang sudah disetujui — jangan tertimpa metadata arsip:**
+- `04_large_spotlight` memakai artboard khusus **1640 × 1500**, area footer **390 px**, dan baseline Follow **1436 px**. Geometri ini telah diterima pengguna; APK lama juga memuat tiga nilai geometri tersebut.
+- JSON `04_large_spotlight` pada ZIP v2 saat ini menyebut 1640 × 1390, footer 260 px, dan baseline Follow 1330 px. Angka arsip itu tidak boleh menggantikan geometri khusus yang telah disetujui. Terapkan override khusus saat layout dinormalisasi.
+- Gratitude `04_large_spotlight` memakai ukuran dasar 104 px dan minimum **96 px** sesuai persetujuan terdahulu. JSON v2 memang mencantumkan `min_font_size_px: 96`, tetapi string `fit` masih menyebut `wrap_then_scale_min_88`; saat membaca JSON, gunakan angka `min_font_size_px` yang eksplisit dan selaraskan aturan fit ke minimum 96. Jangan turunkan ke 88.
 - Untuk profil lain, gunakan konfigurasi layout masing-masing; jangan menerapkan ukuran `04_large_spotlight` ke semua Large+.
+
+**Audit tipografi layout v2 dan font runtime:**
+- Semua 12 artwork WebP pada paket v2 sama byte-per-byte dengan aset yang tertanam di APK lama. Perubahan teks berada di metadata JSON, bukan perubahan gambar artwork.
+- Semua sembilan layout utama mengubah keluarga font nama tampilan dan Gratitude dari `Roboto Serif` menjadi `Noto Serif Display`; Follow berubah dari `Roboto` menjadi `Noto Sans Display` untuk Free/Small, dan menjadi `Noto Sans Display Condensed` untuk Large+.
+- Tiga layout dedication mengubah font headline, message, dan recipient dari `Roboto Serif` menjadi `Noto Serif Display`.
+- Layout Large+ v2 mengganti nama keluarga font menjadi varian condensed, sedangkan APK lama mencatat variasi lebar Gratitude 62.5 dan Follow 75. Varian Noto Display mempunyai sumbu lebar sehingga dapat direpresentasikan sebagai satu font variabel dengan nilai sumbu, tanpa menambah banyak file font statis.
+- Paket master v1.2 dan runtime v1.1 tidak menyertakan file `.ttf`/`.otf` Noto yang disebut JSON. APK lama hanya membundel Roboto Serif Variable dan Roboto Variable; keduanya bukan pengganti otomatis untuk keluarga Noto v2.
+- Agar hasil konsisten antar-HP, bundel font variabel Noto Display yang dibutuhkan (Serif normal + italic, Sans Display normal) secara lokal di APK. Jangan mengunduh font saat runtime atau mengandalkan fallback sistem. Gunakan sumber resmi Noto/Google Fonts berlisensi SIL Open Font License (OFL), sertakan file lisensi, dan hanya muat font yang diperlukan. Pilihan variabel menghindari bundling banyak file static weight/width.
+- File font belum diambil atau dibundel ke repository; renderer belum dibangun atau diuji. Ini masih bagian pekerjaan M1 sebelum profil layout dianggap siap untuk implementasi.
 
 Rentang ini adalah nilai bawaan, bukan batas permanen. Pengguna harus bisa mengubahnya sendiri melalui menu **Pengaturan** tanpa mengubah kode atau meminta pembuatan APK baru untuk setiap perubahan.
 
@@ -760,6 +770,7 @@ Artinya:
 | Threshold coin default | Ditetapkan pengguna: Kecil 1–49; Besar 50–299; Sangat Besar 300–499; Super Besar 500+; dapat diubah melalui Pengaturan |
 | Mapping gift ke tier dari harga satu gift dan pengecualian katalog lama | Field sumber harga dari konektor dan isi override lama masih harus diverifikasi |
 | Dua template utama untuk setiap tier dan pemilihan acak sederhana 50:50 | Pasangan ID aset sudah diverifikasi dari layout v2; integrasi runtime belum diuji |
+| Font Noto yang disebut layout v2 | Wajib dibundel lokal dari sumber OFL; belum ada di paket artwork dan belum diuji di renderer |
 | Konektor LIVE dapat diganti melalui kontrak internal tanpa mengubah queue/mesin cetak | Ditetapkan pengguna; konektor aktif pertama PirateTok 0.2.1 |
 | Dasar penentuan tier | Rentang berlaku pada harga satu gift individual; field sumber TikTok yang mengisi harga tersebut masih harus diverifikasi |
 | Dasar prioritas untuk event combo/kuantitas | Belum dikunci; jangan samakan nilai per unit, total event, dan jumlah job |
