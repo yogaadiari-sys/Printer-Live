@@ -14,19 +14,22 @@ Core Dart M1 saat ini mencakup:
 - `GiftEventCoordinator` yang memproses event secara berurutan dan hanya menerbitkan state baru setelah commit berhasil.
 - Kontrak awal `PrintJob`: satu unit gift baru menghasilkan satu job dengan ID stabil; enam ID transport tetap terpisah; pilihan template tier berbayar dilakukan sekali per job dan disimpan.
 - `queueSequence` SQLite untuk urutan masuk yang stabil. Ini belum menjadi antrean prioritas atau consumer produksi.
+- Validasi fail-closed untuk data combo: identitas pengirim dan group harus sah, hitungan harus positif, dan penanda akhir hanya menerima nilai yang dikenal. Pencocokan harga juga menolak nilai sumber per unit nol/negatif.
 
 PirateTok tetap hanya berada di batas adapter. Queue, mesin cetak, dan renderer kelak hanya boleh menerima model internal PFP.
 
 ## Validasi terbaru
 
-GitHub Actions run [#15](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53011397459), pada commit [`eb27d89aa3c3c999f172ff916c730674424e5199`](https://github.com/yogaadiari-sys/Printer-Live/commit/eb27d89aa3c3c999f172ff916c730674424e5199), selesai **success**:
+GitHub Actions run [#16](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53014387828), pada source commit [`177cf4a81ece7e255161ba2d263c913428d1f718`](https://github.com/yogaadiari-sys/Printer-Live/commit/177cf4a81ece7e255161ba2d263c913428d1f718), selesai **success**:
 
 - Formatter Dart: 16 file diperiksa, 0 berubah.
 - Analyzer root: lulus tanpa masalah.
-- Tes root: 26 lulus.
+- Tes root: **34 lulus**.
 - Analyzer package PirateTok: lulus tanpa masalah.
-- Tes package PirateTok: 2 lulus.
-- Total: **28 tes lulus**.
+- Tes package PirateTok: **2 lulus**.
+- Total: **36 tes lulus**.
+
+Batch ini menambahkan delapan tes aman: pemrosesan event bersamaan menurut urutan masuk, isolasi data antar-room saat room berakhir, retry dengan coordinator yang sama, round-trip enam ID transport dan `queueSequence`, pemetaan Very Large/Super beserta dedication, serta input identitas/combo dan harga yang tidak valid. Tes lama yang sudah tercakup tidak dibuat ulang.
 
 Tes tersebut menggunakan data lokal/fake dan SQLite FFI pada runner Linux. Hasilnya membuktikan logika serta transaksi pada lingkungan tes tersebut, bukan sesi TikTok LIVE nyata atau SQLite Android pada perangkat.
 
