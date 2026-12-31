@@ -229,12 +229,13 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 
 ### Detail printer dan geometri komponen
 
-- Gambar latar statis resmi memuat rel kiri dan kanan. Rel tersebut tidak dibuat ulang sebagai aset bergerak.
+- Gambar latar statis resmi memuat rel pemandu tetap di sisi kiri dan kanan. Rel tersebut tidak dibuat ulang sebagai aset bergerak.
 - Empat aset dinamis adalah file PNG terpisah: crossbar, slider kiri, slider kanan, dan print head. Semua PNG dinamis harus mempertahankan transparansi alpha aslinya.
-- Crossbar dan kedua slider bergerak bersama sebagai satu rakitan di sepanjang rel statis kiri-kanan. Slider berupa dudukan/bantalan yang meluncur mengitari rel statis; bukan komponen yang menjepit crossbar.
+- Crossbar adalah batang lintang horizontal yang terpisah dari rol horizontal di bagian atas printer. Rol atas sudah menyatu dengan gambar latar dan harus tetap diam; jangan menggerakkan atau menggambarnya ulang sebagai crossbar.
+- Crossbar dinamis bergerak naik-turun bersama slider kiri dan kanan di sepanjang rel pemandu sisi kiri/kanan. Slider berupa dudukan/bantalan yang meluncur pada rel; bukan komponen yang menjepit crossbar.
 - Print head bergerak kiri-kanan di atas crossbar sebagai gerakan terpisah. Bagian nozzle menghadap ke bawah, sedikit ke arah dalam permukaan kertas.
 - Crossbar memakai batang berdiameter lebih ramping seperti aset yang disetujui. Jangan mempertebalnya tanpa bukti dan persetujuan.
-- Posisi standby printhead, slider kiri/kanan, dan crossbar harus mengikuti latar serta video LIVE referensi yang benar.
+- Posisi standby printhead, slider kiri/kanan, dan crossbar harus mengikuti latar serta video LIVE referensi yang benar. Pemeriksaan beberapa cuplikan video (termasuk sekitar 105 detik) menunjukkan rol atas tetap dan crossbar bawah bergerak; temuan ini membedakan komponennya, tetapi tidak menetapkan koordinat atau batas gerak pixel.
 - Lampu di bawah printhead mati ketika standby dan menyala hanya pada fase pencetakan yang sesuai.
 - Geometri mekanis tidak boleh dikarang dari screenshot yang tidak memiliki skala atau detail cukup. Kalibrasikan anchor, ukuran, dan batas gerak terhadap gambar latar 1536 × 1536 serta video referensi sebelum menilai gerakan.
 
@@ -331,7 +332,7 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 
 - Latar statis resmi menampilkan kertas yang sudah keluar dan melengkung; tidak ada animasi kertas.
 - Kartu tampak menyatu dengan permukaan kertas, mengikuti perspektif dan lengkungan tanpa efek melayang, menembus, atau berubah bentuk secara aneh.
-- Crossbar dan kedua slider bergerak sebagai satu rakitan pada rel statis; print head bergerak sendiri sepanjang crossbar.
+- Rol horizontal atas yang menyatu pada latar tetap diam. Crossbar horizontal kedua yang terpisah bergerak naik-turun bersama kedua slider pada rel pemandu statis di sisi kiri/kanan; print head bergerak mendatar secara terpisah di atas crossbar.
 - Tidak ada latar/bercak transparansi yang kotor di PNG komponen dinamis.
 - Lampu printer hanya aktif pada fase yang tepat.
 
