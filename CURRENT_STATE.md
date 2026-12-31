@@ -4,15 +4,16 @@
 
 ## Status singkat dan titik sambung wajib untuk chat berikutnya
 
-Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan pekerjaan. Detail lengkap tetap berada di bagian bawah dan di SPEC.
+Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keputusan terbaru.
 
-**Terakhir diperiksa:** 31 Desember 2026.
+**Terakhir diselaraskan:** 31 Desember 2026.
 
 **Posisi pekerjaan:**
 - Milestone aktif: **M1 — kunci kebutuhan dan siapkan fondasi aplikasi**.
-- Status: belum dimulai. Repository dan dokumentasi sudah disiapkan, tetapi itu belum dihitung sebagai pekerjaan M1.
-- Source aplikasi, aset runtime terpilih, tes, dan APK baru belum dibuat.
-- Tidak ada perubahan source yang belum disimpan. Branch `main` tetap hanya berisi `.gitignore`.
+- Status: **IN PROGRESS, belum selesai**. Pengguna sudah memilih gambar latar statis resmi dan menyetujui satu set empat aset dinamis. Ini adalah kemajuan pemilihan visual, tetapi belum menyelesaikan audit sumber artwork, aturan gift/video/audio, kontrak data, atau fondasi Flutter.
+- Branch `main` masih hanya berisi `.gitignore`; belum ada source aplikasi, tes, workflow aplikasi, atau APK baru.
+- Aset visual pilihan saat ini tersimpan di Library ChatGPT, belum dimasukkan ke repository aplikasi.
+- Tidak ada hasil integrasi gerakan yang sudah diuji di APK.
 
 **Keputusan yang sudah disetujui; jangan ditanyakan ulang:**
 - Repository tetap public.
@@ -21,24 +22,37 @@ Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan peker
 - Kode baru dibangun dari nol, tetapi tampilan dan proporsi aplikasi lama dipertahankan.
 - Penilaian visual oleh pengguna dilakukan melalui APK yang bisa dipasang di HP.
 - Screenshot menunjukkan panel printer hampir selebar area aplikasi. Makna angka 50% yang dimaksud pengguna masih perlu dikonfirmasi; jangan menerapkan lebar panel 50%.
+- Gambar latar resmi adalah file yang terakhir dikirim pengguna (15045.png), sekarang tersimpan sebagai `PFP_Printer_Static_Background_With_Paper.png` di Library folder `/PFP Printer - Aset APK Baru`.
+- Kertas dan lengkungannya sudah menyatu di gambar latar statis. Kertas tidak dibuat sebagai aset bergerak dan tidak dianimasikan.
+- Rel kiri dan kanan adalah bagian latar statis. Empat aset dinamis yang disetujui adalah PNG terpisah: crossbar, slider kiri, slider kanan, dan print head.
+- Crossbar bergerak bersama dua slider sebagai satu rakitan sepanjang rel statis; print head bergerak kiri-kanan di atas crossbar. Slider adalah dudukan/bantalan yang meluncur pada rel statis, bukan penjepit crossbar.
+- Empat PNG dinamis v4 menggunakan transparansi alpha asli. Jangan membuat ulang atau mengganti aset tanpa permintaan pengguna.
+- Video referensi utama adalah rekaman TikTok LIVE `Screenrecorder-2026-12-10-05-44-04-957.mp4` di Library root, durasi sekitar 4 menit 26 detik.
 - Video pendamping berada di bawah area printer dengan rasio 16:9; video default berulang, berganti saat gift diproses, dan kembali ke default setelah cetak selesai.
 - Video dapat dimasukkan dan diatur melalui Pengaturan.
-- Suara printhead, proses cetak, slider/rel, dan kertas wajib natural serta sinkron dengan gerakan.
-- Kertas disetujui sebagai aset gambar terpisah yang bergerak melalui Canvas; bukan menyatu dengan latar dan bukan video/GIF. Saat kertas diam, animasi/ticker harus berhenti; gambar yang sudah dimuat dipakai ulang. Beban aktual tetap harus diuji pada Redmi 13C.
+- Suara printhead, proses cetak, slider/rel, dan kertas harus natural serta sinkron dengan tahap gerakan; detail ketersediaan aset suara masih harus diperiksa.
 - Semua metode harus ringan; satu antrean/consumer, satu mesin gambar, satu pengatur waktu animasi, satu pemutar video aktif, dan satu pengelola suara sederhana.
+
+**Lokasi aset visual pilihan di Library:**
+- `/PFP Printer - Aset APK Baru/PFP_Printer_Static_Background_With_Paper.png` — latar statis resmi 1536 × 1536 piksel.
+- `/PFP Printer - Aset APK Baru/01_crossbar.png` — crossbar terpisah.
+- `/PFP Printer - Aset APK Baru/02_slider_left.png` — slider kiri.
+- `/PFP Printer - Aset APK Baru/03_slider_right.png` — slider kanan.
+- `/PFP Printer - Aset APK Baru/04_print_head.png` — print head menghadap ke bawah.
+- `/PFP Printer - Aset APK Baru/PFP_Printer_Dynamic_Transparent_v4.zip` — paket empat aset dinamis.
+- `/Screenrecorder-2026-12-10-05-44-04-957.mp4` — video referensi TikTok LIVE.
 
 **Hal yang masih harus dipastikan; jangan ditebak:**
 - Makna angka 50% untuk area layar printer belum terkunci. Screenshot menunjukkan panel printer hampir selebar layar; konfirmasi bagian yang dimaksud sebelum menetapkan ukuran.
-- Isi dan hubungan artwork, video, serta suara dalam paket Dropbox v2.
+- Isi dan hubungan artwork, video, serta suara dalam paket Dropbox v2; isi ZIP v2 belum diperiksa.
 - Sumber/platform gift dan bentuk data event.
 - Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
 - Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
 - Sumber file efek suara serta kebutuhan tombol senyap/volume.
 
-**Langkah pertama chat berikutnya:** lanjutkan M1 dengan memeriksa isi paket aset v2 dan daftar file media secara terarah, lalu cocokkan kebutuhan event/gift. Jangan gunakan paket v1 yang sudah ditandai usang. Jangan mulai M2 sebelum gerbang M1 terpenuhi.
+**Langkah pertama chat berikutnya:** lanjutkan M1. Periksa aset Library yang sudah dipilih dan video referensi yang benar; kemudian periksa paket Dropbox v2 secara terarah, inventaris file suara, cocokkan proporsi layar, dan selesaikan keputusan M1 yang masih terbuka. Jangan membuat gambar percobaan baru dan jangan mulai M2 sebelum gerbang M1 terpenuhi.
 
-**Pemeriksaan branch:** HEAD `main` yang terakhir diperiksa adalah `4f5b6a246493b884a39a4ebfafa0b1d965af026d`. HEAD `project-notes` harus selalu dibaca langsung dari GitHub saat chat dimulai karena dokumen ini tidak dapat mencatat SHA commit yang sedang memuat dirinya sendiri.
-
+**Pemeriksaan branch:** HEAD `main` terakhir diverifikasi sebagai `4f5b6a246493b884a39a4ebfafa0b1d965af026d` dan masih hanya berisi `.gitignore`. HEAD `project-notes` harus selalu diperiksa langsung dari GitHub saat chat dimulai.
 
 ## Repository dan branch
 
@@ -87,10 +101,10 @@ Listing folder /PFP Printer Project pernah berhasil dibaca pada audit 31 Desembe
 - Bingkai wajib memakai piksel/geometri artwork asli. Stroke 32 px dan 48 px dari eksperimen lama ditolak.
 - Scan dan reveal harus sinkron dari satu progres/timebase. Efek cetak tampak berasal dari area nozzle bagian dalam printhead.
 - Lampu bawah printhead mati saat standby dan menyala hanya pada fase cetak yang tepat.
-- Kertas harus tersambung ke mulut printer tanpa seam/gap/overlap/beda lebar; curl memakai metode Canvas ringan.
-- Kertas adalah lapisan gambar terpisah yang digerakkan dengan transformasi Canvas sederhana. Teksturnya dimuat/cache sebelum animasi; tidak membuat/decode bitmap setiap frame. Saat seluruh scene diam, ticker berhenti dan tidak ada animasi kertas periodik.
+- Kertas dan lengkungan depannya sudah menjadi bagian dari gambar latar statis resmi; jangan membuat layer kertas bergerak atau ticker kertas.
+- Kartu yang dicetak harus tampak menempel pada permukaan kertas dan mengikuti perspektif serta lengkungan statis, bukan sekadar digeser sebagai gambar datar.
 - Kecepatan sapuan SCAN Run #63/64 adalah acuan kalibrasi speed saja; lintasan/geometri lama tidak otomatis dipakai.
-- Prinsip visual sambungan static-paper-to-mouth Run #179 diterima sebagai acuan perilaku, bukan kode.
+- Prinsip sambungan kertas bergerak Run #179 adalah referensi historis dan tidak lagi menjadi perilaku runtime yang diminta setelah keputusan kertas statis.
 - Gift Large+ memiliki sapuan tambahan untuk area bawah frame. Dedication memiliki urutan cetak teks tersendiri dengan renderer/timebase yang sama.
 - Setiap penilaian visual yang membutuhkan pengguna wajib memakai APK yang bisa dipasang dan diuji langsung di HP. Pada M2, APK uji menjadi hasil utama untuk penilaian visual.
 - Perangkat sasaran yang pernah tercatat: Redmi 13C, Android 15, RAM 6 GB. Verifikasi kembali sebelum menjadikan spesifikasi ini batas performa final.
@@ -106,7 +120,7 @@ Pengguna telah menetapkan bahwa tampilan aplikasi baru harus mengikuti tampilan 
 - Screenshot portrait berukuran 691 × 1536 piksel.
 - Urutan layout: header aplikasi → area printer utama yang paling dominan → area video pendamping 16:9 → area kontrol bawah.
 - Header aplikasi memuat tulisan "PFP PRINTER" di kiri dan indikator koneksi di kanan.
-- Area printer memperlihatkan mesin dari depan/atas, rel dan kepala cetak, alas meja, serta kertas lebar yang keluar dan melengkung ke arah bawah.
+- Area printer memakai latar statis resmi yang sudah memuat meja, rel kiri-kanan, kertas, dan lengkungan depan. Crossbar, slider kiri-kanan, serta print head ditampilkan di atasnya sebagai komponen terpisah.
 - Area video pendamping berada tepat di bawah visual printer dan berformat 16:9.
 - Jam, notifikasi, baterai, sinyal, Wi-Fi, dan ikon sistem paling atas adalah milik Android, bukan bagian APK.
 - Tombol "SIMULASIKAN GIFT LARGE" dan pesan kegagalan di sebelahnya adalah alat/teks pengujian sementara, bukan desain kontrol produksi yang wajib dipertahankan.
@@ -157,7 +171,7 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
-| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset gambar/video/audio; kunci aturan gift, video, suara, sumber event, dan bentuk data; siapkan fondasi Flutter. | READY TO START; belum dimulai |
+| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset gambar/video/audio; kunci aturan gift, video, suara, sumber event, dan bentuk data; siapkan fondasi Flutter. | IN PROGRESS; aset visual utama sudah dipilih, gerbang M1 dan fondasi aplikasi belum selesai |
 | M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, suara yang mengikuti gerakan, dan APK uji untuk penilaian langsung di HP. | Menunggu M1 |
 | M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
 | M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
@@ -179,16 +193,17 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 ## Pekerjaan berikutnya yang paling berguna
 
-Lanjutkan M1 sesuai roadmap yang sudah disetujui:
+Lanjutkan M1 sebagai satu rangkaian kerja yang koheren:
 
-1. Periksa isi paket aset v2 secara terarah; jangan gunakan paket v1 yang sudah superseded.
-2. Inventarisasi artwork, video pendamping, dan file suara printer: dimensi, format, ukuran, kejernihan, durasi, susunan layer, mapping template, serta sumber bingkai asli.
-3. Konfirmasikan bagian mana yang dimaksud pengguna dengan ukuran 50% untuk area printer; setelah itu cocokkan layout dengan screenshot.
-4. Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan; jangan menanyakan ulang pilihan visibilitas repository yang sudah ditetapkan pengguna.
-5. Periksa sumber/kontrak event, aturan gift, pemetaan video, waktu pergantian video, dan kebutuhan suara yang tersedia. Susun hanya fakta yang dapat dibuktikan; ajukan pertanyaan yang masih material kepada pengguna.
-6. Buat fondasi Flutter/Android minimal dan kontrak data yang sudah dapat dipastikan. Jangan membuat implementasi visual/queue yang bergantung pada aturan yang belum dikunci.
+1. Periksa ulang file Library yang sudah dipilih, terutama latar statis 15045.png yang sekarang menjadi latar resmi dan empat PNG transparan v4. Jangan memakai versi draft visual lama atau membuat gambar baru tanpa permintaan pengguna.
+2. Buka paket aset Dropbox v2 secara terarah. Identifikasi master artwork, seluruh template kartu, file suara, dimensi, susunan layer, serta hubungan aset-ke-kartu. Jangan gunakan paket v1 yang sudah ditandai superseded.
+3. Tinjau video LIVE berdurasi sekitar 4:26 di Library sebagai acuan mekanisme dan perspektif. Jangan menyamakan video acuan printer ini dengan video pendamping 16:9 yang akan diputar di aplikasi.
+4. Cocokkan geometri empat komponen dinamis dengan latar statis: rel kiri-kanan tetap di latar; crossbar dan kedua slider meluncur bersama; print head bergerak kiri-kanan pada crossbar. Kertas tidak bergerak; kartu harus mengikuti permukaan serta lengkungannya.
+5. Konfirmasikan bagian mana yang dimaksud pengguna dengan ukuran 50% sebelum mengunci proporsi layar.
+6. Periksa sumber/kontrak event gift, aturan coin dan prioritas, pemilihan/pergantian video, suara video, sumber efek suara, dan kebutuhan volume/senyap. Tanyakan hanya keputusan yang masih material dan belum bisa dibuktikan dari sumber.
+7. Buat fondasi Flutter/Android minimal dan kontrak data PrintJob setelah masukan M1 cukup jelas. Lakukan build lokal; jangan gunakan Actions untuk percobaan.
 
-Kerjakan pemeriksaan aset dan fondasi M1 sebagai satu rangkaian kerja yang koheren sejauh aman. Jangan mengunduh seluruh arsip jika inspeksi/ekstraksi file terpilih bisa menyelesaikan kebutuhan.
+M1 belum selesai sampai aset, kebutuhan bisnis/media, kontrak data, dan fondasi aplikasi sudah diverifikasi. Jangan mulai M2 hanya karena aset visual sudah dipilih.
 
 ## Status pengujian dan deliverable
 
