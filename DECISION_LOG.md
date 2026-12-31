@@ -35,8 +35,8 @@ Jangan menambahkan shader khusus, simulasi fisika penuh, manipulasi pixel per-fr
 ### DITERIMA — kecepatan SCAN sebagai acuan terpisah
 Kecepatan sapuan dari SCAN Run #63/64 adalah acuan gerak yang sudah diterima. Acuan ini hanya untuk kalibrasi kecepatan/karakter sapuan. Jangan otomatis menyalin path, anchor, geometri, koordinat, atau kode lama.
 
-### DITERIMA — prinsip sambungan kertas Run #179
-Prinsip visual koreksi sambungan static-paper-to-mouth dari Run #179 diterima: segmen kertas baru harus menyatu, opaque, dan bergerak selaras dengan curl sampai mencapai posisi awal kertas statis. Ini adalah acuan perilaku, bukan kewajiban menyalin implementasi lama.
+### HISTORIS — prinsip sambungan kertas Run #179 (digantikan untuk desain baru)
+Prinsip visual Run #179 pernah diterima sebagai acuan perilaku untuk kertas bergerak yang menyambung ke mulut printer. Setelah pengguna memilih kertas sebagai bagian gambar latar statis pada 31 Desember 2026, gerakan sambungan tersebut tidak lagi menjadi perilaku runtime yang diminta. Jangan mengimplementasikan feed/curl kertas bergerak berdasarkan Run #179 untuk desain baru.
 
 ## C. Keputusan artwork dan gerakan
 
@@ -225,7 +225,7 @@ Yang sudah diingat sebagai persyaratan visual:
 - Tampilan utama berpusat pada simulasi printer kartu PFP dan proses cetaknya.
 - Bentuk printer, kepala cetak, rel/penggeser kiri-kanan, dan batang penghubung mengikuti tampilan lama.
 - Lampu di bawah kepala cetak mati saat standby dan menyala hanya saat mencetak.
-- Kertas keluar dari mulut printer, tersambung, dan bergerak/melengkung secara alami.
+- Kertas dan lengkungan depan sudah menyatu pada gambar latar statis resmi. Kertas tidak bergerak; kartu/hasil cetak yang ditampilkan di atasnya harus mengikuti perspektif dan lengkungan permukaan.
 - Tampilan dan proses Free/Small/Gift Large+/Dedication tetap berada dalam satu pengalaman aplikasi.
 
 ### BELUM DIVERIFIKASI — detail layar lama
@@ -305,7 +305,7 @@ Pengguna menegaskan bahwa proporsi harus seperti screenshot yang dikirim. Bagian
 Pengguna secara tegas meminta agar penilaian visual yang membutuhkan keterlibatan pengguna, terutama pada M2, dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP.
 
 Aturan pelaksanaan:
-- M2 wajib menghasilkan APK uji untuk penilaian tampilan dan gerakan printer, hasil cetak, kertas/curl, video pendamping, serta suara.
+- M2 wajib menghasilkan APK uji untuk penilaian tampilan dan gerakan mekanisme printer, hasil cetak yang mengikuti kertas/curl statis, video pendamping, serta suara.
 - M5 juga menggunakan APK untuk pemeriksaan menyeluruh pada perangkat sasaran.
 - Setiap kali ada satu batch perbaikan visual yang bermakna setelah masukan pengguna, buat APK uji terbaru agar pengguna dapat memeriksa hasilnya langsung.
 - Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan terkait dan buat APK pada titik pemeriksaan yang jelas.
@@ -334,22 +334,53 @@ Template prompt singkat untuk chat baru maupun chat yang terputus disimpan di `S
 Tafsir sebelumnya yang menyatakan lebar panel printer = 50% dibatalkan. Pemeriksaan gambar acuan menunjukkan area printer hampir selebar layar. Chat berikutnya wajib meminta penjelasan tentang bagian tepat yang dimaksud 50% sebelum menetapkan ukuran final; jangan menanyakan ulang hal yang sudah jelas selain ketidakpastian ini.
 
 
-## Q. Kertas sebagai aset gambar bergerak dengan Canvas — 31 Desember 2026
+## Q. Keputusan lama tentang kertas bergerak — SUPERSEDED
 
-### DITERIMA — kertas terpisah dan dapat bergerak
+Keputusan sebelumnya yang menyetujui kertas sebagai gambar terpisah yang bergerak melalui Canvas telah digantikan secara eksplisit oleh keputusan pengguna pada 31 Desember 2026. Jangan memakai bagian ini sebagai spesifikasi aktif.
 
-Pengguna menyetujui kertas sebagai aset gambar/tekstur terpisah yang digerakkan melalui Canvas, bukan menyatu permanen dengan gambar latar dan bukan video/GIF. Tujuannya agar kertas dapat keluar dari mulut printer, bergerak, melengkung, dan tersambung secara alami.
+Acuan sambungan kertas Run #179 tetap tersimpan sebagai sejarah hasil visual lama, tetapi bukan lagi perilaku runtime untuk desain latar yang sekarang.
 
-Ketentuan implementasi:
-- Muat/decode gambar kertas sebelum animasi dan simpan dalam cache terbatas.
-- Selama gerakan, gunakan ulang gambar yang sama dengan transformasi, posisi, dan clipping Canvas sederhana.
-- Jangan decode ulang, membuat bitmap besar, atau menyusun ulang tekstur pada setiap frame.
-- Jangan membuat ticker khusus kertas. Gunakan controller/timebase dan ticker tunggal yang telah ditetapkan.
-- Saat kertas dan seluruh scene diam, ticker berhenti; kertas tidak boleh memicu repaint/animasi periodik.
-- Jika komponen lain masih bergerak, gambar kertas boleh ikut digambar sebagai bitmap yang sudah siap pakai, tetapi tekstur dan bentuk statisnya tidak dihitung ulang.
-- Simpan/lapisi latar statis agar tidak perlu dibuat ulang ketika animasi aktif.
-- Hindari simulasi fisika penuh.
+## R. Kertas menjadi bagian gambar latar statis — DITERIMA 31 Desember 2026
 
-### BATASAN — klaim performa harus dibuktikan di perangkat
+Pengguna meminta kertas menjadi satu gambar statis bersama meja/printer karena aset kertas bergerak sebelumnya tidak cocok perspektifnya dan berisiko menyulitkan implementasi. Pengguna menyetujui gambar latar yang memuat kertas lebar dengan lengkungan realistis di tepi depan.
 
-Cara ini dirancang agar ringan, tetapi tidak berarti tanpa biaya rendering. Selama bergerak, frame tetap perlu digambar. Kelancaran dan pemakaian CPU/memori wajib diukur melalui APK pada Redmi 13C; jangan mengklaim performa sudah terbukti sebelum pengujian tersebut.
+Konsekuensi:
+- Kertas dan curl adalah bagian dari satu gambar latar statis resmi.
+- Tidak ada gambar kertas terpisah, animasi feed/curl, GIF/video kertas, transformasi kertas, atau ticker kertas.
+- Latar dimuat sekali dan digunakan kembali.
+- Kartu/hasil cetak tetap harus tampak tercetak di permukaan kertas. Saat melintasi bagian lengkung, tampilan kartu harus mengikuti perspektif dan lengkungan permukaan, bukan melayang atau menembus kertas.
+- Cara pemetaan kartu ke bidang lengkung harus dibuktikan lewat APK. Jangan mengklaim berhasil sebelum diuji.
+
+## S. Gambar latar statis resmi — DITERIMA 31 Desember 2026
+
+Pengguna secara eksplisit memilih gambar terakhir yang dikirimnya (nama sumber upload: `15045.png`) sebagai latar statis resmi. File tersebut disimpan di Library sebagai:
+
+`/PFP Printer - Aset APK Baru/PFP_Printer_Static_Background_With_Paper.png`
+
+- Format PNG, 1536 × 1536 piksel.
+- Memuat badan printer, meja, rel kiri-kanan, kertas, dan lengkungan kertas.
+- Versi latar statis yang disetujui sebelumnya tidak lagi dipakai.
+- Jangan mengganti atau membuat ulang gambar ini tanpa permintaan pengguna.
+- File saat ini berada di Library, belum di-commit ke branch aplikasi.
+
+## T. Empat komponen dinamis dan hubungan mekanis — DITERIMA 31 Desember 2026
+
+Pengguna menyetujui empat PNG terpisah yang disimpan di Library folder `/PFP Printer - Aset APK Baru`:
+
+1. `01_crossbar.png` — batang crossbar tipis.
+2. `02_slider_left.png` — slider/bearing kiri.
+3. `03_slider_right.png` — slider/bearing kanan.
+4. `04_print_head.png` — print head yang menghadap ke bawah, sedikit ke arah dalam.
+
+Paket lengkap: `PFP_Printer_Dynamic_Transparent_v4.zip`.
+
+Aturan mekanik:
+- Rel kiri-kanan bukan aset bergerak; keduanya sudah menjadi bagian gambar latar statis.
+- Tidak boleh membuat rel kiri-kanan baru dalam aset dinamis.
+- Slider kiri dan kanan adalah dudukan/bantalan yang mengitari dan meluncur pada rel statis. Slider bukan penjepit crossbar.
+- Crossbar terhubung ke kedua slider dan bergerak bersama sebagai satu rakitan sepanjang rel statis.
+- Print head terpasang pada crossbar dan bergerak kiri-kanan secara terpisah.
+- Secara visual ada empat aset PNG terpisah; secara gerak crossbar+dua slider bergerak bersama, sedangkan print head bergerak sendiri.
+- PNG dinamis v4 sudah diperiksa memakai RGBA dengan area transparan alpha 0. Ini membuktikan transparansi file, bukan kecocokan mekanis atau kelancaran animasi.
+- Ukuran/anchor/batas gerak belum dikalibrasi terhadap latar dan belum diuji dalam APK. Lakukan kalibrasi di M2 tanpa membuat ulang aset kecuali pengguna meminta.
+
