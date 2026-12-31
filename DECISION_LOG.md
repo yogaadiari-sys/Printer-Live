@@ -1278,4 +1278,5 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Dua pengamatan LIVE nyata sebelumnya tidak diulang. Run #26 menggunakan fake connector dan SQLite FFI pada runner Linux, bukan TikTok LIVE nyata dan bukan SQLite Android.
 - `commonMsgIdVerified` tetap false; retransmisi natural dan semantik ID belum dibuktikan. Katalog harga Coins tetap kosong dan `diamondCount` bukan harga Coins otomatis.
 - Reconnect nyata belum teramati; tes hanya membuktikan bahwa status reconnect/disconnect tidak membersihkan state. Adapter SQLite Android, penghentian paksa aplikasi, dan performa pada HP belum diuji.
+- Pemindaian seluruh tabel SQLite per event telah dihilangkan, tetapi snapshot immutable masih disalin oleh `GiftEventProcessor.prepare` pada perubahan combo. Biaya salinan map ini bergantung pada jumlah combo aktif dan belum diukur; jangan menyebut jalur ini optimal sebelum pengukuran nyata.
 - Ini menyelesaikan integrasi penerimaan LIVE M1 yang diminta, bukan seluruh M1. Tidak ada auto-print, antrean/consumer produksi, APK, UI, audio, aset, atau pekerjaan M2.
