@@ -403,3 +403,24 @@ Pemeriksaan paket: seluruh 32 checksum pada runtime package lulus; 12 WebP dan 1
 ## V. Proporsi area visual printer — DITERIMA 31 Desember 2026
 
 Pengguna mengonfirmasi bahwa area visual printer harus menempati 50% dari tinggi keseluruhan area konten APK (di bawah status bar Android). Lebarnya tetap hampir memenuhi layar dan mengikuti screenshot referensi. Angka 50% tidak boleh ditafsirkan sebagai lebar panel. Implementasikan sebagai proporsi responsif, bukan ukuran pixel tetap.
+
+
+## W. Sumber event TikTok LIVE dan paket koneksi Dart — DITERIMA 31 Desember 2026
+
+Pengguna mengonfirmasi platform sumber event adalah **TikTok LIVE** dan mengingat integrasi APK sebelumnya memakai PirateTok Dart versi 0.2.1. Nama package pub.dev yang tepat adalah `piratetok_live`; dependency untuk proyek baru dipin ke versi tepat `0.2.1` (bukan mengambang ke versi lain).
+
+Catatan verifikasi dokumentasi pub.dev:
+- Mendukung Android dan memerlukan Dart SDK >= 3.0.0.
+- `TikTokLiveClient` menerima username dan menyediakan listener berdasarkan `EventType`.
+- `TikTokEvent` memiliki `type`, `data` nullable map, dan `roomId`.
+- Gift data memperlihatkan `gift.name`, `gift.diamondCount`, serta `repeatCount`.
+- Untuk gift combo, `repeatCount` berisi total berjalan. `GiftStreakTracker` menghasilkan delta per event dan total streak sehingga mencegah penghitungan kumulatif berulang.
+- Package menyatakan tidak memiliki dependency eksternal dan menggunakan koneksi WSS langsung; ini bukan jaminan layanan TikTok tidak berubah atau selalu tersambung.
+
+Batas implementasi:
+- Package hanya berada di adapter koneksi TikTok. Queue, PrintJob, dan renderer tidak memakai tipe package secara langsung.
+- Verifikasi payload nyata, reconnect, disconnect, dan kompatibilitas APK Android sebelum menganggap koneksi teruji.
+- Jangan menganggap `TikTokEvent` menyediakan event ID unik: dokumentasi kelas hanya memperlihatkan `type`, `data`, dan `roomId`. Pastikan apakah ID stabil memang ada di map payload sebelum merancang deduplikasi.
+- Publisher pub.dev diberi status belum terverifikasi; periksa source dan lisensi paket sebelum rilis publik.
+
+Rujukan: https://pub.dev/packages/piratetok_live/versions/0.2.1 dan https://pub.dev/documentation/piratetok_live/latest/piratetok_live/TikTokEvent-class.html
