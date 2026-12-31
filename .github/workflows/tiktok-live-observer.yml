@@ -7,6 +7,7 @@ on:
         description: Username akun TikTok publik yang sedang LIVE (tanpa password/cookie)
         required: true
         type: string
+        default: "momskitchenponorogo"
       duration_seconds:
         description: Lama observasi (detik)
         required: true
