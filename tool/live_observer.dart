@@ -24,8 +24,10 @@ class SessionFingerprinter {
 
   final Hmac _hmac;
 
-  String tag(String namespace, String value) =>
-      _hmac.convert(utf8.encode('$namespace:$value')).toString().substring(0, 16);
+  String tag(String namespace, String value) => _hmac
+      .convert(utf8.encode('$namespace:$value'))
+      .toString()
+      .substring(0, 16);
 }
 
 enum GiftCatalogStatus { available, empty, rejected, malformed, unavailable }
@@ -237,7 +239,8 @@ class LiveSessionObserver {
   }
 
   void observeActivity(NormalizedLiveActivityEvent event) {
-    activityCounts[event.kind.name] = (activityCounts[event.kind.name] ?? 0) + 1;
+    activityCounts[event.kind.name] =
+        (activityCounts[event.kind.name] ?? 0) + 1;
     if (event.kind == LiveActivityKind.like) {
       likeCountSum += event.likeCount ?? 0;
       latestLikeTotal = event.likeTotal ?? latestLikeTotal;
@@ -267,7 +270,8 @@ class LiveSessionObserver {
       write(
         '[FREE] ${event.kind.name} diterima; '
         'actorId=${event.hasActor ? 'ada' : 'tidak-ada'}; '
-        'responseMsgId=${_isPresent(event.responseMessageMsgId) ? 'ada' : 'tidak'}; '
+        'responseMsgId='
+        '${_isPresent(event.responseMessageMsgId) ? 'ada' : 'tidak'}; '
         'pushFrameLogId=${_isPresent(event.pushFrameLogId) ? 'ada' : 'tidak'}',
       );
     }
@@ -287,7 +291,9 @@ class LiveSessionObserver {
         'sidik unik=$unique; kemunculan ulang=$repeats',
       );
     }
-    write('commonMsgId hilang: ${_identifierPresence['commonMsgId'] == null ? giftEvents : giftEvents - (_identifierPresence['commonMsgId'] ?? 0)}');
+    final missingCommonMsgId =
+        giftEvents - (_identifierPresence['commonMsgId'] ?? 0);
+    write('commonMsgId hilang: $missingCommonMsgId');
     write(
       'commonMsgId berulang dengan bentuk sama=$sameMessageSameShape; '
       'berulang dengan bentuk berbeda=$sameMessageDifferentShape.',
@@ -300,12 +306,16 @@ class LiveSessionObserver {
     write(
       'Combo: event=$comboEvents, pertama-terlihat=${_stat('firstSeen')}, '
       'pembaruan=${_stat('update')}, final=${_stat('final')}, '
-      'payload-tidak-valid=${_stat('invalid')}, count-turun=${_stat('regressed')}, '
+      'payload-tidak-valid=${_stat('invalid')}, '
+      'count-turun=${_stat('regressed')}, '
       'kandidat-groupId-reuse=${_stat('reuseCandidate')}, '
       'ID-final-sama-muncul-lagi=${_stat('sameFinalMessage')}.',
     );
     if (comboEvents == 0) {
-      write('Combo belum teramati; awal/pembaruan/final/groupId reuse tidak dapat disimpulkan.');
+      write(
+        'Combo belum teramati; awal/pembaruan/final/groupId reuse '
+        'tidak dapat disimpulkan.',
+      );
     }
     if (_stat('reuseCandidate') == 0 && comboEvents > 0) {
       write('GroupId reuse belum terbukti maupun tersangkal dalam sesi ini.');
@@ -320,11 +330,15 @@ class LiveSessionObserver {
     );
     if (messageLimitHits > 0 || comboLimitHits > 0) {
       write(
-        'Batas tracking tercapai: pesan=$messageLimitHits, combo=$comboLimitHits.',
+        'Batas tracking tercapai: pesan=$messageLimitHits, '
+        'combo=$comboLimitHits.',
       );
     }
     _writeCatalog(catalog);
-    write('Tidak ada payload mentah, ID penonton, atau isi komentar yang disimpan.');
+    write(
+      'Tidak ada payload mentah, ID penonton, atau isi komentar '
+      'yang disimpan.',
+    );
     write('Tidak ada PrintJob, antrean, SQLite, atau auto-print.');
   }
 
@@ -333,11 +347,17 @@ class LiveSessionObserver {
     for (final entry in _seenGifts.entries) {
       final matches = catalog.items[entry.key] ?? const <GiftCatalogItem>[];
       if (matches.isEmpty) {
-        write('giftId=${entry.key}: tidak ditemukan/tidak dapat dicocokkan di katalog.');
+        write(
+          'giftId=${entry.key}: tidak ditemukan/tidak dapat dicocokkan '
+          'di katalog.',
+        );
         continue;
       }
       if (matches.length != 1) {
-        write('giftId=${entry.key}: katalog memiliki entri ganda; pencocokan ambigu.');
+        write(
+          'giftId=${entry.key}: katalog memiliki entri ganda; '
+          'pencocokan ambigu.',
+        );
         continue;
       }
       final item = matches.single;
@@ -454,6 +474,15 @@ class LiveSessionObserver {
         return 'ID-final-sama-muncul-lagi';
       }
       _inc('reuseCandidate');
+      if (messageTag != null &&
+          event.repeatCount == 1 &&
+          event.repeatEnd == 0) {
+        _combos[key] = _ComboState(
+          lastCount: 1,
+          isFinal: false,
+        );
+        return 'kandidat-groupId-reuse; streak-baru-terpantau; belum-terbukti';
+      }
       return 'kandidat-groupId-reuse; belum-terbukti';
     }
     if (event.repeatCount < previous.lastCount) {
@@ -591,7 +620,7 @@ Future<int> runProbe({
     try {
       await connector
           .connect(username: cleanUsername)
-          .timeout(const Duration(minutes: 6));
+          .timeout(const Duration(minutes: 2));
       connected = true;
     } on Object catch (error) {
       connectionFailed = true;
@@ -644,7 +673,10 @@ Future<int> runProbe({
   output('Gangguan/error: $errorCount; jenis: $errors (isi disembunyikan)');
   output('Penanda LIVE berakhir: ${liveEnded ? 'YA' : 'belum teramati'}');
   if ((states[LiveConnectionState.reconnecting] ?? 0) == 0) {
-    output('Reconnect tidak teramati; perilaku reconnect belum dapat disimpulkan.');
+    output(
+      'Reconnect tidak teramati; perilaku reconnect belum dapat '
+      'disimpulkan.',
+    );
   }
   observer.writeSummary(catalog: catalog);
   await _writeStepSummary(observer, connected, states);
@@ -676,7 +708,10 @@ Future<void> _writeStepSummary(
     ..writeln('| Like | ${observer.activityCounts['like']} |')
     ..writeln('| Comment | ${observer.activityCounts['comment']} |')
     ..writeln('| Join | ${observer.activityCounts['join']} |')
-    ..writeln('| Reconnect terlihat | ${states[LiveConnectionState.reconnecting] ?? 0} |')
+    ..writeln(
+      '| Reconnect terlihat | '
+      '${states[LiveConnectionState.reconnecting] ?? 0} |',
+    )
     ..writeln()
     ..writeln(
       'commonMsgIdVerified tetap false. Tidak menyertakan payload mentah, '

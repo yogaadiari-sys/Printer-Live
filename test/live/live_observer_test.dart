@@ -54,7 +54,9 @@ void main() {
     expect(first.tag('gift', 'same'), isNot(first.tag('sender', 'same')));
   });
 
-  test('catalog parsing preserves ID and source value; duplicate IDs ambiguous', () {
+  test(
+    'catalog parsing preserves ID and source value; duplicate IDs ambiguous',
+    () {
     final result = GiftCatalogResult.parse('''
       {"status_code":0,"data":{"gifts":[
         {"id":7,"name":"Rose","diamond_count":1},
@@ -77,12 +79,16 @@ void main() {
       GiftCatalogStatus.malformed,
     );
     expect(
-      GiftCatalogResult.parse('{"status_code":1001,"data":{"gifts":[]}}').status,
+      GiftCatalogResult.parse(
+        '{"status_code":1001,"data":{"gifts":[]}}',
+      ).status,
       GiftCatalogStatus.rejected,
     );
   });
 
-  test('observer fingerprints sender and message IDs, never writes raw IDs', () {
+  test(
+    'observer fingerprints sender and message IDs, never writes raw IDs',
+    () {
     final lines = <String>[];
     final observer = LiveSessionObserver(
       fingerprinter: SessionFingerprinter(List<int>.filled(32, 2)),
@@ -107,7 +113,9 @@ void main() {
     expect(report, contains('Harga Coins BELUM TERVERIFIKASI'));
   });
 
-  test('observer describes combo progress, final event, and reuse only as candidate', () {
+  test(
+    'observer describes combo progress, final event, and reuse only as candidate',
+    () {
     final lines = <String>[];
     final observer = LiveSessionObserver(
       fingerprinter: SessionFingerprinter(List<int>.filled(32, 3)),
@@ -131,10 +139,12 @@ void main() {
     expect(report, contains('pembaruan-delta-0-final'));
     expect(report, contains('kandidat-groupId-reuse'));
     expect(report, contains('kandidat-groupId-reuse=1'));
-    expect(report, contains('belum terverifikasi'));
+    expect(report, contains('BELUM TERVERIFIKASI'));
   });
 
-  test('observer identifies repeated message with unchanged and changed shape', () {
+  test(
+    'observer identifies repeated message with unchanged and changed shape',
+    () {
     final lines = <String>[];
     final observer = LiveSessionObserver(
       fingerprinter: SessionFingerprinter(List<int>.filled(32, 4)),
@@ -156,7 +166,9 @@ void main() {
     );
   });
 
-  test('activity observer counts Free events without accepting private text', () {
+  test(
+    'activity observer counts Free events without accepting private text',
+    () {
     final lines = <String>[];
     final observer = LiveSessionObserver(
       fingerprinter: SessionFingerprinter(List<int>.filled(32, 5)),

@@ -37,9 +37,8 @@ class _FakeTikTokLiveClient extends TikTokLiveClient {
 }
 
 void main() {
-  test(
-    'one connector exposes privacy-minimized Free activity streams',
-    () async {
+  test('one connector exposes privacy-minimized Free activity streams',
+      () async {
       final fakeClient = _FakeTikTokLiveClient();
       final connector = TikTokLiveConnector(
         clientFactory: (_) => fakeClient,
