@@ -1346,3 +1346,37 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - `commonMsgIdVerified=false` tidak berubah. Katalog dan factory dapat menyelesaikan harga/tier, tetapi event LIVE tetap ditahan pada manager sampai identitas pesan terverifikasi. Tidak ada PrintJob produksi atau auto-print yang diaktifkan.
 - Tidak ada observasi LIVE baru atau probe jaringan baru pada batch ini.
 - Fokus kerja setelah sumber harga Coins selesai adalah mengaudit gerbang identitas LIVE: ketersediaan dan semantik `commonMsgId`, retransmisi/ID update combo, penggunaan ulang `groupId` setelah final, dan reconnect nyata. Pertahankan fail-closed; jangan mengaktifkan deduplikasi produksi hanya karena ID unik dalam sampel satu sesi.
+
+ 
+## BG. Audit gerbang identitas LIVE dan koreksi tipe field decoder — 1 Januari 2027
+
+### TEMUAN SOURCE
+- Audit mencakup decoder PirateTok 0.2.1, ProtoMap, router/WSS, TikTokLiveConnector, adapter, model normalisasi, tool/live_observer.dart, processor, store, dan tes root/vendor pada main.
+- commonMsgId berasal dari CommonMessageData.msgId field 2 (int64) dan diteruskan tanpa fallback. responseMessageMsgId berasal dari BaseProtoMessage envelope; pushFrameLogId berasal dari WebcastPushFrame.
+- Bug ditemukan: CommonMessageData.logId field 12, WebcastGiftMessage.logId field 16, dan WebcastGiftMessage.orderId field 28 bertipe string, tetapi decoder lokal menggunakan getVarint. Getter mengeluarkan nol pada wire type length-delimited, sehingga ketiganya hilang sebelum callback. Tes vendor lama ikut membentuk field sebagai varint sehingga tidak mendeteksi bug.
+- Commit main 7bdea2cf8783cfea76fba8875c4d3427f06571ef mengganti ketiga pembacaan menjadi getString dan memperbaiki fixture/assertion tes vendor. commonMsgId tidak berubah; enam ID tetap terpisah.
+- Statistik lama 0/109 dan 0/89 untuk commonLogId/giftLogId/orderId adalah output decoder rusak, bukan bukti server tidak mengirimnya. Statistik lama ini tidak valid; ukur ulang. commonMsgId/responseMessageMsgId/pushFrameLogId tidak terdampak.
+
+### BUKTI PROTOKOL DAN BATAS
+- Schema independen mengonfirmasi CommonMessageData.msgId field 2 int64, CommonMessageData.logId field 12 string, WebcastGiftMessage.logId field 16 string, dan WebcastGiftMessage.orderId field 28 string. Referensi: https://github.com/maimemo/TikTokLiveJava/blob/master/API/src/main/proto/webcast.proto, https://ttlj.docs.isaackogan.com/schema/data/commonmessagedata/, https://ttlj.docs.isaackogan.com/schema/webcast/webcastgiftmessage/.
+- Sumber independen menyebut msgId sebagai unique message ID, tetapi tidak menjamin server mempertahankan nilainya saat pesan yang sama dikirim ulang. Schema membuktikan bentuk field, bukan kontrak exactly-once/replay stability.
+- Dua sesi lama menunjukkan commonMsgId hadir dan unik pada 109/109 serta 89/89 gift. Retransmisi tidak teramati. LIVE #2 menangkap 8 final combo; reuse groupId setelah final dan reconnect jaringan nyata belum teramati.
+
+### OBSERVER DAN RETENSI SQLITE
+- Observer memakai HMAC-SHA256 secret acak, tidak menulis ID mentah/teks komentar/identitas penonton, membatasi detail 500 baris dan map ID/shape/combo 10.000 entri. Set tag identifier tidak memiliki counter overflow khusus. Shape dibandingkan sebagai tuple ternormalisasi dengan shape pertama, bukan raw protobuf bytes.
+- processed_messages memakai primary key message_key untuk room+commonMsgId, tanpa TTL/batas row per room. processed_at_ms belum dipakai untuk cleanup. Row dibersihkan hanya oleh liveEnded eksplisit; force-stop/sinyal akhir hilang dapat meninggalkan row. commonMsgIdVerified=false saat ini menghentikan event sebelum transaksi, jadi event LIVE belum menumbuhkan tabel.
+- Jangan menambah TTL/purge berdasarkan umur tanpa replay window dan siklus room yang terbukti. TTL terlalu cepat dapat menyebabkan retransmisi menjadi job duplikat. Jangan VACUUM rutin; ukur pertumbuhan SQLite sebelum compaction.
+- Tes yang sudah ada dan tidak perlu dibuat ulang: adapter enam ID/no fallback, vendor metadata/final combo, processor delta 1→1→0/replay final/orderId sama dengan ID pesan berbeda/isolasi room, store restart/replay/rollback/retensi reconnect/cleanup explicit end, manager single coordinator/gate false, connector liveEnded vs reconnect, dan observer HMAC/privacy/shape/combo candidate.
+
+### BUKTI YANG MASIH DIBUTUHKAN
+1. ID tiap update combo: satu streak scope room+sender+gift+groupId yang sama, repeatCount meningkat dan final, commonMsgId berbeda di setiap update.
+2. Replay stability: pesan logis yang diketahui benar-benar dikirim ulang oleh server/transport atau replay packet dengan asal pengulangan terbukti; bandingkan ID sumber. Shape sama saja tidak cukup.
+3. Reuse groupId: final lalu streak baru pada scope room+sender+gift+groupId sama, commonMsgId baru, dan pola awal baru.
+4. Reconnect: gangguan jaringan nyata saat combo aktif, lalu periksa event/count setelah tersambung kembali.
+- Satu observasi tidak dijamin menangkap retransmisi/reuse/reconnect. Jika tidak muncul, status tetap belum teramati.
+
+### VALIDASI DAN STATUS
+- Actions #30 ID 53045267975 pada SHA 7bdea2cf8783cfea76fba8875c4d3427f06571ef: success, 71 tes root + 8 tes vendor = 79; format/analyzer root/vendor serta tes kedua package lulus.
+- commonMsgIdVerified=false dipertahankan. Tidak ada PrintJob produksi, auto-print, APK, UI/audio/aset, atau M2.
+- Observasi LIVE baru belum dijalankan. Workflow manual tersedia: https://github.com/yogaadiari-sys/Printer-Live/actions/workflows/tiktok-live-observer.yml. Gunakan akun publik yang sedang LIVE dan relevan, bukan mengulang akun lama tanpa alasan.
+

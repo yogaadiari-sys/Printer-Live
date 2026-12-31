@@ -2,13 +2,22 @@
 
 > Snapshot kanonis per 1 Januari 2027, diselaraskan setelah pembuktian endpoint katalog Coins. Periksa HEAD GitHub sebelum bekerja; bagian ini menggantikan snapshot lama, bukan menambah catatan harian.
 
+## Koreksi audit identitas LIVE terbaru — 1 Januari 2027
+
+- main HEAD: 7bdea2cf8783cfea76fba8875c4d3427f06571ef. Actions #30 (53045267975) sukses: 71 root + 8 vendor = 79; format/verifikasi format, analyzer root/vendor, tes root/vendor lulus.
+- commonMsgId berasal dari CommonMessageData.msgId field 2 (int64). commonLogId = CommonMessageData.logId field 12 (string); giftLogId = WebcastGiftMessage.logId field 16 (string); orderId = WebcastGiftMessage.orderId field 28 (string). Commit 7bdea2c memperbaiki ketiganya dari getVarint menjadi getString. responseMessageMsgId dan pushFrameLogId tetap ID envelope/frame yang berbeda.
+- Statistik lama bahwa commonLogId/giftLogId/orderId tidak tersedia 0/109 dan 0/89 INVALID karena decoder salah membaca field string. Observasi baru diperlukan. Statistik commonMsgId 109/109 dan 89/89 unik tetap valid.
+- commonMsgIdVerified=false tetap wajib; retransmisi, reuse groupId setelah final, dan reconnect jaringan nyata belum terbukti. Tidak ada PrintJob produksi/auto-print.
+- Observer membatasi 500 detail rows dan 10.000 map entries. Set tag identifier tidak memberi counter overflow, sehingga angka unik dapat tersaturasi. Shape dibandingkan dengan shape pertama dari field ternormalisasi, bukan raw protobuf.
+- processed_messages tidak memiliki TTL/limit row per room; hanya dibersihkan saat liveEnded eksplisit. Force-stop/sinyal akhir yang hilang dapat meninggalkan row. Saat gate false, event berhenti sebelum transaksi. Jangan menambah TTL tanpa bukti replay window/siklus room; ukur SQLite sebelum compaction.
+
 ## Status dan titik sambung chat berikutnya
 
 **Milestone aktif: M1 — kunci kebutuhan dan siapkan fondasi aplikasi. Status: IN PROGRESS. M2 belum dimulai.**
 
 ### Repository dan commit terverifikasi
 - Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repo baru).
-- Branch aplikasi: `main`. HEAD terakhir yang diperiksa adalah `fffb8d708ffa1d90e68659c65a8d43234b8cb35f` (commit README/dokumentasi saja). Source M1 terakhir diformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; implementasi semantik harga ada pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`.
+- Branch aplikasi: `main`. HEAD terakhir yang diperiksa adalah `7bdea2cf8783cfea76fba8875c4d3427f06571ef` (commit README/dokumentasi saja). Source M1 terakhir diformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; implementasi semantik harga ada pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`.
 - Branch dokumentasi: `project-notes`. HEAD wajib diperiksa langsung dari GitHub sebelum bekerja; catatan ini diperbarui pada branch tersebut.
 - Commit `6ab2e2d` menyelaraskan request katalog global, parser, cache 24 jam, batas streaming 8 MiB, serta injeksi ke `LiveSessionManager`. Commit `1aecfb5` menambahkan bukti semantik harga Coins Indonesia dan tes pemetaan tiga sampel; commit `3de4a08` menyimpan hasil formatter M1.
 - Branch diagnostik terpisah `diagnostics/gift-coins-regional-catalog-20270101` menyimpan probe jaringan dan workflow sementara. Commit final probe: `8605bf396124d90351238e4ebce69ffa26c12053`. Jangan menganggap source pada branch diagnostik sudah masuk ke `main`.
@@ -48,7 +57,7 @@
 - Pengujian LIVE nyata #1, ID `53022745889`, akun publik `momskitchenponorogo`, success; handshake berhasil dan pengamatan berjalan 300 detik. Hasil: Gift 109, Follow 5, Share 5, Like 121, Comment 30, Join 510.
 - Pengujian LIVE nyata #2, ID `53028585435`, akun publik `eripras3_`, success; durasi diminta 480 detik. Pengamatan aktif sekitar 3 menit 31 detik lalu berhenti karena penanda LIVE berakhir diterima. Tidak ada error atau reconnect tercatat.
 - Hasil event LIVE #2: Gift 89, Follow 17, Share 8, Like 196, Comment 458, Join 208 (976 event). Like `count` terlapor 2.164 dan total Like terakhir 160.515; keduanya bukan jumlah Like unik. Isi komentar tidak disimpan atau dicetak.
-- Identitas LIVE #2: `commonMsgId` tersedia 89/89 dan 89 fingerprint unik; `responseMessageMsgId` 89/89 dan 89 unik; `pushFrameLogId` 89/89, 84 unik/5 pengulangan. `commonLogId`, `giftLogId`, `orderId` tidak tersedia 89/89.
+- Identitas LIVE #2: `commonMsgId` tersedia 89/89 dan 89 fingerprint unik; `responseMessageMsgId` 89/89 dan 89 unik; `pushFrameLogId` 89/89, 84 unik/5 pengulangan. Laporan lama bahwa commonLogId/giftLogId/orderId tidak tersedia 89/89 tidak valid karena decoder salah membaca field string.
 - Combo LIVE #2: `groupId` tersedia 85/89, 9 fingerprint unik dan 76 pengulangan; 85 event combo, 9 pertama terlihat, 76 pembaruan, 8 final. Tidak ada payload invalid, count turun, kandidat reuse `groupId`, atau ID final sama yang muncul lagi.
 - Katalog LIVE #2: HTTP 200, `application/json`, content-length 0, bytes diterima 0, `invalid_json`; sembilan giftId yang teramati tidak dapat dicocokkan. Penyebab respons kosong belum diketahui.
 - Pengamat LIVE adalah program diagnostik mandiri, bukan APK. Ia tidak memanggil `GiftEventProcessor`/`GiftEventCoordinator`, tidak membuat PrintJob/SQLite/antrean, dan tidak menjalankan auto-print.
@@ -203,24 +212,21 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 ## Pekerjaan berikutnya yang paling berguna
 
-Sumber harga Coins Indonesia sudah selesai pada lingkup M1 yang dikerjakan: terintegrasi dan tervalidasi melalui Actions #29. Jangan mengulang probe atau sesi LIVE untuk sumber harga ini. Pertahankan dua status bukti: `coinPriceSemanticsVerified=true` untuk pemetaan katalog Indonesia yang didukung bukti semantik regional, sedangkan `panelPriceVerified=false` karena tidak ada tangkapan panel akun pengguna. Region selain `ID` tetap tidak otomatis dianggap harga Coins.
+Harga Coins Indonesia telah selesai; jangan ulangi probe atau integrasinya.
 
-**Langkah berikutnya — gerbang identitas pesan LIVE:**
-1. Audit source decoder/vendor dan `tool/live_observer.dart` pada `main`; pastikan kapan `commonMsgId` kosong, bagaimana ID yang sama dan bentuk event dicatat, serta batas tracking/privasi observer. Jangan mengulang audit/tes yang sudah lulus tanpa perubahan source.
-2. Tentukan bukti yang masih diperlukan untuk membuktikan bahwa setiap update combo sah memiliki ID pesan berbeda dan pengiriman ulang pesan yang sama mempertahankan ID yang sama. Fingerprint berulang di observer bukan bukti pasti retransmisi jaringan; ketiadaan retransmisi dalam satu sesi juga bukan bukti bahwa retransmisi mustahil.
-3. Evaluasi penggunaan ulang kombinasi room + sender + gift + `groupId` setelah final dan reconnect jaringan nyata secara terpisah. Jangan gunakan `groupId`, `orderId`, waktu, atau nama sebagai fallback ID pesan.
-4. Hanya bila audit menunjukkan perlunya data LIVE tambahan, jalankan satu observasi publik yang relevan melalui workflow manual menggunakan akun publik yang sedang LIVE dan menghasilkan gift/combo yang dibutuhkan. Jangan mengulang akun lama tanpa alasan dan jangan menjanjikan sesi itu pasti menangkap retransmisi.
-5. Pertahankan `commonMsgIdVerified=false` sampai bukti cukup. Jika bukti tidak dapat diperoleh, dokumentasikan batasnya dan minta keputusan pengguna sebelum mengubah kebijakan fail-closed. Belum boleh ada PrintJob produksi atau auto-print.
+Fokus berikutnya adalah observasi LIVE setelah perbaikan decoder:
+1. Gunakan workflow manual dengan username akun publik yang sedang LIVE dan relevan untuk gift/combo. Jangan otomatis mengulang akun sesi #1/#2. Observasi baru diperlukan untuk mengukur commonLogId/giftLogId/orderId setelah decoder benar.
+2. Untuk ID update combo, amati scope room+sender+gift+groupId yang sama dengan repeatCount meningkat/final; commonMsgId setiap pesan harus berbeda.
+3. Untuk replay stability, perlu satu pesan logis yang diketahui benar-benar dikirim ulang transport/server atau packet replay yang asal pengulangannya terbukti. Shape sama saja bukan bukti.
+4. Untuk reuse groupId, perlu streak baru setelah final pada scope sama, commonMsgId baru, dan pola awal combo. Untuk reconnect, perlu gangguan jaringan nyata ketika combo aktif lalu bukti event/count setelah tersambung.
+5. Pertahankan commonMsgIdVerified=false; jangan fallback ke groupId/orderId/waktu/nama/harga; jangan aktifkan PrintJob produksi/auto-print. Retensi tanpa TTL harus dinilai bersama replay window.
 
-Setelah gerbang LIVE ini selesai atau secara eksplisit ditunda, baru kembali ke kebutuhan M1 lain yang masih terbuka di SPEC (keputusan media/audio, pengecualian gift/override lama, serta fondasi Flutter/Android). Jangan melompati urutan M1 → M2 atau membuka APK/M2 hanya karena harga Coins sudah selesai.
-
-Probe final: [Actions run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53038597658). Validasi implementasi katalog: [Actions run #29](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53043311271).
-
+Workflow manual: https://github.com/yogaadiari-sys/Printer-Live/actions/workflows/tiktok-live-observer.yml
 
 ## Status pengujian dan deliverable
 
 **GitHub Actions:**
-- `main` HEAD terakhir diperiksa: `fffb8d708ffa1d90e68659c65a8d43234b8cb35f` (commit terakhir hanya README; source/test M1 terformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; integrasi semantik harga pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`).
+- `main` HEAD terakhir diperiksa: `7bdea2cf8783cfea76fba8875c4d3427f06571ef` (commit terakhir hanya README; source/test M1 terformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; integrasi semantik harga pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`).
 - Run #22 `53020594224`: 46 root + 2 vendor = 48 tes; success.
 - Run #23 `53026115199`: 55 root + 2 vendor = 57 tes; success.
 - Run #24 `53026738174`: 55 root + 8 vendor = 63 tes; success.

@@ -597,6 +597,14 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - `lib/src/live/tiktok_live_connector.dart` menghubungkan PirateTok lokal ke `PirateTokGiftPayloadAdapter` dan hanya memancarkan `NormalizedGiftEvent`; queue dan renderer tidak menerima tipe PirateTok.
 - Pemroses tetap menolak event jika `commonMsgIdVerified` belum true atau `commonMsgId` kosong. Deduplikasi memakai `roomId + commonMsgId` sebelum delta combo; tidak ada fallback ID. Non-combo berbeda tetap dapat diterima walau `groupId = 0`. Combo harus memiliki `groupId` positif dan `senderUserId` setelah trim yang bukan kosong/`0`; `repeatCount` harus positif dan `repeatEnd` hanya boleh 0 atau 1. Hitungan yang turun atau pesan setelah streak final ditahan secara fail-closed; penggunaan ulang `groupId` setelah final masih menunggu bukti LIVE.
 
+
+**Koreksi audit decoder lokal — 1 Januari 2027:**
+- commonMsgId = CommonMessageData.msgId field 2 (int64). commonLogId = CommonMessageData.logId field 12 (string). giftLogId = WebcastGiftMessage.logId field 16 (string). orderId = WebcastGiftMessage.orderId field 28 (string). responseMessageMsgId berasal dari BaseProtoMessage envelope; pushFrameLogId dari WebcastPushFrame. Keenamnya bukan identitas yang dapat dipertukarkan.
+- Tiga field string tersebut sebelumnya salah dibaca memakai getVarint; wire type length-delimited menghasilkan nol. Commit main 7bdea2cf8783cfea76fba8875c4d3427f06571ef memperbaiki pembacaan menjadi getString dan mengoreksi fixture tes vendor. commonMsgId tidak berubah.
+- Karena itu statistik LIVE lama 0/109 dan 0/89 untuk commonLogId/giftLogId/orderId tidak valid; ukur ulang dengan observasi setelah perbaikan. Statistik commonMsgId, responseMessageMsgId, pushFrameLogId tidak terdampak.
+- Schema independen mengonfirmasi nomor dan tipe field, tetapi tidak menjamin server mempertahankan commonMsgId ketika pesan logis yang sama dikirim ulang. Schema bukan kontrak exactly-once atau replay stability.
+- Actions #30 ID 53045267975 pada SHA tersebut sukses: 71 tes root + 8 tes vendor = 79; formatter, analyzer root/vendor, tes root/vendor lulus.
+
 ### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
 **Status source per 1 Januari 2027:** jalur penerimaan gift LIVE tersambung melalui `LiveSessionManager` ke satu `LiveConnector`, satu `GiftEventCoordinator`, dan satu `SqliteGiftEventStore`; fondasi integrasi ini berada pada main SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`. Commit main `d4e99712bccef5257b2b8dcea0a40aab52abd565` menambahkan `TikTokGiftCoinPriceCatalog` dan empat tes unit. Validasi terbaru Actions run #27, ID `53037163007`, berhasil: 62 tes root + 8 tes vendor = 70; formatter dan analyzer root/vendor lulus. Kelas katalog belum memakai profil request jaringan yang berhasil dan belum dihubungkan ke `LiveSessionManager`. Ini tetap integrasi fondasi penerimaan LIVE M1, bukan antrean/consumer produksi, auto-print, atau integrasi Android final.
@@ -705,6 +713,15 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Bukti LIVE ini membuktikan penerimaan dan bentuk event pada dua sesi/akun/sampel tertentu, bukan jaminan semua variasi protokol. Tidak ada PrintJob diproses, SQLite/queue/renderer/controller yang disentuh, APK dibangun, atau auto-print dijalankan.
 
 **Batas yang tetap berlaku:** `commonMsgIdVerified=false`; katalog TikTok Coins Indonesia sudah dimuat oleh factory default, tetapi region lain tidak otomatis dipercaya; reuse `groupId` setelah final, retransmisi, dan reconnect nyata belum teramati. Hasil pengamat tidak boleh mengaktifkan produksi secara otomatis.
+
+
+**Batas observer, retensi, dan bukti identitas — pembaruan 1 Januari 2027:**
+- Observer membandingkan shape ternormalisasi dengan shape pertama untuk room+commonMsgId, bukan byte protobuf mentah. Shape/fingerprint berulang adalah petunjuk, bukan bukti retransmisi. Set tag identifier dibatasi 10.000 tetapi tidak memberi counter overflow khusus.
+- ID update combo perlu dibuktikan pada satu streak dengan room+sender+gift+groupId sama, repeatCount meningkat/final, dan commonMsgId berbeda pada tiap event. Sampel lama 109/109 dan 89/89 unik mendukung sampel, bukan jaminan universal.
+- Replay stability perlu satu pesan logis yang diketahui benar-benar dikirim ulang oleh server/transport atau packet replay dengan asal pengulangan terbukti; bandingkan ID sumber. Shape sama tidak cukup.
+- Reuse groupId perlu streak baru setelah final pada scope sama, commonMsgId baru, dan pola awal combo. Reconnect nyata perlu gangguan jaringan saat combo aktif dan pemeriksaan event/count setelah koneksi pulih. Tes fake hanya membuktikan state lokal tidak dibersihkan.
+- processed_messages tidak memiliki TTL atau batas row per room; hanya dibersihkan pada liveEnded eksplisit. commonMsgIdVerified=false sekarang menahan event sebelum transaksi. Jangan membuat TTL sebelum replay window dan siklus room terbukti.
+- Bila syarat tersebut tidak terlihat dalam sesi baru, catat belum teramati; jangan simpulkan tidak terjadi.
 
 ### 13.2 Perhitungan nilai coin
 
