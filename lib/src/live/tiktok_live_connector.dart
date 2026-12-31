@@ -22,6 +22,7 @@ final class TikTokLiveConnector implements LiveConnector {
   final _adapter = const PirateTokGiftPayloadAdapter();
   final _connectionStates = StreamController<LiveConnectionState>.broadcast();
   final _giftEvents = StreamController<NormalizedGiftEvent>.broadcast();
+  final _liveEnded = StreamController<String>.broadcast();
   final _errors = StreamController<Object>.broadcast();
 
   TikTokLiveClient? _client;
@@ -30,12 +31,16 @@ final class TikTokLiveConnector implements LiveConnector {
   bool _disposed = false;
   bool _disconnectRequested = false;
   bool _receivedDisconnected = false;
+  bool _receivedLiveEnded = false;
 
   @override
   Stream<LiveConnectionState> get connectionStates => _connectionStates.stream;
 
   @override
   Stream<NormalizedGiftEvent> get giftEvents => _giftEvents.stream;
+
+  @override
+  Stream<String> get liveEnded => _liveEnded.stream;
 
   @override
   Stream<Object> get errors => _errors.stream;
@@ -77,6 +82,20 @@ final class TikTokLiveConnector implements LiveConnector {
       if (!_disposed) {
         _connectionStates.add(LiveConnectionState.disconnected);
       }
+    });
+
+    client.on(EventType.liveEnded, (event) {
+      if (_disposed || _receivedLiveEnded) return;
+      _receivedLiveEnded = true;
+      if (event.roomId.trim().isEmpty) {
+        _errors.add(StateError('TikTok LIVE end event has no room ID'));
+      } else {
+        _liveEnded.add(event.roomId);
+      }
+
+      // A room-end control event is terminal for this session. Stop the
+      // reconnect loop; a network disconnect alone never emits this signal.
+      client.disconnect();
     });
 
     client.on('error', (event) {
@@ -203,6 +222,7 @@ final class TikTokLiveConnector implements LiveConnector {
     _disposed = true;
     await _connectionStates.close();
     await _giftEvents.close();
+    await _liveEnded.close();
     await _errors.close();
   }
 

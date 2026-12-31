@@ -15,6 +15,10 @@ enum LiveConnectionState {
 abstract interface class LiveConnector {
   Stream<LiveConnectionState> get connectionStates;
   Stream<NormalizedGiftEvent> get giftEvents;
+
+  /// Room IDs whose LIVE session ended normally, distinct from network loss.
+  Stream<String> get liveEnded;
+
   Stream<Object> get errors;
 
   Future<void> connect({required String username});
