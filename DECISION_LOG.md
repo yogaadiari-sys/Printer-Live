@@ -1280,3 +1280,31 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Reconnect nyata belum teramati; tes hanya membuktikan bahwa status reconnect/disconnect tidak membersihkan state. Adapter SQLite Android, penghentian paksa aplikasi, dan performa pada HP belum diuji.
 - Pemindaian seluruh tabel SQLite per event telah dihilangkan, tetapi snapshot immutable masih disalin oleh `GiftEventProcessor.prepare` pada perubahan combo. Biaya salinan map ini bergantung pada jumlah combo aktif dan belum diukur; jangan menyebut jalur ini optimal sebelum pengukuran nyata.
 - Ini menyelesaikan integrasi penerimaan LIVE M1 yang diminta, bukan seluruh M1. Tidak ada auto-print, antrean/consumer produksi, APK, UI, audio, aset, atau pekerjaan M2.
+
+
+## BD. Pembuktian endpoint katalog gift Coins Indonesia — 1 Januari 2027
+
+### DITEMUKAN — profil request browser tanpa signing berhasil
+- Source TikTokLive Python v7 memiliki route `fetch_gift_list()` yang meminta `/gift/list/` tanpa tanda tangan. Dokumentasinya menyatakan katalog dapat diambil tanpa koneksi LIVE; parameter `room_id` yang diterima route tidak dipakai pada request katalog global.
+- Probe awal dengan request sederhana mengembalikan HTTP 200 tetapi body 0 byte. Ini bukan bukti endpoint selalu kosong; request tersebut tidak menyertakan profil browser yang lengkap.
+- Request berikutnya menggunakan 27 query parameters browser, header browser, region `ID`, bahasa aplikasi `id`, bahasa browser `id-ID`, serta routing cookie statis `tt-target-idc=useast1a`. Cookie ini bukan `sessionid`, bukan sesi login, dan bukan token akun. Probe tidak memakai username LIVE, login, signing service, API key, proxy, atau WebSocket.
+- Respons berhasil: HTTP 200, `status_code=0`, JSON valid sebanyak 3.906.705 byte; 897 baris gift, 889 ID dengan satu harga positif yang tidak ambigu, dan 4 ID yang muncul duplikat sehingga harus dikecualikan.
+
+### HASIL PEMBANDINGAN — tiga sampel event cocok
+- `giftId=17359` Caterpillar Chaos: nilai mentah event lama 149, katalog `diamond_count=149`.
+- `giftId=10716` Blow a kiss: nilai mentah event lama 1, katalog `diamond_count=1`.
+- `giftId=1546655` Nusantara Coin: nilai mentah event lama 1, katalog `diamond_count=1`.
+- Kecocokan 3/3 adalah bukti konsistensi nilai mentah per-unit event dengan field katalog untuk tiga ID tersebut. Ini belum membuktikan seluruh entri sama dengan harga Coins panel Indonesia; pembandingan visual/panel masih merupakan bukti terpisah.
+
+### DITETAPKAN — arah implementasi selanjutnya
+- Gunakan endpoint katalog global tanpa `room_id` dengan profil request browser yang terbukti, bukan profil minimal yang menghasilkan body kosong.
+- Respons aktual sekitar 3,9 MB. Batas 2 MiB pada implementasi `main` tidak cukup; gunakan batas streaming keras 8 MiB, timeout, dan parsing gagal-aman.
+- Pertahankan hanya ID tunggal dengan nilai `diamond_count` positif. Jika suatu `giftId` muncul lebih dari sekali, perlakukan sebagai ambigu dan jangan memilih salah satu harga.
+- Katalog yang berhasil harus dipakai sebagai data sumber harga dengan pencocokan `giftId` dan nilai mentah per-unit. Jangan mengubah `commonMsgIdVerified=false`, jangan menghasilkan PrintJob/auto-print sebelum gerbang identitas dan bukti panel yang diperlukan diselesaikan.
+- Jangan menambah API katalog pihak ketiga/berbayar atau signing service. Jangan mengulang probe jaringan atau sesi LIVE; gunakan hasil probe final dan log yang sudah ada sebagai bukti.
+
+### STATUS KODE DAN VALIDASI
+- `main` tetap di SHA `d4e99712bccef5257b2b8dcea0a40aab52abd565`; kode katalog di sana belum memakai profil request final dan belum dihubungkan ke `LiveSessionManager`.
+- Validasi source `main`: Actions run #27, ID `53037163007`, success; 62 tes root + 8 tes vendor = 70.
+- Probe jaringan final: Actions run #4, ID `53038597658`, success pada branch diagnostik, commit `8605bf396124d90351238e4ebce69ffa26c12053`. Tiga run probe sebelumnya gagal/terhambat karena profil request belum tepat atau batas pembacaan 2 MiB; jangan mengulang pendekatan tersebut.
+- Referensi source: [TikTokLive fetch_gift_list](https://github.com/isaackogan/TikTokLive/blob/4158e6a0a55ee1dabb9a8495ae86ec9e4116c42e/TikTokLive/client/web/routes/fetch_gift_list.py), [panduan katalog gift](https://github.com/isaackogan/TikTokLive/blob/4158e6a0a55ee1dabb9a8495ae86ec9e4116c42e/docs/src/content/docs/guides/gifts.md), dan [hasil probe final](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53038597658).
