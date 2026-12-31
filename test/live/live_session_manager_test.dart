@@ -22,8 +22,7 @@ class _FakeLiveConnector implements LiveConnector {
   bool disposed = false;
 
   @override
-  Stream<LiveConnectionState> get connectionStates =>
-      _connectionStates.stream;
+  Stream<LiveConnectionState> get connectionStates => _connectionStates.stream;
 
   @override
   Stream<NormalizedGiftEvent> get giftEvents => _giftEvents.stream;
@@ -368,5 +367,4 @@ void main() {
       await reopened.close();
     },
   );
-
 }

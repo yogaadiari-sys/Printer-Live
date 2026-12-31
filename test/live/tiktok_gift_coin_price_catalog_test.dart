@@ -58,7 +58,7 @@ void main() {
             'Cache-Control': 'max-age=0',
             'User-Agent':
                 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-                '(KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36',
+                    '(KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36',
             'Accept': 'text/html,application/json,application/protobuf',
             'Referer': 'https://www.tiktok.com/',
             'Origin': 'https://www.tiktok.com',
@@ -159,9 +159,17 @@ void main() {
     test('rejects malformed catalogue structures and API failures', () async {
       final cases = <TikTokGiftCatalogHttpResponse>[
         catalogResponse({'status_code': 0, 'data': {}}),
-        catalogResponse({'status_code': 0, 'data': {'gifts': 'not-a-list'}}),
-        catalogResponse({'data': {'gifts': []}}),
-        catalogResponse({'status_code': 1, 'data': {'gifts': []}}),
+        catalogResponse({
+          'status_code': 0,
+          'data': {'gifts': 'not-a-list'}
+        }),
+        catalogResponse({
+          'data': {'gifts': []}
+        }),
+        catalogResponse({
+          'status_code': 1,
+          'data': {'gifts': []}
+        }),
         TikTokGiftCatalogHttpResponse(
           statusCode: 200,
           bodyBytes: utf8.encode('{invalid-json'),
@@ -281,9 +289,8 @@ void main() {
 
       cache.entries['ID'] = TikTokGiftCatalogCacheEntry(
         payloadJson: cache.entries['ID']!.payloadJson,
-        fetchedAtMs: now -
-            TikTokGiftCoinPriceCatalog.defaultCacheTtl.inMilliseconds -
-            1,
+        fetchedAtMs:
+            now - TikTokGiftCoinPriceCatalog.defaultCacheTtl.inMilliseconds - 1,
       );
       final refreshed = await TikTokGiftCoinPriceCatalog.load(
         cacheStore: cache,
@@ -368,9 +375,8 @@ void main() {
           event,
           snapshot: GiftProcessorSnapshot(),
         );
-        final job = factory
-            .createJobs(event, plan, createdAtMs: sample.key)
-            .single;
+        final job =
+            factory.createJobs(event, plan, createdAtMs: sample.key).single;
 
         expect(job.individualCoinPrice, sample.value);
         expect(

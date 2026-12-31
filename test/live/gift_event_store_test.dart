@@ -392,8 +392,7 @@ void main() {
 
   test('persists the global gift catalogue cache across database reopen',
       () async {
-    const payload =
-        '{"version":1,"prices":[{"giftId":17359,"coinPrice":149}]}';
+    const payload = '{"version":1,"prices":[{"giftId":17359,"coinPrice":149}]}';
     await store.writeTikTokGiftCatalogCache(
       region: 'id',
       payloadJson: payload,
@@ -488,5 +487,4 @@ void main() {
     expect(await migrated.readTikTokGiftCatalogCache('ID'), isNotNull);
     await migrated.close();
   });
-
 }

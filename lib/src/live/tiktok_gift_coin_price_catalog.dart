@@ -145,7 +145,7 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
     'Cache-Control': 'max-age=0',
     'User-Agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-        '(KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36',
+            '(KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36',
     'Accept': 'text/html,application/json,application/protobuf',
     'Referer': 'https://www.tiktok.com/',
     'Origin': 'https://www.tiktok.com',
@@ -438,8 +438,7 @@ class TikTokGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
           giftId: entry.key,
           coinPrice: entry.value,
           sourceDiamondCountPerUnit: entry.value,
-          evidenceReference:
-              uri.toString() + '#giftId=' + entry.key.toString(),
+          evidenceReference: uri.toString() + '#giftId=' + entry.key.toString(),
           panelPriceVerified: false,
           coinPriceSemanticsVerified: region == 'ID',
           coinPriceSemanticsEvidenceReference:
