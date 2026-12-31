@@ -739,3 +739,25 @@ Hasil kerja peta v2 adalah draft geometri, bukan persetujuan implementasi. Revis
 - Persetujuan ini mengunci desain layout, bukan implementasi source aplikasi dan bukan validasi APK.
 - Langkah berikutnya: petakan posisi awal, anchor/titik sambungan, urutan layer, dan batas gerak empat aset dinamis v4 terhadap latar resmi dan video referensi. Semua ukuran harus diukur; koordinat, lintasan, durasi, dan kecepatan tidak boleh ditebak.
 - Preview gerak berikutnya harus menghasilkan GIF yang benar-benar menunjukkan gerakan mekanisme. GIF pergantian layout statis tidak boleh dinyatakan sebagai animasi printer.
+
+
+## AK. Pose standby dan pemetaan awal empat aset mekanik — 31 Desember 2026
+
+### KEPUTUSAN PENGGUNA
+- Pengguna mengonfirmasi pose pada `05_preview_on_approved_background.jpg` sebagai pose standby: rakitan crossbar-slider berada di posisi parkir atas, printhead berada di tengah sepanjang batang crossbar, dan lampu di bawah printhead mati.
+- Istilah crossbar merujuk pada batang lintang tipis `01_crossbar.png`, bukan rol horizontal paling atas yang menjadi bagian latar statis. Batang crossbar terpasang melintang pada/di area printhead; jangan menyebut printhead berada “di atas” batang karena dapat menimbulkan arti posisi vertikal terpisah.
+- Lampu bawah printhead hanya menyala pada fase pencetakan aktif.
+
+### HASIL PEMETAAN STANDBY
+Koordinat berikut berada pada latar resmi 1536×1536 dan diukur dari preview standby v4 yang dikonfirmasi pengguna:
+- Crossbar: x251, y205, 1058×38.
+- Slider kiri: x107, y200, 113×119.
+- Slider kanan: x1318, y202, 110×115.
+- Printhead: x670, y200, 195×127.
+- Urutan layer: background statis → crossbar → kedua slider → cahaya lampu aktif → printhead.
+- Detail serta metode pengukuran disimpan di `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v1.json`.
+
+### BATAS HASIL
+- `PFP_Mechanism_Standby_Composite.png` dan `PFP_Mechanism_Motion_Study.gif` merupakan hasil pemeriksaan visual gabungan empat aset dengan latar resmi. Aset asli dan background tidak diubah.
+- Rentang kerja bawah, ujung sapuan printhead, durasi, dan kecepatan pada GIF adalah ilustrasi untuk menilai hubungan mekanik, bukan angka final runtime. Kalibrasi final dilakukan ketika aset diintegrasikan ke satu renderer Canvas 2D dalam M2.
+- Pemetaan ini tidak berarti source aplikasi sudah dibuat, APK sudah dibangun, atau gerakan sudah diuji di perangkat. M1 tetap aktif sampai gerbang lain selesai.
