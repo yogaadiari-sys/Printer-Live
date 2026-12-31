@@ -118,8 +118,8 @@ void main() {
       expect(second.firstUnitOrdinal, 2);
       expect(finalUpdate.status, GiftProcessStatus.noNewGiftUnits);
       expect(finalUpdate.giftUnits, 0);
-      expect(finalUpdate.nextSnapshot.comboProgress.values.single.isFinal,
-          isTrue);
+      expect(
+          finalUpdate.nextSnapshot.comboProgress.values.single.isFinal, isTrue);
       expect(second.sourceDiamondUnits, 5);
     });
 
@@ -153,7 +153,8 @@ void main() {
       expect(second.firstUnitOrdinal, 2);
     });
 
-    test('a replay after a final combo is held instead of guessed as reuse', () {
+    test('a replay after a final combo is held instead of guessed as reuse',
+        () {
       final first = processor.prepare(
         gift(
           messageId: '501',

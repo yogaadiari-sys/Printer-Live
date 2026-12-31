@@ -228,8 +228,7 @@ class SqliteGiftEventStore {
     return List.unmodifiable([
       for (final row in rows)
         PrintJob.fromJson(
-          jsonDecode(row['payload_json']! as String)
-              as Map<String, dynamic>,
+          jsonDecode(row['payload_json']! as String) as Map<String, dynamic>,
         ),
     ]);
   }

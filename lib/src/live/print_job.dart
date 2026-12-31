@@ -35,9 +35,7 @@ class GiftThresholds {
   final int veryLargeMax;
 
   void validate() {
-    if (smallMax < 1 ||
-        largeMax <= smallMax ||
-        veryLargeMax <= largeMax) {
+    if (smallMax < 1 || largeMax <= smallMax || veryLargeMax <= largeMax) {
       throw ArgumentError(
         'Gift thresholds must be positive and strictly increasing.',
       );
@@ -253,8 +251,7 @@ class PrintJob {
       senderUsername: json['senderUsername'] as String?,
       senderDisplayName: json['senderDisplayName'] as String?,
       unitOrdinal: json['unitOrdinal'] as int,
-      sourceDiamondCountPerUnit:
-          json['sourceDiamondCountPerUnit'] as int?,
+      sourceDiamondCountPerUnit: json['sourceDiamondCountPerUnit'] as int?,
       individualCoinPrice: json['individualCoinPrice'] as int?,
       tier: _parseGiftTier(json['tier']),
       profile: profile,
@@ -291,7 +288,8 @@ class PrintJobFactory {
         firstOrdinal == null ||
         commonMsgId == null ||
         commonMsgId.isEmpty) {
-      throw StateError('A printable gift unit requires a verified message key.');
+      throw StateError(
+          'A printable gift unit requires a verified message key.');
     }
 
     final verifiedPrice = _verifiedPriceFor(event);

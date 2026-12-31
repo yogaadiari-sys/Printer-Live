@@ -234,8 +234,7 @@ class GiftEventProcessor {
       );
     }
 
-    if (previous != null &&
-        event.repeatCount < previous.lastRepeatCount) {
+    if (previous != null && event.repeatCount < previous.lastRepeatCount) {
       return _unchanged(
         GiftProcessStatus.comboCountRegressed,
         snapshot,

@@ -92,10 +92,11 @@ void main() {
       expect(jobs, hasLength(2));
       expect(jobs.map((job) => job.unitOrdinal), [2, 3]);
       expect(jobs.map((job) => job.id).toSet(), hasLength(2));
-      expect(jobs.every((job) =>
-          job.status == PrintJobStatus.awaitingCoinPrice), isTrue);
-      expect(jobs.every((job) => job.tier == null && job.profile == null),
+      expect(
+          jobs.every((job) => job.status == PrintJobStatus.awaitingCoinPrice),
           isTrue);
+      expect(
+          jobs.every((job) => job.tier == null && job.profile == null), isTrue);
     });
 
     test('maps price only when gift ID and source value match verified entry',
@@ -117,19 +118,23 @@ void main() {
         coinPrices: catalog,
         random: Random(1),
       );
-      final matching = factory.createJobs(
-        event(messageId: 'price-match'),
-        plan,
-        createdAtMs: 1,
-      ).single;
-      final mismatching = factory.createJobs(
-        event(messageId: 'price-mismatch', diamondCount: 6),
-        processor.prepare(
-          event(messageId: 'price-mismatch', diamondCount: 6),
-          snapshot: GiftProcessorSnapshot(),
-        ),
-        createdAtMs: 2,
-      ).single;
+      final matching = factory
+          .createJobs(
+            event(messageId: 'price-match'),
+            plan,
+            createdAtMs: 1,
+          )
+          .single;
+      final mismatching = factory
+          .createJobs(
+            event(messageId: 'price-mismatch', diamondCount: 6),
+            processor.prepare(
+              event(messageId: 'price-mismatch', diamondCount: 6),
+              snapshot: GiftProcessorSnapshot(),
+            ),
+            createdAtMs: 2,
+          )
+          .single;
 
       expect(matching.individualCoinPrice, 50);
       expect(matching.tier, GiftTier.large);
@@ -151,11 +156,13 @@ void main() {
         source,
         snapshot: GiftProcessorSnapshot(),
       );
-      final job = PrintJobFactory().createJobs(
-        source,
-        plan,
-        createdAtMs: 20,
-      ).single;
+      final job = PrintJobFactory()
+          .createJobs(
+            source,
+            plan,
+            createdAtMs: 20,
+          )
+          .single;
 
       expect(job.commonMsgId, 'six-ids');
       expect(job.commonLogId, 'common-log');
@@ -182,11 +189,13 @@ void main() {
         ]),
         random: Random(7),
       );
-      final job = factory.createJobs(
-        event(messageId: 'small-profile'),
-        plan,
-        createdAtMs: 10,
-      ).single;
+      final job = factory
+          .createJobs(
+            event(messageId: 'small-profile'),
+            plan,
+            createdAtMs: 10,
+          )
+          .single;
 
       expect(job.tier, GiftTier.small);
       expect(job.profile!.dedicationTemplateId, isNull);
@@ -196,8 +205,8 @@ void main() {
       );
       final restored = PrintJob.fromJson(job.toJson());
       expect(restored.id, job.id);
-      expect(restored.profile!.primaryTemplateId,
-          job.profile!.primaryTemplateId);
+      expect(
+          restored.profile!.primaryTemplateId, job.profile!.primaryTemplateId);
       expect(restored.individualCoinPrice, 49);
     });
   });

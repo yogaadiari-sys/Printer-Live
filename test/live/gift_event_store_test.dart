@@ -149,7 +149,8 @@ void main() {
     );
 
     expect(
-      await store.hasProcessedMessage('room-transaction', 'retry-after-failure'),
+      await store.hasProcessedMessage(
+          'room-transaction', 'retry-after-failure'),
       isFalse,
     );
     expect((await store.loadSnapshot()).comboProgress, isEmpty);
@@ -166,7 +167,8 @@ void main() {
     expect(result.giftUnits, 2);
     expect(result.createdJobs, hasLength(2));
     expect(
-      await store.hasProcessedMessage('room-transaction', 'retry-after-failure'),
+      await store.hasProcessedMessage(
+          'room-transaction', 'retry-after-failure'),
       isTrue,
     );
   });
