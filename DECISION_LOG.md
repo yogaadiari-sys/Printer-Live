@@ -908,3 +908,33 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Lingkungan kerja saat audit tidak memiliki Dart, Flutter, atau ADB. Tidak ada formatter, analyzer, tes, build APK, atau uji perangkat yang dapat dinyatakan lulus.
 - M1 tetap IN PROGRESS. Tidak ada pekerjaan M2 yang dimulai oleh perubahan ini.
 
+
+
+## AR. Hasil validasi Dart core pada commit 8597d61 — 31 Desember 2026
+
+### Hasil yang terbukti
+
+- GitHub Actions run #6, ID `53005943653`, URL `https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53005943653`, selesai dengan conclusion `success`.
+- Source dan workflow yang diuji berada pada commit `8597d61dde57bf447264c655eda771b5a05c9eff`. Commit tersebut adalah source SHA yang menjadi dasar validasi. README kemudian diselaraskan pada commit dokumentasi `0e24098eef95476088349c4215d9e12f99c40d86`; tidak ada perubahan source setelah SHA yang diuji.
+- Dart SDK 3.14.5 berhasil dipasang. `dart pub get` untuk root dan package vendor berhasil.
+- Formatter: `Formatted 12 files (0 changed)`. Cakupan mencakup seluruh `lib/`, `test/`, file client PirateTok lokal yang dipatch (`packages/piratetok_live/lib/src/client.dart`), dan tes vendor. Library PirateTok upstream yang tidak diubah sengaja tidak diformat ulang massal untuk menjaga bentuk source vendor.
+- Analyzer root: `No issues found!`. Analyzer package vendor: `No issues found!`.
+- Tes root: **15 tests passed** (11 gift processor, 3 payload adapter, 1 TikTokLiveConnector lifecycle).
+- Tes vendor: **2 tests passed** (1 protobuf/router metadata, 1 client lifecycle). Total **17 tes lulus**.
+
+### Riwayat kegagalan preflight/CI yang diselesaikan
+
+- Run #1 pada `01c92b4...`, run #2 pada `b12bf431...`, run #3 pada `e53a66d...`, run #4 pada `03c8043...`, dan run #5 pada `428eaa4...` berhenti pada langkah formatter. Karena urutan job, analyzer dan tes pada lima run tersebut berstatus skipped, bukan gagal.
+- Run #1 menemukan sepuluh file tidak mengikuti format: file PFP dan file vendor upstream. Cakupan formatter kemudian diperbaiki agar tidak memodifikasi seluruh library vendor yang tidak terkait.
+- Run #2–#4 menunjukkan bahwa konektor PFP masih perlu mengikuti format Dart secara tepat. Run #5 menambahkan langkah diagnostik sementara yang mengeluarkan diff formatter aktual; tiga baris yang ditunjuk diperbaiki pada commit final.
+- Langkah diagnostik sementara dihapus sebelum run #6. Workflow final tetap memiliki satu trigger push terfilter path, satu job, izin `contents: read`, action dipatok SHA, dan tidak membuat APK/artifact. Jangan mengulang percobaan formatter yang sudah diselesaikan ini.
+
+### Batas bukti — jangan dilebihkan
+
+- Lulusnya formatter, analyzer, dan tes 17 kasus membuktikan core Dart sesuai cakupan itu. Tes tersebut **tidak** memverifikasi WebSocket TikTok LIVE nyata, payload aktual, kelengkapan/stabilitas `common.msgId`, retransmisi, update combo, penggunaan ulang `groupId`, atau reconnect jaringan.
+- Koneksi TikTok LIVE pada APK uji dari repository/akun pengembangan sebelumnya memang pernah berhasil sebagaimana telah dinyatakan pengguna. Hasil itu tetap bukti historis untuk build tersebut, bukan bukti bahwa source baru ini telah diuji LIVE.
+- Perbaikan disconnect menyimpan permintaan putus saat room lookup masih berjalan dan mencegah WSS/reconnect dimulai setelah lookup selesai. Request HTTP yang sudah berjalan tidak dibatalkan secara langsung; ia harus resolve atau timeout.
+- `commonMsgIdVerified` tetap false. Penyimpanan permanen atomik antara dedupe ID, state combo, dan PrintJob belum ada; auto-print tetap nonaktif.
+- `liveEnded` belum diteruskan sebagai sinyal internal PFP. Retensi/kompaksi ID dan identitas combo, termasuk penggunaan ulang `groupId`, belum dibuktikan pada LIVE. Harga Coins per `giftId`, kontrak PrintJob/profil kartu, media/audio, hak publikasi aset, serta scaffold Flutter/Android juga masih terbuka.
+- Tidak ada build APK, pemasangan pada HP, atau uji perangkat dalam run ini. M1 tetap IN PROGRESS dan M2 belum dimulai.
+
