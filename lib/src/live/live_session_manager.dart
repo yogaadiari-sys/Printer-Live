@@ -188,7 +188,7 @@ final class LiveSessionManager {
         // Events accepted before LIVE-ended are committed before claims clear.
         final result = await _store.commitFreeActivity(event);
         if (!_disposed) _freeActivityResults.add(result);
-      } on Object catch (error, stackTrace) {
+      } on Object catch (error) {
         _reportError(error);
       }
     });
@@ -210,7 +210,7 @@ final class LiveSessionManager {
         await giftCleanup;
         await _store.clearFreeEventState(cleanRoomId);
         if (!_disposed) _sessionEnded.add(cleanRoomId);
-      } on Object catch (error, stackTrace) {
+      } on Object catch (error) {
         // Keep the room gated: a failed cleanup must not reopen it.
         _reportError(error);
       }
