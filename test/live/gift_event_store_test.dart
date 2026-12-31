@@ -45,14 +45,24 @@ class DuplicateUnitJobFactory extends PrintJobFactory {
   }
 }
 
-class FailingPrintJobFactory extends PrintJobFactory {
+class FailOnSecondPrintJobFactory extends PrintJobFactory {
+  var calls = 0;
+
   @override
   List<PrintJob> createJobs(
     NormalizedGiftEvent event,
     GiftProcessingPlan plan, {
     required int createdAtMs,
   }) {
-    throw StateError('Forced failure after message and combo writes.');
+    calls++;
+    if (calls == 2) {
+      throw StateError('Forced failure after message and combo writes.');
+    }
+    return super.createJobs(
+      event,
+      plan,
+      createdAtMs: createdAtMs,
+    );
   }
 }
 
@@ -135,42 +145,66 @@ void main() {
     );
   });
 
-  test('rolls back message ID and combo when job creation fails', () async {
-    final failing = await GiftEventCoordinator.open(
+  test('rolls back message, combo, and memory after a later job creation fails',
+      () async {
+    final factory = FailOnSecondPrintJobFactory();
+    final coordinator = await GiftEventCoordinator.open(
       store: store,
       commonMsgIdVerified: true,
-      jobFactory: FailingPrintJobFactory(),
+      jobFactory: factory,
     );
-    final event = comboEvent(messageId: 'retry-after-failure', repeatCount: 2);
 
+    final first = await coordinator.accept(
+      comboEvent(messageId: 'first-committed', repeatCount: 1),
+    );
+    expect(first.persisted, isTrue);
+    expect(coordinator.snapshot.comboProgress.values.single.lastRepeatCount,
+        1);
+
+    final failedEvent = comboEvent(
+      messageId: 'retry-after-failure',
+      repeatCount: 2,
+    );
     await expectLater(
-      failing.accept(event),
+      coordinator.accept(failedEvent),
       throwsA(isA<StateError>()),
     );
 
     expect(
+      coordinator.snapshot.comboProgress.values.single.lastRepeatCount,
+      1,
+    );
+    expect(
       await store.hasProcessedMessage(
-          'room-transaction', 'retry-after-failure'),
+        'room-transaction',
+        'retry-after-failure',
+      ),
       isFalse,
     );
-    expect((await store.loadSnapshot()).comboProgress, isEmpty);
-    expect(await store.getPrintJobs(), isEmpty);
+    expect(
+      (await store.loadSnapshot()).comboProgress.values.single.lastRepeatCount,
+      1,
+    );
+    expect(await store.getPrintJobs(), hasLength(1));
 
     final retry = await GiftEventCoordinator.open(
       store: store,
       commonMsgIdVerified: true,
       jobFactory: PrintJobFactory(random: Random(2)),
     );
-    final result = await retry.accept(event);
+    final result = await retry.accept(failedEvent);
 
     expect(result.persisted, isTrue);
-    expect(result.giftUnits, 2);
-    expect(result.createdJobs, hasLength(2));
+    expect(result.giftUnits, 1);
+    expect(result.createdJobs, hasLength(1));
     expect(
       await store.hasProcessedMessage(
-          'room-transaction', 'retry-after-failure'),
+        'room-transaction',
+        'retry-after-failure',
+      ),
       isTrue,
     );
+    expect(await store.getPrintJobs(), hasLength(2));
   });
 
   test('rolls back ID, combo and first job if a later job insert fails',
@@ -188,6 +222,7 @@ void main() {
       throwsA(isA<Object>()),
     );
 
+    expect(coordinator.snapshot.comboProgress, isEmpty);
     expect(
       await store.hasProcessedMessage(
         'room-transaction',
