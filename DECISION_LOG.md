@@ -265,7 +265,7 @@ Batasan penting:
 
 ### DITERIMA — suara mekanisme printer
 
-Suara wajib meliputi kepala cetak, proses cetak, slider/rel, dan kertas. Suara harus natural, sinkron dengan gerakan, dan memakai metode ringan agar aplikasi tidak berat.
+Suara kepala cetak, proses cetak, dan slider/rel harus natural serta sinkron dengan gerakan. Efek suara kertas hanya dipakai bila ada sumber yang sesuai dan tahapnya disepakati; keputusan kertas menjadi gambar statis tidak boleh diiringi suara yang menyiratkan kertas sedang bergerak.
 
 ### DITERIMA — batas performa media
 
@@ -274,7 +274,7 @@ Gunakan satu pemutar video aktif dan satu pengelola suara sederhana. Jangan memu
 ### DITERIMA — letak dalam roadmap
 
 - M1 memeriksa file video/suara dan mengunci perilaku pemilihan, pergantian, pengaturan, serta sumber suara.
-- M2 membuat area video, satu pemutar video default berulang yang dapat diuji dengan perintah gift contoh, dan suara yang mengikuti gerakan printer.
+- M2 membuat area video, satu pemutar video default berulang yang dapat diuji dengan perintah gift contoh, dan suara mekanisme yang mengikuti gerakan komponen bergerak.
 - M3 menyediakan status job gift yang sedang aktif/selesai; tidak mengelola video atau suara.
 - M4 menghubungkan gift sebenarnya ke pemutar video dan membuat menu Pengaturan untuk memasukkan/mengelola video.
 - M5 menguji video, audio, dan animasi berjalan bersama.
