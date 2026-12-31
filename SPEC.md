@@ -248,6 +248,17 @@ Persyaratan:
 
 Metode awal yang disarankan adalah crop/segmen bitmap dan transformasi Canvas yang sederhana. Prinsip sambungan crop-based dari Run #179 diterima sebagai perilaku visual, bukan sebagai kewajiban menyalin kode lama. Jangan memakai dua renderer atau simulasi fisika berat untuk membuat curl.
 
+### Aset kertas dan perilaku saat diam
+
+- Kertas adalah aset gambar/tekstur terpisah dari latar printer. Jangan menyatukan kertas ke gambar latar karena permukaan kertas perlu bergerak, keluar dari mulut printer, dan melengkung.
+- Kertas bukan video/GIF. Gunakan satu gambar kertas yang sudah di-decode dan disimpan dalam cache terbatas sebelum animasi.
+- Selama bergerak, Canvas cukup memakai ulang gambar tersebut dengan perubahan posisi, clipping, dan transformasi bentuk yang ringan. Jangan decode ulang, menyusun ulang tekstur, atau membuat bitmap baru pada setiap frame.
+- Gerakan curl memakai geometri/transformasi sederhana yang parameternya dapat dipersiapkan; hindari simulasi fisika penuh.
+- Saat kertas dan seluruh scene printer tidak bergerak, hentikan ticker. Kertas tetap tampil sebagai gambar diam tanpa siklus animasi atau repaint periodik yang dipicu oleh kertas.
+- Bila komponen lain masih bergerak, scene boleh menggambar ulang frame untuk gerakan tersebut. Gambar tekstur kertas tetap digunakan ulang; tidak boleh dihitung atau diproses ulang. Pisahkan/cache latar statis agar tidak dibuat ulang pada setiap frame aktif.
+- Gunakan ticker tunggal yang sudah menjadi bagian dari controller/timebase; jangan membuat ticker khusus kertas.
+- Performa belum terbukti hanya dari rancangan. Ukur kelancaran, frame drop, CPU, dan penggunaan memori pada Redmi 13C melalui APK. Jika pengukuran menunjukkan berat, sederhanakan transformasi sebelum menambah teknik kompleks.
+
 ## 8. Strategi performa dan memori
 
 ### Sebelum animasi
