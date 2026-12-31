@@ -415,6 +415,16 @@ Data minimal yang perlu tersedia:
 
 Jangan mengikat logika inti antrean ke satu platform. Buat adapter tipis untuk sumber event; setelah dinormalisasi, queue hanya menerima model event internal.
 
+### 13.1.2 Kontrak konektor LIVE yang dapat diganti
+
+- Definisikan satu kontrak internal `LiveConnector` untuk mengelola sambungan LIVE, status koneksi, aliran event, penghentian koneksi, dan pelaporan kesalahan. Nama ini adalah batas arsitektur; bentuk fungsi konkretnya ditentukan saat implementasi.
+- Implementasi aktif pertama adalah `TikTokLiveConnector` yang membungkus `piratetok_live 0.2.1`. Semua tipe `TikTokEvent`, map payload, dan detail paket PirateTok harus berhenti di adapter ini.
+- Adapter mengubah data sumber ke model internal PFP Printer (misalnya `NormalizedLiveEvent`). Queue, PrintJob, pengatur prioritas, mesin cetak, renderer, dan tampilan aplikasi tidak boleh mengimpor atau bergantung pada tipe paket konektor.
+- Jika PirateTok kelak tidak dapat diandalkan, buat adapter baru yang mengikuti kontrak sama, petakan payload platform baru ke model internal, lalu jalankan tes koneksi, normalisasi, combo, deduplikasi, reconnect, dan disconnect. Mesin cetak dan antrean yang sudah ada tidak perlu ditulis ulang.
+- Hanya satu konektor aktif pada satu waktu. Jangan membuat beberapa koneksi LIVE paralel, loader plugin dinamis, atau sistem pergantian runtime yang menambah ukuran dan kerumitan tanpa kebutuhan nyata.
+- Penggantian konektor bukan berarti tanpa perubahan kode sama sekali: adapter dan pemetaan sumber tetap harus dibuat/diperiksa, lalu aplikasi umumnya perlu dibangun menjadi APK baru. Yang dijaga adalah agar perubahan tidak merembet ke mesin cetak, antrean, dan tampilan inti.
+
+
 
 ### 13.1.1 Bukti implementasi dari APK lama — audit 31 Desember 2026
 
@@ -466,10 +476,17 @@ Rentang ini adalah nilai bawaan, bukan batas permanen. Pengguna harus bisa mengu
 - Nilai bawaan harus terisi otomatis pada pemasangan pertama atau ketika pengguna memilih pulihkan bawaan.
 - Perubahan ambang di Pengaturan tidak memerlukan perubahan kode atau pembaruan APK.
 
+**Pemilihan template sederhana dan ringan:**
+- Setiap tingkatan gift berbayar memiliki tepat dua template kartu.
+- Untuk setiap pekerjaan/kartu yang perlu memakai template dari suatu tingkatan, pilih salah satu dari dua ID template tersebut secara acak dengan peluang seimbang (sekitar 50:50).
+- Lakukan pemilihan satu kali saat pekerjaan dibentuk, lalu simpan ID template terpilih di data pekerjaan. Jangan mengacak ulang pada setiap frame atau setiap kali layar digambar.
+- Pilihan yang sama boleh terulang berturut-turut. Tidak perlu riwayat pemakaian, sistem anti-pengulangan, pengocokan daftar, atau proses acak yang lebih rumit.
+- Proses acak hanya memilih ID dari dua template yang sudah tersedia; tidak membuat artwork baru atau menambah kerja gambar. Kedua template tetap dimuat/cache mengikuti aturan memori yang sama seperti aset lain.
+
 **Pemetaan terpisah yang masih harus ditelusuri:**
 - Bagaimana gift tertentu dari katalog TikTok diterjemahkan ke individualCoinPrice dan salah satu dari empat tingkatan.
 - Apakah aplikasi lama memiliki pengecualian per gift (GiftTierOverrides), dan bagaimana aturan pengecualian tersebut bekerja.
-- Profil/template kartu konkret yang dipakai tiap tingkatan bila satu tingkatan memiliki lebih dari satu desain.
+- Pemetaan ID dua template yang sudah ada pada paket artwork ke masing-masing dari empat tingkatan; cara pemilihannya sudah ditetapkan acak sederhana 50:50.
 - Perlakuan kuantitas gift/combo menjadi jumlah print job atau isi lembar cetak.
 
 Periksa tabel dan validasi agar tidak ada rentang bertumpang tindih atau celah. Default threshold di atas sudah ditetapkan pengguna; jangan menanyakannya ulang atau menggantinya dengan angka yang ditemukan/tidak ditemukan dalam APK.
@@ -718,7 +735,9 @@ Artinya:
 | FIFO untuk gift dengan prioritas sama | Usulan default; belum disetujui pengguna |
 | Job yang sedang dicetak tidak diinterupsi | Usulan default teknis; belum disetujui pengguna |
 | Threshold coin default | Ditetapkan pengguna: Kecil 1–49; Besar 50–299; Sangat Besar 300–499; Super Besar 500+; dapat diubah melalui Pengaturan |
-| Mapping gift tertentu ke tier dan profil/template kartu | Belum diverifikasi dari katalog/override lama |
+| Mapping gift ke tier dari harga satu gift dan pengecualian katalog lama | Field sumber harga dari konektor dan isi override lama masih harus diverifikasi |
+| Dua template untuk setiap tier dan pemilihan acak sederhana 50:50 | Ditetapkan pengguna; ID aset yang tepat per tier masih harus dipetakan |
+| Konektor LIVE dapat diganti melalui kontrak internal tanpa mengubah queue/mesin cetak | Ditetapkan pengguna; konektor aktif pertama PirateTok 0.2.1 |
 | Dasar penentuan tier | Rentang berlaku pada harga satu gift individual; field sumber TikTok yang mengisi harga tersebut masih harus diverifikasi |
 | Dasar prioritas untuk event combo/kuantitas | Belum dikunci; jangan samakan nilai per unit, total event, dan jumlah job |
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
