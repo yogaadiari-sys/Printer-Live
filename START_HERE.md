@@ -29,7 +29,7 @@ Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang 
 3. Baca `CURRENT_STATE.md` untuk mengetahui HEAD, kondisi aplikasi, pekerjaan aktif, serta langkah berikutnya.
 4. Baca bagian SPEC yang berkaitan dengan pekerjaan.
 5. Buka bagian relevan di `DECISION_LOG.md` sebelum mengubah hal yang pernah diuji atau diputuskan.
-6. Untuk pekerjaan mekanisme printer, baca `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v1.json` agar posisi standby serta susunan layer yang sudah dipetakan tidak dikerjakan ulang.
+6. Untuk pekerjaan mekanisme printer, baca `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`. Jangan gunakan `MECHANISM_MAPPING_v1.json`; file itu sudah ditandai usang karena titik sambung crossbar pada slider keliru.
 7. Periksa source code dan aset aktual yang menjadi dasar perubahan. Catatan tidak menggantikan pemeriksaan implementasi.
 
 Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak kondisi proyek dan jangan membuat perubahan berisiko. Jelaskan hambatan yang benar-benar ditemukan. Jangan meminta pengguna mengulang informasi yang sudah ada di catatan.
