@@ -36,6 +36,7 @@ Prinsipnya adalah **metode paling ringan dan mudah dipelihara dengan kualitas vi
 | [Run #24](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53026738174) | `1dbb385` | 55 tes root + 8 vendor = 63, success |
 | [Run #28](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53041204867) | `6ab2e2d` | 70 tes root + 8 vendor = 78, success |
 | [Run #29](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53043311271) | `1aecfb5` | 71 tes root + 8 vendor = 79, success |
+| [Run #30](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53045267975) | `7bdea2c` | 71 tes root + 8 vendor = 79, success; decoder ID string diperbaiki |
 
 Run #29 memvalidasi pemetaan harga Coins Indonesia, batas region, formatter, analyzer, dan seluruh tes. Step terakhir menyinkronkan empat file M1 yang diformat pada runner ke commit `3de4a08`; lima file lain di luar cakupan sengaja tidak diubah. Tidak ada workflow formatter-only.
 
@@ -48,7 +49,8 @@ Tiga sesi publik yang menghasilkan data observasi telah dijalankan menggunakan w
 | Sesi | Akun publik | Durasi aktif | Gift | Follow | Share | Like | Comment | Join |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | [Run #1](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53022745889) | `momskitchenponorogo` | 5 menit | 109 | 5 | 5 | 121 | 30 | 510 |
-| [Run #2](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53028585435) | `eripras3_` | sekitar 3 menit 31 detik | 89 | 17 | 8 | 196 | 458 | 208 |\n| [Run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53048668480) | `abukultsum116gmail.com` | 5 menit | 123 | — | — | — | — | — |
+| [Run #2](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53028585435) | `eripras3_` | sekitar 3 menit 31 detik | 89 | 17 | 8 | 196 | 458 | 208 |
+| [Run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53048668480) | `abukultsum116gmail.com` | 5 menit | 123 | 13 | 18 | 290 | 50 | 429 |
 
 Run #2 diminta berjalan 480 detik, tetapi berhenti lebih awal karena penanda LIVE berakhir diterima. Tidak ada error atau reconnect yang tercatat. Delapan penanda final combo diterima; total 85 event combo (9 pertama terlihat, 76 pembaruan, 8 final).
 
