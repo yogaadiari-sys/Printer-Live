@@ -241,3 +241,220 @@ Sampai diperiksa langsung, hal berikut belum ditetapkan sebagai fakta implementa
 - Apakah satu bentuk clipping cukup untuk setiap template.
 
 Isi bagian yang belum diketahui setelah inspeksi dan pengujian, bukan dengan tebakan.
+
+
+---
+
+## 13. Sistem gift, coin, dan aturan antrean cetak
+
+Bagian ini mengatur perilaku bisnis di atas arsitektur satu queue/consumer/renderer. Jangan menerapkan hanya urutan kedatangan FIFO untuk semua gift, karena pengguna telah menetapkan bahwa gift yang lebih besar harus didahulukan.
+
+### 13.1 Normalisasi event masuk
+
+Setiap event gift dari sumber/platform yang nantinya dipastikan harus diubah menjadi satu bentuk data internal yang konsisten sebelum diputuskan menjadi pekerjaan cetak.
+
+Data minimal yang perlu tersedia:
+- ID event unik dari sumber, untuk mencegah pemrosesan dua kali.
+- Identitas gift atau kode gift yang bisa dicocokkan dengan katalog.
+- Kuantitas gift bila event mendukung pengiriman beberapa unit.
+- Nilai coin per unit atau total coin event yang tervalidasi.
+- Waktu diterima/urutan masuk yang stabil.
+- Profil cetak/kelas hadiah yang dipetakan dari aturan konfigurasi.
+
+Jangan mengikat logika inti antrean ke satu platform. Buat adapter tipis untuk sumber event; setelah dinormalisasi, queue hanya menerima model event internal.
+
+### 13.2 Perhitungan nilai coin
+
+- Gunakan total coin event yang valid jika sumber event memang menyediakan nilai total yang otoritatif.
+- Jika sumber hanya menyediakan nilai coin per unit dan jumlah, hitung total dari keduanya satu kali.
+- Jangan mengalikan lagi nilai yang sudah berupa total.
+- Validasi nilai sebagai angka yang sah dan tidak negatif.
+- Jangan mencampur nilai satu gift, nilai beberapa unit dalam satu event, dan akumulasi coin dari beberapa event/orang. Ketiganya adalah kebijakan berbeda.
+- Mode perhitungan final harus mengikuti payload sumber dan aturan produk yang diverifikasi.
+
+### 13.3 Threshold coin dan pemetaan gift
+
+Threshold disimpan sebagai konfigurasi/tabel data yang mudah diperiksa, bukan tersebar sebagai angka magic di banyak kondisi kode.
+
+Tabel final minimal memiliki:
+- batas bawah dan batas atas coin;
+- aturan apakah batas bersifat inklusif/eksklusif;
+- kelas/prioritas gift;
+- profil/jenis kartu atau hak cetak yang diperoleh;
+- perlakuan kuantitas gift;
+- tindakan untuk gift yang tidak dikenal atau nilai event yang tidak valid.
+
+Pemeriksaan tabel wajib memastikan tidak ada rentang yang tumpang tindih atau celah tak sengaja.
+
+**Nilai threshold numerik dan mapping final BELUM DIVERIFIKASI.** Jangan mengarang angka, nama tier, atau hubungan coin ke jenis kartu. Isi setelah memperoleh aturan yang benar dari catatan lama yang dapat dibaca atau data yang disetujui pengguna. Sampai itu tersedia, buat struktur konfigurasi dan tes validasinya, tetapi jangan mengaktifkan mapping produksi berdasarkan tebakan.
+
+Perlu dibedakan secara eksplisit:
+- nilai coin yang menentukan kelas/hak cetak;
+- nilai/kelas yang menentukan prioritas antrean;
+- apakah coin dihitung per event, per gift, per kuantitas, atau akumulasi.
+
+Jangan menganggap ketiganya identik tanpa bukti.
+
+### 13.4 Prioritas antrean
+
+Aturan yang sudah ditetapkan pengguna:
+- Gift dengan nilai/kelas lebih besar harus dicetak lebih dahulu daripada gift lebih kecil yang masih menunggu.
+- Satu consumer mengambil satu pekerjaan pada satu waktu.
+- Tidak boleh membuat consumer terpisah untuk gift prioritas tinggi.
+- Pekerjaan tertunda disusun menurut prioritas gift dari tertinggi ke terendah.
+
+Aturan pemecah seri yang direkomendasikan:
+- Untuk gift dengan prioritas sama, pertahankan FIFO berdasarkan urutan event diterima.
+- Saat gift besar baru tiba, susun ulang hanya pekerjaan yang masih menunggu.
+- Pekerjaan yang sudah mulai dicetak tidak dipotong di tengah proses secara default. Selesaikan pekerjaan aktif agar kertas tidak terbuang dan hasil cetak tidak rusak; setelah itu ambil pekerjaan tertinggi berikutnya.
+- Kebijakan tanpa interupsi ini adalah default teknis yang diusulkan dan harus dikonfirmasi sebelum dianggap final bila pengguna memiliki aturan berbeda.
+
+Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwalan kompleks sebelum terbukti diperlukan. Prioritas descending + FIFO untuk nilai yang sama adalah aturan awal yang sederhana dan mudah diuji.
+
+### 13.5 Duplikasi, event invalid, dan kestabilan antrean
+
+- ID event yang sama hanya boleh menghasilkan satu keputusan/job, termasuk saat koneksi sumber mengirim ulang event.
+- Event invalid, tidak dikenal, atau tanpa data coin yang dapat diverifikasi tidak boleh diam-diam menghasilkan cetakan dengan profil yang salah.
+- Catat alasan penolakan secara ringkas untuk diagnosis; jangan menyimpan log tanpa batas.
+- Queue harus tetap terbatas agar lonjakan event tidak menghabiskan RAM. Batas dan perilaku saat penuh harus ditentukan dari kebutuhan nyata, serta tidak boleh membuang job secara diam-diam.
+- Status minimal job: diterima/validasi, menunggu, aktif dicetak, selesai, atau gagal/dibatalkan. Hindari sistem status yang berlebihan.
+- Setelah job selesai/gagal, consumer mengambil job prioritas tertinggi berikutnya sesuai aturan.
+- Jangan mengubah urutan prioritas karena urutan render, urutan callback, atau waktu selesai proses async.
+
+### 13.6 Tes wajib untuk aturan gift dan queue
+
+Tes logika harus membuktikan setidaknya:
+1. Gift bernilai lebih besar mendahului gift kecil yang masih menunggu.
+2. Beberapa gift dengan prioritas sama tetap FIFO.
+3. Gift prioritas lebih tinggi yang datang saat job lain sedang dicetak menunggu sampai job aktif selesai (sesuai default tanpa interupsi).
+4. Event duplikat tidak membuat job/cetakan kedua.
+5. Nilai coin tidak dihitung dua kali.
+6. Kuantitas dan total coin ditangani sesuai kontrak event.
+7. Batas setiap threshold diuji tepat di bawah, pada, dan di atas nilai batas.
+8. Rentang threshold tidak tumpang tindih dan tidak memiliki celah yang tidak disengaja.
+9. Gift tidak dikenal atau payload invalid tidak memicu cetakan yang salah.
+10. Urutan prioritas tetap benar setelah antrean menerima banyak event.
+
+Tes tersebut adalah tes logika lokal yang deterministik; jangan memerlukan GitHub Actions untuk setiap variasi kasus.
+
+## 14. Roadmap milestone proyek baru
+
+Roadmap pembangunan ulang terdiri dari enam milestone berurutan. Nomor ini adalah urutan proyek baru dan tidak mewarisi status milestone proyek lama.
+
+### Milestone 1 — Fondasi proyek dan penguncian kebutuhan
+
+Cakupan terpadu:
+- Fondasi Flutter/Android, identitas aplikasi, struktur source, dan konfigurasi build minimum.
+- Inventarisasi artwork/video sumber dan pemetaan asset master ke jenis kartu.
+- Kontrak data profil kartu, print job, event gift, coin, serta queue.
+- Menentukan threshold/mapping gift dari sumber yang benar; bagian yang belum diketahui tetap ditandai, bukan ditebak.
+- Menyiapkan dasar tes lokal dan aturan CI hemat.
+
+Gerbang selesai:
+- Aplikasi dasar dapat dibangun secara lokal.
+- Aset yang diperlukan sudah terinventarisasi dan sumber master teridentifikasi.
+- Kontrak data dan arsitektur satu alur sudah jelas.
+- Kebutuhan bisnis yang menentukan perilaku produksi telah diketahui atau blocker-nya dinyatakan jelas.
+- Tidak ada Actions run eksperimen.
+
+### Milestone 2 — Mesin cetak dan hasil visual inti
+
+Cakupan terpadu:
+- Pipeline artwork ke komposisi raster siap cetak.
+- Satu Canvas renderer, timeline, printhead, dan sinkronisasi reveal.
+- Geometri/transformasi dan fase gerak printer.
+- Gerakan kertas, sambungan mulut printer, dan curl.
+- Profil Free/Small, Gift Small, Gift Large+, dan dedication melalui konfigurasi bersama.
+- GIF untuk penilaian visual pada template nyata.
+
+Gerbang selesai:
+- Setiap kelompok kartu yang masuk cakupan menghasilkan cetak yang benar.
+- Artwork, frame, ornamen, dan teks tepat serta sinkron.
+- Transisi kertas/curl tidak memiliki seam atau loncatan.
+- Hasil visual dinilai dengan GIF; tes kode saja tidak cukup.
+- Pengguna menerima kualitas visual utama sebelum fokus beralih.
+
+### Milestone 3 — Sistem gift, coin, dan prioritas antrean
+
+Cakupan terpadu:
+- Adapter event dan normalisasi gift.
+- Perhitungan coin dan validasi payload.
+- Threshold dan pemetaan gift ke profil/kelas cetak.
+- Prioritas gift besar di atas gift kecil.
+- FIFO untuk prioritas yang sama.
+- Deduplikasi, status job, penanganan event tidak valid, dan batas antrean.
+- Integrasi queue dengan satu consumer/mesin cetak yang sudah dibangun di Milestone 2.
+
+Gerbang selesai:
+- Semua threshold yang dipakai sesuai tabel yang disetujui.
+- Urutan prioritas terbukti dengan tes.
+- Tidak ada cetak ganda akibat event duplikat.
+- Satu job aktif tidak dirusak oleh kedatangan gift baru.
+- Beberapa skenario antrean end-to-end bekerja.
+
+### Milestone 4 — Integrasi alur aplikasi secara utuh
+
+Cakupan terpadu:
+- Menghubungkan sumber event yang benar dengan normalisasi event.
+- Alur standby, menerima gift, membuat job, masuk antrean, mencetak, menyelesaikan, dan kembali standby.
+- UI/status yang memang diperlukan pengguna untuk mengoperasikan aplikasi dan memahami antrean.
+- Penanganan koneksi terputus, event terlambat/duplikat, error job, dan pemulihan state.
+- Integrasi seluruh profil kartu dan semua perilaku gift ke satu alur aplikasi.
+
+Gerbang selesai:
+- Satu perjalanan end-to-end dari event masuk sampai cetak selesai telah teruji.
+- Tidak ada jalur alternatif yang membuat sistem render/queue ganda.
+- Gangguan tidak merusak antrean atau tampilan printer.
+
+### Milestone 5 — Validasi menyeluruh dan optimasi
+
+Cakupan terpadu:
+- Review semua template kartu yang tersedia, bukan satu sampel.
+- Uji threshold di batas nilai dan kombinasi gift.
+- Uji lonjakan antrean, duplikasi, FIFO, prioritas, dan job gagal.
+- Uji visual scan, feed, curl, dedication, dan return/standby.
+- Uji performa, frame pacing, penggunaan RAM, cache, lifecycle, serta stabilitas pada perangkat sasaran.
+- Perbaiki semua regresi yang ditemukan sebagai satu rangkaian yang saling terkait.
+
+Gerbang selesai:
+- Kriteria visual dan bisnis terpenuhi.
+- Tidak ada blocker fungsional kritis.
+- Performa dan memori berada dalam batas yang dapat diterima pada perangkat sasaran.
+- Seluruh tes relevan lulus dan hasil visual mendapat penerimaan.
+
+### Milestone 6 — APK final dan kesiapan rilis
+
+Cakupan terpadu:
+- Finalisasi application ID, versi, signing, permission, dan konfigurasi release.
+- Satu validasi final yang diperlukan.
+- Build APK release dan pemeriksaan file hasil.
+- Uji instalasi, pembukaan, alur gift/queue/cetak utama, dan stabilitas.
+- Catatan release ringkas, versi, checksum, dan link APK yang benar-benar tersedia.
+
+Gerbang selesai:
+- APK release dapat diunduh dan dipasang.
+- Alur utama berfungsi pada perangkat uji.
+- Source, catatan, dan deliverable rilis konsisten.
+
+### Disiplin perpindahan milestone
+
+- Milestone dikerjakan berurutan: M1 → M2 → M3 → M4 → M5 → M6.
+- Jangan memulai implementasi milestone berikutnya ketika gerbang milestone aktif belum terpenuhi.
+- Pekerjaan persiapan lintas milestone boleh dilakukan jika mempercepat dependensi, tetapi tidak boleh mengalihkan fokus dari milestone aktif.
+- Satu milestone dikerjakan sebagai rangkaian hasil yang utuh; jangan memecahnya menjadi task kecil yang tidak memiliki nilai mandiri.
+- Hentikan atau pecah rangkaian hanya pada gerbang bukti nyata, persetujuan visual, dependensi, atau risiko yang tidak dapat digabungkan dengan aman.
+- Jika milestone gagal, perbaiki penyebabnya pada milestone itu. Jangan menutupinya dengan melompat ke fitur lain.
+
+## 15. Status kepastian aturan bisnis
+
+| Aturan | Status |
+|---|---|
+| Gift lebih besar diprioritaskan cetaknya | Ditetapkan pengguna |
+| Satu queue dan satu consumer | Ditetapkan |
+| FIFO untuk gift dengan prioritas sama | Rekomendasi default sederhana |
+| Job yang sedang dicetak tidak diinterupsi | Rekomendasi default, perlu konfirmasi jika berbeda |
+| Threshold coin numerik | Belum ditemukan sumber yang dapat diverifikasi |
+| Mapping threshold ke jenis/kelas kartu | Belum ditemukan sumber yang dapat diverifikasi |
+| Apakah koin dinilai per event atau akumulasi | Belum dipastikan |
+| Perlakuan kuantitas gift (satu event berisi beberapa unit) | Belum dipastikan |
+| Sumber/platform event final | Belum dikonfirmasi dalam catatan ini |
