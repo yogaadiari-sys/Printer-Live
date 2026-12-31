@@ -595,7 +595,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 ### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
-**Status source per 1 Januari 2027:** implementasi awal dan batch penguatan validasi telah masuk ke branch main. Source/test terakhir lulus CI run #16 pada commit `177cf4a81ece7e255161ba2d263c913428d1f718`. Commit README-only sesudahnya tidak mengubah source. Ini adalah fondasi transaksi dan kontrak gift per unit, bukan queue produksi atau integrasi Android final.
+**Status source per 1 Januari 2027:** implementasi awal dan batch penguatan validasi telah masuk ke branch main. Source/test terakhir lulus CI run #22 pada commit `b9c110c43afdc87deb7d5eeaf6152511fac778d7`; commit ini menambahkan observasi Free Event dan pengamat LIVE manual tanpa mengubah aturan produksi gift/SQLite. Ini adalah fondasi transaksi dan kontrak gift per unit, bukan queue produksi atau integrasi Android final.
 
 **Perhitungan transisi sebelum penyimpanan:**
 - GiftEventProcessor.prepare(event, snapshot: ...) adalah fungsi transisi murni. Hasilnya berupa GiftProcessingPlan; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
@@ -635,7 +635,48 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - SQLite yang diuji menggunakan sqflite_common_ffi pada runner Linux. Adapter database Android melalui Flutter dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
 - Tidak ada cetak otomatis. Implementasi ini hanya menyimpan pekerjaan; mesin cetak/consumer produksi belum dibuat.
 
-**Bukti CI terbaru:** Actions run #16, ID 53014387828, pada source SHA 177cf4a81ece7e255161ba2d263c913428d1f718: formatter 16 file (0 berubah), analyzer root dan vendor tanpa masalah, 34 tes root lulus, 2 tes PirateTok lulus. Total 36 tes dalam satu workflow gabungan. Batch baru menambah tes konkurensi/urutan, isolasi room, retry coordinator yang sama, round-trip enam ID + queueSequence, Very Large/Super beserta dedication, serta input combo/harga malformed. Tes transaksi juga mencakup restart/replay, delta combo, rollback, dan tidak mengubah snapshot memori sebelum commit. Seluruhnya tes lokal/fake dengan SQLite FFI di runner Linux; bukan bukti LIVE nyata atau SQLite Android.
+**Bukti CI terbaru:** Actions run #22, ID 53020594224, pada source SHA b9c110c43afdc87deb7d5eeaf6152511fac778d7: formatter 22 file (0 berubah), analyzer root dan vendor tanpa masalah, 46 tes root lulus, 2 tes PirateTok lulus. Total 48 tes dalam satu workflow gabungan. Run #16 (36 tes) tetap menjadi bukti sebelumnya untuk transaksi core; run #22 menambahkan tes adapter Free Event, stream konektor tunggal, privasi pengamat, fingerprint, dan parser katalog lokal. Seluruhnya memakai data lokal/fake; tidak membuktikan TikTok LIVE nyata, endpoint katalog unsigned, atau SQLite Android.
+
+### 13.1.5 Pengamat LIVE manual dan normalisasi Free Event — 1 Januari 2027
+
+**Tujuan:** menyediakan alat diagnostik Dart kecil yang berjalan melalui GitHub Actions secara manual, tanpa APK dan tanpa membuat sistem koneksi/pemrosesan produksi kedua. Pengamat dipakai untuk mengumpulkan bukti protokol dari username akun TikTok publik yang sedang LIVE; pengujian nyata belum dilakukan sampai pengguna memberikan username sumber uji.
+
+**Event yang dinormalkan dari satu koneksi yang sama:**
+- Gift tetap mengalir melalui `giftEvents` sebagai `NormalizedGiftEvent`; keenam ID transport tetap terpisah.
+- `LiveConnector.activityEvents` mengeluarkan `NormalizedLiveActivityEvent` untuk Follow, Share, Like, Comment, dan Join.
+- Pemetaan saat ini mengikuti router PirateTok lokal: Follow dan Share berasal dari convenience sub-event `EventType.follow`/`EventType.share` hasil `WebcastSocialMessage`; Like dari `EventType.like`; Comment dari `EventType.chat`; Join dari `EventType.join` hasil `WebcastMemberMessage`.
+- Konektor mendengarkan event Follow/Share convenience, bukan parent Social sekaligus, agar satu pesan sumber tidak dihitung dua kali.
+- Model aktivitas hanya menyimpan jenis event, room ID untuk konteks internal, penanda apakah ID pengirim tersedia, penanda apakah teks komentar tersedia, nilai `count`/`total` untuk Like, dan dua ID envelope yang tersedia. ID pengirim, username, nama tampilan, dan isi komentar tidak diteruskan sebagai nilai.
+- Ini hanya kontrak observasi. Event Free belum menghasilkan PrintJob, belum mengubah klaim sesi produksi, dan belum masuk antrean/SQLite/renderer.
+
+**Program dan workflow:**
+- Program: `tool/live_observer.dart`.
+- Workflow: `.github/workflows/tiktok-live-observer.yml`, pemicu `workflow_dispatch` saja. Input wajib username publik dan durasi 180, 300, atau 480 detik. Tidak ada pemicu push, pull_request, schedule, atau workflow otomatis pada commit.
+- Timeout koneksi awal dibatasi 2 menit di dalam program; batas langkah Actions 11 menit dan batas job 12 menit. Program melakukan disconnect dan menutup stream setelah durasi habis atau sinyal LIVE berakhir.
+- Koneksi memakai `TikTokLiveConnector` dan PirateTok lokal. PirateTok memperoleh `ttwid` transport lewat permintaan publik anonim; workflow tidak meminta password, cookie login, session ID, token pribadi, API key, atau layanan signing.
+- Program dapat melaporkan state connected/reconnecting/disconnected/failed, gangguan, jumlah gift dan event Free, ketersediaan keenam ID, fingerprint ID yang berulang, bentuk event pesan yang sama/berubah, perubahan combo, serta kandidat penggunaan ulang groupId.
+- Fingerprint menggunakan HMAC-SHA256 dengan secret acak per sesi. Secret tidak ditulis ke log/artifact dan hilang saat proses selesai. Detail event dibatasi 500 baris; identitas unik yang dilacak dibatasi 10.000 entri. Ringkasan GitHub Actions hanya berisi hitungan agregat.
+- Tidak ada payload mentah, ID mentah, username penonton, nama tampilan, atau teks komentar yang ditulis ke log/ringkasan. Input username publik tetap merupakan metadata pemicu workflow, bukan disimpan di report program.
+- Program hanya melakukan observasi; tidak memanggil `GiftEventProcessor`, `GiftEventCoordinator`, `PrintJob`, atau `SqliteGiftEventStore`; tidak membuat database, queue, consumer, atau auto-print.
+
+**Combo dan identitas pesan:**
+- Fingerprint `commonMsgId` digunakan hanya untuk membandingkan pengulangan dalam sesi. Perbedaan bentuk event pada fingerprint sama dilaporkan, bukan otomatis diputuskan sebagai retransmisi atau identitas sah.
+- Pengamatan combo memakai kombinasi fingerprint room + sender + gift + groupId untuk mengamati kemajuan, final, penurunan count, dan kandidat reuse. Pengamat tidak melonggarkan validasi produksi.
+- Jika sesi dimulai setelah combo berlangsung, alat hanya dapat menyatakan event pertama yang terlihat; alat tidak boleh mengklaim awal streak telah diamati.
+- Kandidat reuse setelah final bukan bukti bahwa TikTok benar-benar memakai ulang groupId. Replay, retransmisi, atau batas observasi dapat memberi gejala serupa.
+- `commonMsgIdVerified` tetap `false`; tidak ada aturan deduplikasi, transaksi SQLite, validasi combo, atau perilaku produksi yang diubah berdasarkan log pengamat.
+
+**Katalog harga:**
+- Setelah gift pertama diterima, alat mencoba endpoint publik `webcast/gift/list/` tanpa cookie, token, signing, atau proxy. Jika endpoint menolak, kosong, atau tidak dapat diakses, alat mencatat status unavailable dan tidak mencari signed fallback.
+- Entri disimpan/dicocokkan berdasarkan `giftId`. Entri ganda untuk satu giftId dinyatakan ambigu; nama katalog, `diamond_count`, dan nilai sumber event dibandingkan terpisah.
+- Kesamaan `diamondCount` event dan `diamond_count` katalog hanya membuktikan kecocokan dua field pada sampel tersebut. Harga Coins tetap harus dicocokkan dengan panel gift LIVE dan tidak otomatis dianggap sama.
+- Tes parser katalog memakai JSON lokal buatan untuk menguji bentuk data/entri ganda/penolakan; itu bukan bukti endpoint TikTok berhasil atau katalog aktual valid.
+
+**Validasi dan batas bukti:**
+- Actions run #22 (ID `53020594224`) pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7` lulus: format 22 file, analyzer root/vendor, 46 tes root, dan 2 tes vendor; total 48 tes.
+- Tidak ada sesi akun LIVE nyata yang dijalankan. Konektivitas akun publik, penerimaan tiap event, keenam ID pada payload nyata, update/final combo, retransmisi, groupId reuse, reconnect, serta endpoint unsigned masih BELUM TERAMATI.
+- Tidak ada APK yang dibangun. Tidak ada perubahan pada penyimpanan SQLite transaksi, aturan harga produksi, aturan combo, PrintJob, queue, renderer, atau controller.
+- Kesimpulan dari tiap sesi nanti wajib dibagi menjadi: terbukti dari pengamatan LIVE; belum teramati; atau tidak dapat disimpulkan dari sesi tersebut. Satu event tidak cukup untuk mengubah aturan produksi.
 
 ### 13.2 Perhitungan nilai coin
 

@@ -1120,3 +1120,33 @@ Semua tahap berada dalam satu workflow gabungan. Tidak ada run tambahan untuk sa
 - commonMsgIdVerified wajib tetap false; katalog harga default tetap kosong; diamondCount bukan otomatis harga Coins.
 - Adapter SQLite Android belum dibuat/diuji. Flutter UI, scaffold Android, APK, queue produksi, consumer, dan auto-print belum ada. M1 tetap IN PROGRESS; M2 tidak dimulai.
 - Langkah berikutnya adalah bukti LIVE nyata dan penyelesaian gerbang M1 lain yang masih terbuka. Jangan mengulang audit/test batch ini atau menjalankan ulang run #16 bila source terkait tidak berubah. Jika room LIVE belum tersedia, minta satu informasi sumber uji ketika benar-benar diperlukan; jangan mengarang payload atau harga.
+
+
+## AX. Pengamat TikTok LIVE manual dan Free Event — 1 Januari 2027
+
+### Implementasi yang diminta pengguna
+Pengguna meminta alat uji TikTok LIVE mandiri melalui Dart, tanpa APK, dengan username akun publik yang sedang LIVE sebagai input workflow manual. Cakupan awal gift kemudian diperluas untuk mencakup event gratis: Follow, Share, Like, Comment, dan Join. Repository tetap `yogaadiari-sys/Printer-Live`; tidak dibuat repo baru.
+
+### Bentuk implementasi
+- `LiveConnector` dan `TikTokLiveConnector` diperluas dengan stream internal `activityEvents` yang memakai koneksi PirateTok tunggal yang sama dengan `giftEvents`.
+- `PirateTokLiveActivityPayloadAdapter` menormalkan Follow/Share/Like/Comment/Join menjadi `NormalizedLiveActivityEvent`. Follow/Share memakai convenience sub-event router, bukan parent Social, untuk menghindari penghitungan ganda.
+- Komentar hanya disimpan sebagai penanda ada/tidak; teks komentar, ID pengirim, username, dan nama tampilan tidak diteruskan ke model observasi. Like mempertahankan count dan total yang dilaporkan sumber; angka itu bukan jumlah Like unik.
+- `tool/live_observer.dart` mengobservasi koneksi, error/reconnect, gift, enam ID transport, kemajuan combo, fingerprint pesan berulang, kandidat reuse `groupId`, Free Event, dan kecocokan katalog. Kunci HMAC acak per sesi membuat sidik identitas konsisten selama satu sesi saja.
+- Pembatasan memori/log: maksimal 500 baris detail event; maksimal 10.000 fingerprint unik yang disimpan; respons katalog dibatasi 2 MiB; ringkasan Actions hanya memuat agregat.
+- `.github/workflows/tiktok-live-observer.yml` memakai `workflow_dispatch` saja, input username publik dan durasi 180/300/480 detik. Tidak ada trigger otomatis pada push/commit. Langkah observasi maksimal 11 menit dan job 12 menit.
+- Katalog dicoba melalui endpoint unsigned tanpa cookie, token, signing, proxy, atau signed fallback. Pencocokan dilakukan per giftId dan membedakan nilai sumber event dari field katalog. Nilai Coins final tetap memerlukan bukti panel gift LIVE.
+
+### Batas yang tidak berubah
+- Alat adalah pengamat saja. Tidak ada PrintJob Free/Like, pemrosesan klaim Free produksi, antrean, consumer, SQLite, renderer, controller, atau auto-print baru.
+- Tidak ada perubahan terhadap transaksi `SqliteGiftEventStore`, aturan combo produksi, atau validasi harga produksi.
+- `commonMsgIdVerified` tetap false sampai ada bukti LIVE yang memadai.
+- Kandidat penggunaan ulang `groupId` dari pengamat bukan bukti; jangan melonggarkan fail-closed production dari satu sampel.
+- Pengujian adapter/observer dan parser katalog memakai data lokal/fake. Belum ada sesi LIVE nyata dan endpoint unsigned belum diuji dari sesi akun publik.
+
+### Validasi Actions
+- Run #17–#20 gagal sebelum analyzer/tes karena kesalahan path/format selama penyusunan perubahan; run #21 lolos format tetapi analyzer menemukan Future katalog yang nullable. Seluruh temuan diperbaiki sebelum validasi gabungan berikutnya.
+- GitHub Actions run #22, ID `53020594224`, pada SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`, selesai **success**: formatter 22 file tanpa perubahan, analyzer root tanpa masalah, 46 tes root lulus, analyzer PirateTok tanpa masalah, 2 tes vendor lulus; total 48.
+- Tidak ada workflow LIVE manual yang dijalankan dan tidak ada APK yang dibangun.
+
+### Kelanjutan
+Saat pengguna memberikan username akun publik yang sedang LIVE, jalankan workflow manual dan klasifikasikan setiap perilaku sebagai terbukti diamati, belum teramati, atau tidak dapat disimpulkan. Jangan meminta username sebelum pengguna siap, jangan mengarang hasil, dan jangan mengubah aturan produksi tanpa bukti yang cukup.
