@@ -648,3 +648,19 @@ Temuan di atas adalah hasil audit source/protokol dan aset, bukan uji live di ak
 
 ### BATAS HASIL — belum menjadi geometri final untuk renderer
 Pemetaan ini hanya proyeksi 2D dari gambar statis. Ia tidak menyediakan ukuran fisik, radius/kedalaman 3D, print-safe area, atau transformasi final artwork. Transformasi artwork di bidang utama dan curl harus dirancang serta diuji lewat preview APK sebelum dipakai. Tidak ada keputusan desain baru yang dikunci dari pengukuran ini.
+
+
+## AG. Koreksi batas media cetak dan arah revisi peta template — 31 Desember 2026
+
+### DIKONFIRMASI PENGGUNA
+- Garis batas atas media cetak harus berada sejajar area label **BIDANG UTAMA** pada peta geometri, bukan pada batas paling atas kertas yang terlihat tepat di bawah roller. Bagian di atas garis batas tersebut bukan media cetak. Peta v2 saat ini menandai sekitar y250 sebagai posisi draft; angka pixel akhir tetap perlu dicocokkan pada gambar/peta yang ditinjau pengguna.
+- Garis biru bawah pada y1100 adalah jangkauan maksimum media cetak/gambar dinamis, bukan target yang wajib dicapai semua susunan template.
+- Batas kiri dan kanan harus ditentukan mengikuti bentuk sisi kertas, dengan margin aman ke dalam agar kartu tidak terlalu dekat ke tepi kertas.
+- Kartu pertama yang sudah penuh tetap tampak sebagian ketika lembar yang sama masuk ke zona transisi curl oranye. Itu simulasi kelanjutan satu lembar, bukan kartu tambahan.
+
+### ATURAN PEMETAAN TEMPLATE YANG DIKONFIRMASI
+- Free/Small T1–T6 (susunan 4/5/6 kartu) memiliki tiga kelas ukuran: normal, agak besar, dan besar. Pertahankan ukuran relatif, jarak, serta posisi dari layout yang disetujui; sesuaikan skala secara proporsional ke media cetak baru. Lingkaran avatar/garis nama sebagai panduan boleh dipakai hanya di dalam bingkai kartu.
+- Large+ dan Dedication satu lembar untuk satu kartu; rasio artwork asli tidak boleh direntang. Ukurannya harus terasa pantas sebagai reward, cukup besar tetapi seimbang dengan media dan tetap memiliki margin kiri/kanan.
+- **Belum diputuskan:** lebar margin aman numerik kiri/kanan. Peta v2 menunjukkan inset 5% per sisi hanya sebagai contoh visual sementara. Jangan menganggap 5% sebagai keputusan pengguna atau mengunci ke runtime sebelum persetujuan.
+
+Hasil kerja peta v2 adalah draft geometri, bukan persetujuan implementasi. Revisi selanjutnya harus memperlihatkan ukuran/jarak template nyata di dalam batas area yang benar sebelum koordinat disimpan sebagai layout final.
