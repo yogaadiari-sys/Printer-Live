@@ -33,7 +33,7 @@ Canvas 2D, komposisi raster sebelum animasi, cache terbatas, clipping/transforma
 Jangan menambahkan shader khusus, simulasi fisika penuh, manipulasi pixel per-frame, banyak offscreen layer, package berat, atau sistem paralel kecuali pengukuran menunjukkan metode sederhana tidak memenuhi kebutuhan. Teknik kompleks harus membuktikan manfaatnya dan biaya implementasinya.
 
 ### DITERIMA — kecepatan SCAN sebagai acuan terpisah
-Kecepatan sapuan dari SCAN Run #63/64 adalah acuan gerak yang sudah diterima. Acuan ini hanya untuk kalibrasi kecepatan/karakter sapuan. Jangan otomatis menyalin path, anchor, geometri, koordinat, atau kode lama.
+Arahan terdahulu yang menjadikan kecepatan sapuan lama sebagai target dinyatakan tidak berlaku setelah koreksi pengguna pada 31 Desember 2026. Kecepatan sapuan dan gerak SCAN harus dirancang serta dikalibrasi dari awal; APK lama bukan sumber angka kecepatan atau lintasan. Angka final hanya ditetapkan setelah hasil uji visual ditinjau dan disetujui pengguna.
 
 ### HISTORIS — prinsip sambungan kertas Run #179 (digantikan untuk desain baru)
 Prinsip visual Run #179 pernah diterima sebagai acuan perilaku untuk kertas bergerak yang menyambung ke mulut printer. Setelah pengguna memilih kertas sebagai bagian gambar latar statis pada 31 Desember 2026, gerakan sambungan tersebut tidak lagi menjadi perilaku runtime yang diminta. Jangan mengimplementasikan feed/curl kertas bergerak berdasarkan Run #179 untuk desain baru.
