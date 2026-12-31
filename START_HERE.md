@@ -229,7 +229,7 @@ Fokus kerja yang sedang diminta pengguna: **LIVE M1 saja**. Jangan melompat ke n
 Mulai dengan memeriksa HEAD kedua branch langsung dari GitHub. Baca berurutan START_HERE.md, CURRENT_STATE.md, bagian SPEC.md yang relevan, dan DECISION_LOG.md terbaru. Setelah itu periksa source, tes, dan workflow aktual. Catatan/memori bukan pengganti pemeriksaan repository.
 
 Titik kondisi terakhir yang harus diverifikasi:
-- HEAD branch main terakhir yang diperiksa: `1effafeb1d3a5d90e8cf22aa9c231d3250b88e69`. Commit ini hanya memperbarui default input workflow pengamatan menjadi username `eripras3_` dan durasi 480 detik; pastikan HEAD masih sama sebelum bekerja.
+- HEAD branch `main` terakhir: `b4e9a4cedcaaad3639f9f5fd8dbe95a3fc3d0c69`. Commit `1effafeb` mengubah default workflow observer (`eripras3_`, 480 detik); commit `b4e9a4c` sesudahnya hanya memperbarui README dan tidak mengubah source aplikasi. Pastikan HEAD masih sama sebelum bekerja.
 - Validasi gabungan terbaru: Actions run #24, ID `53026738174`, pada source/test commit `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`, success; 55 tes root dan 8 tes PirateTok lulus (63 total), analyzer root/vendor lulus. Run #23, ID `53026115199`, sebelumnya lulus dengan 55 tes root + 2 vendor (57 total). Run #22, ID `53020594224`, sebelumnya 48 tes lulus.
 - Catatan formatter: pada run #23 dan #24, formatter mengubah lima file di worktree sementara runner; hasil format itu tidak disalin kembali ke repository. Jangan buat run formatter-only. Sinkronkan format saat batch source berikutnya yang memang diperlukan, sebelum satu validasi gabungan.
 - Pengujian LIVE nyata pertama: run #1, ID `53022745889`, akun publik `momskitchenponorogo`, pengamatan 300 detik; Gift 109, Follow 5, Share 5, Like 121, Comment 30, Join 510.
