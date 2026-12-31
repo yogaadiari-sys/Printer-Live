@@ -425,3 +425,16 @@ Batas implementasi:
 - Publisher pub.dev diberi status belum terverifikasi; periksa source dan lisensi paket sebelum rilis publik.
 
 Rujukan: https://pub.dev/packages/piratetok_live/versions/0.2.1 dan https://pub.dev/documentation/piratetok_live/latest/piratetok_live/TikTokEvent-class.html
+
+
+## X. Aturan pemulihan bisnis gift dari APK lama — 31 Desember 2026
+
+### DITETAPKAN — pengguna tidak diminta menafsirkan istilah internal PirateTok
+
+Pengguna mengingat bahwa integrasi aplikasi sebelumnya memakai PirateTok Dart 0.2.1. ChatGPT yang mengerjakan proyek bertanggung jawab memeriksa dan memulihkan aturan teknis yang pernah diterapkan; jangan meminta pengguna membedakan `diamondCount` dan coin atau mengingat nama field internal.
+
+### BATASAN — pemetaan bisnis lama belum ditemukan pada sumber yang bisa diakses
+
+Repository resmi baru `yogaadiari-sys/Printer-Live` belum memiliki source aplikasi. Dua alamat repository lama yang tercatat di konteks sesi tidak dapat dibaca melalui koneksi GitHub saat audit ini (NOT_FOUND), dan Library yang bisa diakses tidak memuat APK lama, `pubspec.yaml`, atau source integrasi sebelumnya.
+
+Karena itu angka ambang coin, mapping gift ke jenis kartu, serta hubungan nilai PirateTok dengan aturan bisnis lama belum dapat dinyatakan terverifikasi. Jangan mengarang nilai, menyamakan `diamondCount` dengan coin, atau meminta pengguna memutuskan istilah teknis. Simpan nilai mentah dari payload secara terpisah dan pulihkan aturan dari source/artefak lama sebelum mengaktifkan pemetaan produksi.
