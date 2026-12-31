@@ -379,7 +379,8 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
     _ensureOpen();
     final roomId = event.roomId.trim();
     if (roomId.isEmpty) {
-      throw ArgumentError.value(event.roomId, 'event.roomId', 'must not be empty');
+      throw ArgumentError.value(
+          event.roomId, 'event.roomId', 'must not be empty');
     }
     final timestamp = nowMs ?? DateTime.now().millisecondsSinceEpoch;
 
@@ -390,8 +391,8 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
         where: 'setting_id = 1',
         limit: 1,
       );
-      final enabled = settingRows.isNotEmpty &&
-          settingRows.single['enabled']! as int == 1;
+      final enabled =
+          settingRows.isNotEmpty && settingRows.single['enabled']! as int == 1;
 
       if (event.kind == LiveActivityKind.like) {
         final total = event.likeTotal;

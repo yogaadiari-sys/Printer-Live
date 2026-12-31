@@ -63,17 +63,23 @@ void main() {
       final first = adapter.decode(
         eventType: EventType.follow,
         roomId: 'room-42',
-        data: const {'user': {'id': 987654321}},
+        data: const {
+          'user': {'id': 987654321}
+        },
       );
       final repeated = adapter.decode(
         eventType: EventType.follow,
         roomId: 'room-42',
-        data: const {'user': {'id': 987654321}},
+        data: const {
+          'user': {'id': 987654321}
+        },
       );
       final anotherRoom = adapter.decode(
         eventType: EventType.follow,
         roomId: 'room-43',
-        data: const {'user': {'id': 987654321}},
+        data: const {
+          'user': {'id': 987654321}
+        },
       );
 
       expect(first!.viewerSessionHash, repeated!.viewerSessionHash);

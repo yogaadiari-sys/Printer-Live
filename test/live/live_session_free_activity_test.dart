@@ -173,7 +173,8 @@ void main() {
     );
     expect(await store.getFreeEventsEnabled(), isTrue);
     expect(await store.getPrintJobs(), isEmpty);
-    final newSessionClaim = await store.commitFreeActivity(_follow('hash-viewer-b'));
+    final newSessionClaim =
+        await store.commitFreeActivity(_follow('hash-viewer-b'));
     expect(newSessionClaim.status, FreeActivityCommitStatus.requestCreated);
     await store.close();
   });

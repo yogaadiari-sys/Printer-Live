@@ -21,8 +21,7 @@ void main() {
     expect(segmenter.openSheet?.remainingSlots, 1);
   });
 
-  test('the fourth request fills the open sheet and the fifth starts next',
-      () {
+  test('the fourth request fills the open sheet and the fifth starts next', () {
     final segmenter = FreeSmallSheetSegmenter(
       chooseTemplate: () => FreeSmallSheetTemplate.approved[0],
     );
