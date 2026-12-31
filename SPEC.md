@@ -332,7 +332,7 @@ Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip
 - Enam file pola terpisah: `T1_new_paper_v3.png` sampai `T6_new_paper_v3.png`.
 - Indeks folder: `README_Pemetaan_Layout_Disetujui.txt`.
 
-GIF adalah pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Seluruh hasil pemetaan adalah desain visual yang telah disetujui, tetapi belum diintegrasikan ke source aplikasi atau diuji dalam APK. Jangan revisi layout yang sudah disetujui tanpa instruksi baru. Langkah berikutnya adalah mengukur posisi awal, anchor/titik sambungan layer, dan batas gerak empat aset dinamis v4 pada latar resmi serta mencocokkannya dengan video referensi. Jangan mengarang koordinat, lintasan, atau kecepatan. Hasil preview mekanisme nanti wajib berupa GIF yang benar-benar memperlihatkan komponen bergerak; GIF pergantian layout tidak boleh disebut animasi printer.
+GIF tersebut hanya pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Seluruh layout yang tercantum telah disetujui dan belum diintegrasikan ke source aplikasi atau diuji dalam APK. Jangan revisi layout tanpa instruksi baru. Pemetaan mekanisme empat aset bergerak adalah pekerjaan terpisah yang kini sudah selesai pada tingkat desain visual dan disetujui di `MECHANISM_MAPPING.md` serta `MECHANISM_MAPPING_v2.json`; jangan mengulang pengukuran sambungan. Integrasi dan kalibrasi performa gerak tetap menjadi pekerjaan M2 di dalam APK.
  
 ### Persyaratan hasil cetak di atas kertas yang melengkung
 
@@ -418,7 +418,7 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 
 - Latar statis resmi menampilkan kertas yang sudah keluar dan melengkung; tidak ada animasi kertas.
 - Kartu tampak menyatu dengan permukaan kertas, mengikuti perspektif dan lengkungan tanpa efek melayang, menembus, atau berubah bentuk secara aneh.
-- Rol horizontal atas yang menyatu pada latar tetap diam. Crossbar horizontal kedua yang terpisah bergerak naik-turun bersama kedua slider pada rel pemandu statis di sisi kiri/kanan; print head bergerak mendatar secara terpisah di atas crossbar.
+- Rol horizontal paling atas yang menyatu pada latar tetap diam. Crossbar lintang kedua masuk ke lubang besar bagian dalam pada kedua slider dan terpasang pada dua kuping hitam printhead. Crossbar dan kedua slider bergerak naik-turun bersama mengikuti rel statis; panjang batang menyesuaikan jarak lubang slider yang melebar ke arah bawah. Printhead bergerak kiri-kanan di sepanjang batang crossbar.
 - Tidak ada latar/bercak transparansi yang kotor di PNG komponen dinamis.
 - Lampu printer hanya aktif pada fase yang tepat.
 
