@@ -44,10 +44,107 @@ class GiftCatalogItem {
   final int? diamondCount;
 }
 
+/// Sanitized response metadata. It never contains the response body or gift/user
+/// values, so it is safe to include in the public Actions log.
+class GiftCatalogDiagnostic {
+  const GiftCatalogDiagnostic({
+    this.httpStatusCode,
+    this.contentType,
+    this.contentEncoding,
+    this.declaredContentLength,
+    this.receivedBytes,
+    this.bodyFormat,
+    this.rootType,
+    this.rootKeys = const [],
+    this.dataType,
+    this.dataKeys = const [],
+    this.giftsField,
+    this.giftsType,
+    this.giftEntryCount,
+    this.validGiftEntryCount,
+    this.apiStatusCode,
+    this.issue,
+    this.transportErrorType,
+  });
+
+  final int? httpStatusCode;
+  final String? contentType;
+  final String? contentEncoding;
+  final int? declaredContentLength;
+  final int? receivedBytes;
+  final String? bodyFormat;
+  final String? rootType;
+  final List<String> rootKeys;
+  final String? dataType;
+  final List<String> dataKeys;
+  final String? giftsField;
+  final String? giftsType;
+  final int? giftEntryCount;
+  final int? validGiftEntryCount;
+  final int? apiStatusCode;
+  final String? issue;
+  final String? transportErrorType;
+
+  GiftCatalogDiagnostic copyWith({
+    int? apiStatusCode,
+    String? rootType,
+    List<String>? rootKeys,
+    String? dataType,
+    List<String>? dataKeys,
+    String? giftsField,
+    String? giftsType,
+    int? giftEntryCount,
+    int? validGiftEntryCount,
+    String? issue,
+  }) {
+    return GiftCatalogDiagnostic(
+      httpStatusCode: httpStatusCode,
+      contentType: contentType,
+      contentEncoding: contentEncoding,
+      declaredContentLength: declaredContentLength,
+      receivedBytes: receivedBytes,
+      bodyFormat: bodyFormat,
+      rootType: rootType ?? this.rootType,
+      rootKeys: rootKeys ?? this.rootKeys,
+      dataType: dataType ?? this.dataType,
+      dataKeys: dataKeys ?? this.dataKeys,
+      giftsField: giftsField ?? this.giftsField,
+      giftsType: giftsType ?? this.giftsType,
+      giftEntryCount: giftEntryCount ?? this.giftEntryCount,
+      validGiftEntryCount: validGiftEntryCount ?? this.validGiftEntryCount,
+      apiStatusCode: apiStatusCode ?? this.apiStatusCode,
+      issue: issue ?? this.issue,
+      transportErrorType: transportErrorType,
+    );
+  }
+
+  String toSafeSummary() {
+    return [
+      'http=${httpStatusCode ?? 'tidak-ada'}',
+      'contentType=${contentType ?? 'tidak-ada'}',
+      'encoding=${contentEncoding ?? 'tidak-ada'}',
+      'contentLength=${declaredContentLength ?? 'tidak-ada'}',
+      'bytes=${receivedBytes ?? 'tidak-ada'}',
+      'body=${bodyFormat ?? 'tidak-diketahui'}',
+      'root=${rootType ?? 'tidak-ada'}',
+      'rootKeys=[${rootKeys.join(',')}]',
+      'data=${dataType ?? 'tidak-ada'}',
+      'dataKeys=[${dataKeys.join(',')}]',
+      'gifts=${giftsField ?? 'tidak-ada'}:${giftsType ?? 'tidak-ada'}',
+      'entries=${giftEntryCount ?? 'tidak-ada'}',
+      'validEntries=${validGiftEntryCount ?? 'tidak-ada'}',
+      'apiStatus=${apiStatusCode ?? 'tidak-ada'}',
+      'issue=${issue ?? 'tidak-ada'}',
+      'transport=${transportErrorType ?? 'tidak-ada'}',
+    ].join(' ');
+  }
+}
+
 class GiftCatalogResult {
   GiftCatalogResult({
     required this.status,
     Map<int, List<GiftCatalogItem>> items = const {},
+    this.diagnostic = const GiftCatalogDiagnostic(),
   }) : items = Map.unmodifiable({
           for (final entry in items.entries)
             entry.key: List<GiftCatalogItem>.unmodifiable(entry.value),
@@ -55,35 +152,94 @@ class GiftCatalogResult {
 
   final GiftCatalogStatus status;
   final Map<int, List<GiftCatalogItem>> items;
+  final GiftCatalogDiagnostic diagnostic;
 
-  factory GiftCatalogResult.parse(String body) {
+  factory GiftCatalogResult.parse(
+    String body, {
+    int? httpStatusCode,
+    String? contentType,
+    String? contentEncoding,
+    int? declaredContentLength,
+  }) {
+    var diagnostic = GiftCatalogDiagnostic(
+      httpStatusCode: httpStatusCode,
+      contentType: contentType,
+      contentEncoding: contentEncoding,
+      declaredContentLength: declaredContentLength,
+      receivedBytes: utf8.encode(body).length,
+      bodyFormat: _catalogBodyFormatFromString(body),
+    );
+
+    GiftCatalogResult finish(GiftCatalogStatus status, [String? issue]) {
+      return GiftCatalogResult(
+        status: status,
+        diagnostic: diagnostic.copyWith(issue: issue),
+      );
+    }
+
     final Object? decoded;
     try {
       decoded = jsonDecode(body);
     } on FormatException {
-      return GiftCatalogResult(status: GiftCatalogStatus.malformed);
-    }
-    if (decoded is! Map) {
-      return GiftCatalogResult(status: GiftCatalogStatus.malformed);
-    }
-    final statusCode = _asInt(decoded['status_code'] ?? decoded['statusCode']);
-    if (statusCode != null && statusCode != 0) {
-      return GiftCatalogResult(status: GiftCatalogStatus.rejected);
-    }
-    final data = decoded['data'];
-    if (data is! Map) {
-      return GiftCatalogResult(status: GiftCatalogStatus.malformed);
-    }
-    final rawGifts = data['gifts'] ?? data['gift_list'] ?? data['giftList'];
-    if (rawGifts is! List) {
-      return GiftCatalogResult(status: GiftCatalogStatus.empty);
+      return finish(GiftCatalogStatus.malformed, 'invalid_json');
     }
 
+    diagnostic = diagnostic.copyWith(
+      rootType: _catalogJsonType(decoded),
+      rootKeys: _catalogSafeKeys(decoded),
+    );
+    if (decoded is! Map) {
+      return finish(GiftCatalogStatus.malformed, 'root_not_object');
+    }
+
+    final statusCode =
+        _asInt(decoded['status_code'] ?? decoded['statusCode']);
+    diagnostic = diagnostic.copyWith(apiStatusCode: statusCode);
+    if (statusCode != null && statusCode != 0) {
+      return finish(GiftCatalogStatus.rejected, 'api_rejected');
+    }
+
+    final data = decoded['data'];
+    diagnostic = diagnostic.copyWith(
+      dataType: _catalogJsonType(data),
+      dataKeys: _catalogSafeKeys(data),
+    );
+    if (data is! Map) {
+      return finish(GiftCatalogStatus.malformed, 'data_not_object');
+    }
+
+    String? giftsField;
+    for (final candidate in ['gifts', 'gift_list', 'giftList']) {
+      if (data.containsKey(candidate)) {
+        giftsField = candidate;
+        break;
+      }
+    }
+    if (giftsField == null) {
+      return finish(GiftCatalogStatus.malformed, 'missing_gifts_field');
+    }
+
+    final rawGifts = data[giftsField];
+    diagnostic = diagnostic.copyWith(
+      giftsField: giftsField,
+      giftsType: _catalogJsonType(rawGifts),
+      giftEntryCount: rawGifts is List ? rawGifts.length : null,
+    );
+    if (rawGifts is! List) {
+      return finish(GiftCatalogStatus.malformed, 'gifts_not_array');
+    }
+    if (rawGifts.isEmpty) {
+      return finish(GiftCatalogStatus.empty);
+    }
+
+    var validGiftEntries = 0;
     final items = <int, List<GiftCatalogItem>>{};
     for (final raw in rawGifts) {
       if (raw is! Map) continue;
       final giftId = _asInt(raw['id'] ?? raw['giftId']);
       if (giftId == null || giftId <= 0) continue;
+      validGiftEntries++;
+
       final name = raw['name'] ?? raw['giftName'];
       final diamondCount = _asInt(
         raw['diamond_count'] ?? raw['diamondCount'],
@@ -96,12 +252,199 @@ class GiftCatalogResult {
             ),
           );
     }
+    diagnostic = diagnostic.copyWith(
+      validGiftEntryCount: validGiftEntries,
+    );
+    if (validGiftEntries == 0) {
+      return finish(GiftCatalogStatus.malformed, 'no_valid_gift_entries');
+    }
+
     return GiftCatalogResult(
-      status:
-          items.isEmpty ? GiftCatalogStatus.empty : GiftCatalogStatus.available,
+      status: GiftCatalogStatus.available,
       items: items,
+      diagnostic: diagnostic,
     );
   }
+}
+
+String _catalogJsonType(Object? value) {
+  if (value == null) return 'null';
+  if (value is Map) return 'object';
+  if (value is List) return 'array';
+  if (value is String) return 'string';
+  if (value is num) return 'number';
+  if (value is bool) return 'boolean';
+  return 'unknown';
+}
+
+List<String> _catalogSafeKeys(Object? value) {
+  if (value is! Map) return const [];
+  final keys = value.keys
+      .whereType<String>()
+      .where((key) => key.length <= 40 &&
+          RegExp(r'^[A-Za-z0-9_]+$').hasMatch(key))
+      .toList()
+    ..sort();
+  return List.unmodifiable(keys.take(16));
+}
+
+String _catalogBodyFormatFromString(String body) {
+  final sample = body.replaceFirst('\uFEFF', '').trimLeft().toLowerCase();
+  if (sample.isEmpty) return 'empty';
+  if (sample.startsWith('<!doctype html') || sample.startsWith('<html')) {
+    return 'html';
+  }
+  if (sample.startsWith(')]},') || sample.startsWith(")]}',")) {
+    return 'anti_xssi_candidate';
+  }
+  if (sample.startsWith('{')) return 'json_object_candidate';
+  if (sample.startsWith('[')) return 'json_array_candidate';
+  return 'text_or_unknown';
+}
+
+String _catalogBodyFormatFromBytes(Uint8List bytes) {
+  if (bytes.isEmpty) return 'empty';
+  final sampleBytes = bytes.length > 128 ? bytes.sublist(0, 128) : bytes;
+  final sample = utf8
+      .decode(sampleBytes, allowMalformed: true)
+      .replaceFirst('\uFEFF', '')
+      .trimLeft()
+      .toLowerCase();
+  if (sample.startsWith('<!doctype html') || sample.startsWith('<html')) {
+    return 'html';
+  }
+  if (sample.startsWith(')]},') || sample.startsWith(")]}',")) {
+    return 'anti_xssi_candidate';
+  }
+  if (sample.startsWith('{')) return 'json_object_candidate';
+  if (sample.startsWith('[')) return 'json_array_candidate';
+  return 'text_or_unknown';
+}
+
+String? _catalogResponseContentType(Map<String, String> headers) {
+  final raw = _catalogHeader(headers, 'content-type');
+  if (raw == null) return null;
+  final mediaType = raw.split(';').first.trim().toLowerCase();
+  if (mediaType.isEmpty) return null;
+  if (!RegExp(r'^[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+$')
+      .hasMatch(mediaType)) {
+    return 'other';
+  }
+  return mediaType;
+}
+
+String? _catalogResponseEncoding(Map<String, String> headers) {
+  final raw = _catalogHeader(headers, 'content-encoding')?.trim().toLowerCase();
+  if (raw == null || raw.isEmpty) return null;
+  const known = {'identity', 'gzip', 'deflate', 'br'};
+  return known.contains(raw) ? raw : 'other';
+}
+
+String? _catalogHeader(Map<String, String> headers, String name) {
+  for (final entry in headers.entries) {
+    if (entry.key.toLowerCase() == name) return entry.value;
+  }
+  return null;
+}
+
+int? _catalogResponseLength(Map<String, String> headers) {
+  final value = _catalogHeader(headers, 'content-length');
+  if (value == null) return null;
+  final parsed = int.tryParse(value.trim());
+  return parsed != null && parsed >= 0 ? parsed : null;
+}
+
+class GiftCatalogRequest {
+  GiftCatalogRequest({
+    required this.uri,
+    required Map<String, String> headers,
+  }) : headers = Map.unmodifiable(headers);
+
+  final Uri uri;
+  final Map<String, String> headers;
+}
+
+/// Builds the exact anonymous request so its URL and credential-free headers
+/// can be checked independently of the live network.
+GiftCatalogRequest buildPublicGiftCatalogRequest(String roomId) {
+  final cleanRoomId = roomId.trim();
+  if (cleanRoomId.isEmpty) {
+    throw ArgumentError.value(roomId, 'roomId', 'must not be empty');
+  }
+  return GiftCatalogRequest(
+    uri: Uri.https(
+      'webcast.tiktok.com',
+      '/webcast/gift/list/',
+      {
+        'aid': '1988',
+        'app_name': 'tiktok_web',
+        'device_platform': 'web_pc',
+        'room_id': cleanRoomId,
+        'language': 'en',
+        'app_language': 'en',
+      },
+    ),
+    headers: const {
+      'User-Agent': 'Mozilla/5.0',
+      'Accept': 'application/json',
+      'Referer': 'https://www.tiktok.com/',
+    },
+  );
+}
+
+/// Interprets only response metadata and schema. The raw response is never
+/// retained in a result or written to an Actions log.
+GiftCatalogResult parsePublicGiftCatalogResponse({
+  required int httpStatusCode,
+  required Map<String, String> headers,
+  required Uint8List bodyBytes,
+}) {
+  var diagnostic = GiftCatalogDiagnostic(
+    httpStatusCode: httpStatusCode,
+    contentType: _catalogResponseContentType(headers),
+    contentEncoding: _catalogResponseEncoding(headers),
+    declaredContentLength: _catalogResponseLength(headers),
+    receivedBytes: bodyBytes.length,
+    bodyFormat: _catalogBodyFormatFromBytes(bodyBytes),
+  );
+
+  if (httpStatusCode != 200) {
+    final status = httpStatusCode == 403 || httpStatusCode == 429
+        ? GiftCatalogStatus.rejected
+        : GiftCatalogStatus.unavailable;
+    diagnostic = diagnostic.copyWith(issue: 'http_status');
+    return GiftCatalogResult(status: status, diagnostic: diagnostic);
+  }
+  if (bodyBytes.length > _maxCatalogBytes) {
+    diagnostic = diagnostic.copyWith(
+      issue: 'response_exceeds_size_limit',
+    );
+    return GiftCatalogResult(
+      status: GiftCatalogStatus.malformed,
+      diagnostic: diagnostic,
+    );
+  }
+
+  final String body;
+  try {
+    body = utf8.decode(bodyBytes);
+  } on FormatException {
+    diagnostic = diagnostic.copyWith(
+      issue: 'invalid_utf8',
+    );
+    return GiftCatalogResult(
+      status: GiftCatalogStatus.malformed,
+      diagnostic: diagnostic,
+    );
+  }
+
+  return GiftCatalogResult.parse(
+    body,
+    httpStatusCode: httpStatusCode,
+    contentType: diagnostic.contentType,
+    contentEncoding: diagnostic.contentEncoding,
+    declaredContentLength: diagnostic.declaredContentLength,
+  );
 }
 
 class _SeenGift {
@@ -343,6 +686,7 @@ class LiveSessionObserver {
 
   void _writeCatalog(GiftCatalogResult catalog) {
     write('Katalog publik unsigned: ${catalog.status.name}.');
+    write('Diagnosis katalog (tanpa isi respons): ${catalog.diagnostic.toSafeSummary()}');
     for (final entry in _seenGifts.entries) {
       final matches = catalog.items[entry.key] ?? const <GiftCatalogItem>[];
       if (matches.isEmpty) {
@@ -506,44 +850,129 @@ class LiveSessionObserver {
   }
 }
 
+class _CatalogResponseTooLarge implements Exception {
+  const _CatalogResponseTooLarge();
+}
+
+GiftCatalogResult _catalogUnavailable({
+  int? httpStatusCode,
+  Map<String, String> headers = const {},
+  int? receivedBytes,
+  required String issue,
+  String? transportErrorType,
+}) {
+  return GiftCatalogResult(
+    status: GiftCatalogStatus.unavailable,
+    diagnostic: GiftCatalogDiagnostic(
+      httpStatusCode: httpStatusCode,
+      contentType: _catalogResponseContentType(headers),
+      contentEncoding: _catalogResponseEncoding(headers),
+      declaredContentLength: _catalogResponseLength(headers),
+      receivedBytes: receivedBytes,
+      bodyFormat: 'not_available',
+      issue: issue,
+      transportErrorType: transportErrorType,
+    ),
+  );
+}
+
 Future<GiftCatalogResult> fetchPublicGiftCatalog(String roomId) async {
+  final request = buildPublicGiftCatalogRequest(roomId);
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+  int? responseStatusCode;
+  var responseHeaders = <String, String>{};
+  var receivedBytes = 0;
+
   try {
-    final uri = Uri.https(
-      'webcast.tiktok.com',
-      '/webcast/gift/list/',
-      {
-        'aid': '1988',
-        'app_name': 'tiktok_web',
-        'device_platform': 'web_pc',
-        'room_id': roomId,
-        'language': 'en',
-        'app_language': 'en',
-      },
-    );
-    final request = await client.getUrl(uri);
-    request.headers.set(HttpHeaders.userAgentHeader, 'Mozilla/5.0');
-    request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-    request.headers.set(HttpHeaders.refererHeader, 'https://www.tiktok.com/');
-    // Intentionally no cookie, session, authorization, signer, or proxy.
-    final response = await request.close().timeout(const Duration(seconds: 10));
-    if (response.statusCode != HttpStatus.ok) {
-      await response.drain<void>();
-      return GiftCatalogResult(status: GiftCatalogStatus.unavailable);
+    final httpRequest = await client.getUrl(request.uri);
+    for (final entry in request.headers.entries) {
+      httpRequest.headers.set(entry.key, entry.value);
     }
-    final builder = await response.fold<BytesBuilder>(
-      BytesBuilder(copy: false),
-      (current, chunk) {
-        if (current.length + chunk.length > _maxCatalogBytes) {
-          throw const FormatException('catalog response exceeds safety limit');
-        }
-        current.add(chunk);
-        return current;
-      },
-    ).timeout(const Duration(seconds: 10));
-    return GiftCatalogResult.parse(utf8.decode(builder.takeBytes()));
-  } on Object {
-    return GiftCatalogResult(status: GiftCatalogStatus.unavailable);
+    // Intentionally no cookie, session, authorization, signer, or proxy.
+    final response =
+        await httpRequest.close().timeout(const Duration(seconds: 10));
+    responseStatusCode = response.statusCode;
+    final contentType = response.headers.value('content-type');
+    final contentEncoding = response.headers.value('content-encoding');
+    if (contentType != null) responseHeaders['content-type'] = contentType;
+    if (contentEncoding != null) {
+      responseHeaders['content-encoding'] = contentEncoding;
+    }
+    if (response.contentLength >= 0) {
+      responseHeaders['content-length'] = response.contentLength.toString();
+    }
+
+    if (response.statusCode != 200) {
+      return parsePublicGiftCatalogResponse(
+        httpStatusCode: response.statusCode,
+        headers: responseHeaders,
+        bodyBytes: Uint8List(0),
+      );
+    }
+
+    final builder = await response
+        .fold<BytesBuilder>(
+          BytesBuilder(copy: false),
+          (current, chunk) {
+            receivedBytes += chunk.length;
+            if (receivedBytes > _maxCatalogBytes) {
+              throw const _CatalogResponseTooLarge();
+            }
+            current.add(chunk);
+            return current;
+          },
+        )
+        .timeout(const Duration(seconds: 10));
+    return parsePublicGiftCatalogResponse(
+      httpStatusCode: response.statusCode,
+      headers: responseHeaders,
+      bodyBytes: builder.takeBytes(),
+    );
+  } on _CatalogResponseTooLarge {
+    return GiftCatalogResult(
+      status: GiftCatalogStatus.malformed,
+      diagnostic: GiftCatalogDiagnostic(
+        httpStatusCode: responseStatusCode,
+        contentType: _catalogResponseContentType(responseHeaders),
+        contentEncoding: _catalogResponseEncoding(responseHeaders),
+        declaredContentLength: _catalogResponseLength(responseHeaders),
+        receivedBytes: receivedBytes,
+        bodyFormat: 'too_large',
+        issue: 'response_exceeds_size_limit',
+      ),
+    );
+  } on TimeoutException {
+    return _catalogUnavailable(
+      httpStatusCode: responseStatusCode,
+      headers: responseHeaders,
+      receivedBytes: receivedBytes,
+      issue: 'request_timeout',
+      transportErrorType: 'TimeoutException',
+    );
+  } on SocketException {
+    return _catalogUnavailable(
+      httpStatusCode: responseStatusCode,
+      headers: responseHeaders,
+      receivedBytes: receivedBytes,
+      issue: 'network_error',
+      transportErrorType: 'SocketException',
+    );
+  } on HttpException {
+    return _catalogUnavailable(
+      httpStatusCode: responseStatusCode,
+      headers: responseHeaders,
+      receivedBytes: receivedBytes,
+      issue: 'http_client_error',
+      transportErrorType: 'HttpException',
+    );
+  } on Object catch (error) {
+    return _catalogUnavailable(
+      httpStatusCode: responseStatusCode,
+      headers: responseHeaders,
+      receivedBytes: receivedBytes,
+      issue: 'unexpected_error',
+      transportErrorType: error.runtimeType.toString(),
+    );
   } finally {
     client.close(force: true);
   }
