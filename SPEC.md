@@ -290,7 +290,7 @@ Cuplikan video referensi sekitar detik 100, 105, dan 180 memperlihatkan kertas u
 
 Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip` di Library root, diproyeksikan ke latar resmi `PFP_Printer_Static_Background_With_Paper.png` 1536×1536. Latar asli tidak diubah.
 
-**Free/Small T1–T6 — revisi ukuran v3 menunggu tinjauan pengguna**
+**Free/Small T1–T6 — revisi ukuran v3 DISETUJUI PENGGUNA (31 Desember 2026)**
 - Jumlah kartu utama: T1=4, T2=4, T3=5, T4=5, T5=6, T6=6.
 - Tiga kelas ukuran dari layout sumber dipertahankan:
   - T1: besar, agak besar, normal, normal.
@@ -303,7 +303,7 @@ Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip
 - Faktor pembesaran terhadap peta v2: T1 1.169612× (+17.0%); T2 1.155403× (+15.5%); T3 1.133213× (+13.3%); T4 1.144840× (+14.5%); T5 1.116724× (+11.7%); T6 1.129403× (+12.9%).
 - Faktor tiap pola dibatasi oleh sudut kartu paling dekat dengan batas area aman. Pemeriksaan geometris menunjukkan semua bingkai berada di dalam quadrilateral aman dengan jarak sisa minimum 13.4 px; margin fisik 5% ke tepi kertas tetap dihormati.
 - Panduan avatar dan garis nama hanya untuk menunjukkan area dinamis dan seluruhnya berada di dalam bingkai. Tidak ada garis panduan yang keluar menjadi tempelan di sekitar kartu.
-- Posisi, tiga kelas ukuran, dan jarak relatif v2 dianggap sesuai arahan pengguna; perubahan v3 ini khusus memperbesar seluruh komposisi T1–T6. Status v3 masih DRAFT sampai pengguna menyetujuinya.
+- Posisi, tiga kelas ukuran, dan jarak relatif v2 dianggap sesuai arahan pengguna; perubahan v3 ini khusus memperbesar seluruh komposisi T1–T6. Pengguna menyetujui v3 pada 31 Desember 2026 setelah meninjau hasil. Revisi v3 menjadi acuan visual Free/Small saat ini; jangan mengubah faktor skala, jarak, atau susunan tanpa instruksi baru.
 
 **Gift Large+ — pemetaan v2 DISETUJUI PENGGUNA**
 - `04_large_spotlight` memakai artboard khusus 1640×1500, rasio asli, footer 390 px, dan Follow baseline 1436 px.
@@ -327,8 +327,11 @@ Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip
 - Dedication: `PFP_Dedication_10-12_Layout_Revision_v2.png`.
 - GIF Large+/Dedication: `PFP_LargePlus_Dedication_Layout_Revision_v2.gif`.
 - Bundle lengkap terbaru: `PFP_Layout_Mapping_Revision_v3_Bundle.zip`.
+- Seluruh hasil yang disetujui disimpan dan diverifikasi di Library: `/PFP Printer - Aset APK Baru/`.
+- Enam file pola terpisah: `T1_new_paper_v3.png` sampai `T6_new_paper_v3.png`.
+- Indeks folder: `README_Pemetaan_Layout_Disetujui.txt`.
 
-GIF adalah pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Seluruh hasil pemetaan merupakan geometri layout, belum implementasi pada aplikasi. Setelah pengguna menyetujui Free/Small v3, langkah berikutnya adalah mengukur posisi awal, anchor, dan batas gerak empat aset dinamis v4.
+GIF adalah pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Seluruh hasil pemetaan adalah desain visual yang telah disetujui, tetapi belum diintegrasikan ke source aplikasi atau diuji dalam APK. Jangan revisi layout yang sudah disetujui tanpa instruksi baru. Langkah berikutnya adalah mengukur posisi awal, anchor/titik sambungan layer, dan batas gerak empat aset dinamis v4 pada latar resmi serta mencocokkannya dengan video referensi. Jangan mengarang koordinat, lintasan, atau kecepatan. Hasil preview mekanisme nanti wajib berupa GIF yang benar-benar memperlihatkan komponen bergerak; GIF pergantian layout tidak boleh disebut animasi printer.
  
 ### Persyaratan hasil cetak di atas kertas yang melengkung
 
