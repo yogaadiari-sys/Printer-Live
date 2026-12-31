@@ -433,11 +433,11 @@ Rujukan: https://pub.dev/packages/piratetok_live/versions/0.2.1 dan https://pub.
 
 Pengguna mengingat bahwa integrasi aplikasi sebelumnya memakai PirateTok Dart 0.2.1. ChatGPT yang mengerjakan proyek bertanggung jawab memeriksa dan memulihkan aturan teknis yang pernah diterapkan; jangan meminta pengguna membedakan `diamondCount` dan coin atau mengingat nama field internal.
 
-### BATASAN — pemetaan bisnis lama belum ditemukan pada sumber yang bisa diakses
+### STATUS AUDIT AWAL — APK belum tersedia sebelum unggahan pengguna
 
-Repository resmi baru `yogaadiari-sys/Printer-Live` belum memiliki source aplikasi. Dua alamat repository lama yang tercatat di konteks sesi tidak dapat dibaca melalui koneksi GitHub saat audit ini (NOT_FOUND), dan Library yang bisa diakses tidak memuat APK lama, `pubspec.yaml`, atau source integrasi sebelumnya.
+Pada audit sebelum pengguna mengunggah `app-release.apk`, repository resmi baru `yogaadiari-sys/Printer-Live` belum memiliki source aplikasi dan APK lama belum ada di Library yang dapat diakses. Dua alamat repository lama yang tercatat saat itu juga tidak dapat dibaca melalui koneksi GitHub (NOT_FOUND). Temuan historis ini diperbarui oleh hasil pemeriksaan APK pada bagian Y di bawah.
 
-Karena itu angka ambang coin, mapping gift ke jenis kartu, serta hubungan nilai PirateTok dengan aturan bisnis lama belum dapat dinyatakan terverifikasi. Jangan mengarang nilai, menyamakan `diamondCount` dengan coin, atau meminta pengguna memutuskan istilah teknis. Simpan nilai mentah dari payload secara terpisah dan pulihkan aturan dari source/artefak lama sebelum mengaktifkan pemetaan produksi.
+Pada saat audit awal tersebut, angka ambang coin, mapping gift ke jenis kartu, serta hubungan nilai PirateTok dengan aturan bisnis lama belum dapat dinyatakan terverifikasi. Jangan mengarang nilai, menyamakan `diamondCount` dengan coin, atau meminta pengguna memutuskan istilah teknis.
 
 ## Y. Audit APK aplikasi lama — 31 Desember 2026
 
