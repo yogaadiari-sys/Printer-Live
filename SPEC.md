@@ -278,6 +278,25 @@ Cuplikan video referensi sekitar detik 100, 105, dan 180 memperlihatkan kertas u
 
 **Batas penggunaan hasil ukur:** peta ini menetapkan siluet dan proyeksi 2D dari gambar. Ia belum menentukan ukuran fisik, kedalaman/radius 3D curl, area aman cetak, atau transformasi final artwork. Pemetaan permukaan artwork ke bidang utama dan muka curl tetap harus dirancang dan dibuktikan melalui preview APK sebelum digunakan untuk pencetakan.
 
+### Batas media cetak untuk pemetaan layout template — DRAFT setelah koreksi pengguna 31 Desember 2026
+
+Peta visual terbaru: `PFP_Paper_Printable_Bounds_v2_DRAFT.png` (latar asli tidak diubah).
+
+- Batas atas media cetak berada pada ketinggian label **BIDANG UTAMA**, bukan pada awal kertas yang terlihat tepat di bawah roller. Untuk gambar 1536×1536, garis draf saat ini diletakkan sekitar `y = 250`; bagian di atas garis itu bukan area cetak.
+- Batas bawah biru pada `y = 1100` adalah **jangkauan maksimum media cetak/gambar dinamis**, bukan target yang harus dipenuhi setiap template. Susunan 4/5/6 kartu dapat selesai jauh sebelum batas tersebut.
+- Batas kiri dan kanan mengikuti sisi kertas yang terukur. Agar kartu tidak terlalu dekat dengan tepi, peta v2 menampilkan garis aman hijau yang masuk 5% dari lebar lokal kertas pada masing-masing sisi. **Angka 5% hanya contoh sementara untuk dibahas, belum disetujui sebagai margin final.** Jangan mengunci nilai margin atau menerapkannya ke runtime sebelum pengguna menyetujuinya.
+- Area di bawah batas maksimum y1100 bukan area cetak normal kartu. Perilaku kartu pertama yang telah penuh tetap menjadi simulasi tersendiri: bagian kartu yang sama dapat masih tampak ketika masuk ke zona transisi lengkung oranye; itu bukan template/kartu parsial tambahan.
+- Ukuran dan posisi final setiap template harus diukur terhadap batas media ini. Jangan mengubah rasio artwork, jarak antar-kartu, atau ukuran relatif yang telah disetujui tanpa persetujuan pengguna.
+
+### Arahan pemetaan layout berdasarkan batas media baru — BELUM DIKUNCI
+
+- Untuk susunan Free/Small T1–T6 yang berisi 4, 5, atau 6 kartu, pertahankan tiga kelas ukuran kartu (normal, agak besar, besar) sesuai layout yang disetujui. Ukuran dan jarak relatif setiap kartu harus dipertahankan dari sumber; penyesuaian ke media baru dilakukan proporsional agar lebih besar, bukan dengan menyusun ulang jarak secara perkiraan.
+- Penanda internal seperti lingkaran avatar dan garis nama boleh ada pada peta kerja, tetapi seluruhnya wajib berada di dalam bingkai kartu. Tidak boleh ada garis/penanda peta yang menonjol keluar dari bingkai seolah menjadi tempelan.
+- Gift Large+ dan Dedication masing-masing memakai satu lembar. Pertahankan rasio asli artwork; tentukan ukuran yang cukup besar dan pantas sebagai reward namun tetap proporsional terhadap bidang dan menyisakan margin kiri/kanan. Jangan melebarkan artwork hanya untuk memenuhi lebar kertas.
+- Untuk Large+ dan Dedication, batas atas mengikuti garis kuning media cetak dan batas bawah tidak melewati garis biru maksimum y1100. Ukuran aktual dapat lebih pendek sesuai rasio asli artwork.
+- Semua butir di atas adalah aturan arah pemetaan; hasil koordinat dan ukuran tiap layout tetap berstatus draft sampai ditinjau pengguna.
+
+
 ### Persyaratan hasil cetak di atas kertas yang melengkung
 
 - Artwork kartu harus tampak tercetak pada bidang kertas yang terlihat di latar, bukan seperti gambar yang melayang atau ditempel sebagai kartu datar di atas foto.
