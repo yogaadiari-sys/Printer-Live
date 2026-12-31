@@ -1,0 +1,101 @@
+# START_HERE — PFP Printer Android
+
+Dokumen ini adalah pintu masuk wajib untuk setiap sesi ChatGPT yang mengerjakan repository ini.
+
+## Identitas proyek
+
+- Repository: `yogaadiari-sys/Printer-Live`
+- Branch aplikasi: `main`
+- Branch dokumentasi: `project-notes`
+- Status: pembangunan ulang dari nol. Tidak ada source code lama yang menjadi fondasi implementasi baru.
+- Sumber artwork dan video referensi: Dropbox milik pengguna. Aset yang sudah diverifikasi dan diperlukan aplikasi akan dimasukkan ke repository agar aplikasi tidak bergantung pada koneksi Dropbox ketika berjalan.
+- Bahasa catatan: Indonesia.
+
+## Urutan wajib saat chat baru dimulai
+
+Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang kondisi proyek:
+
+1. Periksa repository dan branch yang benar-benar aktif. Jangan mengandalkan nama repository, commit, atau status dari ingatan chat.
+2. Baca file ini (`START_HERE.md`).
+3. Baca `CURRENT_STATE.md` untuk mengetahui HEAD, kondisi aplikasi, pekerjaan aktif, serta langkah berikutnya.
+4. Baca bagian SPEC yang berkaitan dengan pekerjaan.
+5. Buka bagian relevan di `DECISION_LOG.md` sebelum mengubah hal yang pernah diuji atau diputuskan.
+6. Periksa source code dan aset aktual yang menjadi dasar perubahan. Catatan tidak menggantikan pemeriksaan implementasi.
+
+Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak kondisi proyek dan jangan membuat perubahan berisiko. Jelaskan hambatan yang benar-benar ditemukan. Jangan meminta pengguna mengulang informasi yang sudah ada di catatan.
+
+## Aturan kerja yang tidak boleh dilanggar
+
+### A. Tujuan utama adalah menyelesaikan aplikasi
+
+- Utamakan source code, hasil cetak, animasi, stabilitas, dan APK yang dapat diuji.
+- Dokumentasi dibuat secukupnya untuk menjaga kesinambungan; jangan menjadikan administrasi sebagai pekerjaan utama.
+- Hindari micro-task buatan. Gabungkan perubahan yang saling bergantung menjadi satu rangkaian yang bisa diverifikasi.
+- Jangan berhenti pada teori, log, atau tautan workflow ketika pengguna meminta GIF atau APK.
+
+### B. Jangan menebak
+
+- Sebelum mengubah geometri, bingkai, mask, posisi layer, waktu gerakan, atau ukuran raster, periksa sumber aset, layout, kode, dan hasil visual yang relevan.
+- Jangan mengarang angka ukuran atau durasi. Ukur dari sumber atau kalibrasi dengan hasil yang dapat ditinjau.
+- Bedakan fakta terverifikasi, asumsi sementara, dan hal yang belum diketahui.
+- Jangan menyatakan tes, GIF, APK, atau pembaruan dokumentasi berhasil sebelum hasilnya benar-benar tersedia dan diperiksa.
+
+### C. Arsitektur dan performa
+
+- Pertahankan satu print queue, satu consumer, satu alur Canvas renderer, satu controller/timebase, dan satu ticker animasi.
+- Gunakan pendekatan paling sederhana yang memenuhi hasil visual. Default-nya adalah Canvas 2D dan raster siap gambar.
+- Jangan menambah renderer, ticker, controller, queue, service, paket, shader, atau simulasi fisika paralel tanpa kebutuhan terukur.
+- Jangan memproses ulang artwork, decode gambar, membaca JSON layout, atau membuat bitmap baru pada setiap frame.
+- Batasi cache dan lepaskan resource gambar sementara saat tidak lagi diperlukan.
+- Kehalusan animasi tidak boleh dibeli dengan konsumsi memori yang tidak terkendali.
+
+### D. GitHub Actions dan penggunaan sumber daya
+
+- Jangan menggunakan GitHub Actions sebagai tempat mencoba-coba.
+- Lakukan pemeriksaan lokal/di lingkungan kerja yang tersedia terlebih dahulu: audit perubahan, formatter, analyzer, dan tes relevan.
+- Jalankan paling banyak satu workflow validasi untuk satu rangkaian perubahan yang sudah siap. Jangan memulai run duplikat atau paralel untuk perubahan yang sama.
+- Jika workflow gagal, baca penyebabnya dan kumpulkan perbaikan yang sudah diketahui sebelum satu percobaan ulang. Jangan mengulang run pada commit yang sama tanpa perubahan dan alasan teknis.
+- Jangan menjalankan workflow hanya untuk memperbarui catatan. Branch `project-notes` tidak perlu memicu build atau tes aplikasi.
+- Build APK hanya ketika dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut.
+- Jika pemeriksaan lokal tidak tersedia, nyatakan keterbatasannya; jangan berpura-pura sudah melakukan pemeriksaan.
+- Hindari workflow yang berjalan untuk perubahan dokumentasi, perubahan non-aplikasi, atau pemicu ganda.
+
+### E. Hasil visual dan deliverable
+
+- Setiap run yang bertujuan menilai animasi atau hasil visual wajib menghasilkan GIF animasi yang bisa dibuka pengguna.
+- Tinjau beberapa template kartu nyata yang relevan; jangan menyimpulkan semua Free/Small hanya dari satu template.
+- Saat APK diminta atau dibutuhkan untuk pengujian perangkat, berikan file APK secara langsung dengan tautan unduhan yang sudah diverifikasi, bukan hanya tautan Actions atau repository.
+- Laporkan apa yang benar-benar diuji, perangkat/lingkungan yang digunakan, hasil tes, dan keterbatasan yang masih ada.
+
+### F. Sumber aset dan kesetiaan artwork
+
+- Dropbox adalah tempat sumber artwork dan video referensi yang disediakan pengguna. Jangan memakai Dropbox untuk menyimpan catatan kesinambungan.
+- Jangan mengunduh seluruh arsip besar jika cukup memeriksa daftar file, metadata, preview, atau aset tertentu.
+- Periksa dimensi, transparansi, urutan layer, ruang warna, dan geometri sebelum mengintegrasikan aset.
+- Aset runtime yang sudah dipilih harus dibundel di repository/APK; aplikasi tidak boleh membutuhkan Dropbox untuk menampilkan kartu.
+- Bingkai harus mempertahankan piksel dan geometri artwork asli. Jangan menggantinya dengan stroke buatan atau angka ketebalan perkiraan.
+- Periksa apakah bingkai sudah ada di artwork/layer sebelum menggambar elemen tambahan agar tidak terjadi bingkai ganda.
+
+## Alur kerja sederhana untuk setiap rangkaian perubahan
+
+1. **Periksa:** baca kode, aset, keputusan terdahulu, dan bukti masalah.
+2. **Rencanakan:** tentukan satu perubahan terpadu dan cara membuktikan hasilnya.
+3. **Implementasikan:** pilih solusi paling ringan dan paling mudah dipelihara.
+4. **Verifikasi:** jalankan pemeriksaan lokal dan tes yang relevan.
+5. **CI seperlunya:** satu workflow setelah perubahan siap; bukan untuk eksperimen.
+6. **Serahkan hasil:** GIF untuk evaluasi visual, APK ketika diperlukan, serta ringkasan temuan.
+7. **Catat:** perbarui hanya dokumen yang memang berubah.
+
+## Aturan pembaruan catatan
+
+- `CURRENT_STATE.md`: perbarui setelah ada kemajuan nyata, perubahan status, hasil pengujian penting, atau blocker.
+- `DECISION_LOG.md`: tambahkan hanya keputusan, hasil eksperimen, atau pendekatan yang harus diingat.
+- `SPEC.md`: ubah hanya jika kebutuhan produk atau metode teknis yang disepakati berubah.
+- `START_HERE.md`: ubah hanya jika aturan kerja tetap berubah.
+- Jangan membuat catatan harian, daftar klik, atau laporan panjang yang tidak membantu sesi berikutnya.
+
+Setelah perubahan dokumentasi, periksa kembali isi branch `project-notes`. Jangan menyatakan catatan sinkron jika penulisan atau verifikasi salah satu file gagal.
+
+## Prinsip akhir
+
+Bangun aplikasi yang realistis, ringan, stabil, dan mudah dikembangkan. Pilih solusi sederhana yang bisa benar-benar diterapkan dan diuji. Jika suatu pendekatan ternyata terlalu rumit, mahal, berat, atau tidak terbukti bekerja, hentikan dan cari alternatif yang lebih sederhana sebelum memperluas implementasi.
