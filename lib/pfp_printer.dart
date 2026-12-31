@@ -7,4 +7,5 @@ export 'src/live/normalized_live_activity_event.dart';
 export 'src/live/piratetok_gift_payload_adapter.dart';
 export 'src/live/piratetok_live_activity_payload_adapter.dart';
 export 'src/live/print_job.dart';
+export 'src/live/tiktok_gift_coin_price_catalog.dart';
 export 'src/live/tiktok_live_connector.dart';
