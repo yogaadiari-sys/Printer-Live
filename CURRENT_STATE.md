@@ -10,7 +10,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 
 **Posisi pekerjaan:**
 - Milestone aktif: **M1 — kunci kebutuhan dan siapkan fondasi aplikasi**.
-- Status: **IN PROGRESS, belum selesai**. Latar statis dan empat aset dinamis resmi sudah dipilih. Paket Dropbox v2 kini sudah diunggah ke chat dan isinya diperiksa: 12 template artwork, 12 file layout JSON, dan lembar susunan Free/Small tersedia. Aturan gift/event, sebagian ketentuan video/audio, kontrak data, dan fondasi Flutter masih belum selesai.
+- Status: **IN PROGRESS, belum selesai**. Latar statis dan empat aset dinamis resmi sudah dipilih. Paket Dropbox v2 kini sudah diunggah ke chat dan isinya diperiksa: 12 template artwork, 12 file layout JSON, dan lembar susunan Free/Small tersedia. Aturan coin/kuantitas/prioritas, payload live aktual/ID deduplikasi, sebagian ketentuan video/audio, kontrak data, dan fondasi Flutter masih belum selesai.
 - Branch `main` masih hanya berisi `.gitignore`; belum ada source aplikasi, tes, workflow aplikasi, atau APK baru.
 - Latar statis dan empat aset gerak resmi masih tersimpan di Library; paket artwork/layout v2 sudah tersedia di percakapan ini. Belum ada aset yang dimasukkan ke repository aplikasi.
 - Tidak ada hasil integrasi gerakan yang sudah diuji di APK.
@@ -45,7 +45,7 @@ Bagian ini adalah ringkasan cepat agar chat baru langsung melanjutkan dari keput
 **Hal yang masih harus dipastikan; jangan ditebak:**
 - Proporsi area printer telah terkunci: 50% tinggi area konten aplikasi, lebar hampir penuh mengikuti screenshot. Nilai ini adalah dasar layout responsif; jangan mengubahnya tanpa persetujuan.
 - Kebutuhan Dropbox kini dibatasi pada template tata letak dan artwork kartu. Isi paket v2 telah diperiksa; jangan mencari video atau efek suara di Dropbox.
-- Sumber event sudah dipilih: TikTok LIVE melalui paket Dart `piratetok_live` versi tepat 0.2.1, seperti yang diingat pengguna dari APK sebelumnya. Kontrak internal masih harus memeriksa payload mentah serta cara deduplikasi; jangan menganggap paket sudah menyediakan ID event unik sebelum diverifikasi.
+- Sumber event sudah dipilih dan sumber paket telah diperiksa: TikTok LIVE melalui `piratetok_live` 0.2.1. Gift event menyediakan `data`, `roomId`, detail `gift.name`, `gift.type`, `gift.diamondCount`, `repeatCount`, `repeatEnd`, dan `groupId` sesuai kode/contoh paket. `GiftStreakTracker` melacak combo berdasarkan `groupId`, menghitung delta dari `repeatCount`, dan menandai final dari `repeatEnd`; datanya hanya di memori dan bukan deduplikasi permanen. Payload live aktual, ID event stabil, dan arti `diamondCount` dibanding coin masih perlu diverifikasi.
 - Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
 - Cara memilih video untuk gift, waktu perpindahan, perilaku beberapa gift menunggu, dan apakah suara asli video diputar.
 - Sumber file efek suara serta kebutuhan tombol senyap/volume.
@@ -161,7 +161,7 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 - Nilai threshold coin dan mapping gift ke profil/kelas cetak.
 - Perhitungan coin per gift/per unit/per event/akumulasi.
 - Perlakuan kuantitas gift dalam satu event.
-- Sumber platform sudah dipilih: TikTok LIVE melalui `piratetok_live 0.2.1`. Bentuk payload mentah dan field yang aman dipakai untuk ID/deduplikasi event masih perlu diverifikasi dari tes/jejak event aktual.
+- Sumber platform dan versi package sudah dipilih: TikTok LIVE melalui `piratetok_live 0.2.1`. `TikTokEvent` memiliki `type`, `data`, dan `roomId`; `GiftStreakTracker` memakai `groupId`, `repeatCount`, dan `repeatEnd`, tetapi bukan event-ID deduplikasi permanen. Payload live aktual, ID stabil, serta apakah `diamondCount` dipakai sebagai coin masih belum dipastikan.
 - FIFO untuk prioritas sama — masih usulan, belum disetujui.
 - Tidak memotong job aktif — masih usulan teknis, belum disetujui.
 - Kapasitas antrean dan kebijakan saat antrean penuh.
@@ -203,7 +203,7 @@ Lanjutkan M1 sebagai satu rangkaian kerja yang koheren:
 3. Tinjau video LIVE berdurasi sekitar 4:26 di Library sebagai acuan mekanisme dan perspektif. Jangan menyamakan video acuan printer ini dengan video pendamping 16:9 yang akan diputar di aplikasi.
 4. Cocokkan geometri empat komponen dinamis dengan latar statis: rel kiri-kanan tetap di latar; crossbar dan kedua slider meluncur bersama; print head bergerak kiri-kanan pada crossbar. Kertas tidak bergerak; kartu harus mengikuti permukaan serta lengkungannya.
 5. Terapkan ukuran area visual printer 50% dari tinggi area konten APK dan pertahankan lebar hampir penuh seperti screenshot; ukur responsif, bukan dengan pixel tetap.
-6. Verifikasi payload TikTok LIVE dari `piratetok_live 0.2.1`, termasuk gift combo dan cara deduplikasi; lalu kunci aturan coin/prioritas dan keputusan media yang masih material. Tanyakan hanya keputusan yang tidak bisa dibuktikan dari dokumentasi atau event uji.
+6. Uji payload TikTok LIVE dari `piratetok_live 0.2.1` pada event nyata, verifikasi ID stabil/deduplikasi, dan pastikan apakah `diamondCount` boleh menjadi dasar coin. Lalu kunci aturan coin/prioritas dan keputusan media yang masih material.
 7. Buat fondasi Flutter/Android minimal dan kontrak data PrintJob setelah masukan M1 cukup jelas. Build lokal bila Flutter, Dart, dan Android SDK tersedia. Pemeriksaan lingkungan 31 Desember 2026 menemukan ketiganya belum terpasang dan DNS keluar tidak tersedia, sehingga build lokal tidak dapat dilakukan pada sesi ini. Jangan mengklaim tes/build berhasil; bila masih tidak tersedia setelah source siap, gunakan satu workflow build yang terkendali untuk menghasilkan APK, bukan rangkaian percobaan.
 
 M1 belum selesai sampai aset, kebutuhan bisnis/media, kontrak data, dan fondasi aplikasi sudah diverifikasi. Jangan mulai M2 hanya karena aset visual sudah dipilih.
