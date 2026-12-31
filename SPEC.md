@@ -233,11 +233,12 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 - Empat aset dinamis adalah file PNG terpisah: crossbar, slider kiri, slider kanan, dan print head. Semua PNG dinamis harus mempertahankan transparansi alpha aslinya.
 - Crossbar adalah batang lintang horizontal yang terpisah dari rol horizontal di bagian atas printer. Rol atas sudah menyatu dengan gambar latar dan harus tetap diam; jangan menggerakkan atau menggambarnya ulang sebagai crossbar.
 - Crossbar dinamis bergerak naik-turun bersama slider kiri dan kanan di sepanjang rel pemandu sisi kiri/kanan. Slider berupa dudukan/bantalan yang meluncur pada rel; bukan komponen yang menjepit crossbar.
-- Print head bergerak kiri-kanan di atas crossbar sebagai gerakan terpisah. Bagian nozzle menghadap ke bawah, sedikit ke arah dalam permukaan kertas.
+- Sambungan crossbar-slider harus benar-benar masuk ke lubang besar yang saling menghadap ke dalam. Saat rakitan turun, perspektif membuat jarak kedua rel bertambah ke arah bawah; panjang tampilan crossbar harus dihitung ulang mengikuti pusat kedua lubang slider pada setiap frame agar ujung batang tetap tersambung. Saat kembali naik, panjang batang berkurang kembali.
+- Printhead terpasang pada crossbar melalui dua kuping hitam kecil di sisi kiri/kanannya; garis tengah crossbar harus melewati pusat kedua titik duduk tersebut. Printhead bergerak kiri-kanan sepanjang batang crossbar sebagai sumbu gerak terpisah. Bagian nozzle menghadap ke bawah, sedikit ke arah dalam permukaan kertas.
 - Crossbar memakai batang berdiameter lebih ramping seperti aset yang disetujui. Jangan mempertebalnya tanpa bukti dan persetujuan.
-- Posisi standby printhead, slider kiri/kanan, dan crossbar harus mengikuti latar serta video LIVE referensi yang benar. Pemeriksaan beberapa cuplikan video (termasuk sekitar 105 detik) menunjukkan rol atas tetap dan crossbar bawah bergerak; temuan ini membedakan komponennya, tetapi tidak menetapkan koordinat atau batas gerak pixel.
+- Posisi standby, ukuran tampilan, dan sambungan v2 telah dipetakan serta disetujui pengguna pada 31 Desember 2026. Gunakan `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json` pada branch `project-notes`; jangan gunakan `MECHANISM_MAPPING_v1.json` yang sudah ditandai usang. Posisi standby menempatkan rakitan crossbar-slider di posisi parkir atas, printhead di tengah sepanjang crossbar, dan lampu mati. Ujung crossbar harus masuk ke lubang besar bagian dalam kedua slider serta duduk pada dua kuping hitam printhead.
 - Lampu di bawah printhead mati ketika standby dan menyala hanya pada fase pencetakan yang sesuai.
-- Geometri mekanis tidak boleh dikarang dari screenshot yang tidak memiliki skala atau detail cukup. Kalibrasikan anchor, ukuran, dan batas gerak terhadap gambar latar 1536 × 1536 serta video referensi sebelum menilai gerakan.
+- Jangan mengarang geometri mekanis atau mengubah anchor dan ukuran sambungan yang sudah disetujui pada peta v2. Rentang gerak kerja, batas ujung scan, durasi, kecepatan, dan percepatan runtime tetap harus dikalibrasi dari hasil uji APK; GIF studi v2 (65 frame, sekitar 2,13 detik per putaran) adalah acuan visual hubungan mekanik, bukan angka final runtime.
 
 ## 7. Kertas statis, lengkungan, dan kartu
 
@@ -897,7 +898,7 @@ Artinya:
 | Font cetak pembangunan ulang | Rekomendasi sementara Roboto Serif Variable + Roboto Variable dari APK lama; bobot 650–750 dan 600–700 perlu diuji serta dikoreksi pengguna sebelum dikunci |
 | Konektor LIVE dapat diganti melalui kontrak internal tanpa mengubah queue/mesin cetak | Ditetapkan pengguna; konektor aktif pertama PirateTok 0.2.1 |
 | Dasar penentuan tier | Rentang berlaku pada harga satu gift individual; field sumber TikTok yang mengisi harga tersebut masih harus diverifikasi |
-| Dasar prioritas untuk event combo/kuantitas | Belum dikunci; jangan samakan nilai per unit, total event, dan jumlah job |
+| Prioritas untuk combo/kuantitas | Ditetapkan: urutkan berdasarkan harga satu gift individual; kuantitas memakai delta repeat terpisah dan tidak menaikkan tier/prioritas per unit. Cara delta kuantitas membentuk jumlah kartu/job masih belum diputuskan |
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
 | Sumber platform | TikTok LIVE melalui `piratetok_live 0.2.1` — dipilih pengguna; struktur kode package sudah diperiksa, event live aktual dan field deduplikasi masih harus diuji |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
