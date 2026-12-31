@@ -1380,3 +1380,27 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - commonMsgIdVerified=false dipertahankan. Tidak ada PrintJob produksi, auto-print, APK, UI/audio/aset, atau M2.
 - Observasi LIVE baru belum dijalankan. Workflow manual tersedia: https://github.com/yogaadiari-sys/Printer-Live/actions/workflows/tiktok-live-observer.yml. Gunakan akun publik yang sedang LIVE dan relevan, bukan mengulang akun lama tanpa alasan.
 
+
+
+## BH. Hasil LIVE Observer #4 dan penundaan uji identitas lanjutan sampai APK — 1 Januari 2027
+
+### HASIL OBSERVASI SETELAH PERBAIKAN DECODER
+- Actions [TikTok LIVE observer run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53048668480), ID `53048668480`, success pada branch `main`, SHA `7bdea2cf8783cfea76fba8875c4d3427f06571ef`.
+- Input username: `abukultsum116gmail.com`; handshake LIVE berhasil; durasi observasi 300 detik; gift diterima 123; disconnect 0; reconnect 0; error 0.
+- `commonMsgId`: tersedia 123/123, fingerprint unik 123, pengulangan 0.
+- `commonLogId`: tersedia 123/123, unik 90, pengulangan 33. `giftLogId`: tersedia 123/123, unik 90, pengulangan 33. `orderId`: tersedia 0/123.
+- `responseMessageMsgId`: tersedia 123/123, unik 123. `pushFrameLogId`: tersedia 123/123, unik 92, pengulangan 31. `groupId`: tersedia 117/123, unik 38, pengulangan 79.
+- Combo: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final, payload invalid 0, count turun 0, kandidat reuse `groupId` 0, ID final sama muncul lagi 0.
+- Penanda LIVE berakhir belum teramati sebelum durasi selesai. Retransmisi, reconnect nyata, dan pemakaian ulang `groupId` setelah final tidak teramati; hasil ini tidak membuktikan kondisi tersebut mustahil.
+
+### KEPUTUSAN PENGGUNA — DITERIMA
+- Pengguna memilih untuk **melewati observasi LIVE mandiri tambahan** demi mengejar retransmisi/reconnect/reuse. Verifikasi praktis tersebut ditunda sampai APK tersedia dan dapat diuji pada tahap integrasi/perangkat.
+- Penundaan ini hanya mengubah urutan pekerjaan, bukan ambang keselamatan produksi. `commonMsgIdVerified=false` tetap dipertahankan sampai semantik identitas, replay, dan perilaku yang relevan benar-benar dibuktikan.
+- Tidak boleh membuat PrintJob produksi, menulis event gift produksi ke SQLite, atau mengaktifkan auto-print hanya berdasarkan keberhasilan koneksi atau keunikan 123/123 dalam sesi #4.
+- Jangan memakai `groupId`, `orderId`, timestamp, sender, username, atau harga sebagai fallback ID pesan. Jangan menyimpulkan tidak ada retransmisi/reuse karena tidak muncul pada satu sesi.
+
+### ARAH PEKERJAAN BERIKUTNYA
+- Kembalikan fokus ke sisa M1: pembentukan Free/Like dan integrasi unit delta ke lembar Free/Small 4/5/6; kapasitas maksimum antrean dan perilaku saat penuh; pemeriksaan aset video/audio dan keputusan pemetaan/pergantian video, perilaku job menunggu, suara video, sumber efek printer, kontrol volume/senyap; audit override gift yang mungkin diwarisi; serta fondasi Flutter/Android minimal dan verifikasi build dasar.
+- Jangan mengulang pemeriksaan decoder, sesi LIVE #1/#2/#4, atau integrasi/probe katalog Coins tanpa temuan baru.
+- Jangan mulai M2 sebelum kriteria M1 pada SPEC bagian 14 terpenuhi. APK untuk penilaian visual pengguna merupakan deliverable M2.
+
