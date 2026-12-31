@@ -817,3 +817,20 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Tidak ada formatter, analyzer, unit test, APK, atau uji LIVE yang berhasil dijalankan pada perubahan ini.
 - Tidak ada GitHub Actions yang dijalankan.
 - Keputusan penggunaan ulang groupId sesudah streak final, kelengkapan common.msgId, perilaku transport saat reconnect, harga Coins, dan hubungan katalog/payload tetap memerlukan pembuktian LIVE. Jangan anggap tes source yang belum dijalankan sebagai hasil lulus.
+
+## AN. Vendor PirateTok dan konektor LIVE PFP — 31 Desember 2026
+
+### PERUBAHAN DI REPO MAIN
+- Upstream yang disematkan: `PirateTok/live-dart`, tag `v0.2.1`, commit `39249572ec211349020e5d7a2867f9af3ed71229`. Source dilisensikan 0BSD; file LICENSE asli ikut disalin.
+- Salinan lokal ditempatkan di `packages/piratetok_live/`; tidak membuat repo GitHub baru atau bergantung pada versi paket upstream yang bergerak.
+- Patch lokal: decoder gift meneruskan `commonMsgId`, `commonLogId`, gift `giftLogId`, dan `orderId`; router/WSS juga meneruskan `responseMessageMsgId` dan `pushFrameLogId`. Enam properti tidak dicampur.
+- Event `connected` dipindahkan: sekarang dikirim sesudah handshake WSS berhasil, bukan setelah hanya menemukan room ID.
+- `TikTokLiveConnector` menyambungkan client PirateTok ke adapter payload internal PFP dan mengirim stream `NormalizedGiftEvent`, state koneksi, serta error. Mesin cetak/queue tidak menerima tipe PirateTok.
+- Kode pemroses tetap mengharuskan commonMsgIdVerified=true sebelum menghitung unit gift. Default aman adalah false sampai LIVE nyata membuktikan ID tersebut stabil.
+
+### TES TERTULIS DAN BATAS YANG BELUM DIBUKTIKAN
+- 15 kasus tes tertulis (11 pemroses, 3 adapter, 1 protobuf metadata). Belum dijalankan karena tidak ada Dart/Flutter dalam lingkungan kerja sesi.
+- Tidak ada uji WSS di LIVE nyata. Keberhasilan handshake, kelengkapan common.msgId, konsistensi duplicate delivery, identitas ulang groupId, combo saat reconnect, dan harga Coins belum diverifikasi.
+- Snapshot state saat ini masih serialisasi memori; belum ada database yang menulis ID pesan, kemajuan combo, dan PrintJob secara atomik. Jangan izinkan auto-print.
+- Tidak ada formatter/analyzer/unit-test yang diklaim lulus, tidak ada APK dibangun, dan tidak ada GitHub Actions dijalankan.
+- Commit source: `0de9c6c241e982ca539853f6420a0334f786fb30` (core), `29d44b4f91bf4ca9a2d98553ecfc78f8192dca79` (tes adapter), `21a9b5cc8514fa3cba1acd8b2f48a7b3540ca2bc` (vendor transport dan konektor), `6dd7a6694aacb26aa3b1e66b26088337bb447796` (status connected setelah WSS), dan `73e97c6003e9ea5ed55366cd235a3167b48b612d` (router convenience metadata).
