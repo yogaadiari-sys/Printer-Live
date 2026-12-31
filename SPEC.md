@@ -58,6 +58,64 @@ Susunan bagian yang harus dipertahankan:
 
 Screenshot ini adalah acuan tata letak dan proporsi. Ia tidak otomatis mengesahkan setiap tulisan pesan debug atau tombol tes sebagai fitur aplikasi final.
 
+### Ukuran area printer yang menunggu penjelasan
+
+Pengguna menyebut area/layar printer harus "50% lebarnya". Acuan pembanding 50% belum jelas: apakah objek/gambar printer mengambil setengah lebar layar aplikasi, atau panel/area tampilan printer mengambil setengah lebar layar. Jangan memilih salah satunya berdasarkan dugaan. Konfirmasi sebelum menetapkan ukuran area printer pada M2.
+
+## 2.3 Video pendamping
+
+**Keputusan pengguna:**
+- Area video pendamping berada di bawah area printer dan memakai rasio 16:9.
+- Saat tidak ada gift yang sedang diproses, video default terus diputar berulang.
+- Ketika ada gift, video pendamping berganti otomatis ke video yang sesuai.
+- Setelah proses cetak gift selesai, video kembali ke video default.
+- Pengguna dapat memasukkan dan mengatur video melalui menu Pengaturan aplikasi.
+- Video tidak perlu HD; yang penting jelas, tidak buram, dan tidak patah-patah.
+
+**Perilaku dan pengaturan:**
+- Video mengikuti keadaan pekerjaan gift, bukan pergantian berdasarkan timer.
+- Pengguna dapat menambahkan video dari penyimpanan HP, melihat daftar video, memilih video default, dan mengatur video untuk gift sesuai aturan pemetaan yang dikunci pada M1.
+- File yang diimpor dikelola secara lokal oleh aplikasi; pemutaran tidak bergantung pada Dropbox atau internet.
+- Jika video pilihan tidak tersedia atau gagal dibaca, aplikasi kembali ke video default dengan aman.
+- Jangan membuat editor, pemotong, atau pengolah video rumit kecuali diminta.
+
+**Metode ringan dan mutu:**
+- Gunakan satu pemutar video aktif untuk area 16:9. Jangan menjalankan beberapa video/decoder bersamaan.
+- Manfaatkan pemutaran bawaan Android yang memakai kemampuan perangkat keras HP bila tersedia.
+- Ukuran video disesuaikan dengan ukuran area tampilan. Tidak perlu HD, tetapi jangan memperbesar video kecil sampai buram.
+- Gunakan format yang dapat diputar langsung oleh Android setelah aset diperiksa. Jangan mengubah atau memproses video ketika animasi berjalan.
+- Jangan memuat seluruh koleksi video ke memori; siapkan hanya video yang akan diputar.
+- Ganti video saat keadaan gift berubah, bukan dengan membuat pemutar baru setiap frame.
+- Uji kejernihan, kelancaran, dan penggunaan memori pada perangkat sasaran.
+
+**Hal yang harus dipastikan di M1:**
+- Apakah video dipilih berdasarkan jenis gift, nama gift, atau aturan lain.
+- Video berganti saat event diterima atau saat job mulai dicetak. Rekomendasi teknis: saat job mulai diproses agar video sesuai dengan cetakan yang sedang berlangsung; pengguna harus menyetujui pilihan ini.
+- Perilaku pergantian ketika beberapa gift menunggu.
+- Apakah suara asli video pendamping diputar atau dibisukan.
+- Sumber dan format video setelah aset diperiksa.
+
+## 2.4 Suara mekanisme printer
+
+**Keputusan pengguna:** printer harus memiliki suara natural yang sinkron dengan gerakannya, sekurangnya:
+- suara kepala cetak bergerak;
+- suara proses cetak/tinta saat hasil muncul;
+- suara slider/rel;
+- suara kertas keluar, bergeser, dan melengkung.
+
+**Aturan suara:**
+- Suara mengikuti fase gerak dari sumber waktu animasi yang sama. Jangan sampai mendahului, tertinggal, atau berulang tidak wajar.
+- Suara panjang dapat diputar selama fase terkait dan dihentikan pada akhir fase; suara pendek dipicu saat kejadian dimulai/berakhir. Jangan memicu suara di setiap frame animasi.
+- Siapkan dan gunakan ulang file suara; jangan membaca atau memproses suara setiap frame.
+- Gunakan satu pengelola suara sederhana dan batasi suara yang berbunyi bersamaan hanya pada kombinasi yang diperlukan.
+- Hentikan suara saat fase selesai, dibatalkan, atau printer kembali standby.
+- Jika suara natural tidak tersedia di aset, tanyakan pengguna sebelum menggantinya dengan bunyi generik.
+
+**Hal yang harus dipastikan di M1:**
+- File suara yang tersedia dan boleh digunakan.
+- Suara mana yang perlu berbunyi bersamaan bila fase gerak tumpang tindih.
+- Apakah diperlukan tombol senyap atau pengaturan volume. Jangan menambahkannya tanpa keputusan pengguna.
+
 ## 3. Jenis kartu dan cakupan cetak
 
 Arsitektur bersama harus mendukung:
@@ -209,6 +267,20 @@ Metode awal yang disarankan adalah crop/segmen bitmap dan transformasi Canvas ya
 
 Ukuran raster dan cache harus ditentukan dari ukuran aset, kualitas yang terlihat, dan pengukuran perangkat. Jangan menetapkan resolusi atau budget memori secara asal.
 
+## 8.1 Performa video dan suara
+
+Multimedia tidak boleh membuat gerakan printer atau aplikasi menjadi berat.
+
+- Satu pemutar video aktif untuk satu area pendamping.
+- Jangan menjalankan beberapa video atau decoder bersamaan dan jangan menyimpan seluruh video dalam memori.
+- Jangan decode, mengubah, atau memproses video/audio setiap frame animasi.
+- Pilih ukuran video yang mendekati ukuran tampilan 16:9 dan cukup jelas; HD tidak diwajibkan.
+- Video default harus berulang dan dapat berganti dengan bersih tanpa membuat pemutar baru terus-menerus.
+- Suara printer dikelola satu sistem sederhana; jumlah suara yang berjalan bersamaan dibatasi pada kebutuhan nyata.
+- File video/suara yang sudah diimpor diputar dari penyimpanan lokal, tanpa ketergantungan pada Dropbox atau internet.
+- Uji video, suara, dan animasi berjalan bersamaan pada perangkat sasaran. Hasil harus jelas, sinkron, tidak patah-patah, dan tidak menghabiskan memori secara berlebihan.
+- Jangan menyatakan performa ringan hanya dari tes komputer atau pemeriksaan kode; uji pada HP sasaran.
+
 ## 9. Kriteria kualitas dan penerimaan
 
 Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lulus. Penilaian harus mencakup kualitas visual dan perilaku.
@@ -234,6 +306,16 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 - Tidak ada seam, transparansi tak disengaja, overlap, atau perubahan lebar.
 - Perspektif kartu dan kertas konsisten sepanjang gerakan.
 - Lampu printer hanya aktif pada fase yang tepat.
+
+### Video pendamping dan suara
+
+- Video default berulang ketika tidak ada gift aktif.
+- Video berganti mengikuti gift yang sedang diproses dan kembali ke default setelah cetak selesai.
+- Pengguna dapat menambahkan dan mengatur video melalui Pengaturan.
+- Hanya satu video berjalan; gambar jelas, tidak buram karena diperbesar, dan tidak tersendat pada perangkat sasaran.
+- Suara printhead, proses cetak, slider/rel, dan kertas natural serta sinkron dengan gerakan.
+- Suara berhenti pada akhir fase dan tidak berulang akibat pemanggilan setiap frame.
+- Video, suara, dan animasi bersama-sama tidak membuat aplikasi tersendat atau boros memori secara berlebihan.
 
 ### Performa
 
@@ -400,6 +482,10 @@ Cakupan kerja terpadu:
 - Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan.
 - Tetapkan daftar semua jenis kartu dan sumber gambar masing-masing.
 - Pastikan kebutuhan aplikasi Android yang penting, termasuk nama/identitas aplikasi dan perangkat sasaran.
+- Periksa video pendamping dan suara printer yang tersedia: format, ukuran, durasi, kejernihan, dan suara. Jangan menebak isi dari nama file.
+- Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
+- Pastikan apakah suara video pendamping diputar atau dibisukan; pastikan juga apakah diperlukan pengaturan senyap/volume untuk suara printer.
+- Petakan suara kepala cetak, proses cetak, slider/rel, dan kertas ke tahap gerakan yang tepat.
 - Pastikan sumber gift/platform dan bentuk data yang dikirimnya. Jangan menebak platform atau isi data event.
 - Kunci aturan gift dan coin yang dibutuhkan M3: nilai coin, ambang setiap kelas, hubungan gift dengan jenis kartu, cara menghitung kuantitas, arti “gift lebih besar”, urutan jika nilainya sama, perlakuan job yang sedang dicetak, event tidak dikenal/duplikat, serta batas antrean.
 - Jika suatu aturan belum tersedia dari aset, catatan, atau sumber yang dapat dipercaya, tanyakan kepada pengguna pada tahap ini. Bila pengguna memilih menunda fitur tertentu, tulis batas penundaan itu secara jelas agar tidak dianggap sudah tersedia.
@@ -411,7 +497,8 @@ Cakupan kerja terpadu:
 2. Daftar aset dan hubungan aset-ke-kartu sudah jelas.
 3. Aturan gift/coin dan sumber event sudah dipastikan, atau fitur yang belum pasti sudah secara jelas ditunda dengan persetujuan pengguna.
 4. Bentuk data permintaan cetak dan profil kartu sudah ditetapkan.
-5. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
+5. Aturan video, suara, pemilihan video gift, pergantian, dan kebutuhan Pengaturan sudah dikunci atau memiliki keputusan penundaan yang disetujui.
+6. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
 
 **M1 selesai bila:** bahan visual, kebutuhan bisnis, sumber event, dan bentuk data sudah cukup jelas untuk membangun tahap berikutnya tanpa menebak.
 
@@ -427,6 +514,9 @@ Cakupan kerja terpadu:
 - Mendukung Free Classic, Small Rose, Small Ribbon, Gift Small, Gift Large+, dan dedication menggunakan profil kartu, bukan mesin terpisah.
 - Menggunakan satu contoh permintaan cetak untuk menjalankan preview dan membuat GIF.
 - Membangun kembali susunan tampilan utama dan gaya visual aplikasi lama berdasarkan screenshot/video/referensi yang berhasil diverifikasi; jangan mengganti desainnya dengan rancangan baru.
+- Membuat area video 16:9 dengan satu pemutar: video default berulang dan pergantian video diuji memakai perintah gift contoh.
+- Membuat suara printhead, proses cetak, slider/rel, dan kertas yang mengikuti tahap gerakan melalui satu pengelola suara sederhana.
+- Memeriksa video, suara, dan animasi dapat berjalan bersama dengan jelas dan lancar pada perangkat sasaran jika alat uji tersedia.
 
 **Batas agar tidak bertabrakan dengan M3:**
 - M2 hanya membuat dan membuktikan mesin yang mencetak satu permintaan.
@@ -438,6 +528,8 @@ Cakupan kerja terpadu:
 - GIF yang menunjukkan hasil dan gerakan nyata dari seluruh kelompok kartu.
 - Bukti bahwa mesin yang sama dapat dipakai berbagai profil kartu.
 - Pengguna telah meninjau dan menerima kualitas visual utama.
+- Video default dapat berulang, perpindahan dapat diuji dengan perintah gift contoh, dan suara printer mengikuti gerakan tanpa memerlukan koneksi platform live.
+- Menu Pengaturan untuk menambah/mengelola koleksi video belum dibuat pada M2; itu masuk M4.
 
 **M2 selesai bila:** mesin cetak bekerja untuk semua jenis kartu yang tersedia, hasilnya sesuai artwork, gerakan kertas menyatu, dan kualitas visual diterima.
 
@@ -455,6 +547,8 @@ Cakupan kerja terpadu:
 - Mencegah event yang sama dicetak dua kali.
 - Menangani gift tidak dikenal, data salah, antrean penuh, dan kegagalan satu pekerjaan secara aman.
 - Menguji aturan menggunakan contoh event; belum menghubungkan platform live.
+- Menyediakan status job/gift yang sedang diproses, mulai, selesai, atau gagal agar M4 dapat mengatur video pendamping.
+- M3 tidak mengelola pemutar video atau suara; M3 hanya memberikan status antrean/job.
 
 **Batas agar tidak bertabrakan dengan M4:**
 - M3 membangun dan menguji aturan serta antrean dari data contoh yang sudah dinormalkan.
@@ -479,6 +573,10 @@ Cakupan kerja terpadu:
 - Menangani koneksi terputus, event terlambat/duplikat, aplikasi kembali aktif, dan pekerjaan gagal.
 - Mempertahankan susunan dan gaya layar lama; tahap ini menghubungkan perilaku, bukan mendesain ulang antarmuka.
 - Memastikan semua jenis gift menggunakan alur yang sama.
+- Membuat menu Pengaturan untuk memasukkan, melihat, menghapus, memilih video default, dan mengatur video untuk gift sesuai aturan M1.
+- Menghubungkan status job aktif dari M3 ke satu pemutar video M2: video sesuai gift tampil ketika diproses dan kembali ke default setelah cetakan selesai.
+- Menangani beberapa gift menunggu tanpa menampilkan video yang tidak cocok dengan job yang sedang dikerjakan.
+- Memastikan suara printer dari M2 tetap sinkron selama cetakan gift sebenarnya; jangan membuat pengelola suara kedua.
 
 **Batas agar tidak bertabrakan:**
 - M4 hanya menghubungkan komponen yang telah dibuat di M2 dan M3.
@@ -495,7 +593,9 @@ Cakupan kerja terpadu:
 - Menguji seluruh template kartu yang tersedia, bukan hanya satu contoh.
 - Menguji prioritas gift, coin, batas ambang, kuantitas, event duplikat, antrean padat, dan kegagalan.
 - Meninjau GIF untuk scan, jeda, return, feed, curl, dedication, dan standby.
-- Mengukur kelancaran animasi, penggunaan memori, ukuran gambar, cache, dan kestabilan pada perangkat Android sasaran.
+- Menguji video default berulang, pergantian video gift, kembali ke default, dan pengelolaan video melalui Pengaturan.
+- Menguji suara printhead, proses cetak, slider/rel, dan kertas; pastikan tepat waktu dan berhenti pada fase yang benar.
+- Mengukur kelancaran animasi dan video saat suara aktif bersamaan, ukuran gambar/video, penggunaan memori, cache, dan kestabilan pada perangkat sasaran.
 - Memperbaiki masalah yang ditemukan dalam satu rangkaian perbaikan yang saling berkaitan.
 - Memastikan tidak ada fitur yang hanya bekerja pada data contoh tetapi gagal pada alur sebenarnya.
 
@@ -512,7 +612,8 @@ Cakupan kerja terpadu:
 - Mengatur tanda tangan aplikasi dengan cara aman; file rahasia tidak boleh masuk repository.
 - Menjalankan satu pemeriksaan final yang memang diperlukan.
 - Membuat APK rilis, memeriksa file, dan menguji pemasangan serta pembukaan aplikasi.
-- Memastikan alur gift, antrean, dan cetak utama bekerja.
+- Memastikan alur gift, antrean, cetak, video pendamping, dan suara utama bekerja.
+- Memastikan izin dan pengelolaan file video yang diimpor berjalan aman.
 - Menyerahkan APK langsung beserta nomor versi dan checksum.
 
 **M6 selesai bila:** APK dapat dipasang, dibuka, dan menjalankan alur utama pada perangkat uji; source dan catatan sesuai dengan APK yang diserahkan.
@@ -530,9 +631,9 @@ Cakupan kerja terpadu:
 
 Artinya:
 - M1 harus menyelesaikan pertanyaan yang bisa menjadi penghalang di tahap berikutnya. Jangan menunda pertanyaan tentang gift/coin sampai M3.
-- M2 dapat diuji tanpa menunggu platform gift karena memakai contoh PrintJob yang sama bentuknya dengan data produksi.
-- M3 tidak perlu menunggu koneksi platform live karena memakai contoh event yang sudah dinormalkan.
-- M4 tidak membuat ulang mesin cetak atau antrean; tugasnya hanya menghubungkan semuanya.
+- M2 dapat diuji tanpa menunggu platform gift karena memakai contoh PrintJob dan perintah gift contoh. Video default, pergantian video simulasi, dan suara printer bisa diuji tanpa koneksi langsung.
+- M3 tidak perlu menunggu koneksi platform live. M3 hanya memberikan status job aktif/selesai; tidak mengelola video atau suara.
+- M4 menghubungkan sumber gift sebenarnya, status antrean, satu pemutar video, dan menu Pengaturan. M4 tidak membuat ulang mesin cetak, antrean, pemutar video, atau pengelola suara.
 - M5 baru menguji keseluruhan alur setelah komponen terhubung.
 - M6 hanya mengemas dan menguji hasil yang sudah diterima.
 
@@ -561,6 +662,7 @@ Artinya:
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
 | Platform dan kontrak event final | Belum dikonfirmasi |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
+| Arti "area/layar printer 50% lebarnya" | Menunggu konfirmasi acuan perbandingan sebelum M2 |
 
 Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M3 tidak boleh dinyatakan selesai dengan mengandalkan asumsi untuk item yang memengaruhi perilaku produksi.
 

@@ -264,3 +264,45 @@ Batasan penting:
 - Tombol "SIMULASIKAN GIFT LARGE" dan pesan diagnosis di sampingnya hanya untuk pengujian, bukan kontrol final.
 - Jangan menyalin ukuran 691 × 1536 sebagai ukuran tetap. Sesuaikan layar secara responsif sambil menjaga proporsi.
 - Jangan menghapus/mengubah area video atau mendesain ulang susunan layar tanpa konfirmasi pengguna.
+
+
+## M. Video pendamping dan suara mekanisme printer — diterima pengguna
+
+### DITERIMA — perilaku video pendamping
+
+- Area video pendamping di bawah area printer memakai rasio 16:9.
+- Video default terus berulang saat tidak ada gift yang sedang diproses.
+- Ketika ada gift yang diproses, video pendamping berganti otomatis ke video yang sesuai.
+- Setelah cetakan gift selesai, video kembali ke video default.
+- Pengguna dapat memasukkan dan mengatur video melalui menu Pengaturan.
+- Video tidak perlu HD; harus jelas, tidak buram, dan tidak patah-patah.
+
+### DITERIMA — suara mekanisme printer
+
+Suara wajib meliputi kepala cetak, proses cetak, slider/rel, dan kertas. Suara harus natural, sinkron dengan gerakan, dan memakai metode ringan agar aplikasi tidak berat.
+
+### DITERIMA — batas performa media
+
+Gunakan satu pemutar video aktif dan satu pengelola suara sederhana. Jangan memutar banyak video bersamaan, memproses media setiap frame, atau memuat seluruh koleksi ke memori. Ukuran video disesuaikan dengan area tampil dan hasil diuji pada perangkat sasaran.
+
+### DITERIMA — letak dalam roadmap
+
+- M1 memeriksa file video/suara dan mengunci perilaku pemilihan, pergantian, pengaturan, serta sumber suara.
+- M2 membuat area video, satu pemutar video default berulang yang dapat diuji dengan perintah gift contoh, dan suara yang mengikuti gerakan printer.
+- M3 menyediakan status job gift yang sedang aktif/selesai; tidak mengelola video atau suara.
+- M4 menghubungkan gift sebenarnya ke pemutar video dan membuat menu Pengaturan untuk memasukkan/mengelola video.
+- M5 menguji video, audio, dan animasi berjalan bersama.
+- M6 memastikan semuanya bekerja dalam APK final.
+
+### BELUM DIKUNCI — detail media yang perlu dipastikan di M1
+
+- Apakah video dipilih menurut jenis gift, nama gift, atau aturan lain.
+- Pergantian video terjadi saat event diterima atau saat job mulai dicetak.
+- Perilaku video ketika beberapa gift menunggu.
+- Apakah suara asli video diputar atau dibisukan.
+- Apakah perlu tombol senyap/pengatur volume.
+- Sumber file suara efek printer.
+
+### BELUM DIKUNCI — ukuran layar printer
+
+Pengguna menyebut area/layar printer harus "50% lebarnya". Acuan pembanding belum jelas; perlu konfirmasi sebelum menetapkan ukuran pada M2.

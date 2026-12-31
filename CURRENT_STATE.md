@@ -85,8 +85,24 @@ Pengguna telah menetapkan bahwa tampilan aplikasi baru harus mengikuti tampilan 
 
 Ukuran screenshot hanya acuan perbandingan. Jangan menetapkan ukuran tetap berdasarkan 691 × 1536; tampilan harus menyesuaikan layar ponsel sambil mempertahankan proporsi dan urutan bagian.
 
-Detail fungsi area video pendamping dan kontrol produksi final yang menggantikan tombol tes masih harus dicocokkan dengan referensi/aset atau dikonfirmasi sebelum implementasi final.
+Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah ditetapkan; pemetaan video ke gift, waktu pergantian, perilaku beberapa gift menunggu, dan suara asli video masih harus dikunci pada M1.
 
+
+## Video pendamping dan suara printer
+
+**Sudah ditetapkan pengguna:**
+- Video 16:9 di bawah area printer terus mengulang video default ketika tidak ada gift yang sedang diproses.
+- Ketika ada gift, video berganti otomatis; setelah cetakan gift selesai, kembali ke video default.
+- Pengguna memasukkan dan mengatur video melalui menu Pengaturan.
+- Video tidak perlu HD; harus jelas, tidak buram, dan tidak patah-patah.
+- Suara printhead, proses cetak, slider/rel, dan kertas harus natural serta sinkron dengan gerakan.
+- Metode pemutaran video dan suara wajib ringan.
+
+**Aturan performa:** satu pemutar video aktif; satu pengelola suara sederhana; tidak memproses media setiap frame. Gunakan ukuran video sesuai area tampil dan uji video, suara, serta animasi bersama pada HP sasaran.
+
+**Belum dikunci di M1:** pemetaan video untuk gift, kapan pergantian dilakukan, perilaku jika beberapa gift menunggu, apakah suara bawaan video diputar atau dibisukan, sumber efek suara, dan kebutuhan pengatur volume/senyap.
+
+**Ukuran area printer:** pengguna menyebut "50% lebarnya", tetapi acuan 50% belum jelas. Jangan menetapkan ukuran di M2 sampai maknanya dikonfirmasi.
 
 ## Status bisnis gift dan antrean
 
@@ -113,25 +129,24 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
-| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset; pastikan sumber event; kunci aturan gift/coin/threshold/kuantitas/prioritas; tentukan bentuk data permintaan cetak; buat aplikasi dasar yang bisa dibangun. | READY TO START; belum dimulai |
-| M2 — Mesin cetak dan hasil visual | Bangun satu mesin cetak untuk satu permintaan contoh; Canvas, artwork, printhead, reveal, kertas/curl dan semua profil kartu. Tidak membuat antrean produksi atau koneksi platform. | Menunggu M1 |
-| M3 — Antrean gift dan prioritas | Bangun satu antrean dan satu consumer; terapkan aturan M1; panggil mesin cetak M2. Gunakan data contoh, belum menghubungkan platform live. | Menunggu M1 dan M2 |
-| M4 — Hubungkan event dan satukan aplikasi | Hubungkan platform sebenarnya ke M3, mesin cetak M2, tampilan/status, dan penanganan gangguan. Tidak menulis ulang M2/M3. | Menunggu M1–M3 |
-| M5 — Uji dan perbaiki seluruh aplikasi | Uji alur utuh, semua kartu, antrean, GIF, kelancaran, memori, dan perangkat sasaran. | Menunggu M4 |
-| M6 — APK final | Siapkan rilis, tanda tangan aplikasi secara aman, buat dan uji APK, lalu serahkan file APK. | Menunggu M5 |
+| M1 — Kunci kebutuhan dan fondasi aplikasi | Periksa aset gambar/video/audio; kunci aturan gift, video, suara, sumber event, dan bentuk data; siapkan fondasi Flutter. | READY TO START; belum dimulai |
+| M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, dan suara yang mengikuti gerakan. | Menunggu M1 |
+| M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
+| M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
+| M5 — Uji dan perbaiki seluruh aplikasi | Uji alur utuh, semua kartu, antrean, video, suara, GIF, kelancaran, memori, dan perangkat sasaran. | Menunggu M4 |
+| M6 — APK final | Siapkan rilis, cek izin/media, buat dan uji APK, lalu serahkan APK. | Menunggu M5 |
 
 ### Hubungan tahap dan cara mencegah blocker
 
-- M1 mengunci masukan yang diperlukan M2, M3, dan M4. Pertanyaan tentang aturan gift, coin, dan sumber event jangan ditunda sampai M3/M4.
-- M2 memakai data permintaan cetak contoh dari M1. Jadi M2 dapat menguji gambar dan gerakan tanpa menunggu platform gift tersambung.
-- M3 memakai aturan gift yang sudah dikunci di M1 dan mesin cetak yang sudah selesai di M2. M3 menguji antrean menggunakan data contoh.
-- M4 baru menyambungkan platform sebenarnya ke antrean dan mesin cetak. M4 tidak membuat ulang keduanya.
-- M5 menguji aplikasi yang sudah tersambung. M6 membuat APK dari hasil yang sudah lolos pemeriksaan.
+- M1 mengunci masukan untuk semua tahap: aset, aturan gift, video, suara, pemetaan video, dan bentuk data. Pertanyaan penting tidak boleh ditunda ke M3/M4.
+- M2 memakai PrintJob dan perintah gift contoh. Mesin cetak, video default/pergantian simulasi, dan suara gerakan dapat diuji tanpa platform gift live.
+- M3 membangun antrean dan hanya memberikan status job aktif/selesai. M3 tidak membuat pemutar video atau sistem suara.
+- M4 menyambungkan sumber gift sebenarnya, status antrean, pemutar video yang sudah ada, dan Pengaturan untuk memasukkan/mengelola video. Tidak membuat ulang mesin/antrean/pemutar/suara.
+- M5 menguji video, suara, dan gerakan secara bersamaan pada HP sasaran; M6 mengemas hasil yang sudah lolos pemeriksaan.
 
-Jika salah satu masukan M1 belum jelas, tanyakan kepada pengguna atau sepakati secara tertulis bahwa fitur itu ditunda. Jangan membiarkannya menjadi kejutan yang menghentikan M3/M4.
+Jika suatu aturan video atau suara belum dapat dipastikan, tanyakan pada M1 atau sepakati secara tertulis penundaannya. Jangan biarkan menjadi blocker tak terduga pada M4.
 
 Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesaian M1. Milestone hanya boleh dinyatakan selesai setelah hasilnya benar-benar ada dan diperiksa.
-
 
 
 ## Pekerjaan berikutnya yang paling berguna
