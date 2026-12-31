@@ -581,7 +581,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - `GiftProcessorSnapshot` dapat diekspor/diimpor, tetapi belum ada penyimpanan database yang atomik dengan pembuatan PrintJob. Ini belum tahan crash dan tidak mengizinkan auto-print.
 - `diamondCount` tetap nilai mentah sumber; kode tidak memetakannya ke Coins atau `individualCoinPrice`.
 
-Ada 15 kasus tes tertulis: 11 pemroses gift, 3 adapter payload, dan 1 decoder protobuf/WSS metadata. **Semua tes belum dieksekusi** karena Dart/Flutter tidak tersedia dalam lingkungan kerja sesi ini. Commit `main` terbaru adalah `b7621d51fe6ea7c3fddac0893d721d7553bcdaf5` pada branch `main`; tidak ada GitHub Actions yang dijalankan dan tidak ada APK yang dibuat.
+Ada 17 kasus tes tertulis: 11 pemroses gift, 3 adapter payload, 1 decoder protobuf/router metadata, 1 uji lifecycle client (disconnect ketika room lookup masih tertunda), dan 1 uji lifecycle konektor PFP. **Semua tes belum dieksekusi** karena Dart/Flutter tidak tersedia dalam lingkungan kerja sesi ini. Perbaikan lifecycle berada pada commit source `01c92b4c14ec8d83d1a39b56eb54c7be5a865e11`; README status pada `f805453b6fe74ba663f45f256578936fb9e05fa5`, yang merupakan HEAD `main` saat penyelarasan ini. Workflow `.github/workflows/dart-core-validation.yml` sudah terdaftar aktif dengan satu job pemeriksaan Dart, tetapi Actions belum mencatat run untuk commit lifecycle tersebut. Tidak ada formatter/analyzer/tes yang diklaim lulus, dan tidak ada APK yang dibuat. Perbaikan ini mengingat disconnect sebelum room lookup selesai dan mencegah WSS/reconnect dimulai setelah lookup kembali; request HTTP room lookup yang sedang berlangsung tidak dibatalkan paksa dan tetap harus resolve atau timeout.
 
 ### 13.2 Perhitungan nilai coin
 
