@@ -713,9 +713,29 @@ Hasil kerja peta v2 adalah draft geometri, bukan persetujuan implementasi. Revis
 - Pembesaran harus menjaga ukuran relatif tiga kelas kartu (normal, agak besar, besar), jarak antar-kartu dan susunan dari sheet yang disetujui. Terapkan satu skala seragam per pola terhadap pusat susunan; jangan memperbesar kartu satu per satu atau mengatur ulang jarak.
 - Semua bingkai harus tetap di dalam zona aman: batas atas BIDANG UTAMA y≈250, batas bawah maksimum y1100, margin kiri/kanan 5% dari lebar lokal kertas.
 
-### HASIL DRAFT v3 — BELUM DISETUJUI
+### HASIL REVISI v3 — DISETUJUI PENGGUNA 31 Desember 2026
 - Faktor skala dari v2: T1 1.169612× (+17.0%); T2 1.155403× (+15.5%); T3 1.133213× (+13.3%); T4 1.144840× (+14.5%); T5 1.116724× (+11.7%); T6 1.129403× (+12.9%).
 - Setiap faktor dibatasi oleh sudut kartu paling dekat dengan tepi quadrilateral area aman, lalu diberi clearance 4% dari faktor maksimum geometris. Clearance minimum kartu terhadap batas area aman adalah 13.4 px; semua slot tervalidasi berada di dalam.
 - Hasil: `PFP_FreeSmall_T1-T6_Layout_Revision_v3.png`, `PFP_FreeSmall_T1-T6_Layout_Revision_v3.gif`, `PFP_NewPaper_Layout_Mapping_Revision_v3.json`, serta `PFP_Layout_Mapping_Revision_v3_Bundle.zip`.
 - GIF v3 adalah pergantian enam preview layout statis, bukan animasi mekanisme printer.
-- Status T1–T6 v3 menunggu penilaian/persetujuan pengguna. Tidak boleh dianggap runtime final atau diterapkan ke kode aplikasi sebelum disetujui.
+- Pengguna menyetujui T1–T6 v3 pada 31 Desember 2026. Bekukan faktor skala, posisi, susunan, dan jarak; jangan ubah tanpa instruksi baru. Persetujuan ini adalah persetujuan desain visual, bukan klaim bahwa layout telah diintegrasikan atau diuji dalam APK.
+
+
+## AJ. Persetujuan Free/Small v3 dan penyimpanan seluruh hasil layout — 31 Desember 2026
+
+### KEPUTUSAN PENGGUNA
+- Pengguna menyatakan setuju terhadap hasil Free/Small T1–T6 revisi v3 setelah peninjauan. Semua enam pola (T1/T2 4 kartu, T3/T4 5 kartu, T5/T6 6 kartu) disetujui dengan pembesaran yang telah dihitung; jangan mengubah ukuran, susunan, rasio relatif, atau jaraknya tanpa instruksi baru.
+- Persetujuan Large+ 04–09 v2 dan Dedication 10–12 v2 yang sudah tercatat tetap berlaku. Ketiga kelompok ini menjadi acuan visual layout yang disetujui pada latar kertas baru.
+- Batas layout tetap: atas BIDANG UTAMA y≈250, batas bawah maksimum y1100, inset 5% dari lebar lokal kertas pada masing-masing sisi. Clearance minimum Free/Small terhadap batas area aman tercatat 13.4 px.
+- Kartu parsial di curl adalah kelanjutan raster kartu yang sama, bukan kartu atau job baru.
+
+### PENYIMPANAN LIBRARY — DIVERIFIKASI
+- Semua hasil pemetaan disimpan di folder Library `/PFP Printer - Aset APK Baru/` dan diperiksa ulang melalui daftar folder.
+- Paket lengkap: `PFP_Layout_Mapping_Revision_v3_Bundle.zip`.
+- Preview dan data terpisah: Free/Small v3 PNG/GIF, JSON v3, Large+ v2 PNG, Dedication v2 PNG, GIF Large+/Dedication v2, enam PNG individual T1–T6, dan `README_Pemetaan_Layout_Disetujui.txt`.
+- Latar resmi dan empat aset dinamis v4 sudah berada di folder Library tersebut sebelum penyimpanan hasil pemetaan; file sumber ini tidak ditimpa.
+
+### BATAS PERSETUJUAN DAN LANGKAH BERIKUTNYA
+- Persetujuan ini mengunci desain layout, bukan implementasi source aplikasi dan bukan validasi APK.
+- Langkah berikutnya: petakan posisi awal, anchor/titik sambungan, urutan layer, dan batas gerak empat aset dinamis v4 terhadap latar resmi dan video referensi. Semua ukuran harus diukur; koordinat, lintasan, durasi, dan kecepatan tidak boleh ditebak.
+- Preview gerak berikutnya harus menghasilkan GIF yang benar-benar menunjukkan gerakan mekanisme. GIF pergantian layout statis tidak boleh dinyatakan sebagai animasi printer.
