@@ -486,7 +486,7 @@ Batas implementasi:
 - Pilih ID template sekali ketika pekerjaan dibentuk dan simpan di pekerjaan; jangan mengacak ulang selama animasi atau setiap frame.
 - Pengulangan template yang sama secara berurutan diperbolehkan. Jangan menambah riwayat, sistem anti-pengulangan, shuffle bag, atau mekanisme rumit lain.
 - Pengacakan hanya memilih salah satu ID aset yang sudah tersedia. Tidak boleh membuat gambar baru atau memproses ulang artwork dan tidak boleh menambah beban render per-frame.
-- Tetap petakan dua ID template yang benar untuk setiap tingkatan dari paket artwork sebelum implementasi final.
+- Pasangan ID template utama sudah dipetakan dan diverifikasi; lihat bagian AA. Implementasi hanya perlu memilih salah satu ID yang sesuai secara acak per kartu.
 
 ### DITERIMA — konektor LIVE dapat diganti tanpa membangun ulang inti aplikasi
 
@@ -500,3 +500,35 @@ Keputusan arsitektur:
 - Penggantian tetap membutuhkan pekerjaan adapter dan verifikasi; umumnya diperlukan build APK baru. Keputusan ini bukan janji bahwa pergantian bisa dilakukan tanpa kode sama sekali.
 
 **Alasan:** pemisahan batas konektor memberi jalan keluar bila satu paket/platform berubah, tanpa membebani APK sekarang dengan sistem plugin yang lebih berat. Kontrak dan rincian implementasi ada di SPEC.md bagian 13.1.2.
+
+## AA. Pemetaan pasangan template gift — DITERIMA/TERVERIFIKASI 31 Desember 2026
+
+### DITERIMA — dua template acak sederhana untuk setiap tier berbayar
+
+| Tier bisnis | Tier layout | Template utama A | Template utama B | Halaman dedication tetap |
+|---|---|---|---|---|
+| Gift Kecil | `small` | `02_small_rose` | `03_small_ribbon` | — |
+| Gift Besar | `large` | `04_large_spotlight` | `05_large_comet` | `10_dedication_large` |
+| Gift Sangat Besar | `very_large` | `06_very_large_emerald` | `07_very_large_diamond` | `11_dedication_very_large` |
+| Gift Super Besar | `super` | `08_super_ruby_crown` | `09_super_ruby_flourish` | `12_dedication_super` |
+
+- Free menggunakan `01_free_classic` sebagai template tetap tunggal.
+- Dua template utama dipilih acak 50:50 per kartu individual. Pengulangan diperbolehkan; tidak perlu anti-repeat, shuffle bag, atau pemilihan ulang per frame.
+- Dedication bukan variasi acak ketiga; ini halaman tambahan tetap yang sesuai tier untuk Gift Besar ke atas. Urutan profil utama sebelum dedication tetap berlaku.
+
+### DITEMUKAN — verifikasi aset
+
+- Metadata `tier` pada 12 layout JSON paket v2 mengonfirmasi tepat dua template utama untuk setiap tier berbayar.
+- Paket v2 berisi 9 artwork utama (1 Free + 8 gift berbayar) dan 3 artwork dedication.
+- Seluruh 12 WebP runtime pada paket v2 cocok byte-per-byte dengan 12 WebP yang tertanam dalam APK lama (SHA-256 setiap file cocok).
+- Dua belas JSON layout pada paket v2 tidak identik byte-per-byte dengan JSON di APK lama; beberapa font dan nilai layout berbeda. Gunakan paket v2 sebagai sumber metadata saat ini kecuali ada keputusan geometri yang lebih baru dan sudah disetujui.
+
+### BATASAN — geometri khusus `04_large_spotlight` tetap dilindungi
+
+Pengguna sebelumnya telah menyetujui artboard `04_large_spotlight` 1640 × 1500, footer 390 px, dan baseline Follow 1436 px. APK lama mengandung nilai tersebut. JSON `04_large_spotlight` pada paket ZIP v2 saat ini berbeda (1640 × 1390, footer 260 px, baseline Follow 1330 px). Pertahankan nilai geometri yang telah disetujui; jangan menyalin angka ZIP v2 yang berbeda ke runtime. Nilai template lain harus mengikuti layout masing-masing, bukan disamaratakan.
+
+### BELUM DIVERIFIKASI — nilai coin dari event konektor
+
+Audit string `libapp.so` APK lama menemukan `individualCoinPrice`/`individual_coin_price`, tetapi tidak menemukan key string `diamondCount`, `coinCount`, `TikTokLiveClient`, atau `roomId`. Karena APK adalah hasil kompilasi Dart AOT, ketiadaan string tertentu bukan bukti mutlak bahwa seluruh konektor tidak ada. Namun, APK tidak memberikan bukti yang cukup untuk memulihkan bagaimana nilai harga coin dipetakan dari PirateTok. Dokumentasi PirateTok 0.2.1 menampilkan `gift['diamondCount']` dan menyebutnya diamonds; kebijakan resmi TikTok membedakan Coins yang dipakai viewer untuk mengaktifkan Gifts dari Diamonds yang dipakai untuk mengukur popularitas LIVE. Karena itu, jangan langsung memasukkan `diamondCount` ke ambang coin sampai nilainya dibandingkan dengan harga coin yang benar-benar tampil di gift panel.
+
+Rujukan: https://pub.dev/packages/piratetok_live/versions/0.2.1 ; https://in.tiktok.com/legal/page/row/virtual-items/en?lang=en . Catatan pihak ketiga tentang konversi atau estimasi coin tidak menggantikan verifikasi payload/katalog untuk akun dan wilayah penggunaan.
