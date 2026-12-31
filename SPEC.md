@@ -545,6 +545,16 @@ Periksa tabel dan validasi agar tidak ada rentang bertumpang tindih atau celah. 
 
 Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwalan kompleks. Mulai dari satu queue prioritas sederhana yang menyortir job gift berbayar berdasarkan harga satuan menurun dan menempatkan Free paling akhir.
 
+### 13.5 Duplikasi, event invalid, dan kestabilan antrean
+
+- ID event yang sama hanya boleh menghasilkan satu keputusan/job, termasuk saat koneksi sumber mengirim ulang event. Pada integrasi PirateTok, verifikasi dahulu apakah payload mentah memuat ID yang stabil; `TikTokEvent` sendiri hanya memiliki `type`, `data`, dan `roomId`. `GiftStreakTracker` melacak combo dengan `groupId`, bukan ID event unik, sehingga tidak menggantikan deduplikasi permanen.
+- Event invalid, tidak dikenal, atau tanpa data coin yang dapat diverifikasi tidak boleh diam-diam menghasilkan cetakan dengan profil yang salah.
+- Catat alasan penolakan secara ringkas untuk diagnosis; jangan menyimpan log tanpa batas.
+- Queue harus tetap terbatas agar lonjakan event tidak menghabiskan RAM. Batas dan perilaku saat penuh harus ditentukan dari kebutuhan nyata, serta tidak boleh membuang job secara diam-diam.
+- Status minimal job: diterima/validasi, menunggu, aktif dicetak, selesai, atau gagal/dibatalkan. Hindari sistem status yang berlebihan.
+- Setelah job selesai/gagal, consumer mengambil job prioritas tertinggi berikutnya sesuai aturan.
+- Jangan mengubah urutan prioritas karena urutan render, urutan callback, atau waktu selesai proses async.
+
 ### 13.6 Tes wajib untuk aturan gift dan queue
 
 Tes logika lokal yang deterministik wajib mencakup:
@@ -561,33 +571,6 @@ Tes logika lokal yang deterministik wajib mencakup:
 11. Gift tidak dikenal atau payload invalid tidak memicu cetakan yang salah.
 12. Lonjakan antrean tidak menyebabkan kehilangan job diam-diam atau pertumbuhan memori tanpa batas.
 13. Kegagalan satu job tidak merusak job berikutnya dan consumer kembali mengambil job sesuai prioritas.
-
-Tes tersebut adalah tes logika lokal yang deterministik; jangan memerlukan GitHub Actions untuk setiap variasi kasus.
-
-### 13.5 Duplikasi, event invalid, dan kestabilan antrean
-
-- ID event yang sama hanya boleh menghasilkan satu keputusan/job, termasuk saat koneksi sumber mengirim ulang event. Pada integrasi PirateTok, verifikasi dahulu apakah payload mentah memuat ID yang stabil; `TikTokEvent` sendiri hanya memiliki `type`, `data`, dan `roomId`. `GiftStreakTracker` melacak combo dengan `groupId`, bukan ID event unik, sehingga tidak menggantikan deduplikasi permanen.
-- Event invalid, tidak dikenal, atau tanpa data coin yang dapat diverifikasi tidak boleh diam-diam menghasilkan cetakan dengan profil yang salah.
-- Catat alasan penolakan secara ringkas untuk diagnosis; jangan menyimpan log tanpa batas.
-- Queue harus tetap terbatas agar lonjakan event tidak menghabiskan RAM. Batas dan perilaku saat penuh harus ditentukan dari kebutuhan nyata, serta tidak boleh membuang job secara diam-diam.
-- Status minimal job: diterima/validasi, menunggu, aktif dicetak, selesai, atau gagal/dibatalkan. Hindari sistem status yang berlebihan.
-- Setelah job selesai/gagal, consumer mengambil job prioritas tertinggi berikutnya sesuai aturan.
-- Jangan mengubah urutan prioritas karena urutan render, urutan callback, atau waktu selesai proses async.
-
-### 13.6 Tes wajib untuk aturan gift dan queue
-
-Tes logika lokal yang deterministik wajib mencakup:
-1. Gift dengan prioritas lebih tinggi mendahului gift lebih rendah yang masih menunggu, sesuai comparator yang telah dikunci.
-2. Pemecah seri mengikuti kebijakan yang telah disetujui. FIFO hanya diuji sebagai persyaratan setelah pengguna menyetujuinya.
-3. Perilaku saat gift prioritas tinggi datang ketika job sedang aktif mengikuti kebijakan interupsi yang telah disetujui. Non-interupsi tidak boleh diasumsikan sebagai keputusan pengguna.
-4. Event duplikat tidak membuat job/cetakan kedua.
-5. Nilai coin tidak dihitung dua kali dan total tidak keliru dikalikan kembali.
-6. Kuantitas dan total coin ditangani sesuai kontrak event yang telah dikunci.
-7. Batas setiap threshold diuji tepat di bawah, pada, dan di atas nilai batas.
-8. Rentang threshold tidak tumpang tindih dan tidak memiliki celah yang tidak disengaja.
-9. Gift tidak dikenal atau payload invalid tidak memicu cetakan yang salah.
-10. Lonjakan antrean tidak menyebabkan kehilangan job diam-diam atau pertumbuhan memori tanpa batas.
-11. Kegagalan satu job tidak merusak job berikutnya dan consumer kembali mengambil job sesuai prioritas.
 
 Tes tersebut adalah tes logika lokal yang deterministik; jangan memerlukan GitHub Actions untuk setiap variasi kasus.
 
