@@ -190,6 +190,7 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 - Bedakan keputusan yang sudah disetujui dengan hal yang masih terbuka; jangan menanyakan ulang keputusan yang sudah disetujui.
 - Periksa apakah ada perubahan terbaru di repository sejak sesi sebelumnya.
 - Setelah pemeriksaan awal, jelaskan kepada pengguna dengan bahasa sederhana titik terakhir proyek dan pekerjaan yang akan dilanjutkan.
+- Jika pengguna hanya meminta proyek dilanjutkan dan tidak memberi pekerjaan baru, langsung kerjakan langkah berikutnya yang tertulis di `CURRENT_STATE.md` selama tidak ada keputusan material yang menunggu pengguna.
 - Jangan mulai ulang pekerjaan yang sudah tersimpan dan terverifikasi.
 
 ### Selama pekerjaan

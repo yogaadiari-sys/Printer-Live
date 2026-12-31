@@ -2,9 +2,7 @@
 
 > Snapshot kanonis per 31 Desember 2026. Jika status berubah, perbarui bagian ini; jangan menambahkan snapshot audit baru di bawah dokumen. Riwayat keputusan penting berada di DECISION_LOG.md.
 
-## Status singkat
-
-## Titik sambung wajib untuk chat berikutnya
+## Status singkat dan titik sambung wajib untuk chat berikutnya
 
 Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan pekerjaan. Detail lengkap tetap berada di bagian bawah dan di SPEC.
 
@@ -21,7 +19,7 @@ Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan peker
 - Semua chat memakai Bahasa Indonesia sederhana; istilah teknis harus dijelaskan dengan bahasa sehari-hari.
 - Roadmap resmi adalah M1 → M2 → M3 → M4 → M5 → M6.
 - Kode baru dibangun dari nol, tetapi tampilan dan proporsi aplikasi lama dipertahankan.
-- Penilaian visual oleh pengguna dilakukan melalui APK yang bisa dipasang di HP, bukan GIF.
+- Penilaian visual oleh pengguna dilakukan melalui APK yang bisa dipasang di HP.
 - Video pendamping berada di bawah area printer dengan rasio 16:9; video default berulang, berganti saat gift diproses, dan kembali ke default setelah cetak selesai.
 - Video dapat dimasukkan dan diatur melalui Pengaturan.
 - Suara printhead, proses cetak, slider/rel, dan kertas wajib natural serta sinkron dengan gerakan.
@@ -39,14 +37,6 @@ Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan peker
 
 **Pemeriksaan branch:** HEAD `main` yang terakhir diperiksa adalah `4f5b6a246493b884a39a4ebfafa0b1d965af026d`. HEAD `project-notes` harus selalu dibaca langsung dari GitHub saat chat dimulai karena dokumen ini tidak dapat mencatat SHA commit yang sedang memuat dirinya sendiri.
 
-
-- Semua chat wajib menggunakan Bahasa Indonesia sederhana dan menganggap pengguna tidak memahami pemrograman. Jelaskan istilah teknis dengan bahasa sehari-hari.
-- Proyek: pembangunan ulang PFP Printer Android dari nol.
-- Repository: yogaadiari-sys/Printer-Live.
-- Fokus aktif: **M1 — Fondasi proyek dan penguncian kebutuhan**.
-- Status M1: **READY TO START — belum dimulai**. Pembuatan repository dan dokumentasi bukan penyelesaian M1.
-- Aplikasi baru, source Flutter, aset runtime, tes, workflow build, dan APK uji/final belum dibuat.
-- Tidak ada migrasi source code lama. Keputusan visual yang sudah diterima tetap menjadi persyaratan desain, bukan kode yang harus disalin.
 
 ## Repository dan branch
 
