@@ -9,7 +9,7 @@
 - Repository: yogaadiari-sys/Printer-Live.
 - Fokus aktif: **M1 — Fondasi proyek dan penguncian kebutuhan**.
 - Status M1: **READY TO START — belum dimulai**. Pembuatan repository dan dokumentasi bukan penyelesaian M1.
-- Aplikasi baru, source Flutter, aset runtime, tes, workflow build, GIF, dan APK belum dibuat.
+- Aplikasi baru, source Flutter, aset runtime, tes, workflow build, dan APK uji/final belum dibuat.
 - Tidak ada migrasi source code lama. Keputusan visual yang sudah diterima tetap menjadi persyaratan desain, bukan kode yang harus disalin.
 
 ## Repository dan branch
@@ -64,7 +64,7 @@ Listing folder /PFP Printer Project pernah berhasil dibaca pada audit 31 Desembe
 - Kecepatan sapuan SCAN Run #63/64 adalah acuan kalibrasi speed saja; lintasan/geometri lama tidak otomatis dipakai.
 - Prinsip visual sambungan static-paper-to-mouth Run #179 diterima sebagai acuan perilaku, bukan kode.
 - Gift Large+ memiliki sapuan tambahan untuk area bawah frame. Dedication memiliki urutan cetak teks tersendiri dengan renderer/timebase yang sama.
-- Setiap preview untuk penilaian visual wajib menghasilkan GIF. Jika APK diminta atau dibutuhkan untuk tes perangkat, berikan file APK langsung setelah dibuat dan diverifikasi.
+- Setiap penilaian visual yang membutuhkan pengguna wajib memakai APK yang bisa dipasang dan diuji langsung di HP. Pada M2, APK uji menjadi hasil utama untuk penilaian visual; tidak menggunakan GIF sebagai pengganti.
 - Perangkat sasaran yang pernah tercatat: Redmi 13C, Android 15, RAM 6 GB. Verifikasi kembali sebelum menjadikan spesifikasi ini batas performa final.
 
 Detail teknis dan kriteria penerimaan berada di SPEC.md; keputusan terdahulu berada di DECISION_LOG.md.
@@ -133,7 +133,7 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 | M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, dan suara yang mengikuti gerakan. | Menunggu M1 |
 | M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
 | M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
-| M5 — Uji dan perbaiki seluruh aplikasi | Uji alur utuh, semua kartu, antrean, video, suara, GIF, kelancaran, memori, dan perangkat sasaran. | Menunggu M4 |
+| M5 — Uji dan perbaiki seluruh aplikasi | Uji alur utuh, semua kartu, antrean, video, suara, APK uji, kelancaran, memori, dan perangkat sasaran. | Menunggu M4 |
 | M6 — APK final | Siapkan rilis, cek izin/media, buat dan uji APK, lalu serahkan APK. | Menunggu M5 |
 
 ### Hubungan tahap dan cara mencegah blocker
@@ -167,8 +167,8 @@ Kerjakan pemeriksaan aset dan fondasi M1 sebagai satu rangkaian kerja yang koher
 - Source aplikasi: belum ada.
 - Formatter/analyzer/unit test: belum dapat dijalankan karena source belum ada.
 - Workflow GitHub Actions aplikasi: belum dibuat dan tidak dijalankan untuk dokumentasi.
-- GIF proyek baru: belum ada.
-- APK proyek baru: belum ada.
+- APK uji proyek baru: belum ada.
+- APK final proyek baru: belum ada.
 - Tidak ada hasil visual proyek baru yang sudah diterima pengguna.
 
 ## Aturan pembaruan status
@@ -178,7 +178,7 @@ Saat ada kemajuan nyata, perbarui snapshot ini secara langsung:
 - branch/commit source yang berubah;
 - aset yang benar-benar diperiksa/diimpor;
 - tes dan hasil aktual;
-- GIF/APK yang benar-benar tersedia;
+- APK uji/final yang benar-benar tersedia dan sudah diverifikasi;
 - keputusan yang sudah diterima/ditolak dan blocker yang belum terjawab.
 
 Jangan menambahkan snapshot audit baru di bawah dokumen. Ganti informasi lama agar file ini selalu menjadi satu gambaran terkini. Catat keputusan jangka panjang di DECISION_LOG.md, bukan dengan menyalin ulang seluruh riwayat chat.

@@ -81,11 +81,11 @@ Jangan menjalankan rangkaian workflow berulang hanya untuk menguji hipotesis ata
 
 1. Pengulangan GitHub Actions yang tidak perlu memboroskan penggunaan workflow dan memperlambat pengembangan. Ke depan, CI hanya setelah satu rangkaian perubahan siap.
 2. Perubahan visual berdasarkan dugaan, terutama ketebalan frame, menghasilkan regresi. Selalu periksa master artwork sebelum mengubah frame/mask.
-3. Hasil tes kode yang lulus tidak membuktikan hasil visual diterima. GIF harus ditinjau.
+3. Hasil tes kode yang lulus tidak membuktikan hasil visual diterima. Pengguna harus memasang dan menilai APK langsung pada HP.
 4. Dokumentasi yang berisi diagnosis belum terverifikasi menyesatkan sesi berikutnya. Labeli fakta, asumsi, dan unknown secara jelas.
 5. Catatan yang tidak diperbarui menyebabkan chat baru mengulang pekerjaan. Perbarui CURRENT_STATE setelah kemajuan bermakna.
 6. Terlalu banyak micro-task dan penjelasan tanpa deliverable mengurangi waktu untuk menghasilkan aplikasi. Kerjakan rangkaian teknis terkait secara utuh.
-7. Chat tidak boleh menyatakan APK/GIF/CI berhasil tanpa memeriksa file atau hasil aktual.
+7. Chat tidak boleh menyatakan APK atau CI berhasil tanpa memeriksa file atau hasil aktual.
 
 ## F. Status dan batas penggunaan referensi lama
 
@@ -306,3 +306,21 @@ Gunakan satu pemutar video aktif dan satu pengelola suara sederhana. Jangan memu
 ### BELUM DIKUNCI — ukuran layar printer
 
 Pengguna menyebut area/layar printer harus "50% lebarnya". Acuan pembanding belum jelas; perlu konfirmasi sebelum menetapkan ukuran pada M2.
+
+
+## N. APK sebagai satu-satunya sarana penilaian visual oleh pengguna
+
+### DITERIMA — APK uji, bukan GIF
+
+Pengguna secara tegas meminta agar penilaian visual yang membutuhkan keterlibatan pengguna, terutama pada M2, dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP. GIF tidak boleh dipakai sebagai pengganti APK untuk tujuan ini.
+
+Aturan pelaksanaan:
+- M2 wajib menghasilkan APK uji untuk penilaian tampilan dan gerakan printer, hasil cetak, kertas/curl, video pendamping, serta suara.
+- M5 juga menggunakan APK untuk pemeriksaan menyeluruh pada perangkat sasaran.
+- Setiap kali ada satu batch perbaikan visual yang bermakna setelah masukan pengguna, buat APK uji terbaru agar pengguna dapat memeriksa hasilnya langsung.
+- Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan terkait dan buat APK pada titik pemeriksaan yang jelas.
+- Utamakan membangun APK di lingkungan kerja yang tersedia. GitHub Actions bukan tempat mencoba-coba; jalankan paling banyak satu workflow setelah satu batch siap dan hanya bila memang dibutuhkan.
+- APK harus diberikan sebagai file yang dapat diunduh dan dipasang, bukan hanya tautan repository atau workflow.
+- Catat versi, sumber commit, dan hasil pemeriksaan APK di CURRENT_STATE.
+
+Tidak ada lagi kewajiban menghasilkan GIF untuk penilaian visual pengguna.

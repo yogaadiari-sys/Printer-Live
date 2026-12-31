@@ -217,7 +217,7 @@ Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terp
 
 Kecepatan gerakan SCAN dari Run #63/64 adalah acuan kalibrasi yang telah diterima. Pertahankan karakter/kecepatan tersebut sebagai target, tetapi jangan menyalin lintasan, anchor, koordinat, geometri, atau mekanisme kode lama secara otomatis.
 
-Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menyatakan angka kecepatan pasti sebelum pengukuran dan GIF pembanding mendukungnya.
+Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menyatakan angka kecepatan pasti sebelum perbandingan hasil uji langsung melalui APK mendukungnya.
 
 ### Detail printer
 
@@ -331,10 +331,12 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 - Tes logika queue, timeline, pemetaan profil, dan geometri yang deterministik.
 - Gunakan tes Dart biasa (`test()`) untuk logika async non-widget; jangan memaksa pekerjaan engine non-widget ke pola `testWidgets/tester.runAsync` tanpa kebutuhan.
 - Jalankan formatter, analyzer, dan tes yang relevan sebelum CI.
-- Setiap run/preview yang dipakai untuk menilai visual wajib menghasilkan GIF animasi.
+- Setiap penilaian visual yang membutuhkan keputusan pengguna harus dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP. GIF atau rekaman video tidak boleh menggantikan APK untuk penilaian tersebut.
+- Pada M2, siapkan APK uji untuk seluruh bagian visual yang perlu dinilai pengguna. Setelah satu batch perbaikan visual yang bermakna, berikan APK uji yang baru.
+- Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan yang saling berkaitan dan buat APK pada titik penilaian yang jelas setelah pemeriksaan lokal.
 - Review Free/Small memakai beberapa template nyata (target 4–6 variasi bila aset tersedia), bukan satu kartu saja.
-- Untuk perubahan yang memengaruhi kertas/curl, tinjau keseluruhan transisi dari kertas statis sampai segmen keluar printer menyatu.
-- APK dibuat ketika dibutuhkan untuk uji perangkat atau diminta sebagai deliverable. Berikan APK secara langsung dan pastikan file benar-benar tersedia.
+- Untuk perubahan yang memengaruhi kertas/curl, pengguna harus dapat menguji seluruh transisi langsung melalui APK, dari kertas statis sampai segmen yang keluar dari mulut printer menyatu.
+- APK harus diberikan sebagai file yang bisa diunduh langsung dan dipasang; tautan Actions atau repository saja tidak cukup.
 - Catat batasan yang belum diuji. Jangan menyamakan tes lulus dengan kualitas visual yang sudah diterima pengguna.
 
 ## 11. Kesederhanaan implementasi
@@ -527,9 +529,9 @@ Cakupan kerja terpadu:
 
 **Hasil yang harus diserahkan dari M2:**
 - Satu mesin cetak yang dapat menerima bentuk data PrintJob dari M1.
-- GIF yang menunjukkan hasil dan gerakan nyata dari seluruh kelompok kartu.
+- APK uji yang dapat dipasang pengguna dan menampilkan hasil/gerakan nyata dari seluruh kelompok kartu.
 - Bukti bahwa mesin yang sama dapat dipakai berbagai profil kartu.
-- Pengguna telah meninjau dan menerima kualitas visual utama.
+- Pengguna telah memasang dan meninjau APK uji pada HP, lalu menerima kualitas visual utama.
 - Video default dapat berulang, perpindahan dapat diuji dengan perintah gift contoh, dan suara printer mengikuti gerakan tanpa memerlukan koneksi platform live.
 - Menu Pengaturan untuk menambah/mengelola koleksi video belum dibuat pada M2; itu masuk M4.
 
@@ -594,7 +596,7 @@ Cakupan kerja terpadu:
 Cakupan kerja terpadu:
 - Menguji seluruh template kartu yang tersedia, bukan hanya satu contoh.
 - Menguji prioritas gift, coin, batas ambang, kuantitas, event duplikat, antrean padat, dan kegagalan.
-- Meninjau GIF untuk scan, jeda, return, feed, curl, dedication, dan standby.
+- Menguji langsung melalui APK pada HP untuk scan, jeda, return, feed, curl, dedication, dan standby; setiap temuan visual diperbaiki sebagai satu batch yang saling berkaitan, kemudian diuji lewat APK terbaru.
 - Menguji video default berulang, pergantian video gift, kembali ke default, dan pengelolaan video melalui Pengaturan.
 - Menguji suara printhead, proses cetak, slider/rel, dan kertas; pastikan tepat waktu dan berhenti pada fase yang benar.
 - Mengukur kelancaran animasi dan video saat suara aktif bersamaan, ukuran gambar/video, penggunaan memori, cache, dan kestabilan pada perangkat sasaran.

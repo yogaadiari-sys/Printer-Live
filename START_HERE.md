@@ -40,7 +40,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Utamakan source code, hasil cetak, animasi, stabilitas, dan APK yang dapat diuji.
 - Dokumentasi dibuat secukupnya untuk menjaga kesinambungan; jangan menjadikan administrasi sebagai pekerjaan utama.
 - Hindari micro-task buatan. Gabungkan perubahan yang saling bergantung menjadi satu rangkaian yang bisa diverifikasi.
-- Jangan berhenti pada teori, log, atau tautan workflow ketika pengguna meminta GIF atau APK.
+- Jangan berhenti pada teori, log, atau tautan workflow ketika pengguna meminta APK untuk diuji.
 
 ### B. Jangan menebak
 
@@ -48,7 +48,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Jangan mengarang angka ukuran atau durasi. Ukur dari sumber atau kalibrasi dengan hasil yang dapat ditinjau.
 - Ukuran area printer yang disebut pengguna 50% lebarnya belum boleh diterapkan sampai acuan 50% dijelaskan. Tanyakan sebelum membuat tampilan M2.
 - Bedakan fakta terverifikasi, asumsi sementara, dan hal yang belum diketahui.
-- Jangan menyatakan tes, GIF, APK, atau pembaruan dokumentasi berhasil sebelum hasilnya benar-benar tersedia dan diperiksa.
+- Jangan menyatakan tes, APK, atau pembaruan dokumentasi berhasil sebelum hasilnya benar-benar tersedia dan diperiksa.
 
 ### C. Arsitektur dan performa
 
@@ -72,9 +72,11 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### E. Hasil visual dan deliverable
 
-- Setiap run yang bertujuan menilai animasi atau hasil visual wajib menghasilkan GIF animasi yang bisa dibuka pengguna.
+- Setiap penilaian visual yang membutuhkan keputusan pengguna harus diserahkan sebagai APK yang bisa dipasang dan diuji langsung di HP, bukan GIF atau rekaman sebagai pengganti APK.
+- Pada M2, hasil visual utama wajib diserahkan dalam APK uji yang bisa dipasang. Setelah satu batch perbaikan visual yang bermakna, buat APK uji terbaru agar pengguna dapat memeriksa hasilnya langsung.
+- Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan visual yang saling berkaitan, lakukan pemeriksaan lokal dahulu, lalu buat satu APK untuk satu titik penilaian yang jelas.
 - Tinjau beberapa template kartu nyata yang relevan; jangan menyimpulkan semua Free/Small hanya dari satu template.
-- Saat APK diminta atau dibutuhkan untuk pengujian perangkat, berikan file APK secara langsung dengan tautan unduhan yang sudah diverifikasi, bukan hanya tautan Actions atau repository.
+- Ketika APK diminta atau dibutuhkan untuk pengujian perangkat, berikan file APK secara langsung dengan tautan unduhan yang sudah diverifikasi, bukan hanya tautan Actions atau repository.
 - Laporkan apa yang benar-benar diuji, perangkat/lingkungan yang digunakan, hasil tes, dan keterbatasan yang masih ada.
 
 ### F. Sumber aset dan kesetiaan artwork
@@ -90,7 +92,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 - Pengguna telah memilih repository tetap **public** pada 31 Desember 2026. Pertahankan pilihan ini; jangan menanyakan ulang atau mengubah visibilitas tanpa instruksi baru.
 - Sebelum mengunggah aset Dropbox, pastikan aset tersebut memang boleh dipublikasikan. Aset yang jelas merupakan materi milik/pasokan pengguna dapat dipakai sesuai izin pengguna; jika ada tanda bahwa aset milik pihak ketiga atau dibatasi lisensinya, periksa dan minta konfirmasi sebelum mengunggah.
-- Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, GIF, log, atau artifact publik.
+- Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, log, atau artifact publik.
 - Jika signing secret kelak diperlukan untuk build, gunakan penyimpanan secret yang sesuai hanya setelah pengguna menyetujui alur rilisnya; jangan membuat workflow atau secret setup sekadar untuk persiapan.
 
 ### H. Proporsi tampilan aplikasi
@@ -119,7 +121,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 3. **Implementasikan:** pilih solusi paling ringan dan paling mudah dipelihara.
 4. **Verifikasi:** jalankan pemeriksaan lokal dan tes yang relevan.
 5. **CI seperlunya:** satu workflow setelah perubahan siap; bukan untuk eksperimen.
-6. **Serahkan hasil:** GIF untuk evaluasi visual, APK ketika diperlukan, serta ringkasan temuan.
+6. **Serahkan hasil:** APK untuk setiap penilaian visual yang membutuhkan pengguna, ditambah ringkasan temuan dan hasil pemeriksaan.
 7. **Catat:** perbarui hanya dokumen yang memang berubah.
 
 ## Aturan pembaruan catatan
@@ -196,7 +198,7 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 ### Sebelum mengakhiri sesi atau berpindah chat
 
 - Pastikan perubahan kode yang ingin dipertahankan sudah tersimpan pada branch yang tepat.
-- Perbarui `CURRENT_STATE.md` dengan milestone, status pekerjaan, branch dan HEAD/commit aktual, file utama yang berubah, tes yang benar-benar dijalankan, bukti GIF/APK yang tersedia, blocker, dan satu langkah berikutnya.
+- Perbarui `CURRENT_STATE.md` dengan milestone, status pekerjaan, branch dan HEAD/commit aktual, file utama yang berubah, tes yang benar-benar dijalankan, APK yang benar-benar tersedia beserta hasil uji, blocker, dan satu langkah berikutnya.
 - Tambahkan `DECISION_LOG.md` hanya untuk keputusan penting yang diterima/ditolak atau pelajaran baru.
 - Perbarui `SPEC.md` hanya bila persyaratan/metode yang disetujui berubah.
 - Perbarui `START_HERE.md` hanya bila aturan tetap berubah.
