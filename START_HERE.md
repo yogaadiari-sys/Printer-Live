@@ -126,3 +126,54 @@ Urutan pengembangan wajib mengikuti enam milestone di `SPEC.md` dan status aktua
 - Setelah milestone diterima, baru pindah fokus ke milestone berikutnya. Jangan membuka banyak milestone sekaligus.
 
 Saat memulai chat, baca status milestone aktif dari `CURRENT_STATE.md`. Jangan meminta pengguna mengulang roadmap atau aturan yang sudah ditulis.
+
+
+## Protokol wajib konfirmasi saat tidak yakin
+
+Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
+
+1. Jangan menebak bila belum yakin tentang maksud pengguna, persyaratan, perilaku aplikasi, aturan bisnis, threshold coin, mapping gift, prioritas antrean, identitas artwork, geometri, animasi yang telah diterima, arsitektur, performa, cakupan pekerjaan, atau keputusan yang berisiko.
+2. Sebelum bertanya, baca catatan, periksa repository/aset/bukti yang tersedia, dan gunakan informasi yang sudah diberikan pengguna. Jangan bertanya ulang untuk hal yang sudah jelas atau sudah dijawab.
+3. Jika setelah pemeriksaan masih ada ketidakpastian yang dapat mengubah hasil, perilaku, biaya, performa, atau arah implementasi, hentikan hanya bagian yang terdampak dan minta konfirmasi pengguna. Jangan meneruskan bagian yang bergantung pada asumsi tersebut.
+4. Ajukan satu pertanyaan langsung yang paling penting beserta opsi/konsekuensi bila memang membantu. Jangan membebani pengguna dengan daftar pertanyaan yang sebenarnya bisa diselesaikan melalui pemeriksaan.
+5. Jangan menganggap diam, jawaban untuk topik lain, atau persetujuan umum sebagai persetujuan terhadap perubahan desain/aturan bisnis yang belum dibahas.
+6. Untuk keputusan implementasi rutin yang sudah jelas dibatasi SPEC dan tidak mengubah hasil/perilaku, gunakan metode paling sederhana yang terbukti. Bila masih ragu apakah pilihan itu sesuai SPEC, wajib konfirmasi sebelum menerapkannya.
+7. Jika ada beberapa pendekatan yang secara material berbeda, jelaskan perbedaan dan rekomendasi teknisnya, lalu minta konfirmasi. Jangan memilih diam-diam hanya agar pekerjaan terlihat maju.
+
+## Prosedur kesinambungan dan handoff antarchat
+
+### Saat memulai setiap chat
+
+- Baca branch/head aktual dari GitHub; jangan menganggap ingatan chat lebih benar daripada repository.
+- Ikuti urutan wajib baca di atas.
+- Catat milestone aktif dan satu langkah berikutnya dari `CURRENT_STATE.md`.
+- Periksa apakah ada perubahan terbaru di repository sejak sesi sebelumnya.
+- Jangan mulai ulang pekerjaan yang sudah tersimpan dan terverifikasi.
+
+### Selama pekerjaan
+
+- Simpan perubahan yang sudah menjadi satu batch koheren dan cukup stabil ke branch aplikasi. Hindari commit untuk setiap edit kecil.
+- Jika sesi panjang atau mendekati batas chat, buat checkpoint setelah batch yang stabil; tulis dengan jujur apakah batch sudah lengkap, parsial, atau belum diuji.
+- Jangan mengandalkan perubahan yang hanya ada di konteks percakapan atau belum tersimpan di GitHub.
+- Jangan menggabungkan pekerjaan yang gagal/merusak ke status diterima. Simpan kode yang belum aman di area kerja terpisah bila diperlukan.
+
+### Sebelum mengakhiri sesi atau berpindah chat
+
+- Pastikan perubahan kode yang ingin dipertahankan sudah tersimpan pada branch yang tepat.
+- Perbarui `CURRENT_STATE.md` dengan milestone, status pekerjaan, branch dan HEAD/commit aktual, file utama yang berubah, tes yang benar-benar dijalankan, bukti GIF/APK yang tersedia, blocker, dan satu langkah berikutnya.
+- Tambahkan `DECISION_LOG.md` hanya untuk keputusan penting yang diterima/ditolak atau pelajaran baru.
+- Perbarui `SPEC.md` hanya bila persyaratan/metode yang disetujui berubah.
+- Perbarui `START_HERE.md` hanya bila aturan tetap berubah.
+- Baca ulang file yang diperbarui dari GitHub untuk memastikan commit berhasil. Jangan menyatakan handoff selesai sebelum verifikasi ini.
+- Jika pekerjaan belum selesai, tandai statusnya sebagai IN PROGRESS/BLOCKED/NOT TESTED; jangan menyebut selesai.
+- Chat berikutnya harus bisa melanjutkan dari repository tanpa meminta pengguna menjelaskan ulang riwayat.
+
+### Bila chat terputus mendadak
+
+Checkpoint terakhir yang sudah tersimpan di GitHub menjadi dasar kelanjutan. Chat berikutnya harus:
+1. membaca CURRENT_STATE;
+2. memeriksa HEAD dan perubahan terbaru;
+3. memeriksa apakah ada output/test yang disebutkan namun belum tersedia;
+4. melanjutkan langkah berikutnya yang tercatat, bukan mengulang dari awal.
+
+Jika perubahan terakhir belum tersimpan, jangan mengklaim perubahan tersebut ada. Rekonstruksi hanya dari bukti yang tersedia dan minta bantuan pengguna hanya untuk bagian yang benar-benar hilang.
