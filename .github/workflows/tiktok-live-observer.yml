@@ -7,7 +7,7 @@ on:
         description: Username akun TikTok publik yang sedang LIVE (tanpa password/cookie)
         required: true
         type: string
-        default: "momskitchenponorogo"
+        default: "eripras3_"
       duration_seconds:
         description: Lama observasi (detik)
         required: true
@@ -16,7 +16,7 @@ on:
           - "180"
           - "300"
           - "480"
-        default: "300"
+        default: "480"
 
 permissions:
   contents: read
