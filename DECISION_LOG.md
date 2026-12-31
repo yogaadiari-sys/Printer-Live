@@ -135,17 +135,26 @@ Aturan pengguna bahwa gift yang lebih besar harus lebih diprioritaskan sudah dit
 
 Event gift yang dikirim ulang dengan ID sama tidak boleh menghasilkan print job kedua. Validasi/deduplikasi dilakukan sebelum enqueue.
 
-### BELUM DIVERIFIKASI — nilai dan semantik coin
+### DITERIMA — threshold bawaan gift dan pengaturan mandiri
 
-Belum tersedia sumber terverifikasi untuk:
-- angka threshold setiap kelas gift;
-- mapping setiap kelas ke jenis/ukuran kartu;
-- coin per gift, total per event, atau akumulasi;
-- penggandaan kuantitas gift menjadi satu atau beberapa job;
-- platform/event source final.
+Pada 31 Desember 2026 pengguna menetapkan rentang bawaan berdasarkan harga satu gift:
+- Gift Kecil: 1–49 koin.
+- Gift Besar: 50–299 koin.
+- Gift Sangat Besar: 300–499 koin.
+- Gift Super Besar: 500 koin ke atas.
 
-Jangan mengisi angka atau perilaku ini berdasarkan tebakan. Struktur konfigurasi dan tes bisa disiapkan, tetapi aturan produksi menunggu sumber yang sah.
+Rentang tersebut adalah nilai awal, bukan batas permanen. Aplikasi wajib menyediakan menu Pengaturan untuk mengubah batas tanpa coding atau pembaruan APK, menyimpan perubahan secara lokal di perangkat, menampilkan rentang hasil, memvalidasi agar tidak ada tumpang tindih/celah, dan menyediakan pemulihan nilai bawaan. Rincian UI/validasi berada di SPEC.md bagian 13.3.
 
+### BELUM DIVERIFIKASI — pemetaan dan semantik event gift
+
+Nilai bawaan threshold sudah ditentukan pengguna. Hal yang masih harus ditelusuri atau dikunci:
+- field sumber TikTok yang sah untuk mengisi individualCoinPrice; jangan menyamakan dengan diamondCount tanpa bukti adapter;
+- pemetaan gift dalam katalog ke tingkatan dan profil/template kartu;
+- isi dan perilaku pengecualian per gift (GiftTierOverrides);
+- pengaruh kuantitas/combo terhadap jumlah job/isi lembar, terpisah dari tier harga satu gift;
+- comparator prioritas antrean ketika jumlah/kelas gift dibandingkan dan event memiliki kuantitas lebih dari satu.
+
+Jangan mengarang pemetaan, nilai coin sumber, atau perilaku kuantitas yang belum terbukti. Struktur konfigurasi ambang yang dapat diedit harus mengikuti nilai bawaan yang diberikan pengguna.
 ## I. Persetujuan roadmap pembangunan ulang
 
 ### DITERIMA — roadmap resmi enam milestone
@@ -461,9 +470,9 @@ Pesan validasi lama menyebut harga koin individual serta batas tier. Ini membukt
 - Job Large+ memuat profil dan konten dedication; profil harus dicetak sebelum FEED dedication.
 - Preferensi Free mengenal Join, Follow, Like, dan Share. Klaim Join/Follow/Share dibatasi oleh kombinasi sesi LIVE, jenis event, dan ID pengguna. Like memakai penghitung jumlah tertinggi per sesi/milestone agregat.
 
-### BELUM DITEMUKAN — angka threshold dan tabel gift
+### BELUM DITEMUKAN — konfigurasi override dan pemetaan katalog gift lama
 
-File APK tidak menyertakan database SQLite, katalog/config gift JSON terpisah, atau `pubspec.yaml`. Nilai numerik threshold, batas tiap tier, aturan batas inklusif/eksklusif, mapping gift ke tier, serta isi override belum berhasil dipulihkan dari kode AOT. Data privat yang mungkin tersimpan di HP tidak ikut di dalam APK. Jangan membuat nilai default atau mapping produksi berdasarkan perkiraan; lanjutkan analisis AOT atau baca konfigurasi dari instalasi lama bila masih tersedia.
+File APK tidak menyertakan database SQLite, katalog/config gift JSON terpisah, atau pubspec.yaml. Nilai konfigurasi override dan tabel gift-ke-tier yang benar-benar dipakai aplikasi lama belum berhasil dipulihkan dari kode AOT. Pengguna kemudian menetapkan threshold default untuk pembangunan ulang: Kecil 1–49, Besar 50–299, Sangat Besar 300–499, Super Besar 500+. Nilai tersebut adalah keputusan pengguna, bukan hasil ekstraksi APK, dan harus bisa diedit melalui Pengaturan. Masih perlu ditelusuri bagaimana gift tertentu dipetakan ke tier/template, serta bagaimana adapter mengisi individualCoinPrice.
 
-**Status keputusan:** perilaku kelompok antrean dan struktur event lama di atas menjadi bukti untuk rekonstruksi. Nilai threshold dan katalog gift tetap terbuka sampai angka/pemetaan aktual ditemukan.
+**Status keputusan:** struktur antrean dan kelompok cetak di atas menjadi bukti rekonstruksi. Threshold default ditetapkan pengguna; pemetaan katalog/override lama dan semantik kuantitas tetap terbuka.
 
