@@ -1054,3 +1054,25 @@ GitHub Actions run #15, ID 53011397459, pada SHA eb27d89aa3c3c999f172ff916c73067
 
 Semua kelompok validasi dijalankan dalam satu workflow Actions gabungan. Run #12–#14 berhenti pada pemeriksaan format sebelum analyzer/tes; run #15 adalah run penuh yang lulus. Langkah diagnostik formatter sementara telah dihapus dari workflow. Semua bukti di atas berasal dari tes lokal/fake dan SQLite FFI pada runner CI. Ini **tidak** membuktikan common.msgId, retransmisi, combo/groupId reuse, reconnect, atau harga Coins pada TikTok LIVE nyata. M1 tetap IN PROGRESS. Jangan mulai M2 atau menyebut core ini siap auto-print.
 
+
+## AV. Efisiensi GitHub Actions sebagai syarat mutlak — 1 Januari 2027
+
+Pengguna menetapkan efisiensi penggunaan GitHub Actions sebagai **syarat mutlak**, bukan preferensi. Tujuannya adalah mencegah pemakaian workflow yang berlebihan/tidak perlu dan mengurangi risiko pembatasan atau suspend akun GitHub. Jangan mengklaim bahwa run tertentu menyebabkan suspend; penyebab suspend terdahulu tidak dibuktikan di catatan.
+
+### Aturan wajib
+
+1. Sebelum Actions, buat daftar lengkap semua pengujian: sudah lulus, belum diuji, gagal, dan yang memerlukan LIVE nyata/perangkat. Tes yang sudah lulus pada source tidak berubah tidak perlu diulang.
+2. Gabungkan seluruh tes otomatis baru yang relevan dan bisa dijalankan tanpa sumber LIVE/perangkat ke dalam satu batch yang koheren. Jangan membuat satu workflow/run untuk setiap tes kecil.
+3. Audit dan selesaikan seluruh source, tes, format, import/path, dependency, konfigurasi, dan workflow sebelum run. Jangan menggunakan Actions sebagai formatter interaktif, debugger sintaks, atau alat coba-coba.
+4. Satu batch yang siap hanya boleh menjalankan satu workflow validasi gabungan pada satu SHA yang sudah diperiksa. Workflow yang sama mencakup formatter, analyzer, seluruh tes root, dan tes/analyzer vendor.
+5. Bila gagal, baca seluruh log, temukan akar masalah, kumpulkan seluruh perbaikan dan tes regresi yang relevan, audit ulang, lalu jalankan satu validasi gabungan berikutnya. Jangan kirim fix satu per satu sehingga tiap commit memicu run baru.
+6. Tidak ada workflow/run khusus untuk perubahan dokumentasi, diagnostik sementara, atau satu tes kecil. Jangan membuat run duplikat/paralel.
+7. Run tambahan hanya dibenarkan jika kegagalan nyata memerlukan perubahan source baru, atau terdapat gerbang teknis/perangkat terpisah yang secara material tidak dapat digabung. Alasan harus dicatat.
+8. Sebelum membuka kembali Actions, periksa apakah ada tes belum diuji yang dapat ditambahkan ke batch. Jangan berhenti setelah satu tes baru lulus bila masih ada tes otomatis terkait yang belum dijalankan.
+
+### Pelajaran dari sesi 1 Januari 2027
+
+- Run #8–#10 dan #12–#14 dipicu berurutan karena perubahan format/analyzer dikoreksi sedikit demi sedikit; beberapa run berhenti sebelum analyzer dan seluruh tes berjalan. Ini pemborosan yang seharusnya dicegah dengan audit dan penggabungan perubahan sebelum Actions.
+- Run #15 (`53011397459`) pada SHA `eb27d89aa3c3c999f172ff916c730674424e5199` memvalidasi satu batch lengkap: formatter 16 file tanpa perubahan, analyzer root dan vendor lulus, 26 tes root dan 2 tes vendor lulus.
+- Workflow diagnostik sementara sudah dihapus. Konfigurasi final kembali menjadi satu job gabungan.
+- Jangan menganggap keberhasilan run #15 sebagai alasan mengulang semua tes setiap kali. Untuk pekerjaan berikutnya, inventarisasikan celah tes terlebih dahulu, tambahkan tes relevan sekaligus, dan gunakan satu run setelah audit menyeluruh.

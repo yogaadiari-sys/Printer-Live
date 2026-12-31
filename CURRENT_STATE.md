@@ -224,6 +224,7 @@ Transaksi gift dan kontrak PrintJob awal sudah tersedia; jangan mengulang desain
 
 ## Status pengujian dan deliverable
 
+**Aturan mutlak penggunaan GitHub Actions:** sebelum run apa pun, audit semua tes yang sudah lulus dan belum diuji; gabungkan semua tes otomatis baru yang relevan ke satu batch; selesaikan pemeriksaan format/source/dependency secara menyeluruh; baru jalankan satu workflow gabungan. Jangan menggunakan run untuk format/debug atau memperbaiki kesalahan kecil satu per satu. Tes yang sudah lulus tidak diulang bila source terkait tidak berubah. Run ekstra hanya untuk membuktikan perubahan baru setelah akar masalah nyata ditemukan. Pengguna menegaskan pemakaian Actions yang berlebihan berisiko pada akun GitHub; penyebab suspend sebelumnya tidak boleh ditebak.
 - HEAD main terkini: eb27d89aa3c3c999f172ff916c730674424e5199. GitHub Actions run #15 (53011397459) menguji SHA yang sama dan lulus.
 - Root pubspec.yaml menetapkan Dart SDK >=3.0.0 <4.0.0, PirateTok melalui path lokal, sqflite_common ^2.5.19, sqflite_common_ffi ^2.4.8 untuk tes, dan test ^1.24.0. Actions run #15 berhasil menyelesaikan dependency. pubspec.lock belum dikomit; plugin SQLite Flutter untuk Android belum dipasang.
 - Validasi terbaru: formatter 16 file tanpa perubahan; analyzer root dan vendor melaporkan No issues found; 26 tes root dan 2 tes PirateTok vendor lulus (total 28) pada run #15. Bukti: Actions run #15, ID 53011397459, SHA eb27d89aa3c3c999f172ff916c730674424e5199.
@@ -234,7 +235,7 @@ Transaksi gift dan kontrak PrintJob awal sudah tersedia; jangan mengulang desain
 - Tes konektor dan lifecycle memakai fake client. Tidak ada payload TikTok LIVE nyata untuk menguji commonMsgId, retransmisi, combo, penggunaan ulang groupId, reconnect/restart, atau event liveEnded nyata. Koneksi dasar pernah berhasil pada APK pengembangan/repository sebelumnya, tetapi itu tidak membuktikan source baru.
 - Harga Coins belum diverifikasi. Katalog unsigned belum dicoba karena belum ada room_id LIVE sumber uji. diamondCount tetap metadata mentah dan commonMsgIdVerified wajib false.
 - Tidak ada Flutter UI, folder android/, plugin SQLite Flutter, build Android, APK uji/final, keputusan final video/audio, atau verifikasi hak publikasi aset. Workflow Dart hanya menguji source core dan SQLite FFI; bukan build APK.
-- Run #8–#10 adalah percobaan perbaikan formatter/analyzer yang gagal sebelum seluruh tes berjalan; run #12–#14 juga berhenti pada formatter sehingga analyzer/tes dilewati. Run #15 adalah hasil validasi penuh terbaru yang lulus. Workflow sementara untuk melihat keluaran formatter sudah dihapus; workflow final kembali hanya menjalankan satu rangkaian validasi lengkap.
+- Run #8–#10 dan #12–#14 adalah rangkaian run gagal yang terjadi karena perbaikan dikirim bertahap sebelum seluruh audit/format selesai; #12–#14 berhenti di formatter sehingga analyzer/tes dilewati. Ini contoh pemborosan Actions yang harus dihindari, bukan pola kerja yang boleh diulang. Run #15 pada SHA eb27d89 adalah validasi penuh yang lulus. Workflow diagnostik sementara sudah dihapus. Selanjutnya wajib mengumpulkan seluruh tes yang belum diuji dan seluruh perbaikan dalam satu batch sebelum satu run gabungan.
 
 
 ## Aturan pembaruan status
