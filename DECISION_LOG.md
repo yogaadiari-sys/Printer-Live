@@ -627,7 +627,7 @@ Tes: dua gift non-combo berbeda dengan groupId 0 tetap diterima; duplicate messa
 
 ### DITEMUKAN — pemeriksaan file visual dan video
 
-- Background resmi di Library berformat PNG RGB 1536×1536 (tidak memiliki alpha channel, memang latar penuh). Empat aset gerak v4 berformat RGBA dengan alpha: crossbar 1490×54; slider kiri 252×265; slider kanan 253×265; print head 476×309. README aset menyatakan potongan PNG ini belum dikalibrasi secara mekanis atau diuji dalam APK. Dimensi/transparansi sudah diperiksa; posisi gerak belum tervalidasi.
+- Pada audit awal: background resmi PNG RGB 1536×1536; empat aset gerak v4 RGBA (crossbar 1490×54; slider kiri 252×265; slider kanan 253×265; printhead 476×309). README paket aset ketika dibuat memang menyatakan belum dikalibrasi mekanis. Setelah audit awal tersebut, pemasangan dan geometri visual sudah dipetakan pada peta v2 serta disetujui pengguna di bagian AL. Integrasi dan uji APK tetap belum dilakukan.
 - Video LIVE acuan berukuran 720×1600, codec HEVC sekitar 23,96 fps, durasi 266,51 detik, dengan track AAC mono 44,1 kHz. Metadata dan beberapa cuplikan representatif telah diperiksa; sumber isi audio belum diidentifikasi dan seluruh video belum ditinjau.
 - AUDIT PRA-PEMETAAN (HISTORIS): pemeriksaan cuplikan mengidentifikasi rol atas yang menyatu dengan background sebagai bagian diam dan crossbar lintang kedua sebagai komponen yang bergerak bersama slider pada rel samping. Pada saat audit awal ini koordinat, ukuran anchor, posisi standby, dan batas lintasan memang belum diukur. Ketidakpastian geometri tersebut kini telah ditindaklanjuti dan digantikan oleh peta mekanik v2 yang disetujui pengguna (bagian AL); gunakan `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`.
 
@@ -701,7 +701,7 @@ Hasil kerja peta v2 adalah draft geometri, bukan persetujuan implementasi. Revis
 - `PFP_NewPaper_Layout_Mapping_Revision_v2.json` — koordinat lengkap, metadata artboard, batas, dan aturan partial curl.
 - `PFP_Layout_Mapping_Revision_v2_Bundle.zip` — seluruh file keluaran di atas.
 
-**Status:** seluruh hasil v2 masih DRAFT untuk tinjauan pengguna. Belum menjadi koordinat runtime dan belum diterapkan pada source aplikasi. Setelah pengguna menyetujui peta, langkah berikutnya adalah mengukur posisi awal, anchor, dan batas gerak empat aset dinamis v4.
+**Status historis pada saat pencatatan:** hasil v2 waktu itu masih DRAFT untuk tinjauan pengguna dan belum menjadi koordinat runtime. Status persetujuan visual kemudian berubah: Large+ 04–09 dan Dedication 10–12 v2 disetujui pada bagian AI, sedangkan Free/Small diganti ukuran serta disetujui pada revisi v3 di bagian AJ. Desain yang disetujui belum diterapkan pada source aplikasi.
 
 
 ## AI. Persetujuan Gift Besar+/Dedication v2 dan pembesaran Free/Small v3 — 31 Desember 2026
