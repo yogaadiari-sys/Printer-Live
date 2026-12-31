@@ -771,7 +771,7 @@ Koordinat berikut berada pada latar resmi 1536×1536 dan diukur dari preview sta
 - Ketika rakitan bergerak turun, crossbar dan kedua slider harus tetap tersambung. Karena jarak kedua rel pada gambar melebar ke arah bawah, panjang tampilan crossbar harus bertambah mengikuti jarak kedua lubang slider. Saat kembali naik, batang memendek kembali.
 - GIF studi pertama dinilai terlalu lambat; gerak studi revisi harus dipercepat.
 
-### HASIL KOREKSI VISUAL v2 — MENUNGGU TINJAUAN PENGGUNA
+### HASIL KOREKSI VISUAL v2 — DISETUJUI PENGGUNA 31 DESEMBER 2026
 - Sumbu crossbar sekarang melewati pusat lubang besar kedua slider dan titik tengah dua kuping hitam printhead.
 - Titik sumber PNG: lubang slider kiri (221.5, 132.5), lubang slider kanan (31.5, 132.5), kuping printhead kiri (37, 87), kuping printhead kanan (438, 87).
 - Posisi standby pada latar 1536×1536: crossbar (206, 215, 1125, 41); slider kiri (107, 176, 113, 119); slider kanan (1318, 178, 110, 115); printhead (670, 200, 195, 127).
@@ -781,6 +781,6 @@ Koordinat berikut berada pada latar resmi 1536×1536 dan diukur dari preview sta
 - Output: PFP_Mechanism_Standby_Composite_v2.png, PFP_Mechanism_Working_Composite_v2.png, dan PFP_Mechanism_Motion_Study_v2.gif.
 
 ### BATAS HASIL
-- v2 adalah studi pemasangan/gerakan gambar. Pengguna belum menyatakan GIF v2 diterima.
+- Pengguna menyatakan GIF dan pemasangan mekanik v2 sudah sesuai pada 31 Desember 2026. Hubungan crossbar–kuping printhead, ujung crossbar–lubang slider, dan pemanjangan batang saat turun diterima. Tidak perlu meminta persetujuan ulang untuk hubungan mekanik tersebut.
 - Titik turun dan tempo pada GIF bukan angka final runtime. Kecepatan, percepatan, batas scan, dan kelancaran perangkat diukur saat implementasi pada satu Canvas 2D renderer.
 - Aset PNG asli dan latar statis resmi tidak diubah. Tidak ada APK atau source aplikasi yang dibangun pada pekerjaan ini.
