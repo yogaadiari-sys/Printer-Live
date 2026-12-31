@@ -406,9 +406,9 @@ Dokumentasi package menyatakan event diterima sebagai `TikTokEvent` dengan `type
 Paket hanya mensyaratkan Dart SDK >= 3.0.0, mencantumkan Android sebagai platform, dan menyatakan tanpa dependency eksternal. Ini belum membuktikan koneksi TikTok akan selalu stabil di Android; kompatibilitas, koneksi, reconnect, dan penghentian bersih wajib diuji pada APK. `diamondCount` yang disediakan paket adalah nilai dari payload gift; jangan mengubahnya menjadi threshold bisnis baru. Pertahankan nilai mentah pada adapter dan pulihkan cara pemetaan/ambang dari aplikasi sebelumnya sebelum menerapkannya. Jangan meminta pengguna menentukan konversi istilah teknis. Publisher pub.dev ditandai belum terverifikasi, jadi periksa source/izin paket sebelum rilis publik.
 
 Data minimal yang perlu tersedia:
-- ID event unik dari sumber bila memang tersedia dan terbukti ada pada payload. Jika tidak tersedia, aturan deduplikasi harus didasarkan pada field/identitas yang bisa dibuktikan; jangan mengarang nama field.
+- Identitas pesan sumber: schema `WebcastGiftMessage` memiliki `common.msgId` (common field 1, `msgId` field 2), `logId` (field 16), dan `orderId` (field 28). PirateTok 0.2.1 saat ini membuang ketiganya sebelum callback; adapter harus meneruskan kandidat tersebut dan memverifikasi `common.msgId` pada LIVE sebelum memakai `roomId + msgId` untuk deduplikasi. `logId` hanya fallback setelah dibuktikan stabil; `orderId` menghubungkan satu transaksi/combo, bukan ID setiap update.
 - Identitas gift atau kode gift yang bisa dicocokkan dengan katalog.
-- Kuantitas gift bila event mendukung pengiriman beberapa unit; untuk gift combo, hitung delta dengan `GiftStreakTracker`, bukan menjumlahkan `repeatCount` kumulatif.
+- Kuantitas gift bila event mendukung pengiriman beberapa unit; untuk gift combo, hitung delta dengan `GiftStreakTracker`, bukan menjumlahkan `repeatCount` kumulatif. `groupId` dipakai untuk mengaitkan streak dalam cakupan room/session, bukan sebagai ID pesan universal (testdata menunjukkan beberapa gift non-combo berbeda memakai `groupId = 0`).
 - Nilai coin per unit atau total coin event yang tervalidasi. `diamondCount` dari PirateTok wajib dipisahkan dari coin sampai pengguna menyetujui pemakaiannya sebagai dasar.
 - Waktu diterima/urutan masuk yang stabil.
 - Profil cetak/kelas hadiah yang dipetakan dari aturan konfigurasi.
