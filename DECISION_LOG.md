@@ -7,6 +7,7 @@ Status keputusan:
 - **DITOLAK:** pendekatan/hasil yang tidak boleh diulang.
 - **BATASAN:** fakta yang harus dipakai secara terbatas.
 - **BELUM DIVERIFIKASI:** jangan diperlakukan sebagai fakta sebelum diperiksa.
+- **DIUSULKAN:** rekomendasi teknis, bukan keputusan pengguna; perlu persetujuan sebelum menjadi perilaku produk.
 
 ## A. Keputusan proyek baru
 
@@ -116,17 +117,19 @@ Pengguna menetapkan bahwa gift yang lebih besar harus didahulukan cetaknya diban
 
 Prioritas tidak boleh menciptakan queue atau consumer paralel. Semua job diproses oleh satu consumer melalui satu mekanisme renderer.
 
-### DIREKOMENDASIKAN — FIFO di dalam prioritas yang sama
+### DIUSULKAN — FIFO di dalam prioritas yang sama
 
-Untuk menjaga urutan yang mudah diprediksi, job dengan kelas/nilai prioritas sama mengikuti urutan kedatangan. Ini adalah default yang direkomendasikan; perubahan memerlukan kebutuhan produk yang jelas.
+FIFO untuk gift dengan prioritas sama adalah pemecah seri yang sederhana dan dapat diprediksi. Namun, pengguna belum menyetujuinya secara eksplisit. Jangan menganggapnya sebagai keputusan final atau kriteria penerimaan sebelum dikonfirmasi.
 
-### DIREKOMENDASIKAN — tidak memotong job yang sedang dicetak
+### DIUSULKAN — tidak memotong job yang sedang dicetak
 
-Gift lebih besar yang datang saat cetakan sedang berlangsung ditempatkan sebelum job kecil lain yang masih menunggu, tetapi tidak memotong job aktif. Menyelesaikan job aktif lebih sederhana dan menghindari pemborosan kertas/hasil rusak. Konfirmasi pengguna diperlukan bila aturan produk menghendaki interupsi.
+Usulan default: gift lebih besar yang datang saat cetakan berlangsung mendahului job kecil lain yang masih menunggu, tetapi tidak memotong job aktif. Alasannya menghindari pemborosan kertas dan hasil cetak rusak. Kebijakan ini belum disetujui pengguna; konfirmasi sebelum menjadikannya perilaku final.
 
-### DITETAPKAN — threshold tidak boleh ditebak
+### BELUM DIVERIFIKASI — dasar pembanding prioritas
 
-Nilai coin dan mapping gift ke kelas/profil cetak tidak boleh dibuat dari perkiraan. Tabel harus diverifikasi, jelas batas inklusif/eksklusifnya, tidak tumpang tindih, dan diuji di setiap ambang.
+Aturan pengguna bahwa gift yang lebih besar harus lebih diprioritaskan sudah ditetapkan. Namun, comparator implementasinya belum terkunci: nilai coin resmi per gift, total coin event setelah kuantitas, kelas/tier dari katalog, atau dasar lain. Jangan menyamakan nilai per unit, total event, dan kelas/hak cetak. Verifikasi kontrak event/katalog dan minta konfirmasi bila masih ambigu.
+
+
 
 ### DITETAPKAN — cegah cetak ganda
 
@@ -189,3 +192,7 @@ Simpan batch perubahan yang sudah koheren/stabil. Jangan membuat commit setiap p
 ### BATASAN — kesiapan aset Dropbox
 
 Pada audit 31 Desember 2026, folder `/PFP Printer Project` dapat dibaca. Paket v2 tersedia sebagai kandidat sumber aset; paket v1 bernama `SUPERSEDED_DO_NOT_USE` dan tidak boleh dipakai. Isi paket v2 belum diperiksa, sehingga belum boleh disebut artwork master yang terverifikasi.
+
+### BATASAN — repository public
+
+Repository `yogaadiari-sys/Printer-Live` terverifikasi berstatus public pada 31 Desember 2026. Jangan mengunggah aset Dropbox yang belum dipastikan boleh dipublikasikan, atau kredensial/signing secret. Jangan mengubah visibilitas repository tanpa instruksi pengguna.

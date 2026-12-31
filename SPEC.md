@@ -297,19 +297,25 @@ Jangan menganggap ketiganya identik tanpa bukti.
 
 ### 13.4 Prioritas antrean
 
-Aturan yang sudah ditetapkan pengguna:
-- Gift dengan nilai/kelas lebih besar harus dicetak lebih dahulu daripada gift lebih kecil yang masih menunggu.
-- Satu consumer mengambil satu pekerjaan pada satu waktu.
-- Tidak boleh membuat consumer terpisah untuk gift prioritas tinggi.
-- Pekerjaan tertunda disusun menurut prioritas gift dari tertinggi ke terendah.
+**Aturan yang sudah ditetapkan pengguna:**
+- Gift yang lebih besar harus mendapat prioritas cetak lebih tinggi daripada gift yang lebih kecil, selama keduanya masih menunggu.
+- Satu queue dan satu consumer tetap digunakan.
+- Job yang menunggu harus diurutkan berdasarkan prioritas gift; tidak boleh membuat consumer paralel untuk job prioritas tinggi.
 
-Aturan pemecah seri yang direkomendasikan:
-- Untuk gift dengan prioritas sama, pertahankan FIFO berdasarkan urutan event diterima.
-- Saat gift besar baru tiba, susun ulang hanya pekerjaan yang masih menunggu.
-- Pekerjaan yang sudah mulai dicetak tidak dipotong di tengah proses secara default. Selesaikan pekerjaan aktif agar kertas tidak terbuang dan hasil cetak tidak rusak; setelah itu ambil pekerjaan tertinggi berikutnya.
-- Kebijakan tanpa interupsi ini adalah default teknis yang diusulkan dan harus dikonfirmasi sebelum dianggap final bila pengguna memiliki aturan berbeda.
+**Hal yang belum boleh ditentukan sendiri:**
+- Dasar perbandingan tepat untuk menyebut gift lebih besar belum terkunci secara teknis: nilai coin resmi per satu gift, total coin dalam satu event setelah kuantitas, kelas/tier gift dari katalog, atau pemetaan lain. Jangan menyamakan nilai per unit, total event, dan hak cetak tanpa bukti.
+- FIFO untuk job dengan prioritas sama adalah usulan default, bukan keputusan pengguna yang sudah disetujui.
+- Tidak memotong job yang sedang dicetak adalah usulan default teknis, bukan keputusan pengguna yang sudah disetujui.
 
-Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwalan kompleks sebelum terbukti diperlukan. Prioritas descending + FIFO untuk nilai yang sama adalah aturan awal yang sederhana dan mudah diuji.
+Sebelum implementasi M3, pastikan tiga hal tersebut melalui sumber event/katalog yang benar atau konfirmasi pengguna. Jangan menulis tes atau kode seolah FIFO dan non-interupsi sudah disetujui sebelum statusnya dikunci.
+
+Setelah kebijakan dikonfirmasi:
+- Urutkan job menunggu dari prioritas tertinggi ke terendah.
+- Terapkan pemecah seri yang telah disetujui secara stabil.
+- Terapkan kebijakan job aktif sesuai keputusan pengguna; jangan mengubahnya diam-diam.
+- Jika kebijakan yang disetujui adalah FIFO dan job aktif tidak dipotong, gift prioritas lebih tinggi yang datang kemudian mendahului job kecil yang masih menunggu, tetapi menunggu job aktif selesai.
+
+Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwalan kompleks sebelum terbukti diperlukan. Mulai dari satu mekanisme antrean prioritas yang sederhana dan mudah diuji.
 
 ### 13.5 Duplikasi, event invalid, dan kestabilan antrean
 
@@ -323,19 +329,22 @@ Jangan menambahkan aging, banyak lane, worker paralel, atau algoritma penjadwala
 
 ### 13.6 Tes wajib untuk aturan gift dan queue
 
-Tes logika harus membuktikan setidaknya:
-1. Gift bernilai lebih besar mendahului gift kecil yang masih menunggu.
-2. Beberapa gift dengan prioritas sama tetap FIFO.
-3. Gift prioritas lebih tinggi yang datang saat job lain sedang dicetak menunggu sampai job aktif selesai (sesuai default tanpa interupsi).
+Tes logika lokal yang deterministik wajib mencakup:
+1. Gift dengan prioritas lebih tinggi mendahului gift lebih rendah yang masih menunggu, sesuai comparator yang telah dikunci.
+2. Pemecah seri mengikuti kebijakan yang telah disetujui. FIFO hanya diuji sebagai persyaratan setelah pengguna menyetujuinya.
+3. Perilaku saat gift prioritas tinggi datang ketika job sedang aktif mengikuti kebijakan interupsi yang telah disetujui. Non-interupsi tidak boleh diasumsikan sebagai keputusan pengguna.
 4. Event duplikat tidak membuat job/cetakan kedua.
-5. Nilai coin tidak dihitung dua kali.
-6. Kuantitas dan total coin ditangani sesuai kontrak event.
+5. Nilai coin tidak dihitung dua kali dan total tidak keliru dikalikan kembali.
+6. Kuantitas dan total coin ditangani sesuai kontrak event yang telah dikunci.
 7. Batas setiap threshold diuji tepat di bawah, pada, dan di atas nilai batas.
 8. Rentang threshold tidak tumpang tindih dan tidak memiliki celah yang tidak disengaja.
 9. Gift tidak dikenal atau payload invalid tidak memicu cetakan yang salah.
-10. Urutan prioritas tetap benar setelah antrean menerima banyak event.
+10. Lonjakan antrean tidak menyebabkan kehilangan job diam-diam atau pertumbuhan memori tanpa batas.
+11. Kegagalan satu job tidak merusak job berikutnya dan consumer kembali mengambil job sesuai prioritas.
 
 Tes tersebut adalah tes logika lokal yang deterministik; jangan memerlukan GitHub Actions untuk setiap variasi kasus.
+
+
 
 ## 14. Roadmap milestone proyek baru
 
@@ -386,10 +395,12 @@ Cakupan terpadu:
 - Integrasi queue dengan satu consumer/mesin cetak yang sudah dibangun di Milestone 2.
 
 Gerbang selesai:
+- Sumber event, semantik nilai coin, kuantitas, dan mapping gift telah diverifikasi atau secara eksplisit ditandai sebagai fitur yang belum diaktifkan.
+- Comparator prioritas, pemecah seri, dan kebijakan terhadap job aktif telah disetujui; tidak ada usulan default yang diam-diam dianggap final.
 - Semua threshold yang dipakai sesuai tabel yang disetujui.
 - Urutan prioritas terbukti dengan tes.
 - Tidak ada cetak ganda akibat event duplikat.
-- Satu job aktif tidak dirusak oleh kedatangan gift baru.
+- Perilaku job aktif sesuai kebijakan yang telah disetujui.
 - Beberapa skenario antrean end-to-end bekerja.
 
 ### Milestone 4 — Integrasi alur aplikasi secara utuh
@@ -449,18 +460,21 @@ Gerbang selesai:
 
 | Aturan | Status |
 |---|---|
-| Gift lebih besar diprioritaskan cetaknya | Ditetapkan pengguna |
+| Gift lebih besar diprioritaskan cetaknya daripada gift lebih kecil yang masih menunggu | Ditetapkan pengguna |
 | Satu queue dan satu consumer | Ditetapkan |
-| FIFO untuk gift dengan prioritas sama | Rekomendasi default sederhana |
-| Job yang sedang dicetak tidak diinterupsi | Rekomendasi default, perlu konfirmasi jika berbeda |
+| Dasar pembanding "gift lebih besar" (coin per unit, total event/kuantitas, atau kelas katalog) | Belum dikunci; wajib diverifikasi/konfirmasi sebelum M3 |
+| FIFO untuk gift dengan prioritas sama | Usulan default; belum disetujui pengguna |
+| Job yang sedang dicetak tidak diinterupsi | Usulan default teknis; belum disetujui pengguna |
 | Threshold coin numerik | Belum ditemukan sumber yang dapat diverifikasi |
-| Mapping threshold ke jenis/kelas kartu | Belum ditemukan sumber yang dapat diverifikasi |
-| Apakah koin dinilai per event atau akumulasi | Belum dipastikan |
-| Perlakuan kuantitas gift (satu event berisi beberapa unit) | Belum dipastikan |
-| Sumber/platform event final | Belum dikonfirmasi dalam catatan ini |
+| Mapping threshold/gift ke jenis atau kelas kartu | Belum ditemukan sumber yang dapat diverifikasi |
+| Apakah coin dinilai per gift, per kuantitas, per event, atau akumulasi | Belum dipastikan |
+| Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
+| Platform dan kontrak event final | Belum dikonfirmasi |
+| Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
+
+Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M3 tidak boleh dinyatakan selesai dengan mengandalkan asumsi untuk item yang memengaruhi perilaku produksi.
 
 
----
 
 ## 16. Protokol kepastian dan persetujuan
 

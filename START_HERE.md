@@ -76,6 +76,14 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Bingkai harus mempertahankan piksel dan geometri artwork asli. Jangan menggantinya dengan stroke buatan atau angka ketebalan perkiraan.
 - Periksa apakah bingkai sudah ada di artwork/layer sebelum menggambar elemen tambahan agar tidak terjadi bingkai ganda.
 
+### G. Visibilitas repository dan materi sensitif
+
+- Repository saat audit terakhir berstatus **public**. Branch main dan project-notes sama-sama dapat dilihat publik.
+- Jangan mengubah visibilitas repository tanpa instruksi pengguna.
+- Sebelum mengunggah aset Dropbox ke repository public, pastikan pengguna memang mengizinkan aset tersebut dipublikasikan. Jika status hak penggunaan atau kerahasiaannya tidak jelas, berhenti dan minta konfirmasi.
+- Jangan pernah commit keystore, file signing privat, password, token, API key, atau kredensial. Jangan menaruhnya di source, catatan, GIF, log, atau artifact publik.
+- Jika signing secret kelak diperlukan untuk build, gunakan penyimpanan secret yang sesuai hanya setelah pengguna menyetujui alur rilisnya; jangan membuat workflow atau secret setup sekadar untuk persiapan.
+
 ## Alur kerja sederhana untuk setiap rangkaian perubahan
 
 1. **Periksa:** baca kode, aset, keputusan terdahulu, dan bukti masalah.
