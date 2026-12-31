@@ -45,6 +45,7 @@ void main() {
       clientFactory: (_) => fakeClient,
     );
     final states = <LiveConnectionState>[];
+    final endedRooms = <String>[];
     final statesReceived = Completer<void>();
     final subscription = connector.connectionStates.listen((state) {
       states.add(state);
@@ -52,6 +53,7 @@ void main() {
         statesReceived.complete();
       }
     });
+    final endedSubscription = connector.liveEnded.listen(endedRooms.add);
 
     final connecting = connector.connect(username: 'test_user');
     await Future<void>.delayed(Duration.zero);
@@ -60,12 +62,14 @@ void main() {
     await statesReceived.future.timeout(const Duration(seconds: 1));
 
     expect(fakeClient.disconnectCalled, isTrue);
+    expect(endedRooms, isEmpty);
     expect(
       states,
       [LiveConnectionState.connecting, LiveConnectionState.disconnected],
     );
 
     await subscription.cancel();
+    await endedSubscription.cancel();
     await connector.dispose();
   });
 
