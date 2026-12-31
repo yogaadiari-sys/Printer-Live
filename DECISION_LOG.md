@@ -413,14 +413,15 @@ Catatan verifikasi dokumentasi pub.dev:
 - Mendukung Android dan memerlukan Dart SDK >= 3.0.0.
 - `TikTokLiveClient` menerima username dan menyediakan listener berdasarkan `EventType`.
 - `TikTokEvent` memiliki `type`, `data` nullable map, dan `roomId`.
-- Gift data memperlihatkan `gift.name`, `gift.diamondCount`, serta `repeatCount`.
+- Gift data memperlihatkan `gift.name`, `gift.type`, `gift.diamondCount`, serta `repeatCount`, `repeatEnd`, dan `groupId` pada pemrosesan streak.
 - Untuk gift combo, `repeatCount` berisi total berjalan. `GiftStreakTracker` menghasilkan delta per event dan total streak sehingga mencegah penghitungan kumulatif berulang. Helper ini bukan pengganti deduplikasi transport/event duplikat; deduplikasi event sumber tetap memerlukan ID/identitas stabil yang diverifikasi dari payload.
 - Package menyatakan tidak memiliki dependency eksternal dan menggunakan koneksi WSS langsung; ini bukan jaminan layanan TikTok tidak berubah atau selalu tersambung.
 
 Batas implementasi:
 - Package hanya berada di adapter koneksi TikTok. Queue, PrintJob, dan renderer tidak memakai tipe package secara langsung.
 - Verifikasi payload nyata, reconnect, disconnect, dan kompatibilitas APK Android sebelum menganggap koneksi teruji.
-- Jangan menganggap `TikTokEvent` menyediakan event ID unik: dokumentasi kelas hanya memperlihatkan `type`, `data`, dan `roomId`. Pastikan apakah ID stabil memang ada di map payload sebelum merancang deduplikasi.
+- Jangan menganggap `TikTokEvent` menyediakan event ID unik: kelas hanya memuat `type`, `data`, dan `roomId`. Pastikan ID stabil memang ada di map payload sebelum merancang deduplikasi. `groupId` digunakan untuk mengelompokkan satu streak combo, bukan ID unik untuk setiap event.
+- `diamondCount` adalah jumlah diamonds dari data gift. Jangan samakan dengan harga coin tanpa keputusan pengguna atau bukti mapping yang sah.
 - Publisher pub.dev diberi status belum terverifikasi; periksa source dan lisensi paket sebelum rilis publik.
 
 Rujukan: https://pub.dev/packages/piratetok_live/versions/0.2.1 dan https://pub.dev/documentation/piratetok_live/latest/piratetok_live/TikTokEvent-class.html
