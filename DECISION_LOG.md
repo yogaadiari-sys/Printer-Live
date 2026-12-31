@@ -795,7 +795,7 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Titik turun dan tempo pada GIF bukan angka final runtime. Kecepatan, percepatan, batas scan, dan kelancaran perangkat diukur saat implementasi pada satu Canvas 2D renderer.
 - Aset PNG asli dan latar statis resmi tidak diubah. Tidak ada APK atau source aplikasi yang dibangun pada pekerjaan ini.
 
-## AM. Implementasi awal core Dart M1 — 31 Desember 2026
+## AM. Implementasi awal core Dart M1 — 31 Desember 2026 (snapshot awal; diperbarui oleh AN)
 
 ### PERUBAHAN SOURCE DI BRANCH MAIN
 - Commit pertama: 0de9c6c241e982ca539853f6420a0334f786fb30.
@@ -834,3 +834,15 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Snapshot state saat ini masih serialisasi memori; belum ada database yang menulis ID pesan, kemajuan combo, dan PrintJob secara atomik. Jangan izinkan auto-print.
 - Tidak ada formatter/analyzer/unit-test yang diklaim lulus, tidak ada APK dibangun, dan tidak ada GitHub Actions dijalankan.
 - Commit source: `0de9c6c241e982ca539853f6420a0334f786fb30` (core), `29d44b4f91bf4ca9a2d98553ecfc78f8192dca79` (tes adapter), `21a9b5cc8514fa3cba1acd8b2f48a7b3540ca2bc` (vendor transport dan konektor), `6dd7a6694aacb26aa3b1e66b26088337bb447796` (status connected setelah WSS), dan `73e97c6003e9ea5ed55366cd235a3167b48b612d` (router convenience metadata). README dan UPSTREAM.md diselaraskan pada commit `b7621d51fe6ea7c3fddac0893d721d7553bcdaf5`.
+
+## AO. GitHub Actions boleh digunakan setelah preflight ketat — 31 Desember 2026
+
+### KOREKSI ARAHAN KERJA PENGGUNA
+- GitHub Actions **tidak dilarang**. Bila tool build/test tidak tersedia secara lokal dan Actions merupakan jalur yang diperlukan atau satu-satunya cara praktis, gunakan Actions.
+- Kesalahan yang harus dicegah bukan penggunaan Actions itu sendiri, melainkan menjalankan workflow secara serampangan saat kode belum siap—padahal kesalahan pada source, dependency, path, konfigurasi, atau perintah bisa diperiksa lebih awal.
+- Jangan men-trigger workflow sebelum audit seluruh perubahan, struktur file/import, dependency dan SDK, script/perintah, konfigurasi workflow, trigger dan potensi run ganda, working directory, permission/secret, serta lokasi artifact selesai.
+- Jalankan formatter, analyzer, dan tes lokal bila tool tersedia. Bila tool lokal tidak tersedia, lakukan audit statis dan catat tes runtime yang belum terbukti; Actions boleh dipakai untuk membuktikan bagian yang memang tidak dapat diuji lokal.
+- Jika satu workflow sudah lolos preflight, jalankan satu kali pada SHA yang tepat. Jangan menjalankan job duplikat/paralel. Bila gagal, baca log job/step yang gagal, temukan penyebab, perbaiki seluruh masalah yang dapat diketahui dalam commit baru, lakukan preflight ulang, lalu ulangi hanya bila ada alasan teknis.
+- Catat SHA, run URL/ID, hasil job, dan artifact yang benar-benar tersedia. Jangan menyatakan sukses dari status yang tidak diperiksa.
+- Workflow tidak perlu dijalankan hanya untuk perubahan dokumentasi atau sekadar untuk mencari tahu apakah kode siap. Persiapan workflow sendiri harus diaudit seperti source lain.
+- Pada kondisi repository saat keputusan ini dicatat: branch `main` belum memiliki file workflow dan 15 tes Dart tertulis belum dijalankan. Belum ada workflow yang ditambahkan atau dijalankan dalam penyelarasan ini.

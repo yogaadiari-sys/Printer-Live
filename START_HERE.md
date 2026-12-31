@@ -68,14 +68,22 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### D. GitHub Actions dan penggunaan sumber daya
 
-- Jangan menggunakan GitHub Actions sebagai tempat mencoba-coba.
-- Lakukan pemeriksaan lokal/di lingkungan kerja yang tersedia terlebih dahulu: audit perubahan, formatter, analyzer, dan tes relevan.
-- Jalankan paling banyak satu workflow validasi untuk satu rangkaian perubahan yang sudah siap. Jangan memulai run duplikat atau paralel untuk perubahan yang sama.
-- Jika workflow gagal, baca penyebabnya dan kumpulkan perbaikan yang sudah diketahui sebelum satu percobaan ulang. Jangan mengulang run pada commit yang sama tanpa perubahan dan alasan teknis.
-- Jangan menjalankan workflow hanya untuk memperbarui catatan. Branch `project-notes` tidak perlu memicu build atau tes aplikasi.
-- Build APK hanya ketika dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut.
-- Jika pemeriksaan lokal tidak tersedia, nyatakan keterbatasannya; jangan berpura-pura sudah melakukan pemeriksaan.
-- Hindari workflow yang berjalan untuk perubahan dokumentasi, perubahan non-aplikasi, atau pemicu ganda.
+- GitHub Actions **boleh dan dapat digunakan** ketika memang menjadi cara yang diperlukan atau satu-satunya cara praktis untuk menjalankan tes/build. Jangan menganggap Actions terlarang. Yang dilarang adalah menjalankan workflow secara serampangan sebelum source siap diperiksa.
+- Kesalahan yang wajib dicegah: memakai run Actions untuk menemukan kesalahan kode yang sebenarnya sudah bisa diketahui dari pemeriksaan source, struktur folder, dependensi, konfigurasi, atau tes sebelum tombol Run ditekan.
+- Sebelum setiap workflow, lakukan **gerbang pemeriksaan awal (preflight)** berikut pada commit yang akan diuji:
+  1. Pastikan repository, branch, dan SHA commit yang akan dijalankan benar. Periksa seluruh perubahan pada commit/batch tersebut, bukan hanya file terakhir yang diedit.
+  2. Periksa pohon file dan seluruh hubungan source: semua import mengarah ke file yang ada; paket lokal dan path dependency benar; tidak ada kelas/fungsi yang dirujuk tetapi belum dibuat; nama file dan huruf besar-kecil path sesuai.
+  3. Periksa `pubspec.yaml`, versi SDK, dependency, lockfile bila digunakan, script, konfigurasi Android, dan seluruh file yang dirujuk workflow. Pastikan perintah, working directory, output, serta lokasi artifact masuk akal.
+  4. Baca file workflow yang benar-benar akan dipakai. Periksa trigger, branch/path filter, versi action, versi SDK, permission, secret yang diperlukan, urutan job, kondisi build, dan lokasi artifact. Pastikan satu perubahan tidak memicu dua workflow atau dua run yang sama melalui kombinasi `push`, `pull_request`, dan trigger lain.
+  5. Lakukan audit kode secara statis terlebih dahulu. Bila Dart/Flutter tersedia, jalankan formatter, analyzer, dan tes relevan secara lokal. Selesaikan semua masalah yang sudah diketahui sebelum memakai Actions.
+  6. Bila alat lokal tidak tersedia, jangan berpura-pura sudah menjalankan tes. Tetap lakukan audit source dan konfigurasi sampai tidak ada blocker yang terlihat. Catat dengan jelas bahwa hasil runtime masih belum diketahui; Actions boleh dipakai untuk membuktikan bagian runtime tersebut.
+- Jika semua gerbang awal lolos dan Actions diperlukan, jalankan **satu workflow yang tepat pada SHA yang sudah diperiksa**. Satu rangkaian perubahan cukup satu run validasi; jangan membuat run paralel/duplikat. Bila build APK memang dibutuhkan, masukkan sebagai tahap workflow yang sama hanya bila dependensi dan konfigurasi build-nya sudah siap.
+- Jika workflow gagal, buka job dan langkah yang gagal, baca log penyebab sebenarnya, cocokkan dengan source/config yang dijalankan, lalu perbaiki seluruh penyebab yang sudah diketahui dalam commit baru. Jangan mengulang SHA yang sama tanpa perubahan dan alasan teknis yang jelas. Ulangi hanya setelah preflight dilakukan lagi.
+- Setelah workflow berhasil, periksa status setiap job dan artifact yang dihasilkan. Pastikan file APK benar-benar tersedia, ukurannya masuk akal, dan dapat diunduh sebelum menyebutnya sebagai hasil. Simpan SHA commit, tautan run, hasil tes/build, serta nama artifact di catatan proyek.
+- Jangan menjalankan workflow hanya untuk memperbarui dokumentasi. Branch `project-notes` tidak boleh memicu build atau tes aplikasi.
+- Jangan menjalankan workflow pada source yang belum diaudit hanya karena ingin cepat mengetahui apakah kode bisa dikompilasi. Kecepatan tidak menggantikan pemeriksaan kesiapan.
+- Build APK hanya ketika dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Hindari build berulang untuk perubahan kecil.
+- Hindari workflow yang terpicu pada perubahan dokumentasi/non-aplikasi atau oleh beberapa trigger yang menggandakan run. Bila workflow belum ada atau konfigurasi yang ada belum cocok, periksa dan siapkan workflow yang benar terlebih dahulu; jangan menekan Run pada workflow yang tidak sesuai.
 
 ### E. Hasil visual dan deliverable
 
@@ -134,7 +142,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 2. **Rencanakan:** tentukan satu perubahan terpadu dan cara membuktikan hasilnya.
 3. **Implementasikan:** pilih solusi paling ringan dan paling mudah dipelihara.
 4. **Verifikasi:** jalankan pemeriksaan lokal dan tes yang relevan.
-5. **CI seperlunya:** satu workflow setelah perubahan siap; bukan untuk eksperimen.
+5. **CI bila diperlukan:** setelah preflight source dan workflow lolos, gunakan satu run Actions bila itu jalur yang tersedia/tepat; jangan gunakan run untuk mencari kesalahan yang bisa dicegah sebelumnya.
 6. **Serahkan hasil:** APK untuk setiap penilaian visual yang membutuhkan pengguna, ditambah ringkasan temuan dan hasil pemeriksaan.
 7. **Catat:** perbarui hanya dokumen yang memang berubah.
 
@@ -207,7 +215,7 @@ Baca START_HERE.md, CURRENT_STATE.md, SPEC.md, dan DECISION_LOG.md langsung dari
 
 Gunakan Bahasa Indonesia sederhana karena saya tidak memahami pemrograman. Jika kamu bingung, tidak yakin, atau menemukan hal yang belum jelas setelah memeriksa sumber, wajib minta konfirmasi saya sebelum memutuskan. Jangan menebak atau menanyakan ulang keputusan yang sudah tercatat.
 
-Kerjakan pekerjaan yang saling berkaitan sebagai satu rangkaian utuh, jangan dipecah menjadi tugas kecil yang tidak perlu. Pilih cara paling sederhana dan ringan yang benar-benar bisa diterapkan. Hemat GitHub Actions. Untuk penilaian visual saya, berikan APK yang bisa dipasang di HP, bukan GIF.
+Kerjakan pekerjaan yang saling berkaitan sebagai satu rangkaian utuh, jangan dipecah menjadi tugas kecil yang tidak perlu. Pilih cara paling sederhana dan ringan yang benar-benar bisa diterapkan. Gunakan GitHub Actions secara hemat tetapi jangan menghindarinya bila itu jalur yang diperlukan; lakukan preflight ketat sebelum run. Untuk penilaian visual saya, berikan APK yang bisa dipasang di HP, bukan GIF.
 
 Setelah ada kemajuan nyata, perbarui catatan GitHub agar chat berikutnya dapat melanjutkan tanpa saya menjelaskan ulang. Jangan menyatakan selesai sebelum hasilnya benar-benar diperiksa.
 ```

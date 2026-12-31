@@ -539,9 +539,9 @@ Audit string AOT tambahan menemukan `individualCoinPrice` dan nama kolom `indivi
 
 Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah aset build terdahulu; keduanya **bukan** pengganti latar resmi `15045.png` dan empat PNG dinamis v4 yang kini telah disetujui.
 
-### 13.1.3 Identitas pesan, deduplikasi, dan kelanjutan combo — audit PirateTok 0.2.1
+### 13.1.3 Identitas pesan, deduplikasi, dan kelanjutan combo — audit source upstream PirateTok 0.2.1
 
-**DITEMUKAN pada source tag `v0.2.1` (commit `39249572ec211349020e5d7a2867f9af3ed71229`):**
+**DITEMUKAN pada source upstream asli tag `v0.2.1` (commit `39249572ec211349020e5d7a2867f9af3ed71229`):**
 - `decodeGift` meneruskan `giftId`, `repeatCount`, `repeatEnd`, `groupId`, `gift`, `sendType`, dan `diamondTotal` ke map event.
 - Decoder tidak meneruskan `common` dari field protobuf 1, `logId` dari field 16, atau `orderId` dari field 28 ke `TikTokEvent.data`. Kelas `TikTokEvent` sendiri hanya berisi `type`, `data`, dan `roomId`, sehingga identitas pesan tidak dapat dipakai oleh aplikasi melalui API package saat ini.
 - Struktur protokol WebcastGiftMessage mendefinisikan `common` pada field 1, `logId` pada field 16, dan `orderId` pada field 28. `CommonMessageData` mendefinisikan `msgId` pada field 2 serta `logId` pada field 12. PirateTok 0.2.1 sudah memiliki pembaca `msgId` pada parser Common, tetapi `decodeGift` tidak memanggilnya dan tidak menyertakan hasilnya di event. Ini berarti identitas sumber tampaknya tersedia di payload mentah, tetapi dibuang sebelum sampai ke listener.
@@ -572,7 +572,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Rekaman uji dan manifest PirateTok: https://github.com/PirateTok/live-testdata
 
 
-****Implementasi core dan transport lokal di repository — 31 Desember 2026 (belum siap auto-print):**
+**Implementasi core dan transport lokal di repository — 31 Desember 2026 (belum siap auto-print):**
 - `packages/piratetok_live/` memuat salinan lokal source PirateTok v0.2.1 dari commit upstream `39249572ec211349020e5d7a2867f9af3ed71229`, dengan lisensi 0BSD asli dipertahankan. `UPSTREAM.md` mencatat sumber, versi, dan batas patch.
 - Patch decoder gift mengekspose `commonMsgId`, `commonLogId`, `giftLogId`, dan `orderId`. Patch router/WSS meneruskan `responseMessageMsgId` dan `pushFrameLogId`. Semua tetap sebagai ID berbeda.
 - Event `connected` sekarang dipancarkan setelah handshake WebSocket berhasil, bukan langsung setelah room ID ditemukan. Konektor PFP menerima event tersebut sebagai status transport tersambung.
@@ -736,10 +736,10 @@ Cakupan kerja terpadu:
 - Kunci aturan gift dan coin yang dibutuhkan M3: nilai coin, ambang setiap kelas, hubungan gift dengan jenis kartu, cara menghitung kuantitas, arti “gift lebih besar”, urutan jika nilainya sama, perlakuan job yang sedang dicetak, event tidak dikenal/duplikat, serta batas antrean.
 - Jika suatu aturan belum tersedia dari aset, catatan, atau sumber yang dapat dipercaya, tanyakan kepada pengguna pada tahap ini. Bila pengguna memilih menunda fitur tertentu, tulis batas penundaan itu secara jelas agar tidak dianggap sudah tersedia.
 - Tetapkan bentuk data sederhana untuk satu permintaan cetak (PrintJob) dan satu profil kartu. Bentuk data ini menjadi kesepakatan antara mesin cetak dan antrean.
-- Buat kerangka Flutter/Android paling dasar dan pastikan dapat dibangun di lingkungan kerja tanpa GitHub Actions.
+- Buat kerangka Flutter/Android paling dasar dan pastikan dapat dibangun. Prioritaskan pemeriksaan serta build lokal bila tool tersedia; bila lokal tidak memungkinkan dan tes/build diperlukan, GitHub Actions boleh dipakai setelah preflight source, dependency, workflow, trigger, perintah, dan artifact lolos pemeriksaan.
 
 **Hasil yang harus diserahkan dari M1:**
-1. Aplikasi dasar berhasil dibangun secara lokal.
+1. Aplikasi dasar berhasil dibangun dan diverifikasi; build lokal diutamakan, sedangkan GitHub Actions boleh menjadi jalur pembuktian bila lingkungan lokal tidak memungkinkan dan preflight telah lolos.
 2. Daftar aset dan hubungan aset-ke-kartu sudah jelas.
 3. Aturan gift/coin dan sumber event sudah dipastikan, atau fitur yang belum pasti sudah secara jelas ditunda dengan persetujuan pengguna.
 4. Bentuk data permintaan cetak dan profil kartu sudah ditetapkan.
@@ -893,7 +893,7 @@ Artinya:
 - Pisahkan pekerjaan hanya bila ada kebutuhan nyata: menunggu keputusan pengguna, bukti visual harus ditinjau, atau ada risiko yang tidak aman digabung.
 - Jika ada blocker, jelaskan penyebabnya dengan bahasa sederhana. Jangan menutupinya dengan mengerjakan bagian lain yang bergantung pada asumsi.
 - Perbaikan yang diperlukan untuk menyelesaikan milestone aktif tetap dikerjakan di milestone tersebut.
-- Tes lokal dilakukan lebih dahulu. GitHub Actions hanya dijalankan ketika satu rangkaian perubahan sudah siap, bukan untuk percobaan.
+- Tes lokal dilakukan lebih dahulu bila tool tersedia. GitHub Actions bukan hal terlarang: gunakan ketika diperlukan atau menjadi satu-satunya jalur praktis, tetapi hanya setelah audit source dan konfigurasi workflow memastikan kesalahan yang dapat diprediksi sudah ditangani. Jalankan satu kali pada SHA yang telah diperiksa; jangan gunakan workflow untuk menemukan kesalahan yang bisa ditemukan sebelum run.
 
 ## 15. Status kepastian aturan bisnis
 
