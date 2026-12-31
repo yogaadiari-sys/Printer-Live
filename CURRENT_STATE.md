@@ -24,6 +24,7 @@ Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan peker
 - Video pendamping berada di bawah area printer dengan rasio 16:9; video default berulang, berganti saat gift diproses, dan kembali ke default setelah cetak selesai.
 - Video dapat dimasukkan dan diatur melalui Pengaturan.
 - Suara printhead, proses cetak, slider/rel, dan kertas wajib natural serta sinkron dengan gerakan.
+- Kertas disetujui sebagai aset gambar terpisah yang bergerak melalui Canvas; bukan menyatu dengan latar dan bukan video/GIF. Saat kertas diam, animasi/ticker harus berhenti; gambar yang sudah dimuat dipakai ulang. Beban aktual tetap harus diuji pada Redmi 13C.
 - Semua metode harus ringan; satu antrean/consumer, satu mesin gambar, satu pengatur waktu animasi, satu pemutar video aktif, dan satu pengelola suara sederhana.
 
 **Hal yang masih harus dipastikan; jangan ditebak:**
@@ -87,6 +88,7 @@ Listing folder /PFP Printer Project pernah berhasil dibaca pada audit 31 Desembe
 - Scan dan reveal harus sinkron dari satu progres/timebase. Efek cetak tampak berasal dari area nozzle bagian dalam printhead.
 - Lampu bawah printhead mati saat standby dan menyala hanya pada fase cetak yang tepat.
 - Kertas harus tersambung ke mulut printer tanpa seam/gap/overlap/beda lebar; curl memakai metode Canvas ringan.
+- Kertas adalah lapisan gambar terpisah yang digerakkan dengan transformasi Canvas sederhana. Teksturnya dimuat/cache sebelum animasi; tidak membuat/decode bitmap setiap frame. Saat seluruh scene diam, ticker berhenti dan tidak ada animasi kertas periodik.
 - Kecepatan sapuan SCAN Run #63/64 adalah acuan kalibrasi speed saja; lintasan/geometri lama tidak otomatis dipakai.
 - Prinsip visual sambungan static-paper-to-mouth Run #179 diterima sebagai acuan perilaku, bukan kode.
 - Gift Large+ memiliki sapuan tambahan untuk area bawah frame. Dedication memiliki urutan cetak teks tersendiri dengan renderer/timebase yang sama.
