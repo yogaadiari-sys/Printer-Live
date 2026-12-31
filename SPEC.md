@@ -590,6 +590,43 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 
 Ada 18 kasus tes: 16 root (11 pemroses gift, 3 adapter payload, 2 lifecycle konektor PFP) dan 2 vendor (1 decoder protobuf/router metadata, 1 lifecycle client). **Semua 18 tes sudah dijalankan dan lulus** melalui GitHub Actions run #7, ID `53006721345`, pada source commit `7936c6da081a993e591157996f512c46c2906725`: 16 tes root dan 2 tes package vendor lulus. Run yang sama melaporkan formatter `Formatted 12 files (0 changed)`, analyzer root `No issues found!`, dan analyzer vendor `No issues found!`. Dua tes lifecycle konektor membedakan disconnect biasa dari event `liveEnded`; tes memakai fake client, bukan sesi TikTok LIVE nyata. Run #1–#5 sebelumnya berhenti di formatter sehingga analyzer/tes dilewati; masalah format diperbaiki berdasarkan keluaran formatter yang sebenarnya. Cakupan formatter meliputi `lib/`, `test/`, file client PirateTok lokal yang dipatch, dan tes vendor; library upstream PirateTok yang tidak diubah tidak diformat ulang massal. Hasil ini membuktikan core Dart lulus pemeriksaan, **bukan** bahwa WebSocket TikTok LIVE, payload nyata, atau reconnect jaringan sudah teruji. Workflow `.github/workflows/dart-core-validation.yml` aktif dan hanya memvalidasi Dart; tidak membangun APK. Perbaikan disconnect saat room lookup ada pada `01c92b4c14ec8d83d1a39b56eb54c7be5a865e11`; kontrak `liveEnded` dan tes lifecycle berada pada `7936c6da081a993e591157996f512c46c2906725`. README status diselaraskan sesudah run pada commit `713080bd53913e769002915b44eee89df448fa55`; ini adalah HEAD `main` pada checkpoint 1 Januari 2027 dan tidak mengubah source yang telah diuji. Tidak ada build APK.
 
+
+### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
+
+**Status source per 1 Januari 2027:** implementasi awal telah masuk ke branch main dan lulus CI run #11 pada commit c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed. Ini adalah fondasi transaksi dan kontrak gift per unit, bukan queue produksi atau integrasi Android final.
+
+**Perhitungan transisi sebelum penyimpanan:**
+- GiftEventProcessor.prepare(event, snapshot: ...) adalah fungsi transisi murni. Hasilnya berupa GiftProcessingPlan; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
+- Snapshot lama berisi kemajuan combo yang sudah berhasil disimpan. Kunci ID pesan permanen dikelola database, bukan daftar tak terbatas di memori.
+- Kunci kandidat pesan adalah gabungan panjang-prefiks roomId + commonMsgId sehingga pemisahan nilai tidak ambigu. Ini tetap calon kunci dan **belum diaktifkan untuk produksi**: commonMsgIdVerified wajib false sampai perilaku LIVE nyata dibuktikan. Default pada GiftEventCoordinator.open() juga false.
+- Keenam ID transport tetap properti terpisah: commonMsgId, commonLogId, giftLogId, orderId, responseMessageMsgId, dan pushFrameLogId. orderId bukan ID pesan dan tidak boleh menjadi pengganti.
+
+**Satu transaksi SQLite:**
+- processed_messages menyimpan kunci pesan yang diterima/ditolak dengan room dan waktu proses.
+- combo_progress menyimpan identitas combo, last_repeat_count, dan penanda final.
+- print_jobs menyimpan satu row untuk setiap unit baru, payload PrintJob, status, harga individual bila sudah terverifikasi, dan urutan sequence otomatis.
+- Dalam satu transaksi database: muat snapshot combo terkini; hitung rencana transisi; tolak replay ID yang sudah ada; simpan ID pesan; simpan perubahan combo; bentuk dan simpan semua PrintJob dari delta. Bila satu langkah gagal, seluruh transaksi dibatalkan, termasuk ID pesan, perubahan combo, dan job yang lebih dahulu sempat ditulis.
+- GiftEventCoordinator memproses event satu per satu. Snapshot memori baru diterbitkan hanya setelah transaksi berhasil commit. Kegagalan database tidak boleh membuat event dinyatakan selesai dalam memori.
+- Hanya sinyal liveEnded yang eksplisit yang boleh memanggil pembersihan ID/combo per room. Disconnect/reconnect biasa tidak boleh menghapusnya. Riwayat PrintJob tidak ikut dihapus.
+
+**Kontrak PrintJob gift saat ini:**
+- Satu PrintJob mewakili satu unit gift baru. Gift non-combo menghasilkan satu unit; combo menghasilkan selisih repeatCount terhadap hitungan tersimpan. Contoh 1 → 2 → 2-final menghasilkan delta 1 → 1 → 0. Update final tanpa unit baru tetap dicatat sebagai pesan, tetapi tidak membuat job.
+- ID job deterministik dari kunci pesan sumber dan nomor unit combo. Replay pesan yang sama dan restart tidak boleh menghasilkan job dengan identitas berbeda.
+- Setiap unit/kartu memilih satu dari dua ID template tier yang disetujui dengan peluang seimbang sekali ketika job dibuat; ID yang dipilih disimpan dalam job. Large/Very Large/Super membawa halaman dedication tetap sebagai bagian profil job yang sama.
+- Profil dan tier hanya ditetapkan bila harga individual sudah cocok dengan mapping terverifikasi untuk giftId yang sama serta nilai mentah per unit yang diharapkan. Tanpa bukti harga, job disimpan sebagai awaitingCoinPrice, tanpa tier dan tanpa profil. diamondCount tidak pernah dipakai langsung sebagai harga Coins.
+- Threshold default tetap Small 1–49, Large 50–299, Very Large 300–499, Super 500+. Pengaturan threshold dinamis tetap perlu dibuat kemudian.
+- queueSequence disimpan dari SQLite AUTOINCREMENT agar tersedia urutan FIFO yang stabil. Ini belum mengimplementasikan dispatch antrean berdasarkan prioritas.
+
+**Batas yang masih terbuka:**
+- commonMsgIdVerified tetap false; belum ada payload LIVE nyata untuk memeriksa ketersediaan/stabilitas ID, retransmisi, update combo, penggunaan ulang groupId, reconnect, dan restart.
+- Setelah combo final, penggunaan ulang kombinasi room + pengirim + gift + groupId saat ini ditahan secara fail-closed. Ini mencegah hitung ganda berdasarkan asumsi, tetapi dapat menahan combo baru yang sah bila groupId memang dipakai ulang. Jangan mengubahnya tanpa bukti LIVE.
+- EmptyGiftCoinPriceCatalog adalah default; katalog unsigned belum diuji karena belum ada room_id LIVE sumber uji. Tidak ada daftar harga Coins yang dianggap sudah tervalidasi.
+- PrintJob Free/Like belum dibuat. Penyusunan lembar Free/Small 4/5/6, queue prioritas penuh, kapasitas antrean, status aktif/selesai, dan satu consumer produksi belum diimplementasikan.
+- SQLite yang diuji menggunakan sqflite_common_ffi pada runner Linux. Adapter database Android melalui Flutter dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
+- Tidak ada cetak otomatis. Implementasi ini hanya menyimpan pekerjaan; mesin cetak/consumer produksi belum dibuat.
+
+**Bukti CI:** Actions run #11 53010393189 pada SHA c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed: formatter 16 file (0 berubah), analyzer root dan vendor tanpa masalah, 26 tes root lulus, 2 tes PirateTok lulus. Tes transaksi mencakup restart/replay, update combo, kegagalan pembuatan job, dan kegagalan insert job lanjutan yang harus me-rollback seluruh transaksi. Seluruhnya tes lokal/fake; bukan bukti LIVE nyata.
+
 ### 13.2 Perhitungan nilai coin
 
 - Penentuan tier gift menggunakan nilai koin untuk satu gift individual (individualCoinPrice), sesuai jejak field yang ditemukan pada APK lama dan rentang default yang diberikan pengguna.

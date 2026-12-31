@@ -1018,3 +1018,39 @@ Bagian ini adalah catatan terbaru untuk kelanjutan chat; gunakan bersama `CURREN
 5. Siapkan Flutter/Android dan build dasar setelah konfigurasi/dependency diaudit. Gunakan Actions bila lokal tidak mampu; preflight ketat dan satu run per batch pada SHA yang diperiksa. Jangan membuat APK untuk perubahan yang belum siap.
 
 Bila belum tersedia room LIVE sumber uji, jangan mengarang data atau mengklaim bukti LIVE. Lanjutkan bagian source/kontrak/persistensi yang bisa diselesaikan dengan bukti repository, dan minta hanya satu informasi uji ketika benar-benar diperlukan.
+
+
+## AU. Transaksi SQLite dan kontrak PrintJob gift — 1 Januari 2027
+
+**Source:** repository yogaadiari-sys/Printer-Live, branch main, commit tervalidasi c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed.
+
+### Keputusan implementasi
+
+- Pemrosesan event dipisahkan menjadi perhitungan murni (GiftEventProcessor.prepare) dan penyimpanan. Transisi dihitung dari snapshot combo lama yang telah tersimpan; fungsi perhitungan tidak mengubah state memori.
+- Penyimpanan memakai satu transaksi SQLite untuk tiga jenis data: ID pesan yang diproses (processed_messages), kemajuan combo (combo_progress), dan seluruh PrintJob yang lahir dari delta event (print_jobs). Jika insert job mana pun gagal, seluruh transaksi termasuk ID pesan dan kemajuan combo harus rollback.
+- GiftEventCoordinator memproses event satu per satu dan baru menerbitkan snapshot memori sesudah transaksi sukses. Jangan kembali ke pola processor memutasi memori lalu menyimpan snapshot belakangan.
+- commonMsgIdVerified tetap false sebagai default. Enam identitas transport tetap terpisah. Kunci kandidat roomId + commonMsgId belum boleh dianggap terbukti sebelum ada sampel LIVE nyata.
+- Satu unit gift baru menjadi satu PrintJob dengan ID stabil dari kunci pesan dan nomor unit combo. Combo memakai delta hitungan kumulatif; pesan final tanpa delta menyimpan identitasnya tetapi tidak membuat PrintJob baru.
+- Harga Coins nullable sampai giftId dan nilai per unit cocok dengan katalog/panel yang benar-benar diverifikasi. diamondCount tetap data mentah, bukan harga Coins otomatis. Default katalog kosong.
+- Pemilihan template per kartu memakai dua template yang sudah disetujui dengan peluang seimbang satu kali saat job dibuat. Large+ menyertakan dedication tetap. Job tanpa harga terverifikasi tetap awaitingCoinPrice; belum ada cetak otomatis.
+- Nomor urut SQLite AUTOINCREMENT disimpan pada PrintJob untuk menyediakan urutan FIFO yang stabil. Ini belum membuat queue scheduler atau consumer.
+
+### Batas keselamatan yang dipertahankan
+
+- Tidak ada fallback ID dari nama pengguna, waktu, harga, groupId, atau orderId.
+- Network disconnect/reconnect tidak menghapus deduplikasi atau combo. Pembersihan hanya boleh setelah event liveEnded eksplisit.
+- Combo yang sudah final dan lalu memakai kombinasi room + sender + gift + groupId sama masih ditahan secara fail-closed. Ini dapat menahan combo baru yang sah jika groupId dipakai ulang; keputusan menunggu bukti LIVE nyata, bukan tebakan.
+- Tidak ada Free/Like PrintJob, antrean produksi, batas antrean, consumer, katalog Coins terverifikasi, plugin SQLite Android, Flutter scaffold, APK, atau auto-print dalam commit ini.
+
+### Bukti
+
+GitHub Actions run #11, ID 53010393189, pada SHA c47acf84cd0ffcee2722c5aff1a1fa39cf2d1aed lulus:
+- Formatter Dart: 16 file, 0 berubah.
+- Analyzer root: tanpa masalah.
+- Tes root: 26 lulus.
+- Analyzer PirateTok: tanpa masalah.
+- Tes package PirateTok: 2 lulus.
+- Tes transaksi FFI membuktikan restart/replay tidak membuat job kedua, combo 1 → 2 → 2-final memberi delta 1 → 1 → 0, kegagalan pembuatan job me-rollback pesan/combo, dan kegagalan insert job kedua me-rollback job pertama bersama pesan/combo.
+
+Semua bukti di atas berasal dari tes lokal/fake dan SQLite FFI pada runner CI. Ini **tidak** membuktikan common.msgId, retransmisi, combo/groupId reuse, reconnect, atau harga Coins pada TikTok LIVE nyata. M1 tetap IN PROGRESS. Jangan mulai M2 atau menyebut core ini siap auto-print.
+
