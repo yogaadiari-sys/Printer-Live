@@ -591,7 +591,9 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Patch decoder gift mengekspose `commonMsgId`, `commonLogId`, `giftLogId`, dan `orderId`. Patch router/WSS meneruskan `responseMessageMsgId` dan `pushFrameLogId`. Semua tetap sebagai ID berbeda.
 - Event `connected` sekarang dipancarkan setelah handshake WebSocket berhasil, bukan langsung setelah room ID ditemukan. Konektor PFP menerima event tersebut sebagai status transport tersambung.
 - `lib/src/live/tiktok_live_connector.dart` menghubungkan PirateTok lokal ke `PirateTokGiftPayloadAdapter` dan hanya memancarkan `NormalizedGiftEvent`; queue dan renderer tidak menerima tipe PirateTok.
-- Pemroses tetap menolak event jika `commonMsgIdVerified` belum true atau `commonMsgId` kosong. Deduplikasi memakai `roomId + commonMsgId` sebelum delta combo; tidak ada fallback ID. Non-combo berbeda tetap dapat diterima walau `groupId = 0`. Combo harus memiliki `groupId` positif dan `senderUserId` setelah trim yang bukan kosong/`0`; `repeatCount` harus positif dan `repeatEnd` hanya boleh 0 atau 1. Hitungan yang turun atau pesan setelah streak final### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
+- Pemroses tetap menolak event jika `commonMsgIdVerified` belum true atau `commonMsgId` kosong. Deduplikasi memakai `roomId + commonMsgId` sebelum delta combo; tidak ada fallback ID. Non-combo berbeda tetap dapat diterima walau `groupId = 0`. Combo harus memiliki `groupId` positif dan `senderUserId` setelah trim yang bukan kosong/`0`; `repeatCount` harus positif dan `repeatEnd` hanya boleh 0 atau 1. Hitungan yang turun atau pesan setelah streak final ditahan secara fail-closed; penggunaan ulang `groupId` setelah final masih menunggu bukti LIVE.
+
+### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
 
 **Status source per 1 Januari 2027:** fondasi pemroses dan penyimpanan transaksi tersedia pada branch `main`. Validasi source/test terbaru adalah Actions run #24, ID `53026738174`, pada commit `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: analyzer root/vendor lulus, 55 tes root + 8 tes PirateTok lulus (63 total). HEAD `main` setelahnya menjadi `1effafeb1d3a5d90e8cf22aa9c231d3250b88e69` dan hanya memperbarui default input workflow LIVE; source pemroses tidak berubah. README kemudian diselaraskan pada commit `b4e9a4cedcaaad3639f9f5fd8dbe95a3fc3d0c69` tanpa perubahan source aplikasi. Ini tetap fondasi transaksi dan kontrak gift per unit, bukan antrean produksi atau integrasi Android final.
 
@@ -641,10 +643,7 @@ Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah
 - Run #24, ID `53026738174`, SHA `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: 55 tes root + 8 vendor = 63; mencakup final combo, control routing, dan reconnect loop tiruan.
 - Semua hasil tersebut adalah tes lokal/fake dan SQLite FFI di runner Linux; tidak membuktikan SQLite Android atau performa pada HP.
 
-_ffi pada runner Linux. Adapter database Android melalui Flutter dan ketahanan saat aplikasi HP dimatikan paksa belum diuji.
-- Tidak ada cetak otomatis. Implementasi ini hanya menyimpan pekerjaan; mesin cetak/consumer produksi belum dibuat.
 
-**Bukti CI terbaru:** Actions run #22, ID 53020594224, pada source SHA b9c110c43afdc87deb7d5eeaf6152511fac778d7: formatter 22 file (0 berubah), analyzer root dan vendor tanpa masalah, 46 tes root lulus, 2 tes PirateTok lulus. Total 48 tes dalam satu workflow gabungan. Run #16 (36 tes) tetap menjadi bukti sebelumnya untuk transaksi core; run #22 menambahkan tes adapter Free Event, stream konektor tunggal, privasi pengamat, fingerprint, dan parser katalog lokal. Tes pada run #22 memakai data lokal/fake; tes tersebut sendiri tidak membuktikan TikTok LIVE nyata. Bukti sesi LIVE nyata yang terpisah, termasuk kegagalan katalog unsigned, dicatat di §13.1.5. SQLite Android tetap belum diuji.
 
 ### 13.1.5 Pengamat LIVE manual dan normalisasi Free Event — diperbarui 1 Januari 2027
 
