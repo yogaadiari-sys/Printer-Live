@@ -87,7 +87,7 @@ Paket `PFP_Printer_Visual_Motion_Assets_v2.zip` telah diunggah pengguna ke perca
 - `PFP_Printer_Artwork_Master_v1.2.zip` — master visual yang ditandai disetujui, memuat 12 master SVG, 12 PNG transparan, 12 WebP runtime, 12 layout JSON, manifest, dan preview.
 - `runtime_extracted/cards/layout/` — 12 file layout JSON.
 - `runtime_extracted/cards/art_layers/` — 12 file WebP transparan: 9 profil kartu dan 3 dedication.
-- Dimensi artboard: Free/Small 1200 × 1200; Gift Large+ 1640 × 1390; dedication 480 × 350 atau 640 × 370 piksel.
+- Dimensi artboard/layout: Free/Small 1200 × 1200; Large/Very Large/Super dan tiga dedication memakai area layout 1640 × 1390. Lapisan WebP transparan dedication terpisah berukuran 480 × 350 (Large dan Very Large) serta 640 × 370 (Super). Jangan menyamakan ukuran lapisan dekorasi dengan artboard layout.
 - Semua 32 entri checksum pada paket runtime lulus. Dua belas layout JSON dan 12 WebP runtime cocok byte-per-byte dengan salinan di master artwork v1.2.
 - Enam layout multi-kartu pada lembar Free/Small menampilkan kapasitas 4, 4, 5, 5, 6, dan 6 kartu utama.
 
@@ -199,18 +199,18 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 Lanjutkan M1 sebagai satu rangkaian kerja yang koheren:
 
 1. Periksa ulang file Library yang sudah dipilih, terutama latar statis 15045.png yang sekarang menjadi latar resmi dan empat PNG transparan v4. Jangan memakai versi draft visual lama atau membuat gambar baru tanpa permintaan pengguna.
-2. Buka paket aset Dropbox v2 secara terarah. Identifikasi master artwork, seluruh template kartu, file suara, dimensi, susunan layer, serta hubungan aset-ke-kartu. Jangan gunakan paket v1 yang sudah ditandai superseded.
+2. Paket Dropbox v2 sudah diunggah dan diperiksa. Jangan ulang audit arsip atau mencari suara/video di Dropbox. Gunakan hanya 12 layout JSON dan 12 WebP artwork master v1.2; abaikan latar 720×800 dan empat komponen gerak lama di dalam paket.
 3. Tinjau video LIVE berdurasi sekitar 4:26 di Library sebagai acuan mekanisme dan perspektif. Jangan menyamakan video acuan printer ini dengan video pendamping 16:9 yang akan diputar di aplikasi.
 4. Cocokkan geometri empat komponen dinamis dengan latar statis: rel kiri-kanan tetap di latar; crossbar dan kedua slider meluncur bersama; print head bergerak kiri-kanan pada crossbar. Kertas tidak bergerak; kartu harus mengikuti permukaan serta lengkungannya.
 5. Terapkan ukuran area visual printer 50% dari tinggi area konten APK dan pertahankan lebar hampir penuh seperti screenshot; ukur responsif, bukan dengan pixel tetap.
 6. Verifikasi payload TikTok LIVE dari `piratetok_live 0.2.1`, termasuk gift combo dan cara deduplikasi; lalu kunci aturan coin/prioritas dan keputusan media yang masih material. Tanyakan hanya keputusan yang tidak bisa dibuktikan dari dokumentasi atau event uji.
-7. Buat fondasi Flutter/Android minimal dan kontrak data PrintJob setelah masukan M1 cukup jelas. Lakukan build lokal; jangan gunakan Actions untuk percobaan.
+7. Buat fondasi Flutter/Android minimal dan kontrak data PrintJob setelah masukan M1 cukup jelas. Build lokal bila Flutter, Dart, dan Android SDK tersedia. Pemeriksaan lingkungan 31 Desember 2026 menemukan ketiganya belum terpasang dan DNS keluar tidak tersedia, sehingga build lokal tidak dapat dilakukan pada sesi ini. Jangan mengklaim tes/build berhasil; bila masih tidak tersedia setelah source siap, gunakan satu workflow build yang terkendali untuk menghasilkan APK, bukan rangkaian percobaan.
 
 M1 belum selesai sampai aset, kebutuhan bisnis/media, kontrak data, dan fondasi aplikasi sudah diverifikasi. Jangan mulai M2 hanya karena aset visual sudah dipilih.
 
 ## Status pengujian dan deliverable
 
-- Source aplikasi: belum ada.
+- Source aplikasi: belum ada. Flutter, Dart, dan Android SDK belum tersedia di lingkungan sesi ini; belum ada build lokal.
 - Formatter/analyzer/unit test: belum dapat dijalankan karena source belum ada.
 - Workflow GitHub Actions aplikasi: belum dibuat dan tidak dijalankan untuk dokumentasi.
 - APK uji proyek baru: belum ada.
