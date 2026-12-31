@@ -661,6 +661,44 @@ Pemetaan ini hanya proyeksi 2D dari gambar statis. Ia tidak menyediakan ukuran f
 ### ATURAN PEMETAAN TEMPLATE YANG DIKONFIRMASI
 - Free/Small T1–T6 (susunan 4/5/6 kartu) memiliki tiga kelas ukuran: normal, agak besar, dan besar. Pertahankan ukuran relatif, jarak, serta posisi dari layout yang disetujui; sesuaikan skala secara proporsional ke media cetak baru. Lingkaran avatar/garis nama sebagai panduan boleh dipakai hanya di dalam bingkai kartu.
 - Large+ dan Dedication satu lembar untuk satu kartu; rasio artwork asli tidak boleh direntang. Ukurannya harus terasa pantas sebagai reward, cukup besar tetapi seimbang dengan media dan tetap memiliki margin kiri/kanan.
-- **Belum diputuskan:** lebar margin aman numerik kiri/kanan. Peta v2 menunjukkan inset 5% per sisi hanya sebagai contoh visual sementara. Jangan menganggap 5% sebagai keputusan pengguna atau mengunci ke runtime sebelum persetujuan.
+- **Dikonfirmasi pengguna:** margin aman kiri/kanan adalah inset 5% dari lebar lokal kertas pada setiap posisi y. Nilai ini berlaku sebagai batas tata letak; bukan jarak pixel tetap. Garis hijau pada peta v2 mewakili margin yang disetujui.
 
 Hasil kerja peta v2 adalah draft geometri, bukan persetujuan implementasi. Revisi selanjutnya harus memperlihatkan ukuran/jarak template nyata di dalam batas area yang benar sebelum koordinat disimpan sebagai layout final.
+
+
+## AH. Pemetaan layout yang disetujui ke latar kertas baru — DRAFT v2, 31 Desember 2026
+
+### DIKONFIRMASI PENGGUNA — batas dan aturan pemetaan
+- Batas atas media cetak sejajar label BIDANG UTAMA (y≈250 pada gambar 1536×1536); area di atasnya bukan media cetak.
+- Batas bawah biru y1100 adalah jangkauan maksimum, bukan target setiap template.
+- Margin aman sisi kiri/kanan 5% dari lebar lokal kertas telah disetujui.
+- Free/Small T1–T6 mempertahankan 3 kelas ukuran (normal/agak besar/besar), jumlah kartu 4/4/5/5/6/6, serta jarak, ukuran relatif dan susunan dari sheet tata letak yang disetujui. Panduan avatar/nama hanya berada di dalam bingkai.
+- Large+ dan Dedication satu lembar per kartu. Pertahankan rasio artboard asli tanpa peregangan; ukuran proporsional dan cukup besar dalam batas area cetak.
+- Kartu parsial di curl adalah bagian dari raster kartu sebelumnya yang sama ketika masuk zona transisi oranye, bukan kartu, template, atau job tambahan.
+
+### HASIL PEMETAAN v2 — DRAFT UNTUK REVIEW, BUKAN APPROVAL RUNTIME
+- Sumber layout: 12 layout JSON dan artwork pada paket `PFP_Printer_Visual_Motion_Assets_v2.zip` di Library root. Sumber background: `PFP_Printer_Static_Background_With_Paper.png` 1536×1536. File background tidak diubah.
+- Free/Small: satu homography dari bidang kertas background lama pada sheet layout yang disetujui ke quadrilateral media aman baru. Tiap slot kartu diukur pada sheet sumber sehingga posisi, ukuran relatif, jarak dan stagger dipertahankan. Panduan avatar dan garis nama dipotong di dalam frame.
+- Kelas ukuran per pola:
+  - T1 (4): besar, agak besar, normal, normal.
+  - T2 (4): agak besar, besar, normal, normal.
+  - T3 (5): besar, agak besar, agak besar, normal, normal.
+  - T4 (5): agak besar, besar, normal, agak besar, normal.
+  - T5 (6): besar, agak besar, normal, normal, agak besar, besar.
+  - T6 (6): besar, agak besar, normal, normal, besar, agak besar.
+- `04_large_spotlight`: artboard asli 1640×1500, rasio dipertahankan; geometri khusus footer390 dan Follow baseline1436 tetap berlaku.
+- `05_large_comet` sampai `09_super_ruby_flourish`: masing-masing memakai profil artboard asli 1640×1390; fit menjaga rasio, faktor lebar 0.959084 pada area media aman v2.
+- `10_dedication_large` sampai `12_dedication_super`: artboard asli 1640×1390; fit menjaga rasio, faktor lebar 0.959084 pada area media aman v2.
+- `04_large_spotlight` memakai faktor lebar 0.888751 karena rasio artboard khusus 1640×1500. Semua artboard dipetakan dalam batas atas y250 dan batas bawah y1100 dengan margin aman samping.
+- Kelanjutan kartu di curl disimpan sebagai perilaku renderer: gunakan raster kartu sebelumnya dan clip pada zona transisi y1220–1300; tidak dijadikan artwork statis tambahan dalam preview layout.
+
+### OUTPUT v2
+- `PFP_FreeSmall_T1-T6_Layout_Revision_v2.png`
+- `PFP_LargePlus_04-09_Layout_Revision_v2.png`
+- `PFP_Dedication_10-12_Layout_Revision_v2.png`
+- `PFP_FreeSmall_T1-T6_Layout_Revision_v2.gif` — GIF tayangan pergantian enam pola Free/Small, bukan animasi mekanisme.
+- `PFP_LargePlus_Dedication_Layout_Revision_v2.gif` — GIF tayangan pergantian profil Large+/Dedication, bukan animasi mekanisme.
+- `PFP_NewPaper_Layout_Mapping_Revision_v2.json` — koordinat lengkap, metadata artboard, batas, dan aturan partial curl.
+- `PFP_Layout_Mapping_Revision_v2_Bundle.zip` — seluruh file keluaran di atas.
+
+**Status:** seluruh hasil v2 masih DRAFT untuk tinjauan pengguna. Belum menjadi koordinat runtime dan belum diterapkan pada source aplikasi. Setelah pengguna menyetujui peta, langkah berikutnya adalah mengukur posisi awal, anchor, dan batas gerak empat aset dinamis v4.
