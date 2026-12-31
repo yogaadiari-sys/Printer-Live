@@ -879,3 +879,32 @@ Koordinat berikut adalah pemetaan awal berbasis batas gambar yang kemudian terbu
 - Tree `main` belum mempunyai `android/`, UI Flutter, aset runtime, atau `.github/workflows/`. Tidak ada workflow yang dijalankan. Pemeriksaan lingkungan saat ini menemukan Java, tetapi tidak menemukan Dart, Flutter, atau ADB; tidak ada formatter, analyzer, tes, atau build yang dapat diklaim lulus.
 - Tidak ada source aplikasi yang diubah selama audit ini. Semua temuan di atas harus diselesaikan/dibatasi sebelum auto-print; `commonMsgIdVerified` tetap false.
 
+
+
+## AQ. Perbaikan lifecycle LIVE dan workflow validasi Dart — 31 Desember 2026
+
+### PERUBAHAN SOURCE DI BRANCH MAIN
+
+- Perbaikan source dibuat dalam satu commit pada parent yang telah diaudit: `01c92b4c14ec8d83d1a39b56eb54c7be5a865e11` (parent `b7621d51fe6ea7c3fddac0893d721d7553bcdaf5`).
+- Pada `packages/piratetok_live/lib/src/client.dart`, sinyal pembatalan sekarang dibuat sebelum pencarian room. Jika `disconnect()` diminta saat lookup masih berjalan, hasil lookup yang datang kemudian tidak akan memulai WSS atau loop reconnect; client memancarkan status `disconnected` lalu mengakhiri proses. Guard mencegah pemanggilan connect kedua saat lifecycle pertama masih berjalan.
+- Pada `lib/src/live/tiktok_live_connector.dart`, jalur disconnect sebelum event connected diperlakukan sebagai pemutusan yang disengaja, bukan kegagalan koneksi. Status disconnected tidak dipancarkan ganda. Factory client dapat diinjeksi untuk tes lifecycle tanpa mengubah client produksi.
+- Batas yang masih ada: request HTTP pencarian room yang sedang berjalan belum dibatalkan paksa. Pemanggilan disconnect diingat dan mencegah tahap WSS/reconnect setelah lookup selesai atau timeout; ini bukan pembatalan socket HTTP langsung.
+- Dua tes lifecycle ditambahkan: satu untuk client PirateTok saat room lookup tertunda, dan satu untuk connector PFP saat disconnect sebelum koneksi pertama selesai. Total tes tertulis bertambah dari 15 menjadi 17.
+
+### WORKFLOW VALIDASI
+
+- File `.github/workflows/dart-core-validation.yml` ditambahkan pada commit source yang sama. Workflow aktif dan menggunakan satu trigger `push` ke `main` dengan filter path relevan, satu job, satu runner, permission `contents: read`, concurrency group per branch, serta timeout 20 menit.
+- Action checkout dan setup Dart dipatok ke commit SHA: checkout v7.0.1 dan setup-dart v1.9.0. SDK Dart dipatok ke 3.14.5; cache dinonaktifkan agar tidak menambah variasi hasil.
+- Urutan job: resolve dependency root, cek formatter seluruh source/test, analyzer root, tes root, resolve dependency PirateTok lokal, analyzer vendor, dan tes vendor. Workflow tidak membuat APK atau mengunggah artifact.
+- Preflight statis dilakukan terhadap commit `01c92b4...`: parent tepat, tree tidak terpotong, semua file yang berubah dibaca ulang, import/path package yang diperiksa tersedia, SDK constraint cocok dengan Dart 3.14.5, action metadata dan pin SHA diperiksa, serta YAML workflow diparse. Root `pubspec.lock` dan scaffold `android/` memang belum ada; workflow ini hanya memvalidasi core Dart, bukan build Android.
+- Workflow terlihat aktif melalui GitHub Actions API, tetapi endpoint daftar run menunjukkan **0 run** untuk `main` dan commit lifecycle pada saat pencatatan. Karena itu formatter, analyzer, dan 17 tes masih berstatus belum dijalankan. Jangan mencatat keberhasilan CI.
+- README di branch `main` diperbarui pada commit dokumentasi `f805453b6fe74ba663f45f256578936fb9e05fa5`, yang menjadi HEAD `main` saat catatan ini dibuat.
+
+### BATAS DAN STATUS
+
+- Tidak ada uji LIVE baru, tidak ada bukti stabilitas `common.msgId`, tidak ada pembuktian penggunaan ulang `groupId`, dan tidak ada verifikasi harga Coins. Keberhasilan koneksi pada APK dari repo/akun lama tetap merupakan bukti terpisah dan tidak diperluas menjadi klaim bahwa source baru telah diuji.
+- `commonMsgIdVerified` tetap false. Belum ada database/penyimpanan atomik yang menggabungkan ID pesan, kemajuan combo, dan PrintJob; auto-print tetap dilarang.
+- Sinyal `liveEnded` dari PirateTok masih belum diteruskan melalui kontrak internal PFP. Retensi/kompaksi ID pesan dan semantik penggunaan ulang identitas combo juga belum diselesaikan.
+- Lingkungan kerja saat audit tidak memiliki Dart, Flutter, atau ADB. Tidak ada formatter, analyzer, tes, build APK, atau uji perangkat yang dapat dinyatakan lulus.
+- M1 tetap IN PROGRESS. Tidak ada pekerjaan M2 yang dimulai oleh perubahan ini.
+
