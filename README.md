@@ -12,12 +12,14 @@ The first source package adds a platform-neutral LIVE gift-processing core:
 - message deduplication before combo delta calculation;
 - serializable message/combo state and focused regression tests.
 
-The stock `piratetok_live 0.2.1` callback does not expose all message identifiers required by this design. The adapter therefore requires envelope metadata to be supplied separately. It does not invent a message ID or fall back to `groupId`, `orderId`, or frame IDs.
+The exact PirateTok `0.2.1` source is vendored under `packages/piratetok_live/` and pinned to upstream commit `39249572ec211349020e5d7a2867f9af3ed71229`. The local patch passes `commonMsgId`, `commonLogId`, gift-level `giftLogId`, `orderId`, response `msgId`, and push-frame `logId` to the event callback as separate fields. The original 0BSD license is preserved.
+
+The app-side `TikTokLiveConnector` wraps that client and maps gift events into PFP-owned models. No identifier is invented, and the processor does not substitute `groupId`, `orderId`, or frame IDs for `commonMsgId`.
 
 ## Explicit implementation limits
 
-- This is the platform-independent M1 core, not yet the Flutter UI or Android application scaffold.
-- No live payload has verified the stability of `common.msgId`; production processing must keep `commonMsgIdVerified: false` until that verification is complete.
+- This is the platform-independent M1 core and LIVE transport adapter, not yet the Flutter UI or Android application scaffold.
+- No live payload has verified the presence and stability of `common.msgId`; production processing must keep `commonMsgIdVerified: false` until that verification is complete.
 - The processor can export/import its state, but a durable local store that atomically persists deduplication state with created print jobs is not implemented yet.
 - `diamondCount` remains raw source data. It is not converted into a Coins price or used for gift-tier selection.
 - No APK was built in this change.
