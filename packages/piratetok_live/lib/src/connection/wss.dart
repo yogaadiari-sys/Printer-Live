@@ -21,6 +21,7 @@ Future<void> connectWss({
   required String roomId,
   required void Function(TikTokEvent) onEvent,
   required void Function(Object error) onError,
+  void Function()? onConnected,
   required Completer<void> stopSignal,
   Duration heartbeatInterval = _defaultHeartbeatInterval,
   Duration staleTimeout = _defaultStaleTimeout,
@@ -53,6 +54,7 @@ Future<void> connectWss({
   // Send initial heartbeat + enter room
   ws.send(buildHeartbeat(roomId));
   ws.send(buildEnterRoom(roomId));
+  onConnected?.call();
 
   // Heartbeat timer
   final hbTimer = Timer.periodic(heartbeatInterval, (_) {

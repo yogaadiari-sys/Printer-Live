@@ -137,8 +137,8 @@ class TikTokLiveClient {
   /// Connect to TikTok Live with auto-reconnection.
   ///
   /// Runs the whole session: the future completes with the room_id only after
-  /// the final disconnect ([disconnect] or max retries exhausted). Listen for
-  /// [EventType.connected] to know when the room was resolved.
+  /// the final disconnect ([disconnect] or max retries exhausted). The
+  /// [EventType.connected] event is emitted only after a WSS handshake succeeds.
   Future<String> connect() async {
     final room = await checkOnline(
       _username,
@@ -149,12 +149,6 @@ class TikTokLiveClient {
       region: _region,
     );
     _stop = Completer<void>();
-    _emit(TikTokEvent(
-      EventType.connected,
-      {'room_id': room.roomId},
-      room.roomId,
-    ));
-
     await runReconnectLoop(
       roomId: room.roomId,
       maxRetries: _maxRetries,
@@ -195,6 +189,11 @@ class TikTokLiveClient {
         ttwid: session.ttwid,
         roomId: roomId,
         onEvent: _emit,
+        onConnected: () => _emit(TikTokEvent(
+          EventType.connected,
+          {'room_id': roomId},
+          roomId,
+        )),
         onError: (e) => _emit(TikTokEvent('error', {'error': '$e'})),
         stopSignal: _stop!,
         heartbeatInterval: _heartbeatInterval,
