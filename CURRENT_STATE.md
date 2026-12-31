@@ -21,7 +21,7 @@
 
 ### Repository dan commit terverifikasi
 - Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repo baru).
-- Branch aplikasi: `main`. HEAD terakhir yang diperiksa adalah `7bdea2cf8783cfea76fba8875c4d3427f06571ef` (commit README/dokumentasi saja). Source M1 terakhir diformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; implementasi semantik harga ada pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`.
+- Branch aplikasi: `main`. HEAD saat handoff adalah `6f6abf373f4aad4d878c9b073a39294e84471f10` (commit README dokumentasi saja); source aplikasi yang terakhir tervalidasi tetap `7bdea2cf8783cfea76fba8875c4d3427f06571ef` (Actions #30). Source M1 terakhir diformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; implementasi semantik harga ada pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`.
 - Branch dokumentasi: `project-notes`. HEAD wajib diperiksa langsung dari GitHub sebelum bekerja; catatan ini diperbarui pada branch tersebut.
 - Commit `6ab2e2d` menyelaraskan request katalog global, parser, cache 24 jam, batas streaming 8 MiB, serta injeksi ke `LiveSessionManager`. Commit `1aecfb5` menambahkan bukti semantik harga Coins Indonesia dan tes pemetaan tiga sampel; commit `3de4a08` menyimpan hasil formatter M1.
 - Branch diagnostik terpisah `diagnostics/gift-coins-regional-catalog-20270101` menyimpan probe jaringan dan workflow sementara. Commit final probe: `8605bf396124d90351238e4ebce69ffa26c12053`. Jangan menganggap source pada branch diagnostik sudah masuk ke `main`.
