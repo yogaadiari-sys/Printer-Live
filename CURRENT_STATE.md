@@ -20,13 +20,14 @@ Bagian ini adalah ringkasan cepat agar chat baru bisa langsung melanjutkan peker
 - Roadmap resmi adalah M1 → M2 → M3 → M4 → M5 → M6.
 - Kode baru dibangun dari nol, tetapi tampilan dan proporsi aplikasi lama dipertahankan.
 - Penilaian visual oleh pengguna dilakukan melalui APK yang bisa dipasang di HP.
+- Panel aplikasi tempat printer ditampilkan lebarnya 50% dari lebar area aplikasi; gambar printer di dalam panel bukan objek yang ditetapkan 50%.
 - Video pendamping berada di bawah area printer dengan rasio 16:9; video default berulang, berganti saat gift diproses, dan kembali ke default setelah cetak selesai.
 - Video dapat dimasukkan dan diatur melalui Pengaturan.
 - Suara printhead, proses cetak, slider/rel, dan kertas wajib natural serta sinkron dengan gerakan.
 - Semua metode harus ringan; satu antrean/consumer, satu mesin gambar, satu pengatur waktu animasi, satu pemutar video aktif, dan satu pengelola suara sederhana.
 
 **Hal yang masih harus dipastikan; jangan ditebak:**
-- Arti tepat "area/layar printer 50% lebarnya".
+- Tinggi dan penataan isi panel printer 50% harus dicocokkan dengan screenshot dan diuji melalui APK; lebar panel 50% sudah ditetapkan.
 - Isi dan hubungan artwork, video, serta suara dalam paket Dropbox v2.
 - Sumber/platform gift dan bentuk data event.
 - Nilai coin, threshold, mapping gift ke kartu, kuantitas, dasar pembanding prioritas, pemecah seri, dan perlakuan job yang sedang dicetak.
@@ -127,7 +128,7 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 
 **Belum dikunci di M1:** pemetaan video untuk gift, kapan pergantian dilakukan, perilaku jika beberapa gift menunggu, apakah suara bawaan video diputar atau dibisukan, sumber efek suara, dan kebutuhan pengatur volume/senyap.
 
-**Ukuran area printer:** pengguna menyebut "50% lebarnya", tetapi acuan 50% belum jelas. Jangan menetapkan ukuran di M2 sampai maknanya dikonfirmasi.
+**Ukuran panel printer:** pengguna sudah memastikan bahwa panel aplikasi tempat printer ditampilkan lebarnya 50% dari lebar area aplikasi. Yang 50% adalah panelnya, bukan gambar printer di dalamnya. Tinggi dan isi panel dicocokkan dengan screenshot lalu diuji melalui APK.
 
 ## Status bisnis gift dan antrean
 
@@ -180,7 +181,7 @@ Lanjutkan M1 sesuai roadmap yang sudah disetujui:
 
 1. Periksa isi paket aset v2 secara terarah; jangan gunakan paket v1 yang sudah superseded.
 2. Inventarisasi artwork, video pendamping, dan file suara printer: dimensi, format, ukuran, kejernihan, durasi, susunan layer, mapping template, serta sumber bingkai asli.
-3. Konfirmasi arti ukuran area printer 50% lebarnya sebelum ukuran layar ditetapkan.
+3. Terapkan panel printer dengan lebar 50% dari lebar area aplikasi; cocokkan tinggi dan isi panel dengan screenshot.
 4. Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan; jangan menanyakan ulang pilihan visibilitas repository yang sudah ditetapkan pengguna.
 5. Periksa sumber/kontrak event, aturan gift, pemetaan video, waktu pergantian video, dan kebutuhan suara yang tersedia. Susun hanya fakta yang dapat dibuktikan; ajukan pertanyaan yang masih material kepada pengguna.
 6. Buat fondasi Flutter/Android minimal dan kontrak data yang sudah dapat dipastikan. Jangan membuat implementasi visual/queue yang bergantung pada aturan yang belum dikunci.

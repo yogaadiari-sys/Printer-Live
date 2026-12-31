@@ -58,9 +58,17 @@ Susunan bagian yang harus dipertahankan:
 
 Screenshot ini adalah acuan tata letak dan proporsi. Ia tidak otomatis mengesahkan setiap tulisan pesan debug atau tombol tes sebagai fitur aplikasi final.
 
-### Ukuran area printer yang menunggu penjelasan
+### Ukuran panel printer — sudah dipastikan pengguna
 
-Pengguna menyebut area/layar printer harus "50% lebarnya". Acuan pembanding 50% belum jelas: apakah objek/gambar printer mengambil setengah lebar layar aplikasi, atau panel/area tampilan printer mengambil setengah lebar layar. Jangan memilih salah satunya berdasarkan dugaan. Konfirmasi sebelum menetapkan ukuran area printer pada M2.
+Pengguna telah menjelaskan bahwa yang berukuran **50% adalah panel aplikasi tempat printer ditampilkan**, bukan gambar/model printernya.
+
+Ketentuan:
+- Lebar panel printer adalah 50% dari lebar area aplikasi yang tersedia.
+- Yang diukur adalah kotak/panel tampilan printer sebagai satu area, bukan lebar gambar printer di dalam panel.
+- Status bar dan tombol navigasi Android bukan bagian dari lebar area aplikasi.
+- Gambar/model printer ditata di dalam panel tanpa dipaksa menjadi 50% lebar layar. Bentuk dan perbandingan aslinya harus tetap terjaga, tidak gepeng atau terpotong.
+- Gunakan ukuran yang menyesuaikan lebar layar HP; jangan memakai angka pixel tetap.
+- Tinggi panel, jarak, dan posisi detail di dalamnya harus dicocokkan dengan screenshot dan diuji melalui APK. Jangan mengarang angka tetap.
 
 ## 2.3 Video pendamping
 
@@ -484,7 +492,7 @@ Cakupan kerja terpadu:
 - Pastikan aset yang akan dimasukkan ke repository public memang boleh dipublikasikan.
 - Tetapkan daftar semua jenis kartu dan sumber gambar masing-masing.
 - Pastikan kebutuhan aplikasi Android yang penting, termasuk nama/identitas aplikasi dan perangkat sasaran.
-- Konfirmasi arti ukuran area printer 50% lebar sebelum menetapkan proporsi final untuk M2.
+- Terapkan lebar panel printer sebesar 50% dari lebar area aplikasi; cocokkan tinggi dan isi panel dengan screenshot lalu nilai melalui APK uji.
 - Periksa video pendamping dan suara printer yang tersedia: format, ukuran, durasi, kejernihan, dan suara. Jangan menebak isi dari nama file.
 - Kunci cara pemilihan video gift, waktu pergantian, kapan kembali ke default, perilaku beberapa gift yang menunggu, dan cara pengguna memasukkan/mengatur video melalui Pengaturan.
 - Pastikan apakah suara video pendamping diputar atau dibisukan; pastikan juga apakah diperlukan pengaturan senyap/volume untuk suara printer.
@@ -501,7 +509,7 @@ Cakupan kerja terpadu:
 3. Aturan gift/coin dan sumber event sudah dipastikan, atau fitur yang belum pasti sudah secara jelas ditunda dengan persetujuan pengguna.
 4. Bentuk data permintaan cetak dan profil kartu sudah ditetapkan.
 5. Aturan video, suara, pemilihan video gift, pergantian, dan kebutuhan Pengaturan sudah dikunci atau memiliki keputusan penundaan yang disetujui.
-6. Proporsi area printer termasuk maksud ukuran 50% sudah dikonfirmasi.
+6. Lebar panel printer 50% sudah diterapkan sebagai dasar layout; tinggi dan penataan isi panel memiliki dasar dari screenshot atau akan dinilai melalui APK uji M2.
 7. Semua kebutuhan yang dapat menghalangi M2, M3, atau M4 sudah diselesaikan atau memiliki keputusan penundaan yang disetujui.
 
 **M1 selesai bila:** bahan visual, kebutuhan bisnis, sumber event, dan bentuk data sudah cukup jelas untuk membangun tahap berikutnya tanpa menebak.
@@ -666,7 +674,7 @@ Artinya:
 | Perlakuan satu event dengan kuantitas lebih dari satu | Belum dipastikan |
 | Platform dan kontrak event final | Belum dikonfirmasi |
 | Kapasitas maksimum antrean dan perilaku ketika penuh | Belum ditentukan berdasarkan pola event nyata |
-| Arti "area/layar printer 50% lebarnya" | Menunggu konfirmasi acuan perbandingan sebelum M2 |
+| Lebar panel printer 50% dari lebar area aplikasi | Ditetapkan pengguna; tinggi dan penataan isi panel diverifikasi dari screenshot dan APK uji |
 
 Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M3 tidak boleh dinyatakan selesai dengan mengandalkan asumsi untuk item yang memengaruhi perilaku produksi.
 

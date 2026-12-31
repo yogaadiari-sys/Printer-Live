@@ -48,7 +48,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 - Sebelum mengubah geometri, bingkai, mask, posisi layer, waktu gerakan, atau ukuran raster, periksa sumber aset, layout, kode, dan hasil visual yang relevan.
 - Jangan mengarang angka ukuran atau durasi. Ukur dari sumber atau kalibrasi dengan hasil yang dapat ditinjau.
-- Ukuran area printer yang disebut pengguna 50% lebarnya belum boleh diterapkan sampai acuan 50% dijelaskan. Tanyakan sebelum membuat tampilan M2.
+- Panel aplikasi tempat printer ditampilkan harus selebar 50% dari lebar area aplikasi. Yang 50% adalah panelnya, bukan gambar/model printer di dalam panel. Terapkan pada M2 secara responsif; jangan mengarang tinggi atau posisi tambahan.
 - Bedakan fakta terverifikasi, asumsi sementara, dan hal yang belum diketahui.
 - Jangan menyatakan tes, APK, atau pembaruan dokumentasi berhasil sebelum hasilnya benar-benar tersedia dan diperiksa.
 
@@ -172,13 +172,33 @@ Saat memulai chat, baca status milestone aktif dari `CURRENT_STATE.md`. Jangan m
 
 Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 
-1. Jangan menebak bila belum yakin tentang maksud pengguna, persyaratan, perilaku aplikasi, aturan bisnis, threshold coin, mapping gift, prioritas antrean, identitas artwork, geometri, animasi yang telah diterima, arsitektur, performa, cakupan pekerjaan, atau keputusan yang berisiko.
+1. Jika chat bingung, tidak yakin, menemukan dua kemungkinan makna, atau tidak memiliki bukti yang cukup, jangan memilih sendiri. Setelah memeriksa catatan, kode, aset, dan bukti yang tersedia, wajib minta konfirmasi pengguna sebelum mengambil keputusan pada bagian tersebut.
 2. Sebelum bertanya, baca catatan, periksa repository/aset/bukti yang tersedia, dan gunakan informasi yang sudah diberikan pengguna. Jangan bertanya ulang untuk hal yang sudah jelas atau sudah dijawab.
-3. Jika setelah pemeriksaan masih ada ketidakpastian yang dapat mengubah hasil, perilaku, biaya, performa, atau arah implementasi, hentikan hanya bagian yang terdampak dan minta konfirmasi pengguna. Jangan meneruskan bagian yang bergantung pada asumsi tersebut.
-4. Ajukan satu pertanyaan langsung yang paling penting beserta opsi/konsekuensi bila memang membantu. Jangan membebani pengguna dengan daftar pertanyaan yang sebenarnya bisa diselesaikan melalui pemeriksaan.
+3. Hentikan hanya bagian pekerjaan yang terdampak ketidakpastian; bagian lain yang tidak bergantung padanya boleh diteruskan. Jangan meneruskan bagian yang belum jelas dengan asumsi atau nilai sementara.
+4. Ajukan satu pertanyaan langsung yang paling penting dengan pilihan sederhana bila memang membantu. Jelaskan akibat dari pilihan tersebut menggunakan bahasa sehari-hari.
 5. Jangan menganggap diam, jawaban untuk topik lain, atau persetujuan umum sebagai persetujuan terhadap perubahan desain/aturan bisnis yang belum dibahas.
 6. Untuk keputusan implementasi rutin yang sudah jelas dibatasi SPEC dan tidak mengubah hasil/perilaku, gunakan metode paling sederhana yang terbukti. Bila masih ragu apakah pilihan itu sesuai SPEC, wajib konfirmasi sebelum menerapkannya.
 7. Jika ada beberapa pendekatan yang secara material berbeda, jelaskan perbedaan dan rekomendasi teknisnya, lalu minta konfirmasi. Jangan memilih diam-diam hanya agar pekerjaan terlihat maju.
+
+## Template prompt singkat untuk chat baru atau chat yang terputus
+
+Salin dan gunakan prompt berikut setiap kali membuka chat baru atau melanjutkan pekerjaan setelah chat terputus:
+
+```text
+Lanjutkan pembangunan PFP Printer Android dari kondisi terakhir.
+
+Repository: https://github.com/yogaadiari-sys/Printer-Live
+Branch aplikasi: main
+Branch catatan: project-notes
+
+Baca START_HERE.md, CURRENT_STATE.md, SPEC.md, dan DECISION_LOG.md langsung dari GitHub. Periksa kondisi repository terbaru, lalu lanjutkan satu pekerjaan berikutnya yang tercatat di CURRENT_STATE.md. Jangan mengulang pekerjaan yang sudah selesai atau melompati roadmap M1–M6.
+
+Gunakan Bahasa Indonesia sederhana karena saya tidak memahami pemrograman. Jika kamu bingung, tidak yakin, atau menemukan hal yang belum jelas setelah memeriksa sumber, wajib minta konfirmasi saya sebelum memutuskan. Jangan menebak atau menanyakan ulang keputusan yang sudah tercatat.
+
+Kerjakan pekerjaan yang saling berkaitan sebagai satu rangkaian utuh, jangan dipecah menjadi tugas kecil yang tidak perlu. Pilih cara paling sederhana dan ringan yang benar-benar bisa diterapkan. Hemat GitHub Actions. Untuk penilaian visual saya, berikan APK yang bisa dipasang di HP, bukan GIF.
+
+Setelah ada kemajuan nyata, perbarui catatan GitHub agar chat berikutnya dapat melanjutkan tanpa saya menjelaskan ulang. Jangan menyatakan selesai sebelum hasilnya benar-benar diperiksa.
+```
 
 ## Prosedur kesinambungan dan handoff antarchat
 

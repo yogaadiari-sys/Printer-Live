@@ -289,9 +289,11 @@ Gunakan satu pemutar video aktif dan satu pengelola suara sederhana. Jangan memu
 - Apakah perlu tombol senyap/pengatur volume.
 - Sumber file suara efek printer.
 
-### BELUM DIKUNCI — ukuran layar printer
+### DITERIMA — lebar panel printer 50%
 
-Pengguna menyebut area/layar printer harus "50% lebarnya". Acuan pembanding belum jelas; perlu konfirmasi sebelum menetapkan ukuran pada M2.
+Pengguna memastikan bahwa yang mengambil 50% lebar adalah **panel aplikasi tempat printer ditampilkan**, dihitung dari lebar area aplikasi yang tersedia. Bukan gambar/model printer di dalam panel.
+
+Status bar dan tombol navigasi Android tidak dihitung sebagai lebar area aplikasi. Gambar printer di dalam panel harus mempertahankan bentuk aslinya. Tinggi panel dan penataan isi akan dicocokkan dengan screenshot serta dinilai melalui APK uji; jangan mengarang ukuran pixel tetap.
 
 
 ## N. APK sebagai satu-satunya sarana penilaian visual oleh pengguna
@@ -310,3 +312,16 @@ Aturan pelaksanaan:
 - Catat versi, sumber commit, dan hasil pemeriksaan APK di CURRENT_STATE.
 
 Penilaian visual oleh pengguna dilakukan melalui APK uji yang dapat dipasang langsung.
+
+
+## O. Konfirmasi wajib dan prompt kesinambungan
+
+### DITETAPKAN — wajib bertanya saat chat bingung atau tidak yakin
+
+Setiap chat wajib meminta konfirmasi pengguna bila setelah memeriksa catatan, repository, aset, dan bukti yang tersedia masih bingung, tidak yakin, menemukan dua kemungkinan makna, atau tidak memiliki dasar yang cukup. Jangan menebak, jangan memilih diam-diam, dan jangan memakai nilai sementara untuk keputusan yang memengaruhi tampilan, perilaku, aturan gift/coin, performa, atau arah pekerjaan.
+
+Hentikan hanya bagian yang terdampak; bagian lain yang tidak bergantung pada ketidakpastian boleh diteruskan. Jangan mengulang pertanyaan yang sudah dijawab atau keputusan yang sudah disetujui.
+
+### DITERIMA — prompt universal
+
+Template prompt singkat untuk chat baru maupun chat yang terputus disimpan di `START_HERE.md`. Gunakan template itu untuk mengarahkan chat kembali ke repository dan `CURRENT_STATE.md`, tanpa harus menjelaskan ulang seluruh proyek.
