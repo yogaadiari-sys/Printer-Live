@@ -1329,3 +1329,20 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - ReelShift, penjelasan field `diamond_count`: https://reelshift.app/blog/tiktok-gift-values
 - BeetGames, katalog harga TikTok Gifts Indonesia (29 Desember 2026): https://beetgames.com/tiktok-gifts/id/
 - TikTok Virtual Items Policy: https://t.tiktok.com/legal/page/row/virtual-items/en
+
+## BF. Integrasi dan validasi sumber harga Coins Indonesia — 1 Januari 2027
+
+### IMPLEMENTASI PADA MAIN
+- Commit implementasi: `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`. Commit sinkronisasi formatter untuk empat file M1: `3de4a08b3acac0869ac1de56f3d979c8d18184ab`.
+- `TikTokGiftCoinPriceCatalog` dipakai oleh factory default melalui `LiveSessionManager.open()`. Request memakai endpoint global TikTok tanpa `room_id`, profil browser yang telah berhasil pada probe, batas streaming keras 8 MiB, timeout, parser fail-safe, dan cache 24 jam.
+- `coinPriceSemanticsVerified` hanya diaktifkan untuk region `ID`; `panelPriceVerified` tetap false karena tidak ada tangkapan langsung panel akun pengguna. Factory tetap membutuhkan `giftId` yang sama, harga katalog positif, serta nilai event per-unit positif yang cocok persis. Region selain Indonesia tetap fail-closed.
+
+### VALIDASI OTOMATIS
+- GitHub Actions [run #29](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53043311271), ID `53043311271`, menguji commit implementasi `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`: success, 71 tes root + 8 tes vendor = 79; format, analyzer root, dan analyzer vendor lulus.
+- Empat file format M1 disinkronkan oleh step terakhir workflow ke commit `3de4a08`; lima file lain yang tidak terkait M1 tidak ikut berubah. Tidak ada workflow formatter-only atau Actions kedua setelah sinkronisasi.
+- Tiga sampel katalog Indonesia yang telah dipilih cocok 3/3. Ini mendukung pemetaan semantik region Indonesia, bukan klaim bahwa setiap satu dari 889 ID diperiksa terhadap daftar regional independen atau bahwa panel akun pengguna direkam langsung.
+
+### BATAS PRODUKSI DAN LANGKAH BERIKUTNYA
+- `commonMsgIdVerified=false` tidak berubah. Katalog dan factory dapat menyelesaikan harga/tier, tetapi event LIVE tetap ditahan pada manager sampai identitas pesan terverifikasi. Tidak ada PrintJob produksi atau auto-print yang diaktifkan.
+- Tidak ada observasi LIVE baru atau probe jaringan baru pada batch ini.
+- Fokus kerja setelah sumber harga Coins selesai adalah mengaudit gerbang identitas LIVE: ketersediaan dan semantik `commonMsgId`, retransmisi/ID update combo, penggunaan ulang `groupId` setelah final, dan reconnect nyata. Pertahankan fail-closed; jangan mengaktifkan deduplikasi produksi hanya karena ID unik dalam sampel satu sesi.

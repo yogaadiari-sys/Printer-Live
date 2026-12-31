@@ -8,7 +8,7 @@
 
 ### Repository dan commit terverifikasi
 - Repository resmi: `yogaadiari-sys/Printer-Live` (tetap public; jangan membuat repo baru).
-- Branch aplikasi: `main`. Source/test M1 diformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; README diperbarui pada commit dokumentasi `1fd241b0d14c012fe98d9af31f2c69d9772acdf5`.
+- Branch aplikasi: `main`. HEAD terakhir yang diperiksa adalah `fffb8d708ffa1d90e68659c65a8d43234b8cb35f` (commit README/dokumentasi saja). Source M1 terakhir diformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; implementasi semantik harga ada pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`.
 - Branch dokumentasi: `project-notes`. HEAD wajib diperiksa langsung dari GitHub sebelum bekerja; catatan ini diperbarui pada branch tersebut.
 - Commit `6ab2e2d` menyelaraskan request katalog global, parser, cache 24 jam, batas streaming 8 MiB, serta injeksi ke `LiveSessionManager`. Commit `1aecfb5` menambahkan bukti semantik harga Coins Indonesia dan tes pemetaan tiga sampel; commit `3de4a08` menyimpan hasil formatter M1.
 - Branch diagnostik terpisah `diagnostics/gift-coins-regional-catalog-20270101` menyimpan probe jaringan dan workflow sementara. Commit final probe: `8605bf396124d90351238e4ebce69ffa26c12053`. Jangan menganggap source pada branch diagnostik sudah masuk ke `main`.
@@ -63,7 +63,7 @@
 - Tes SQLite saat ini menggunakan `sqflite_common_ffi` pada runner Linux. Adapter SQLite Android dan ketahanan database ketika aplikasi dihentikan paksa belum diuji.
 - Belum ada Flutter UI, scaffold Android lengkap, APK, renderer, atau pengukuran RAM/CPU pada HP. Core yang lulus tes bukan bukti performa APK.
 - Arah performa yang sudah ditetapkan: metode paling ringan dan mudah dipelihara dengan kualitas visual maksimal. Jangan menurunkan resolusi/detail/kelancaran untuk mengejar RAM/CPU; optimasi harus mengurangi pekerjaan berulang dan dibuktikan dengan pengukuran perangkat.
-- Fokus kerja pengguna saat ini hanya penyelesaian sumber harga Coins pada M1. Jangan mengulang observasi LIVE, jangan mengubah fitur LIVE lain, dan jangan membuka pekerjaan non-LIVE M1, Dropbox/aset/audio, APK, atau M2 tanpa arahan baru.
+- Fokus lanjutan setelah sumber harga Coins selesai adalah **gerbang identitas pesan LIVE**: audit ekstraksi `commonMsgId`, kecukupan observer, bukti retransmisi/ID pada update combo, penggunaan ulang `groupId` setelah final, dan reconnect nyata. Jangan mengulang probe/katalog Coins. Mulai dengan audit source dan tes yang ada; observasi LIVE publik tambahan hanya dilakukan bila audit menunjukkan bukti itu memang diperlukan dan tersedia sesi publik yang relevan. Jangan mengubah `commonMsgIdVerified=false` tanpa bukti yang memadai. Pekerjaan non-LIVE M1, Dropbox/aset/audio, APK, dan M2 tetap di luar fokus berikutnya sampai gerbang ini ditangani atau pengguna mengubah arahan.
 
 ### Aturan wajib GitHub Actions
 Efisiensi Actions adalah **syarat mutlak** untuk menghindari workflow yang tidak perlu dan mengurangi risiko pembatasan akun. Jangan menebak penyebab suspend terdahulu.
@@ -96,8 +96,8 @@ Efisiensi Actions adalah **syarat mutlak** untuk menghindari workflow yang tidak
 - Run #4 berhasil: Actions ID `53038597658`, commit probe `8605bf396124d90351238e4ebce69ffa26c12053`. Satu permintaan GET ke endpoint katalog global `https://webcast.tiktok.com/webcast/gift/list/` memakai profil browser TikTokLive Python v7 yang disesuaikan untuk Indonesia: 27 parameter browser, header browser, region `ID`, bahasa `id`, serta cookie routing statis `tt-target-idc=useast1a`. Tidak memakai username LIVE, sesi login, cookie `sessionid`, API key, signing service, proxy, atau koneksi WebSocket.
 - Hasil: HTTP 200, `status_code=0`, JSON valid 3.906.705 byte, 897 baris gift. Sebanyak 889 ID memiliki satu harga positif yang tidak ambigu; 4 ID ganda dikecualikan.
 - Tiga sampel dari log LIVE lama cocok persis antara nilai mentah per-unit event dan `diamond_count` katalog: `17359` Caterpillar Chaos = 149, `10716` Blow a kiss = 1, dan `1546655` Nusantara Coin = 1. Hasilnya 3/3 cocok.
-- Ini membuktikan endpoint dan profil request bisa menghasilkan katalog serta membuktikan konsistensi ketiga sampel event. Ini **belum** menjadi pemeriksaan langsung atas harga Coins yang tampak pada panel hadiah Indonesia. Jangan menyebut seluruh harga telah diverifikasi sampai bukti panel tersedia.
-- Implementasi katalog pada `main` belum diselaraskan dengan request sukses: batasnya masih 2 MiB, header/parameter belum lengkap, dan katalog belum disuntikkan ke `LiveSessionManager`. Probe final hanya referensi implementasi di branch diagnostik; jangan menyalin run gagal atau menggabungkan workflow diagnostik ke aplikasi.
+- Probe ini membuktikan endpoint/profil request menghasilkan katalog dan tiga sampel event cocok. Ini bukan tangkapan layar panel akun pengguna; `panelPriceVerified` tetap false. Namun bukti semantik web-player dan pembanding regional mendukung pemetaan `diamond_count` sebagai harga viewer Coins untuk region Indonesia, dan status itu telah diterapkan terpisah melalui `coinPriceSemanticsVerified` (lihat SPEC 13.2 dan DECISION_LOG BE). Jangan memperluas klaim ini menjadi pemeriksaan panel langsung atau pencocokan independen setiap 889 ID satu per satu.
+- Implementasi pada `main` sekarang memakai profil request yang terbukti, batas streaming 8 MiB, timeout, parser fail-safe, cache 24 jam, serta injeksi katalog Indonesia ke factory default `LiveSessionManager` (implementasi katalog pada `6ab2e2d`, semantik harga pada `1aecfb5`, sinkronisasi formatter pada `3de4a08`). Branch diagnostik tetap hanya menyimpan probe/artefak sementara dan bukan dependency runtime. Jangan menggabungkan workflow diagnostik ke aplikasi.
 
 ## Persyaratan produk yang sudah ditetapkan
 
@@ -168,7 +168,7 @@ Tombol tes bukan kontrol produksi. Video kini memiliki aturan dasar yang sudah d
 - Job yang sudah mulai dicetak diselesaikan sampai tuntas; gift lebih mahal yang datang saat itu tidak memotong cetakan dan dipilih pada giliran berikutnya setelah job aktif selesai.
 
 **Belum final dan tidak boleh ditebak:**
-- Kecocokan harga Coin tetap memerlukan `giftId` yang sama, nilai per-unit event, dan nilai katalog/panel yang dapat ditelusuri. Endpoint katalog global TikTok `webcast/gift/list/` sudah terbukti menghasilkan JSON untuk Indonesia dengan request browser lengkap (lihat bukti probe pada bagian atas dan SPEC 13.2). Source pada `main` belum memakai request profile yang berhasil dan belum memiliki batas baca 8 MiB; jangan menganggap data dari implementasi lama sudah siap produksi. Jangan memakai sign-server berbayar atau layanan katalog pihak ketiga.
+- Sumber harga Coins Indonesia sudah diintegrasikan dan divalidasi: katalog global TikTok `webcast/gift/list/` memakai profil browser yang terbukti, batas streaming 8 MiB, timeout, parser fail-safe, dan cache 24 jam. `coinPriceSemanticsVerified` hanya aktif untuk region `ID`; factory tetap mensyaratkan `giftId` sama, harga positif, dan kecocokan persis nilai event per-unit. `panelPriceVerified=false` karena panel akun pengguna tidak direkam langsung, tetapi hal itu bukan lagi blocker pemetaan semantik Indonesia. Jangan mengaktifkan region lain tanpa bukti regional dan jangan memakai sign-server berbayar atau API katalog pihak ketiga.
 - Kuantitas combo pada kontrak gift sudah ditetapkan sebagai satu PrintJob per unit delta baru. Integrasi ke pola lembar Free/Small 4/5/6 serta pembentuk job Free/Like belum dibuat.
 - Kontrak konektor yang dapat diganti sudah ditetapkan: PirateTok 0.2.1 menjadi adapter pertama, sedangkan queue/mesin cetak hanya menerima event internal. Source tepat v0.2.1 telah diperiksa; decoder membuang identitas pesan dari protobuf sebelum callback. `GiftStreakTracker` hanya menyimpan `groupId`/`repeatCount` di memori, bukan deduplikasi permanen. Manifest testdata publik juga memperlihatkan `groupId = 0` pada beberapa gift non-combo yang berbeda; karena itu groupId tidak boleh menjadi kunci anti-duplikat universal.
 - Kapasitas antrean dan kebijakan saat antrean penuh.
@@ -181,7 +181,7 @@ Pengguna telah menyetujui roadmap berikut pada 31 Desember 2026: **M1 → M2 →
 
 | Milestone | Tugas utama dan batasnya | Status |
 |---|---|---|
-| M1 — Kunci kebutuhan dan fondasi aplikasi | Kunci kebutuhan/asset/media, identitas event dan harga, fondasi Flutter/Android, serta kontrak inti | IN PROGRESS; adapter/lifecycle LIVE, pemroses transisi murni, transaksi SQLite, kontrak PrintJob gift, dua pengamatan LIVE, dan validasi CI #27 (70 tes) tersedia. Endpoint katalog Coins Indonesia berhasil diprobe dan 3 sampel event cocok; integrasi request yang berhasil, verifikasi panel harga, serta beberapa pekerjaan M1 lain masih terbuka |
+| M1 — Kunci kebutuhan dan fondasi aplikasi | Kunci kebutuhan/asset/media, identitas event dan harga, fondasi Flutter/Android, serta kontrak inti | IN PROGRESS; fondasi adapter/lifecycle LIVE, pemroses transisi murni, transaksi SQLite, kontrak PrintJob gift, dua pengamatan LIVE, dan Actions #29 (79 tes) tersedia. Katalog Coins Indonesia telah terintegrasi dan pemetaan semantik region ID tervalidasi. Gerbang identitas `commonMsgId`/retransmisi, `groupId` reuse, reconnect nyata, serta beberapa keputusan dan fondasi M1 lain masih terbuka |
 | M2 — Mesin cetak, video dasar, dan suara gerakan | Satu mesin cetak, tampilan utama, satu pemutar video 16:9 diuji dengan gift contoh, suara yang mengikuti gerakan, dan APK uji untuk penilaian langsung di HP. | Menunggu M1 |
 | M3 — Antrean gift dan prioritas | Satu antrean dan satu consumer; keluarkan status job aktif/selesai untuk dipakai tampilan video. Gunakan data contoh, tanpa platform live. | Menunggu M1 dan M2 |
 | M4 — Hubungkan event, video, dan Pengaturan | Hubungkan platform sebenarnya, status antrean ke video, dan menu untuk memasukkan/mengelola video. Tidak membuat ulang M2/M3. | Menunggu M1–M3 |
@@ -203,9 +203,16 @@ Persiapan dokumentasi dan pembuatan repository tidak dihitung sebagai penyelesai
 
 ## Pekerjaan berikutnya yang paling berguna
 
-Sumber harga Coins Indonesia pada M1 kini sudah terintegrasi dan divalidasi dalam Actions #29. Jangan mengulang probe atau sesi LIVE untuk sumber harga ini. Pertahankan bukti semantik region Indonesia terpisah dari bukti panel langsung, dan jangan mengaktifkan harga katalog dari region lain tanpa bukti regional yang sesuai.
+Sumber harga Coins Indonesia sudah selesai pada lingkup M1 yang dikerjakan: terintegrasi dan tervalidasi melalui Actions #29. Jangan mengulang probe atau sesi LIVE untuk sumber harga ini. Pertahankan dua status bukti: `coinPriceSemanticsVerified=true` untuk pemetaan katalog Indonesia yang didukung bukti semantik regional, sedangkan `panelPriceVerified=false` karena tidak ada tangkapan panel akun pengguna. Region selain `ID` tetap tidak otomatis dianggap harga Coins.
 
-Batas produksi yang tetap berdiri sendiri adalah `commonMsgIdVerified=false`: keberhasilan pemetaan harga tidak membuktikan semantik retransmisi ID pesan, sehingga PrintJob runtime dan auto-print tetap tertahan. Fokus berikutnya harus mengikuti milestone aktif dan bukti identitas yang memang masih diperlukan; jangan membuka APK/M2 atau pekerjaan non-LIVE tanpa arahan.
+**Langkah berikutnya — gerbang identitas pesan LIVE:**
+1. Audit source decoder/vendor dan `tool/live_observer.dart` pada `main`; pastikan kapan `commonMsgId` kosong, bagaimana ID yang sama dan bentuk event dicatat, serta batas tracking/privasi observer. Jangan mengulang audit/tes yang sudah lulus tanpa perubahan source.
+2. Tentukan bukti yang masih diperlukan untuk membuktikan bahwa setiap update combo sah memiliki ID pesan berbeda dan pengiriman ulang pesan yang sama mempertahankan ID yang sama. Fingerprint berulang di observer bukan bukti pasti retransmisi jaringan; ketiadaan retransmisi dalam satu sesi juga bukan bukti bahwa retransmisi mustahil.
+3. Evaluasi penggunaan ulang kombinasi room + sender + gift + `groupId` setelah final dan reconnect jaringan nyata secara terpisah. Jangan gunakan `groupId`, `orderId`, waktu, atau nama sebagai fallback ID pesan.
+4. Hanya bila audit menunjukkan perlunya data LIVE tambahan, jalankan satu observasi publik yang relevan melalui workflow manual menggunakan akun publik yang sedang LIVE dan menghasilkan gift/combo yang dibutuhkan. Jangan mengulang akun lama tanpa alasan dan jangan menjanjikan sesi itu pasti menangkap retransmisi.
+5. Pertahankan `commonMsgIdVerified=false` sampai bukti cukup. Jika bukti tidak dapat diperoleh, dokumentasikan batasnya dan minta keputusan pengguna sebelum mengubah kebijakan fail-closed. Belum boleh ada PrintJob produksi atau auto-print.
+
+Setelah gerbang LIVE ini selesai atau secara eksplisit ditunda, baru kembali ke kebutuhan M1 lain yang masih terbuka di SPEC (keputusan media/audio, pengecualian gift/override lama, serta fondasi Flutter/Android). Jangan melompati urutan M1 → M2 atau membuka APK/M2 hanya karena harga Coins sudah selesai.
 
 Probe final: [Actions run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53038597658). Validasi implementasi katalog: [Actions run #29](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53043311271).
 
@@ -213,7 +220,7 @@ Probe final: [Actions run #4](https://github.com/yogaadiari-sys/Printer-Live/act
 ## Status pengujian dan deliverable
 
 **GitHub Actions:**
-- `main` HEAD terakhir diperiksa: `1fd241b0d14c012fe98d9af31f2c69d9772acdf5` (commit terakhir hanya README; source M1 terverifikasi pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`).
+- `main` HEAD terakhir diperiksa: `fffb8d708ffa1d90e68659c65a8d43234b8cb35f` (commit terakhir hanya README; source/test M1 terformat pada `3de4a08b3acac0869ac1de56f3d979c8d18184ab`; integrasi semantik harga pada `1aecfb5c21a58b03c155cd3b2edc62a850dc1def`).
 - Run #22 `53020594224`: 46 root + 2 vendor = 48 tes; success.
 - Run #23 `53026115199`: 55 root + 2 vendor = 57 tes; success.
 - Run #24 `53026738174`: 55 root + 8 vendor = 63 tes; success.
@@ -230,9 +237,9 @@ Probe final: [Actions run #4](https://github.com/yogaadiari-sys/Printer-Live/act
 
 **Yang belum tersedia atau belum diuji:**
 - Flutter UI, scaffold Android lengkap, adapter SQLite Android, renderer/animasi, queue scheduler/consumer produksi, APK, dan pengukuran RAM/CPU/frame drop pada HP.
-- Retransmisi `commonMsgId`, reuse `groupId` setelah final, serta pemeriksaan langsung panel pengguna tetap belum tersedia. Integrasi katalog global ke runtime sudah dilakukan; semantik harga Indonesia sudah dibuktikan terpisah.
+- Retransmisi `commonMsgId`, reuse `groupId` setelah final, dan reconnect nyata belum teramati. Pemeriksaan langsung panel pengguna tidak tersedia, tetapi pemetaan semantik Coins region Indonesia sudah didukung bukti regional dan terintegrasi; `panelPriceVerified=false` bukan blocker untuk mapping tersebut.
 - Event Free/Like production PrintJob dan auto-print tetap tidak dibuat.
-- M1 masih IN PROGRESS; M2 belum dimulai. Fokus aktif pengguna: LIVE M1 saja.
+- M1 masih IN PROGRESS; M2 belum dimulai. Fokus kerja berikutnya: gerbang identitas dan deduplikasi LIVE, bukan pengulangan katalog Coins.
 
 ## Aturan pembaruan status
 
