@@ -642,5 +642,6 @@ Ekstraksi AndroidManifest.xml dari `app-release.apk` memastikan metadata berikut
 - `versionName`: `0.1.1`; `versionCode`: `2`.
 - `minSdkVersion`: `24`; `targetSdkVersion`: `36`.
 - Activity utama: `id.pfpprinter.android.MainActivity`.
+- APK menggunakan APK Signature Scheme v2. Sertifikat penandatangan yang tertanam memiliki fingerprint SHA-256 `b72b7854e260e7d93867b9f634f4d3ec5172f94863d924a7fca552200805fff4`.
 
-Identitas ini adalah fakta tentang APK lama dan kandidat untuk dipertahankan pada rebuild. Namun, kemampuan memasang APK baru sebagai pembaruan tidak dapat disimpulkan dari application ID saja: APK baru juga harus ditandatangani dengan sertifikat/kunci yang sama. Kunci penandatangan lama belum diverifikasi dan tidak tersedia di materi yang diperiksa; jangan mengklaim bahwa instalasi lama bisa diperbarui atau menggantikan application ID tanpa keputusan pengguna dan bukti signing.
+Identitas ini adalah fakta tentang APK lama dan kandidat untuk dipertahankan pada rebuild. Sertifikat publik di dalam APK memungkinkan fingerprint diperiksa, tetapi private signing key tidak disimpan di APK dan tidak dapat dipulihkan darinya. Karena itu kemampuan memasang APK baru sebagai pembaruan memerlukan keystore asli. Sampai keystore tersedia dan kecocokan tanda tangan terbukti, jangan mengklaim APK baru bisa menimpa instalasi lama. Jika keystore tidak tersedia, APK baru dengan ID paket sama akan ditolak Android sebagai update; pilihan pemasangan baru/migrasi perlu ditetapkan sebelum rilis.
