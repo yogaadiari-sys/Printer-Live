@@ -216,10 +216,10 @@ Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terp
 
 - Semua gerakan mengambil progres dari satu timebase yang sama.
 - Progres dihitung berdasarkan waktu berlalu, bukan jumlah frame yang sudah digambar. Dengan demikian, gerakan tidak bergantung pada frame rate perangkat.
-- Fase scan, jeda, transisi, return, dan feed didefinisikan sebagai data/tahapan dalam satu job.
+- Fase scan, jeda, transisi, dan return didefinisikan sebagai data/tahapan dalam satu job. Jangan menambahkan fase feed kertas bergerak karena kertas adalah bagian latar statis.
 - Posisi printhead, gerakan rakitan crossbar-slider, reveal cetak, dan pencahayaan harus sinkron terhadap timeline tersebut. Kertas tetap statis sebagai bagian latar.
 - Ticker berhenti saat tidak ada animasi aktif.
-- Gerakan standby, scan, perpindahan, return, dan feed harus konsisten dan tidak saling melompat.
+- Gerakan standby, scan, perpindahan, dan return harus konsisten dan tidak saling melompat. Kertas tidak memiliki fase feed/curl bergerak.
 
 ### Kecepatan sapuan
 
@@ -623,7 +623,7 @@ Cakupan kerja terpadu:
 - Menguji prioritas gift, coin, batas ambang, kuantitas, event duplikat, antrean padat, dan kegagalan.
 - Menguji langsung melalui APK pada HP untuk scan, jeda, return, gerak crossbar-slider, printhead, pemunculan kartu di bidang datar dan lengkung, dedication, dan standby; setiap temuan visual diperbaiki sebagai satu batch yang saling berkaitan, kemudian diuji lewat APK terbaru.
 - Menguji video default berulang, pergantian video gift, kembali ke default, dan pengelolaan video melalui Pengaturan.
-- Menguji suara printhead, proses cetak, slider/rel, dan kertas; pastikan tepat waktu dan berhenti pada fase yang benar.
+- Menguji suara printhead, proses cetak, dan slider/rel; pastikan tepat waktu dan berhenti pada fase yang benar. Efek suara kertas hanya diuji bila pengguna menyetujui kebutuhan serta file sumbernya.
 - Mengukur kelancaran animasi dan video saat suara aktif bersamaan, ukuran gambar/video, penggunaan memori, cache, dan kestabilan pada perangkat sasaran.
 - Memperbaiki masalah yang ditemukan dalam satu rangkaian perbaikan yang saling berkaitan.
 - Memastikan tidak ada fitur yang hanya bekerja pada data contoh tetapi gagal pada alur sebenarnya.
