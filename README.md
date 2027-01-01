@@ -10,12 +10,14 @@ Repository resmi pembangunan ulang PFP Printer Android.
 
 ## Status repository terbaru — 1 Januari 2027
 
-- `main` tetap menjadi baseline aplikasi M1. Implementasi M2 berada di branch `m2/engine-player-foundation-20270101`; jangan menganggap M2 sudah tergabung.
-- M1 lulus pada Actions #41: 96 tes root, 8 tes PirateTok, dan 4 tes Flutter; formatter dan analyzer juga lulus.
-- M2 sudah memiliki panggung printer statis, kerangka timeline/Ticker, loader arsip 32 aset, PrintJob sintetis, bridge satu Media3 ExoPlayer/SoundPool, fixture H.264 debug-only, tes, serta font Roboto Variable dan Roboto Serif Variable beserta lisensinya.
-- Actions #45 berhasil untuk formatter, Flutter analyzer, dan tes Flutter. Run tersebut juga membangun APK debug karena workflow lama salah mengikutsertakan build otomatis; APK tidak diunggah sebagai artifact dan tidak diuji pada HP.
-- M2 **belum menjadi engine cetak terpadu**: renderer/komposisi kartu dan reveal, gerakan runtime yang disetujui, serta alur satu PrintJob end-to-end masih belum selesai. Belum ada uji visual/performa pada perangkat.
-- Bobot/axis final font belum dikunci. Jangan menganggap pendaftaran font sebagai penerimaan tipografi final.
+- HEAD saat sinkronisasi: `main` `08448cdfbe3bdcc7636264b155c75ff66bf8fbf5`; M2 `4e194975da19f0121ee57caecc2101a1d86c20e6`; dokumentasi `project-notes` diperiksa terpisah. Selalu periksa ulang HEAD sebelum bekerja.
+- `main` tetap baseline aplikasi M1. Implementasi M2 berada di branch `m2/engine-player-foundation-20270101`, 18 commit di depan dan tidak tertinggal dari `main`; M2 belum digabung.
+- M1 sudah selesai. Core LIVE/PrintJob, aturan kapasitas, segmentasi, pengaturan Free, dan gate produksi tetap di `main`. `commonMsgIdVerified=false` wajib dipertahankan; Gift LIVE produksi dan auto-print belum aktif.
+- Fondasi M2 yang sudah tersimpan mencakup bundle aset runtime 32 file, panggung printer statis, timeline dengan satu Ticker, SyntheticPrintJob, satu bridge Media3 ExoPlayer, satu SoundPool/audio manager, fixture H.264 debug-only, serta Roboto Variable dan Roboto Serif Variable dengan lisensi.
+- **Kemajuan engine terbaru:** `PrinterEngineCanvas` kini menghubungkan `SingleTickerPrintController` yang sudah ada ke satu `PrinterStage` Canvas. Pergantian job/profile menggunakan kembali controller/Ticker yang sama. Tidak dibuat engine, renderer, controller, ticker, player, atau audio manager kedua.
+- `PrinterStageFrame` menerima posisi mekanisme dan raster artwork siap gambar, dengan clip reveal/glow opsional. Resolver pose produksi belum dibuat; komposisi artwork/avatar/frame/teks, reveal kartu, profil gerak, dan alur cetak end-to-end masih harus diselesaikan. Semua parameter gerak harus dirancang dari nol dan mendapat persetujuan eksplisit sebelum diterapkan.
+- Actions Run #47 (ID `53161288988`) berhasil: formatter, Flutter analyzer, dan tes Flutter lulus. Build APK dan upload artifact dilewati karena `BUILD_APK=false`; run menghasilkan 0 artifact. Belum ada APK atau uji pada HP.
+- Roboto dan Roboto Serif sudah tersedia, tetapi bobot dan axis final belum dikunci.
 
 ## Kebijakan GitHub Actions dan APK
 
@@ -51,11 +53,11 @@ Repository resmi pembangunan ulang PFP Printer Android.
 
 ## Fokus tahap berikutnya
 
-**M2 — satu batch mesin cetak dan multimedia setelah audit awal.** Audit source/aset, checksum artwork, koordinat V3, mapping mekanisme v2, dependency dan kondisi tes telah selesai. Implementasi berikutnya harus mempertahankan satu Canvas renderer/timebase/ticker, satu player native Media3, satu audio manager, tanpa queue/consumer M3 atau UI impor M4. Lihat CURRENT_STATE/DECISION_LOG pada branch project-notes untuk temuan terperinci.
+**M2 — lanjutkan komposisi artwork kartu pada jalur Canvas yang sudah terhubung.** Gunakan WebP ornament, JSON layout, koordinat V3/V2 yang disetujui, avatar dinamis, frame/ring, dan teks dinamis. Siapkan satu raster komposisi per PrintJob sebelum animasi; jangan decode, parsing JSON, atau menyusun ulang artwork setiap frame.
 
-M2 membangun satu Canvas renderer, satu controller/timebase, satu ticker, satu player video, dan satu audio manager. Uji menggunakan satu PrintJob contoh dan fixture video sementara yang tidak ikut APK rilis; tidak menunggu queue M3 atau UI impor M4. Suara printer natural dipilih dan disinkronkan setelah fase gerakan nyata tersedia. Jangan membuat queue/consumer produksi (M3), importer video pengguna (M4), engine paralel, atau auto-print.
+Setelah komposisi statis, rancang gerakan runtime dari nol dan konsultasikan rancangan lengkap kepada pengguna. Jangan menetapkan atau menerapkan lintasan, urutan fase, kecepatan, akselerasi, durasi, jeda, travel, atau batas gerak sebelum ada persetujuan eksplisit. Implementasikan resolver gerak dan reveal sesudah persetujuan tersebut, dengan satu renderer dan timebase/Ticker yang sama.
 
-M1 selesai pada 1 Januari 2027. Pengguna video sendiri melalui Pengaturan M4; standar impor sudah disetujui dan file video/audio final tidak menjadi syarat mulai M2.
+Lihat `CURRENT_STATE.md` dan bagian terbaru `DECISION_LOG.md` pada branch `project-notes` untuk checkpoint, hasil validasi, dan langkah lanjutan. Jangan mengulang audit M1, pengadaan font, atau fondasi M2 yang sudah tersimpan. Tidak perlu menunggu video/audio final, queue M3, atau UI importer M4. Satu SyntheticPrintJob tetap menjadi alat uji M2.
 
 ## Aturan kesinambungan
 
