@@ -125,8 +125,7 @@ void main() {
       for (var step = 0; step <= 12; step++) {
         final t = step / 12;
         final targetCoordinate =
-            PrinterPaperSurface.surfaceCoordinateAt(topY) +
-            feedDistance * t;
+            PrinterPaperSurface.surfaceCoordinateAt(topY) + feedDistance * t;
         final targetY = PrinterPaperSurface.screenYAtSurfaceCoordinate(
           targetCoordinate,
         );

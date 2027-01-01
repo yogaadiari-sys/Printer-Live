@@ -196,8 +196,7 @@ class PrinterPaperSurface {
         return (rowBottom - rowTop) / _materialGridPitch;
       }
     }
-    return (bottomY - gridRowYValues[gridRowCount - 1]) /
-        _materialGridPitch;
+    return (bottomY - gridRowYValues[gridRowCount - 1]) / _materialGridPitch;
   }
 
   static double mapMaterialY(double sourceY, double feedDistance) =>
@@ -214,10 +213,7 @@ class PrinterPaperSurface {
   /// Source texture row for the new blank segment at a given target row.
   /// At the sheet join this is exactly topY, the same row used by the
   /// outgoing printed-sheet mesh.
-  static double incomingSourceYAtTarget(
-    double targetY,
-    double feedDistance,
-  ) {
+  static double incomingSourceYAtTarget(double targetY, double feedDistance) {
     final start = surfaceCoordinateAt(topY);
     final end = (start + feedDistance)
         .clamp(start, _maximumSurfaceCoordinate)
@@ -710,9 +706,9 @@ class _PrinterStagePainter extends CustomPainter {
     final startCoordinate = PrinterPaperSurface.surfaceCoordinateAt(
       PrinterPaperSurface.topY,
     );
-    final endCoordinate = PrinterPaperSurface.surfaceCoordinateAt(
-      PrinterPaperSurface.bottomY,
-    ) - feedDistance;
+    final endCoordinate =
+        PrinterPaperSurface.surfaceCoordinateAt(PrinterPaperSurface.bottomY) -
+        feedDistance;
     if (endCoordinate <= startCoordinate + 0.5) return;
 
     final vertexCount = (columns + 1) * (rows + 1);

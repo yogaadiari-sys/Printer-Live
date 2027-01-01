@@ -341,13 +341,10 @@ void main() {
           final feedTime =
               feedSegment.start +
               Duration(
-                microseconds:
-                    (feedSegment.duration.inMicroseconds * progress).round(),
+                microseconds: (feedSegment.duration.inMicroseconds * progress)
+                    .round(),
               );
-          return curlResolver(
-            curlJob,
-            finalFeedTimeline.frameAt(feedTime),
-          );
+          return curlResolver(curlJob, finalFeedTimeline.frameAt(feedTime));
         }
 
         curlQuarterFrame = frameAtFeedProgress(0.25);
