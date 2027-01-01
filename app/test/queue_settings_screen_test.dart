@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pfp_printer/pfp_printer.dart';
 import 'package:pfp_printer_app/queue_settings_screen.dart';
