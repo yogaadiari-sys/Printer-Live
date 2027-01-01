@@ -354,9 +354,10 @@ class PrinterArtworkComposer {
     final avatarImage = await _decodeImage(input.avatarBytes);
     ui.Image? ornament;
     try {
-      ornament = await archive.decodeImage(
+      final decodedOrnament = await archive.decodeImage(
         'art_layers/main/' + input.templateId + '.webp',
       );
+      ornament = decodedOrnament;
       return await _rasterize(size.width.toInt(), size.height.toInt(), (canvas) {
         final center = ui.Offset(
           _number(avatar['cx']),
@@ -376,13 +377,13 @@ class PrinterArtworkComposer {
         // WebP contains the transparent colored ornament only. Native square
         // frame and portrait rings below are drawn once from the SVG geometry.
         canvas.drawImageRect(
-          ornament,
-          _imageRect(ornament),
+          decodedOrnament,
+          _imageRect(decodedOrnament),
           ui.Rect.fromLTWH(
             0,
             0,
-            ornament.width.toDouble(),
-            ornament.height.toDouble(),
+            decodedOrnament.width.toDouble(),
+            decodedOrnament.height.toDouble(),
           ),
           _imagePaint(),
         );
