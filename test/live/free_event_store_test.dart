@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:pfp_printer/pfp_printer.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:test/test.dart';
 
@@ -399,4 +400,61 @@ void main() {
     expect(restoredSettings.maxFreeWaitingJobs, 100);
     expect(restoredSettings.reservedPaidGiftJobs, 50);
   });
+
+  test('migrates v3 Free master settings and creates queue defaults', () async {
+    final legacyPath = directory.path + '/legacy-v3.db';
+    final legacyDatabase = await databaseFactoryFfi.openDatabase(
+      legacyPath,
+      options: OpenDatabaseOptions(
+        version: 3,
+        onCreate: (db, version) async {
+          await db.execute('''
+            CREATE TABLE free_event_settings (
+              setting_id INTEGER PRIMARY KEY CHECK(setting_id = 1),
+              enabled INTEGER NOT NULL CHECK(enabled IN (0, 1))
+            )
+          ''');
+          await db.insert('free_event_settings', {
+            'setting_id': 1,
+            'enabled': 1,
+          });
+          await db.execute('''
+            CREATE TABLE print_jobs (
+              sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+              job_id TEXT NOT NULL UNIQUE,
+              source_message_key TEXT NOT NULL,
+              unit_ordinal INTEGER NOT NULL,
+              status TEXT NOT NULL,
+              individual_coin_price INTEGER,
+              payload_json TEXT NOT NULL,
+              created_at_ms INTEGER NOT NULL,
+              UNIQUE(source_message_key, unit_ordinal)
+            )
+          ''');
+        },
+      ),
+    );
+    await legacyDatabase.close();
+
+    final migratedStore = await SqliteGiftEventStore.open(
+      databaseFactory: databaseFactoryFfi,
+      path: legacyPath,
+    );
+    try {
+      final freeSettings = await migratedStore.getFreeEventSettings();
+      expect(freeSettings.joinEnabled, isTrue);
+      expect(freeSettings.followEnabled, isTrue);
+      expect(freeSettings.shareEnabled, isTrue);
+      expect(freeSettings.commentEnabled, isTrue);
+      expect(freeSettings.likeEnabled, isTrue);
+
+      final queueSettings = await migratedStore.getPrintQueueSettings();
+      expect(queueSettings.maxWaitingJobs, 1000);
+      expect(queueSettings.maxFreeWaitingJobs, 800);
+      expect(queueSettings.reservedPaidGiftJobs, 200);
+    } finally {
+      await migratedStore.close();
+    }
+  });
+
 }
