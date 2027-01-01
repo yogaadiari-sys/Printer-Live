@@ -4,11 +4,11 @@
 
 ## Status utama
 
-**Milestone aktif berikutnya: M2 — SIAP DIMULAI. M1 SELESAI pada 1 Januari 2027.**
+**Milestone aktif: M2 — AUDIT AWAL SELESAI; IMPLEMENTASI SOURCE BELUM DIMULAI. M1 SELESAI pada 1 Januari 2027.**
 
 Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. Pemeriksaan aset media selesai; tidak ada video pendamping atau efek suara printer yang tersedia, dan pengguna telah menyetujui standar impor video serta pembagian kerja player M2/importer M4. Jangan mengulang pekerjaan core atau Flutter/Android yang sudah lulus.
 
-M2 belum dimulai dan harus diawali dengan audit source/aset aktual berdasarkan HEAD terbaru. Belum ada renderer Canvas 2D, animasi mekanisme runtime, player video, atau audio manager. Kekosongan file media final bukan blocker: player diuji dengan fixture sementara yang tidak masuk APK rilis, sedangkan suara natural dipilih setelah timeline gerak tersedia.
+Audit awal M2 telah selesai pada 1 Januari 2027 berdasarkan HEAD main dan project-notes yang terverifikasi. Belum ada renderer Canvas 2D, animasi mekanisme runtime, player video, atau audio manager; source aplikasi belum diubah dalam audit ini. Kekosongan media final bukan blocker: player diuji dengan fixture debug-only yang tidak masuk APK rilis, sedangkan efek suara natural dipilih setelah fase/durasi gerak tersedia.
 
 ## Repository dan checkpoint terverifikasi
 
@@ -32,6 +32,49 @@ M2 belum dimulai dan harus diawali dengan audit source/aset aktual berdasarkan H
 - Run #40 sebelumnya berakhir cancelled karena tes widget macet saat mencoba menunggu SQLite di dalam widget test. Akar masalah telah diperbaiki pada PR #2; jangan mengulang solusi lama yang menggunakan tester.runAsync untuk menunggu plugin database pada widget test.
 - Run #41 tidak mengunggah artifact APK. File APK hasil build tidak tersedia sebagai unduhan dari run tersebut. Build adalah bukti kompilasi, bukan bukti aplikasi berjalan di HP.
 - Tidak ada hasil uji perangkat Android, pengukuran RAM/CPU/frame drop, atau pengujian force-stop pada HP sasaran.
+
+## Audit awal M2 — selesai 1 Januari 2027
+
+### HEAD dan source aplikasi
+- HEAD yang diperiksa: `main` `e1d17b13e83deee8a54da009a41387259de11713`; `project-notes` `d2a5aab1ce22668a01fd283b3c35e53056b2607a`.
+- Source aplikasi saat audit belum memiliki layar printer utama, renderer Canvas 2D, controller/timebase gerak, ticker animasi, pemutar video, atau audio manager. UI Flutter yang ada masih fondasi Pengaturan.
+- Core M1 sudah mempunyai `PrintJob`, profil template, status, dan `PrintJobSheetSegmenter`. Segmenter hanya memberi assignment pada daftar job yang disediakan pemanggil; ia bukan queue atau consumer.
+- `PrintJobFactory` Gift mensyaratkan identitas pesan terverifikasi. Untuk M2, gunakan objek/fixed fixture sintetis yang dibuat langsung untuk demo lokal; jangan memanggil jalur LIVE produksi, menyimpan demo sebagai transaksi produksi, atau mengubah `commonMsgIdVerified=false`.
+- Build setup Android sudah memakai Java/Kotlin 17 dan berhasil dikompilasi pada M1. Belum ada dependency renderer/video/audio.
+
+### Aset dan integritas paket
+- Folder Library `/PFP Printer - Aset APK Baru` berisi latar resmi `PFP_Printer_Static_Background_With_Paper.png` RGB 1536×1536, empat komponen mekanisme v4, enam plate panduan T1–T6, JSON pemetaan V3, bundle V3, dan preview Large+/Dedication V2.
+- Dimensi komponen v4: crossbar 1490×54; slider kiri 252×265; slider kanan 253×265; printhead 476×309. Keempatnya RGBA transparan; alpha bounds menyisakan tepi transparan 10 px. Anchor harus diukur pada koordinat sumber yang ditentukan mapping, bukan berdasarkan kotak gambar saja.
+- PNG T1–T6 adalah plate panduan 1536×1536 di atas latar kertas, bukan kartu final. Artwork runtime kartu adalah lapisan WebP transparan terpisah.
+- Paket Library root `PFP_Printer_Visual_Motion_Assets_v2.zip` memuat master artwork v1.2 dan kandidat runtime. SHA-256 diverifikasi: runtime candidate 32/32 cocok, master artwork 54/54 cocok. Master mempunyai 12 ornament WebP lossless RGBA, 12 layout JSON, serta 12 SVG master dengan geometri vektor dan ornament tertanam; avatar dan teks pribadi tidak dibakar ke artwork.
+- Runtime M2 harus mengambil 12 WebP ornament dan 12 JSON layout dari `assets/artwork/PFP_Printer_Artwork_Master_v1.2.zip`, lalu menggabungkannya dengan latar resmi 1536×1536 dan empat PNG mekanisme v4 dari folder aset utama. Jangan menyalin latar 720×800, komponen gerak `PFP_Rebuilt_*_v0.x`, atau CSV motion tracking v0.1 dari kandidat runtime lama; sumber itu telah digantikan.
+- Plate T1–T6 tidak menggantikan artwork master. Komposisi kartu harus menempatkan avatar dinamis, ornament WebP, bingkai/ring vektor, nama, dan footer dinamis sesuai template; komposisi/raster dipersiapkan sebelum scan, bukan dibangun ulang setiap frame.
+- Semua Free/Small T1–T6 sudah disetujui pengguna. JSON pemetaan V3 boleh dipakai sebagai basis runtime sesuai persetujuan terbaru. Field metadata status draft pada JSON jangan diubah diam-diam.
+- Geometri Free/Small: artboard 1200×1200, frame source rect [70,70,1130,1130], avatar center [600,490], radius380, display-name baseline1040. Setiap slot memakai quadrilateral target V3 masing-masing melalui pemetaan perspektif; jangan ubah posisi/ukuran/gap atau meratakan perspektif.
+- `04_large_spotlight` wajib memakai override yang disetujui: artboard 1640×1500, footer390 px, Follow baseline1436 px, minimum Gratitude96 px. Arsip master lama masih menyimpan canvas1640×1390 dan baseline/footer lama; jangan meregangkan ornament untuk memaksa ukuran lama. Pertahankan artwork pada ukuran sumber dan terapkan ruang/koordinat override 1500 px sesuai SPEC dan V3 mapping. Profil Large+/Dedication lain tetap1640×1390.
+- Metadata layout arsip menulis Noto; Noto bukan font yang disetujui. Gunakan Roboto Serif Variable (normal/italic) dan Roboto Variable dari sumber resmi beserta lisensi. Jangan mengandalkan font perangkat atau mengunduh saat runtime. Bobot akhir harus dinilai pada hasil cetak HP.
+
+### Mekanisme dan gerakan
+- Peta aktif hanya `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json` dari branch `project-notes`; mapping v1 dilarang.
+- Anchor PNG sumber: bore slider kiri (221.5,132.5), bore slider kanan (31.5,132.5), kuping printhead kiri (37,87), kanan (438,87).
+- Posisi standby kanvas1536: crossbar [206,215,1125,41]; slider kiri [107,176,113,119]; kanan [1318,178,110,115]; printhead [670,200,195,127]. Lampu mati saat standby.
+- Crossbar harus melalui pusat bore slider dan kuping printhead. Hitung ulang kedua ujung dan panjang batang dari pusat bore pada setiap posisi vertikal; jangan memakai tepi badan slider sebagai anchor. Layer order dan rel statis mengikuti mapping v2.
+- GIF mekanisme v2 65 frame/2,13 detik hanya studi hubungan mekanik, bukan timing runtime. Kecepatan, percepatan, travel, dan batas gerak dikalibrasi di APK. Gerak Free/Small yang diterima sebelumnya (SCAN Run #63/64) tidak boleh direkonstruksi atau di-retune tanpa bukti baru.
+- Kertas dan curl tetap bagian latar statis. Jangan menambahkan gerak feed/kertas. Footprint tinta berasal dari area nozzle/inner printhead, bukan dari luar housing. Free/Small memakai sweep yang sudah diterima; Large+ memiliki sweep tambahan untuk teks di bawah frame; Dedication memiliki urutan teks tersendiri tetapi memakai timebase dan renderer yang sama.
+
+### Video, suara, dan pilihan teknis
+- Tidak ada video pendamping atau efek suara printer final. Rekaman LIVE root Library hanya referensi visual mekanisme; audio bawaannya bukan aset efek.
+- Persyaratan satu player/decoder tetap berlaku. Audit API menunjukkan `VideoPlayerController.dataSource` pada Flutter `video_player` bersifat final/tanpa setter; pergantian sumber melalui controller tersebut berarti membuat controller/platform player baru. Rekomendasi teknis M2 adalah satu instance native AndroidX Media3 ExoPlayer dengan satu tampilan/platform view dan pergantian item melalui `Player.setMediaItem()`, lalu prepare/play pada instance yang sama. Ini temuan/rekomendasi teknis, bukan bukti performa; verifikasi satu instance, sumber switch, mute, loop, dan lifecycle pada APK/HP sebelum diterima.
+- Referensi API: https://pub.dev/documentation/video_player/latest/video_player/VideoPlayerController-class.html ; https://developer.android.com/reference/androidx/media3/common/Player#setMediaItem(androidx.media3.common.MediaItem) ; https://developer.android.com/reference/androidx/media3/exoplayer/ExoPlayer.
+- Video dimute secara default. M2 memakai klip uji sementara debug-only yang tidak masuk APK rilis; tidak membuat importer/pengelolaan video M4.
+- Audio printer tetap satu audio manager dan harus memakai event fase dari timebase animasi yang sama. SoundPool hanya kandidat efek pendek; efek panjang/kontinu memerlukan jalur yang sesuai di manager yang sama. Pilih sumber efek natural dan lisensi setelah timeline gerak terukur; jangan menggunakan audio insidental rekaman LIVE.
+- M2 memakai satu PrintJob contoh sintetis tanpa queue. Pemeriksaan visual T1–T6 tetap mencakup beberapa template/slot nyata melalui fixture rendering yang tidak disimpan sebagai job LIVE atau transaksi produksi.
+
+### Tes, workflow, dan status tindakan
+- Tes M1 pada SHA sumber yang tidak berubah tetap dianggap lulus: 96 root, 8 PirateTok, 4 Flutter, formatter/analyzer; jangan diulang tanpa perubahan source terkait.
+- Workflow saat ini memicu pada perubahan `app/**` tetapi juga menjalankan ulang tes root dan PirateTok. Sebelum batch M2, rapikan workflow yang sama agar root/vendor hanya berjalan bila source terkait berubah, sedangkan formatter/analyzer/tes Flutter dan build debug APK berjalan untuk perubahan `app/**`. Tetap satu workflow gabungan dan satu run pada satu SHA; jangan buat workflow/run per fitur kecil.
+- Letakkan implementasi M2 di `app/` (Flutter renderer, Android Kotlin bridge, assets dan tests) agar sinkronisasi workflow `git add -- app` mencakup source baru. Bila ada perubahan root, update daftar staging workflow.
+- Audit ini tidak mengubah source aplikasi, tidak membuat APK, dan tidak menjalankan GitHub Actions.
 
 ## Implementasi yang sekarang ada di main
 

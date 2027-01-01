@@ -1597,3 +1597,37 @@ Referensi:
 - M3 menyediakan satu queue/consumer dan job lifecycle status; M4 membuat importer/katalog lokal serta menghubungkan status aktif ke player M2. Pembagian ini tetap seperti keputusan BN.
 - commonMsgIdVerified=false tetap wajib; pengujian replay/reconnect/reuse ditunda ke uji APK/perangkat. Tidak ada PrintJob Gift LIVE produksi dan tidak ada auto-print.
 - Tidak ada source aplikasi yang berubah. Perubahan hanya dokumentasi pada project-notes; GitHub Actions tidak diperlukan.
+
+
+## BQ. Audit awal M2 — source, aset, mekanisme dan arsitektur player — 1 Januari 2027
+
+### STATUS AUDIT
+- Audit awal selesai pada HEAD main `e1d17b13e83deee8a54da009a41387259de11713` dan project-notes `d2a5aab1ce22668a01fd283b3c35e53056b2607a`.
+- Source app belum memiliki renderer Canvas, controller/timebase, ticker animasi, player video, audio manager, atau layar printer utama. Fondasi M1 tidak perlu dibangun ulang.
+- Artwork master v1.2 berisi 12 template (9 profile + 3 dedication), 12 lossless WebP ornament, 12 layout JSON dan 12 SVG master. SHA-256: runtime archive 32/32 dan master archive 54/54 cocok.
+- Kandidat runtime dalam ZIP juga menyertakan latar 720×800, komponen gerak PFP_Rebuilt_*_v0.x, dan tracking CSV lama. Itu sudah digantikan oleh latar 1536×1536 dan komponen PNG mekanisme v4 terpisah di Library. Gunakan hanya 12 WebP ornament + 12 JSON layout dari master artwork; jangan gunakan komponen printer lama dalam ZIP.
+- Plate PNG Free/Small T1–T6 adalah panduan komposisi di atas latar kertas, bukan kartu artwork final. Gunakan master template untuk avatar, ornament, frame/ring, nama dan footer dinamis.
+- Persetujuan seluruh T1–T6 V3 dan izin menggunakan koordinat JSON V3 telah diberikan eksplisit pengguna; jangan membuka ulang desain. Metadata status draft di JSON tidak diubah.
+
+### GEOMETRI DAN MEKANISME
+- Free/Small profile master: 1200×1200, frame source rect [70,70,1130,1130], avatar center [600,490], radius380, display-name baseline1040. Tempatkan setiap kartu memakai target quadrilateral V3 sesuai slot.
+- Large+/Dedication memakai artboard1640×1390 kecuali 04_large_spotlight: override 1640×1500, footer390, Follow baseline1436, Gratitude minimum96.
+- Font Noto dalam metadata arsip bukan font yang disetujui. Gunakan Roboto Serif Variable dan Roboto Variable dari sumber resmi dengan lisensi; bobot final menunggu pemeriksaan hasil di HP.
+- Mekanisme aktif adalah MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json. Bore/ear anchors harus dipertahankan; crossbar endpoint dihitung dari bore centers setiap frame; lampu hanya aktif saat scan; kertas/curl/rel statis. Timing GIF mapping bukan timing APK. SCAN Free/Small Run #63/64 yang sudah diterima tidak direkonstruksi atau di-retune tanpa bukti baru.
+
+### TEMUAN TEKNIS PLAYER
+- Flutter VideoPlayerController.dataSource saat ini bersifat final dan tidak menyediakan setter. Mengganti file melalui controller standar memerlukan controller/platform player baru.
+- Karena kebutuhan produk adalah satu instance player yang tetap dipakai saat slot berubah, rekomendasi M2 adalah satu native AndroidX Media3 ExoPlayer dengan satu tampilan/platform view. Player.setMediaItem() mengganti media item pada instance player yang sama.
+- Ini rekomendasi teknis hasil audit, bukan klaim performa atau hasil uji perangkat. Integrasi harus memverifikasi satu instance, satu decoder aktif, loop, mute, pergantian default/tier dan lifecycle.
+
+Referensi:
+- https://pub.dev/documentation/video_player/latest/video_player/VideoPlayerController-class.html
+- https://developer.android.com/reference/androidx/media3/common/Player#setMediaItem(androidx.media3.common.MediaItem)
+- https://developer.android.com/reference/androidx/media3/exoplayer/ExoPlayer
+
+### BATAS DAN TINDAK LANJUT
+- Tidak ada video pendamping maupun efek printer final. Klip M2 bersifat fixture debug-only dan tidak masuk APK rilis. Efek audio natural dipilih setelah timeline gerak tersedia.
+- M2 menjalankan engine melalui satu PrintJob contoh sintetis tanpa queue/consumer; fixture rendering tambahan untuk pemeriksaan T1–T6 bukan transaksi produksi atau job LIVE.
+- Sebelum workflow M2, rapikan workflow gabungan yang sama agar tes root/PirateTok hanya berjalan bila source terkait berubah. Perubahan app menjalankan analyzer/tes Flutter dan build debug APK dalam satu workflow. Jangan mengulang tes M1 yang source-nya tidak berubah.
+- Implementasi M2 sebaiknya berada di app/ (renderer, Android bridge, assets dan tests) agar sinkronisasi workflow git add -- app menangkap source baru.
+- Audit tidak mengubah source aplikasi, tidak membuat APK, dan tidak menjalankan GitHub Actions.

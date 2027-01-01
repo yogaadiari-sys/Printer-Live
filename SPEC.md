@@ -85,7 +85,7 @@ Jangan menerapkan lebar panel 50%. Ukuran tinggi 50% sudah dikonfirmasi pengguna
 - Video yang diimpor disimpan lokal dan dapat diputar tanpa internet atau penyimpanan sumber eksternal.
 
 **Pembagian implementasi agar milestone tidak saling menunggu:**
-- M2 membangun satu pemutar video 16:9 (kandidat: Flutter video_player/ExoPlayer) dan kontrak katalog media/slot (default + empat tier). Pemutar diuji dengan katalog uji dan klip sementara yang bukan konten produk dan tidak dibundel dalam APK rilis. M2 juga menyediakan perintah uji untuk memilih slot default/tier tanpa menunggu M3 atau M4.
+- M2 membangun satu pemutar video 16:9 dan kontrak katalog media/slot (default + empat tier). Audit awal 1 Januari 2027 merekomendasikan satu instance native AndroidX Media3 ExoPlayer dengan satu tampilan/platform view; pergantian slot menggunakan Player.setMediaItem() pada instance yang sama. Flutter video_player tidak memenuhi kontrak pergantian sumber pada controller yang sama karena dataSource bersifat final/tanpa setter. Rekomendasi ini harus dibuktikan melalui integrasi dan uji perangkat. Pemutar diuji dengan katalog uji dan klip sementara debug-only yang dikecualikan dari APK rilis. M2 menyediakan perintah uji untuk memilih slot default/tier tanpa menunggu M3/M4.
 - M2 tidak membuat UI impor/pengelolaan koleksi dan tidak mengasumsikan file video pengguna sudah tersedia.
 - M4 membuat UI Pengaturan untuk memilih file dari HP, menetapkan slot default/tier, mengganti/menghapus video, memeriksa kompatibilitas file, menyimpan salinan lokal, dan menyediakan katalog persisten yang memakai kontrak M2. M4 tidak membuat pemutar/decoder kedua.
 - M5 menguji video milik pengguna yang benar-benar diimpor pada HP sasaran, termasuk penggantian slot, pemulihan default, kompatibilitas, kejernihan, dan kelancaran.
@@ -94,7 +94,7 @@ Jangan menerapkan lebar panel 50%. Ukuran tinggi 50% sudah dikonfirmasi pengguna
 **Rekomendasi format impor awal (belum menjadi whitelist final sebelum uji perangkat):**
 - Format yang paling aman untuk dijadikan target utama: container MP4, video H.264/AVC Baseline Profile, 16:9, 1280×720, 30 fps; target bitrate awal sekitar 2 Mbps. Track audio AAC-LC boleh ada atau tidak; bila ada tetap dibisukan.
 - Profil ini dipilih sebagai rekomendasi kompatibilitas, bukan jaminan semua file MP4 bisa diputar. Android mendokumentasikan decoder H.264 Baseline dan container MP4, serta merekomendasikan 720p/30 fps/sekitar 2 Mbps untuk profil tersebut. Dukungan codec/level/bitrate aktual tetap bergantung pada perangkat dan wajib diuji pada HP sasaran: https://developer.android.com/media/platform/supported-formats
-- Flutter video_player merupakan kandidat implementasi M2 karena dapat memutar file lokal dan dokumentasi Flutter menyatakan Android menggunakan ExoPlayer: https://docs.flutter.dev/cookbook/plugins/play-video. Tetap uji satu controller/player pada perangkat sebelum menetapkannya sebagai implementasi akhir.
+- Flutter video_player memang memakai ExoPlayer pada Android, tetapi API controller saat ini memublikasikan dataSource sebagai nilai final tanpa setter: https://pub.dev/documentation/video_player/latest/video_player/VideoPlayerController-class.html. Karena produk mensyaratkan satu instance player yang dapat berganti sumber, rekomendasi audit M2 adalah bridge native AndroidX Media3 dengan satu ExoPlayer dan satu PlayerView/platform view. Player.setMediaItem() mengganti item pada instance Player yang sama: https://developer.android.com/reference/androidx/media3/common/Player#setMediaItem(androidx.media3.common.MediaItem). Ini pilihan implementasi yang perlu dibuktikan di APK/HP, bukan klaim performa yang sudah teruji.
 - Video 1080p atau codec/profil lain hanya diterima setelah uji M2 membuktikan decoder perangkat dapat memutarnya lancar bersama animasi dan suara. Jangan menganggap ekstensi .mp4 sendiri membuktikan codec kompatibel.
 - M4 memeriksa metadata/codec file saat impor. File yang tidak didukung ditolak dengan pesan jelas yang menyebut profil rekomendasi; aplikasi tidak melakukan konversi/transcode otomatis.
 - Untuk file non-16:9, rekomendasi awal adalah mempertahankan seluruh gambar dengan contain/letterbox, bukan meregangkan atau memotong otomatis. Perilaku ini menunggu konfirmasi pengguna sebelum dijadikan aturan final.
@@ -396,7 +396,7 @@ Multimedia tidak boleh mengurangi kejernihan, kualitas suara, atau kelancaran ge
 - Jangan memuat seluruh koleksi video ke RAM. Buka hanya media untuk slot yang sedang aktif dan lepaskan resource ketika tidak lagi dibutuhkan.
 - Gunakan satu instance pemutar yang dapat mengganti sumber/slot dengan bersih; jangan membuat pemutar baru untuk setiap gift.
 - Profil impor utama yang direkomendasikan adalah MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional karena audio video dibisukan. Ini target kompatibilitas, bukan jaminan universal. File lain wajib lulus validasi codec dan uji pada perangkat sasaran sebelum diterima. Referensi format Android: https://developer.android.com/media/platform/supported-formats.
-- Kandidat pemutar Flutter adalah video_player yang memakai ExoPlayer di Android dan mendukung file lokal; keputusan final mengikuti audit satu-player dan uji perangkat M2. Referensi: https://docs.flutter.dev/cookbook/plugins/play-video.
+- Rekomendasi hasil audit M2: gunakan satu native AndroidX Media3 ExoPlayer yang dikendalikan melalui bridge Flutter/Android. Pertahankan satu instance dan ubah sumber dengan Player.setMediaItem(); verifikasi lifecycle, surface, pergantian file, mute dan loop pada perangkat sasaran. Jangan membuat player baru untuk setiap Gift. API video_player standar tidak menyediakan setter dataSource pada controller yang sama.
 - Hindari decode, transcode, resize, atau komposisi video/audio berulang pada setiap frame animasi.
 - Utamakan file lokal yang kompatibel dan pemutaran langsung; jangan transcode otomatis di latar belakang tanpa persetujuan.
 - Klip sementara untuk tes M2 tidak boleh ikut menjadi video default atau aset konten dalam APK rilis.
@@ -958,7 +958,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 
 **Tujuan:** menutup aturan produk, data, aset, dan kontrak lintas komponen agar M2–M4 tidak harus menebak keputusan atau menunggu bahan yang seharusnya belum diperlukan.
 
-**Status:** M1 SELESAI per 1 Januari 2027. Fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, konektor LIVE dengan gate fail-closed, fondasi Flutter/Android, serta kontrak video/audio telah ditetapkan. Pengguna menyetujui standar impor video pada 1 Januari 2027. M2 belum dimulai; tidak ada renderer Canvas 2D, animasi mekanisme runtime, pemutar video, atau audio manager yang dibuat pada M1.
+**Status:** M1 SELESAI per 1 Januari 2027. Fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, konektor LIVE dengan gate fail-closed, fondasi Flutter/Android, serta kontrak video/audio telah ditetapkan. Pengguna menyetujui standar impor video pada 1 Januari 2027. Audit awal M2 selesai 1 Januari 2027; implementasi source M2 belum dimulai dan belum ada renderer Canvas 2D, animasi mekanisme runtime, pemutar video, atau audio manager.
 
 **Bagian M1 yang telah selesai:**
 - Aset visual dan layout yang disetujui sudah dipetakan: Free/Small T1–T6 v3, Large+/Dedication v2, latar statis resmi, dan mekanisme v4.
@@ -1125,7 +1125,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 | Pemutaran video | Default loop saat idle/Free; tier Gift baru aktif ketika job mulai dicetak; job menunggu tidak mengubah video |
 | Audio video pendamping | Track audio video dibisukan secara default |
 | Profil impor video | Rekomendasi: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional; menunggu konfirmasi pengguna dan uji target device |
-| Pemutar video | Satu pemutar/decoder aktif; kandidat Flutter video_player/ExoPlayer; M2 membangun runtime dengan test catalog, M4 membuat katalog persisten dan UI impor |
+| Pemutar video | Satu instance player/decoder aktif dan dapat mengganti sumber; rekomendasi M2: satu native Media3 ExoPlayer melalui bridge Flutter; M4 membuat katalog persisten dan UI impor |
 | Suara mekanisme | Natural/realistis dan sinkron dari satu timeline; integrasi pada M2 setelah fase gerak tersedia |
 | Backend suara | SoundPool kandidat untuk efek pendek (batas sekitar 1 MB per sampel decoded); jalur lain untuk suara panjang di bawah satu audio manager |
 | Aset media | Belum ada video pendamping atau efek printer yang disetujui; rekaman LIVE hanya referensi visual dengan audio insidental |
