@@ -14,12 +14,18 @@ on:
       - "tool/**"
       - "app/**"
       - "packages/piratetok_live/**"
+  workflow_dispatch:
+    inputs:
+      build_apk:
+        description: Build a debug APK only when preparing a device-level motion evaluation
+        required: true
+        type: boolean
+        default: false
 
-
-# Task 1 on the M2 branch always produces an installable debug APK.
-# Other branches can opt in by setting this switch to 'true'.
+# Push runs are geometry/visual diagnostics and therefore PNG-only.
+# Build an APK only by manually dispatching with build_apk=true.
 env:
-  BUILD_APK: 'false'
+  BUILD_APK: ${{ inputs.build_apk || 'false' }}
 
 permissions:
   contents: write
@@ -53,8 +59,8 @@ jobs:
             dart format lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart packages/piratetok_live/test
             dart format --output=none --set-exit-if-changed lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart packages/piratetok_live/test
           else
-            # Format and commit before analysis/build. The APK and PNGs from
-            # this job therefore use one committed source SHA, not a dirty tree.
+            # Format and commit before analysis/tests/previews. Every artifact
+            # therefore uses one committed source SHA, not a dirty tree.
             dart format app/lib app/test
             dart format --output=none --set-exit-if-changed app/lib app/test
             git add -- app/lib app/test
@@ -190,13 +196,13 @@ jobs:
             "$GITHUB_SHA" "$VALIDATED_SOURCE_SHA" \
             > app/build/visual-previews/task1-motion/source-sha.txt
 
-      - name: Build Android debug APK (required for Task 1)
-        if: ${{ github.ref_name == 'm2/engine-player-foundation-20270101' || env.BUILD_APK == 'true' }}
+      - name: Build Android debug APK (device evaluation only)
+        if: ${{ env.BUILD_APK == 'true' }}
         working-directory: app
         run: flutter build apk --debug --no-pub
 
       - name: Upload Android debug APK artifact
-        if: ${{ success() && (github.ref_name == 'm2/engine-player-foundation-20270101' || env.BUILD_APK == 'true') }}
+        if: ${{ success() && env.BUILD_APK == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pfp-printer-debug-${{ github.run_number }}

@@ -7,6 +7,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - Branch implementasi M2: \`m2/engine-player-foundation-20270101\`
 - Branch dokumentasi: \`project-notes\`
 - Status: **M1 SELESAI; M2 AKTIF di branch terpisah dan belum digabung ke main.**
+- Tahap aktif setelah evaluasi Run #58: perbaikan geometri permukaan kertas/curl berbasis PNG diagnostik. Push M2 menghasilkan PNG saja; APK hanya dibuat melalui workflow dispatch saat pengguna siap menilai gerak di perangkat.
 
 ## Status repository — 2 Januari 2027
 
@@ -50,11 +51,14 @@ Nilai di atas adalah baseline implementasi yang belum diterima pengguna. Evaluas
 
 ## Deliverable dan GitHub Actions
 
-- **Setiap run pada branch M2 Task 1** menjalankan formatter, analyzer, seluruh tes Flutter, membangun APK debug installable, dan mengunggah PNG dari satu committed source SHA yang sama. Step formatter dapat membuat commit format sebelum analyzer/build; run mencatat `GITHUB_SHA` pemicu dan `VALIDATED_SOURCE_SHA` yang benar-benar diuji/dibangun.
+- Push pada branch M2 menjalankan formatter, analyzer, seluruh tes Flutter, dan mengunggah PNG diagnostik dari satu committed source SHA yang sama. Push tidak membangun APK pada tahap geometri/preview-only.
+- APK debug baru dibuat melalui `workflow_dispatch` dengan input `build_apk=true`, hanya ketika pengguna akan menilai gerakan/audio pada perangkat. Run tersebut juga menghasilkan PNG diagnostik bila visual ikut dinilai, semuanya memakai satu committed `VALIDATED_SOURCE_SHA`.
+- Step formatter dapat membuat commit source terformat sebelum analyzer/tes/preview/build; workflow mencatat `GITHUB_SHA` pemicu dan `VALIDATED_SOURCE_SHA` yang benar-benar diuji/dibangun.
 - Run yang menilai visual juga mengekspor dan mengunggah PNG pada run yang sama: preview frame aktual saat foto disapu, feed 72%, dan feed 100%, ditambah preview statis T1–T6 dan lainnya yang sudah ada.
 - Workflow M2 memformat source dan, bila ada perubahan format, membuat commit sebelum analyzer/test/build. Sesudah itu workflow memastikan HEAD, working tree, dan index bersih serta HEAD sama dengan \`VALIDATED_SOURCE_SHA\` yang diuji/dibangun; nilai ini dapat berbeda dari trigger \`GITHUB_SHA\` jika terjadi commit format otomatis. Langkah sinkronisasi khusus branch \`main\` tidak dijalankan pada branch M2.
 - APK dan PNG Run #58 hanya disimpan sebagai artefak diagnostik/reproduksi, bukan hasil yang diterima. Jangan menjadikan PNG Run #58 sebagai referensi visual yang disetujui; jangan memakai APK/PNG Run #53 sebagai bukti gerak Task 1.
 - Keberhasilan formatter/analyzer/tes/build pada CI tidak mengesampingkan laporan pengguna bahwa APK gagal dan preview PNG rusak. Belum ada gerakan Task 1 yang diterima pengguna.
+- Run #59 (ID `53212363012`) dipicu oleh source batch geometri `d4108de...`, lalu formatter membuat source `75d1e744ddf983574e44b3aa3781d914527d2fca`. Run berhenti pada Flutter analyzer sebelum tes, preview, atau APK; lima error berasal dari dua regression-test yang baru ditambahkan (constructor `key` dan import tipe UI/geometry). Tidak ada APK atau PNG Run #59 yang dihasilkan. Perbaiki tes tersebut sebelum validasi berikutnya.
 
 ## Core M1 yang sudah tersedia
 

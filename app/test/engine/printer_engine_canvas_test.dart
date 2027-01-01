@@ -38,7 +38,7 @@ PrintMotionProfile _testOnlyProfile(PrinterMotionPhase phase) =>
     ]);
 
 class _PhaseCallbackHost extends StatefulWidget {
-  const _PhaseCallbackHost({required this.images});
+  const _PhaseCallbackHost({super.key, required this.images});
 
   final PrinterStageImages images;
 

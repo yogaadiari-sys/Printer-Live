@@ -1,5 +1,8 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pfp_printer_app/engine/print_timeline.dart';
+import 'package:pfp_printer_app/engine/printer_stage.dart';
 import 'package:pfp_printer_app/engine/printer_task1_motion.dart';
 import 'package:pfp_printer_app/engine/runtime_asset_archive.dart';
 

@@ -724,22 +724,6 @@ class _PrinterStagePainter extends CustomPainter {
   static Uint16List _buildPaperMeshIndices() {
     const columns = 12;
     const rows = 24;
-    final values = <int>[];
-    for (var row = 0; row < rows; row++) {
-      for (var column = 0; column < columns; column++) {
-        final topLeft = row * (columns + 1) + column;
-        final topRight = topLeft + 1;
-        final bottomLeft = topLeft + columns + 1;
-        final bottomRight = bottomLeft + 1;
-        values
-          ..add(topLeft)
-          ..add(topRight)
-          ..add(bottomLeft)
-          ..add(bottomRight)
-          ..add(bottomLeft);
-      }
-    }
-    // Correct triangle winding for both halves of each cell.
     final indices = <int>[];
     for (var row = 0; row < rows; row++) {
       for (var column = 0; column < columns; column++) {
