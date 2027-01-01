@@ -36,7 +36,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — Run #53 berhasil, preview statis menunggu penilaian pengguna (2 Januari 2027)
+## Titik sambung aktif — komposisi Run #53 diterima; konsultasi gerak M2 (2 Januari 2027)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
 - HEAD `main`: `5a5102e43de44d0100450c8731f09ddf14ddf9df` (pembaruan README saja); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
@@ -48,8 +48,8 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Run #53 (ID `53171363760`), SHA pemicu `1c76e81c3cde6fbad6103f2888f7cfb4f9922516`, berstatus SUCCESS. Setelah format, formatter lulus, Flutter analyzer tidak menemukan masalah, dan seluruh 23 tes Flutter lulus. Workflow menyinkronkan hasil format ke source/test tree `2b2c87e4eb12b31543f365f11bbec9661e2f3532` dengan commit `[skip ci]`.
 - Artifact visual Run #53: `pfp-m2-visual-previews-53`, ID `18413843545`, 18.637.772 byte. Isinya 15 PNG adegan penuh 1536×1624 (T1–T6, Large+ 04–09, Dedication 10–12), satu contact sheet 1536×2707, dan README. [Buka Run #53 dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 - `BUILD_APK=false`; langkah build APK dilewati. Run #53 tidak menghasilkan APK dan tidak menguji gerakan, audio, atau performa pada HP.
-- **Status visual: preview tersedia, belum diterima pengguna.** Hasil itu benar-benar render `PrinterStage` dan `PrinterArtworkComposer` pada latar/kertas resmi dengan mekanisme statis dan data contoh yang ditandai. Chat berikutnya harus menampilkan preview kepada pengguna dan meminta penilaian; jangan menyebutnya desain diterima sebelum ada persetujuan.
-- **Langkah selanjutnya sesudah penilaian statis:** bila pengguna menerima komposisi, konsultasikan rancangan gerakan dari nol. Jangan menulis resolver/profil gerak atau menetapkan nilai gerak sebelum rancangan disetujui secara eksplisit.
+- **Status visual: DITERIMA pengguna pada 2 Januari 2027.** Pengguna secara eksplisit menyatakan komposisi statis Run #53 telah diterima dan disetujui. Jangan meminta penilaian ulang atau menampilkan ulang artifact hanya untuk approval. Penerimaan ini berlaku untuk komposisi statis yang ditampilkan; bukan penerimaan gerakan, audio, performa HP, atau hasil APK.
+- **Langkah selanjutnya:** konsultasikan rancangan gerakan runtime lengkap dari nol untuk Free/Small, Large+, dan Dedication. Jangan menulis resolver/profil gerak atau menetapkan lintasan, urutan fase, kecepatan, akselerasi, durasi, jeda, batas gerak, atau reveal sebelum rancangan disetujui secara eksplisit.
 - Geometri, anchor, sambungan mekanik, standby, dan layout yang sudah disetujui tetap berlaku. Persetujuan geometri tidak sama dengan persetujuan lintasan/timing runtime.
 - Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, dan reveal runtime dibuat dari nol. Jangan memakai APK/run eksperimen lama, run/akun GitHub yang pernah ditangguhkan, atau GIF studi sebagai sumber parameter. `motion_study_only` pada JSON mapping hanya catatan studi hubungan mekanik, bukan profil gerak aplikasi.
 - Video pendamping dan suara printer final belum tersedia; bukan blocker untuk menyusun desain gerak. Pertahankan satu player/decoder dan satu audio manager. Jangan masuk M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal; `commonMsgIdVerified=false` tetap wajib.
@@ -132,7 +132,7 @@ Aturan ini berlaku untuk **semua chat, semua sesi, semua branch, dan semua miles
 9. Untuk penilaian gerakan, GIF/video capture aktual boleh disertakan sebagai bukti tambahan, tetapi **APK yang dapat diuji tetap wajib**. GIF hanya boleh disebut sebagai gerakan aktual bila benar-benar direkam dari implementasi yang sedang diuji; slideshow layout statis bukan animasi printer.
 10. Laporkan dengan jelas jenis penilaian yang diperlukan, artifact yang dihasilkan, SHA source, apa yang benar-benar diuji, serta batasan yang masih ada. Bila preview atau APK gagal dibuat/diunggah, statusnya belum siap dinilai; jelaskan blocker dan jangan mengganti deliverable dengan klaim tes lulus.
 
-**Penerapan pada checkpoint aktif (Run #53):** preview komposisi statis sudah dibuat dan diunggah sebagai artifact `pfp-m2-visual-previews-53` (ID `18413843545`), berisi 15 PNG full-scene dan contact sheet. Chat berikutnya harus menampilkan file yang sudah ada untuk dinilai pengguna; jangan menjalankan ulang Actions atau membuat ulang preview hanya untuk tujuan itu. Status tetap belum diterima secara visual sampai pengguna meninjau dan menyetujuinya. Gerakan/audio M2 kelak wajib menghasilkan APK uji pada run yang sama saat penilaian perangkat dibutuhkan.
+**Penerapan pada checkpoint aktif (Run #53):** artifact pfp-m2-visual-previews-53 (ID `18413843545`) berisi 15 PNG full-scene dan contact sheet. Pengguna menyatakan komposisi statis tersebut diterima dan disetujui pada 2 Januari 2027. Tidak perlu menampilkan ulang atau meminta approval kedua. Run #53 tetap tidak menghasilkan APK dan tidak menguji gerakan/audio/performa pada perangkat; penilaian gerakan/audio kelak wajib menghasilkan APK debug installable dari run yang sama (serta PNG bila visual ikut dinilai).
 
 ### F. Sumber aset dan kesetiaan artwork
 
@@ -268,13 +268,13 @@ CHECKPOINT TERAKHIR YANG SUDAH DIVERIFIKASI (2 JANUARI 2027)
 - Run #53 ID 53171363760, SHA pemicu 1c76e81c3cde6fbad6103f2888f7cfb4f9922516: formatter PASS, Flutter analyzer PASS, 23 tes Flutter PASS. Format yang divalidasi disinkronkan ke source/test tree 2b2c87e4eb12b31543f365f11bbec9661e2f3532.
 - Artifact: pfp-m2-visual-previews-53, ID 18413843545, 18.637.772 byte. Berisi 15 PNG full scene 1536×1624 (Free/Small T1–T6, Large+ 04–09, Dedication 10–12), contact sheet 1536×2707, dan README. Run/artifact: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760.
 - BUILD_APK=false. APK tidak dibuat. Run #53 hanya membuktikan format/analyzer/tes dan menghasilkan preview statis; tidak membuktikan gerakan, audio, performa, atau uji HP.
-- Komposisi belum diterima secara visual oleh pengguna. Preview hanya berstatus tersedia.
+- Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027. Penerimaan ini tidak mencakup gerakan, audio, performa, atau uji perangkat.
 
 LANGKAH PERTAMA CHAT INI
-1. Ambil/buka kembali artifact Run #53 yang sudah ada; jangan menjalankan Actions baru dan jangan membuat ulang preview hanya untuk menampilkannya.
-2. Tampilkan contact sheet serta tautan/preview full-resolution yang diperlukan kepada pengguna. Minta pengguna menilai komposisi statis; jangan menganggap tes atau render berhasil sebagai persetujuan desain.
-3. Bila ada koreksi visual, kerjakan hanya koreksi yang diminta dan audit semua perubahan sebagai satu batch. Jangan lanjut ke gerakan sebelum status komposisi statis jelas.
-4. Bila pengguna menerima komposisi, lanjutkan ke konsultasi rancangan gerakan dari nol. Bahas sistemnya lengkap dan terintegrasi sebelum coding; jangan langsung membuat parameter atau resolver.
+1. Catat bahwa komposisi statis Run #53 sudah diterima pengguna pada 2 Januari 2027; jangan menampilkan ulang preview atau meminta persetujuan visual kedua kali.
+2. Lanjutkan ke konsultasi rancangan gerakan runtime dari nol. Bahas Free/Small, Large+, Dedication, sinkronisasi satu timebase, reveal, lampu, suara, video pendamping, standby, dan return sebagai satu sistem.
+3. Pisahkan fakta repository dari usulan desain, jelaskan kelebihan dan kelemahan rekomendasi, dan minta persetujuan eksplisit atas rancangan sebelum coding atau menetapkan parameter.
+4. Setelah rancangan disetujui, implementasikan hanya resolver/profil gerak pada fondasi M2 yang sudah ada; jangan membuat ulang engine, renderer, controller, Ticker, player, audio manager, atau komposisi artwork.
 
 KEPUTUSAN DAN BATAS YANG SUDAH DISETUJUI
 - Free/Small T1–T6 V3, Large+ 04–09 V2, Dedication 10–12 V2, latar/kertas/curl statis, empat komponen mekanisme PNG v4, mapping mekanik v2 dan geometri standby yang disetujui tetap berlaku. Jangan membuka ulang atau mengubah geometri tanpa instruksi.

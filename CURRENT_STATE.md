@@ -1,8 +1,8 @@
 # CURRENT_STATE — PFP Printer Android
 
-> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — Run #53 sukses dan preview statis tersedia`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
+> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — komposisi Run #53 diterima; rancangan gerak menunggu konsultasi`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
 
-> Snapshot 2 Januari 2027. Run #53 berhasil: formatter/analyzer lulus, 23 tes Flutter lulus, dan 15 preview statis full-scene berhasil diunggah. Build APK dilewati. Komposisi statis masih menunggu penilaian pengguna; gerakan runtime belum dirancang/diimplementasikan.
+> Snapshot 2 Januari 2027. Run #53 berhasil: formatter/analyzer lulus, 23 tes Flutter lulus, dan 15 preview statis full-scene berhasil diunggah. Pengguna menerima dan menyetujui komposisi pada 2 Januari 2027. Build APK dilewati; gerakan runtime belum dirancang/diimplementasikan.
 
 ## Status utama
 
@@ -12,7 +12,7 @@ Run #53 (ID `53171363760`) pada SHA pemicu `1c76e81c3cde6fbad6103f2888f7cfb4f992
 
 Artifact Run #53 `pfp-m2-visual-previews-53` (ID `18413843545`, 18.637.772 byte) berisi 15 PNG full-scene berukuran 1536×1624: Free/Small T1–T6, Large+ 04–09, Dedication 10–12; satu contact sheet 1536×2707; dan README. [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 
-**Batas status:** ini membuktikan render statis aktual dan tes otomatis, bukan penerimaan kualitas visual. Komposisi belum ditinjau/disetujui pengguna. Run #53 tidak membuat APK (`BUILD_APK=false`) dan tidak membuktikan gerakan, audio, performa, atau perilaku HP.
+**Status penerimaan:** pengguna secara eksplisit menerima dan menyetujui komposisi statis Run #53 pada 2 Januari 2027. Ini adalah persetujuan atas komposisi yang dirender, bukan persetujuan gerakan/audio/performa HP. Run #53 tidak membuat APK (`BUILD_APK=false`) dan tidak membuktikan gerakan, audio, performa, atau perilaku HP.
 
 Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada file tes preview. Kesalahan tersebut diperbaiki bersama-sama sebelum Run #53; jangan mengulang cara kerja bertahap tersebut. Run #53 adalah validasi berhasil terbaru untuk source/test tree di atas.
 
@@ -299,7 +299,7 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - **Status historis pada checkpoint Run #50:** belum ada PNG preview/APK pada run tersebut. Status itu telah diperbarui oleh Run #53 yang menghasilkan preview statis; preview kini tersedia tetapi masih menunggu penilaian pengguna.
 
 
-## Checkpoint M2 — Run #53 sukses dan preview statis tersedia — 2 Januari 2027
+## Checkpoint M2 — komposisi Run #53 diterima; konsultasi rancangan gerak — 2 Januari 2027
 
 ### Source dan arsitektur yang dipertahankan
 - Repository `yogaadiari-sys/Printer-Live`; branch M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
@@ -314,19 +314,19 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Setelah formatter dijalankan sebelum analyzer/test, workflow menyinkronkan hasil format source/test ke commit `2b2c87e4eb12b31543f365f11bbec9661e2f3532` dengan `[skip ci]`. Commit tersebut adalah pohon source/test yang diuji; sinkronisasi tidak memicu run tambahan.
 - Pelajaran proses: Run #51 dan #52 seharusnya dapat dicegah dengan pemeriksaan penuh file tes dan helper sebelum push. Jangan mengulang pola push/run satu demi satu. Semua source, tes, path, import, dependency, dan workflow harus diaudit sebagai satu batch sebelum satu run.
 
-### Preview dan batas bukti
+### Preview yang diterima dan batas bukti
 - Artifact: `pfp-m2-visual-previews-53`, ID `18413843545`, ukuran 18.637.772 byte; retensi 7 hari dari waktu upload.
 - Isi: 15 PNG full-scene 1536×1624 (Free/Small T1–T6, Large+ 04–09, Dedication 10–12), satu contact sheet 1536×2707, satu README.
 - Preview memakai `PrinterArtworkComposer` dan `PrinterStage` aktual, latar/kertas resmi serta komponen mekanisme statis. Data avatar/nama merupakan fixture contoh dan diberi label bukan data LIVE.
 - Artifact dapat diambil dari [Run #53](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 - `BUILD_APK=false`: build APK dilewati, tidak ada APK atau artifact APK. Run ini tidak menguji gerakan/audio/performa di HP.
-- **Preview statis belum diterima secara visual.** Pengguna belum meninjau atau menyetujui komposisi; jangan mengklaim penerimaan.
+- **Komposisi statis DITERIMA pengguna pada 2 Januari 2027.** Tidak perlu mengulang penilaian visual. Hasil Run #53 tetap hanya membuktikan komposisi statis; tidak ada APK atau bukti gerakan/audio/performa perangkat.
 
 ### Batas gerakan dan langkah berikutnya
 - Geometri layout dan mekanik yang telah disetujui tetap dipertahankan. Persetujuan geometri tidak menyetujui profil gerak.
 - Semua gerakan runtime—lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas, reveal—harus dibuat dari nol, dibahas, dan disetujui eksplisit sebelum implementasi. Jangan menggunakan run/APK eksperimen dari akun/repository lama atau GIF/JSON motion study untuk mengambil angka runtime.
 - `MECHANISM_MAPPING_v2.json` menyimpan bagian `motion_study_only`; nilainya hanya untuk studi hubungan mekanik dan tidak boleh menjadi parameter runtime.
-- Langkah pertama adalah menyajikan preview Run #53 untuk ditinjau pengguna. Jika komposisi diterima, lanjutkan konsultasi rancangan gerakan lengkap dari nol. Jangan mengimplementasikan gerakan sekarang.
-- Jika pengguna menolak bagian visual, lakukan hanya koreksi yang diminta, audit, lalu sediakan preview baru pada run yang memang diperlukan. Untuk penilaian gerakan/audio pada perangkat kelak, satu run yang sama wajib menghasilkan APK debug installable; sertakan PNG preview pula bila visual ikut dinilai.
+- Langkah berikutnya adalah konsultasi rancangan gerakan lengkap dari nol. Jangan menyajikan ulang preview Run #53 atau meminta persetujuan visual lagi. Jangan mengimplementasikan gerakan atau mengunci parameter sebelum pengguna menyetujui rancangan.
+- Jika kelak pengguna meminta koreksi visual baru, kerjakan hanya bagian yang diminta dan sediakan preview aktual pada run validasi yang sama. Untuk penilaian gerakan/audio pada perangkat, satu run yang sama wajib menghasilkan APK debug installable; sertakan PNG preview pula bila visual ikut dinilai.
 - M3 queue/consumer produksi dan M4 UI importer video tetap di luar cakupan saat ini. `commonMsgIdVerified=false` wajib dipertahankan.
 

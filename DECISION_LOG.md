@@ -1836,3 +1836,13 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - Geometri/anchor/sambungan mekanik yang sudah disetujui tetap dipertahankan. Jangan mengubahnya ketika merancang gerakan.
 - Untuk gerakan/audio yang perlu dinilai pada perangkat kelak, workflow yang sama harus menghasilkan APK debug installable; sertakan PNG preview juga bila visual ikut dinilai. M3/M4 belum dimulai; `commonMsgIdVerified=false` tetap berlaku.
 
+
+
+## CB. Komposisi statis Run #53 diterima pengguna — 2 Januari 2027
+
+### DITERIMA — persetujuan visual statis
+- Pengguna menyatakan secara eksplisit pada 2 Januari 2027 bahwa preview visual Run #53 telah diterima dan disetujui.
+- Penerimaan mencakup komposisi statis pada 15 PNG full-scene dan contact sheet yang dihasilkan oleh Run #53; tidak membuka ulang persetujuan layout, artwork, geometri, atau mekanisme yang sudah disetujui sebelumnya.
+- Penerimaan ini **tidak** mencakup lintasan/urutan gerakan, kecepatan, akselerasi, durasi, jeda, batas gerak, reveal, lampu, suara, performa, atau perilaku pada perangkat. Semua unsur gerak runtime tetap harus dirancang dari nol dan disetujui eksplisit sebelum coding atau penetapan angka.
+- Langkah berikutnya adalah konsultasi rancangan gerak M2 untuk Free/Small, Large+, dan Dedication dengan satu timebase/renderer/controller/Ticker yang sudah tersedia. Jangan mengulang M1 atau membangun ulang fondasi M2.
+- Run #53 tetap SUCCESS untuk formatter, analyzer, dan 23 tes Flutter; artifact pfp-m2-visual-previews-53 tetap merupakan hasil statis. `BUILD_APK=false`; run tersebut tidak menghasilkan APK atau menguji gerakan/audio di HP.
