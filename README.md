@@ -18,7 +18,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - **Actions Run #53** (ID \`53171363760\`, SHA pemicu \`1c76e81c3cde6fbad6103f2888f7cfb4f9922516\`) selesai SUCCESS: formatter, Flutter analyzer, dan seluruh **23 tes Flutter lulus**. Artifact tersebut berasal dari source lama; hasil Run #53 tidak memvalidasi implementasi Task 1 yang baru.
 - Artifact visual Run #53: \`pfp-m2-visual-previews-53\`, artifact ID \`18413843545\`. [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 - **Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027.** Persetujuan itu berlaku untuk komposisi statis, bukan gerakan, audio, atau performa perangkat.
-- **Status Task 1 sekarang: implementasi awal sudah ditulis di branch M2, tetapi belum divalidasi Actions dan belum dinilai di HP.** Run #54 (ID `53202815327`, SHA `31a805dea89353b7916e7179bd962a4368667d5e`) berhenti pada format/syntax check sebelum analyzer, tes, build APK, dan ekspor PNG; tidak ada artifact run tersebut. Run #55 (ID `53203427120`, SHA `8d802cf3abb649382861c7a64931db2ae15e7917`) berhenti pada format-check setelah parser diperbaiki; analyzer/tes/build belum berjalan dan tidak ada artifact. Workflow sementara mengekspor hasil resmi Dart 3.14.5 sebagai artifact sambil meneruskan analyzer/tes/APK/PNG; hasil format itu akan disinkronkan ke commit berikutnya lalu divalidasi kembali dengan pemeriksaan format ketat. Jangan menyatakan Task 1 lulus atau desain geraknya diterima sebelum APK dan preview dari commit baru diperiksa.
+- **Status Task 1 sekarang: implementasi awal sudah dikompilasi dan divalidasi pada Run #57, tetapi visual geraknya belum diterima dan belum diuji di HP.** Run #54 (ID `53202815327`, SHA `31a805dea89353b7916e7179bd962a4368667d5e`) berhenti pada parse/format check; Run #55 (ID `53203427120`, SHA `8d802cf3abb649382861c7a64931db2ae15e7917`) berhenti pada format check; Run #56 (ID `53203570479`, SHA `f3edd0e8a4c9422769bf86c1d4c32057e175f39c`) berhenti pada analyzer. **Run #57** (ID `53204103970`, source SHA `9a160b3283770c6f662af887c2577780734c8d0a`) SUCCESS: Flutter analyzer dan seluruh tes lulus, APK debug terbangun, serta PNG statis dan preview gerak terunggah. Run #57 hanya memotret feed pada 72%, belum memotret feed 100%; preview final 100% ditambahkan pada revisi berikutnya. APK/PNG Run #57 adalah build evaluasi awal, bukan visual final. Tidak ada pengujian di perangkat fisik. Jangan menyatakan Task 1 lulus atau desain geraknya diterima sebelum APK dan preview dari commit baru diperiksa.
 
 ## Implementasi awal Task 1 — Free / Gift Small
 
@@ -81,9 +81,9 @@ Nilai di atas adalah baseline implementasi untuk APK evaluasi, bukan keputusan v
 
 ## Fokus pekerjaan berikutnya
 
-1. Menyelesaikan satu run Actions gabungan yang memvalidasi source Task 1, membangun APK, dan menghasilkan PNG pada SHA yang sama.
-2. Memeriksa hasil analyzer/test/formatter dan preview gerak/curl dari artifact run tersebut, memperbaiki masalah yang terbukti, lalu menghasilkan APK baru dari SHA perbaikan bila diperlukan.
-3. Setelah APK terpasang di HP, mengevaluasi kehalusan, kecepatan, posisi nozzle, realisme feed/curl, dan stabilitas untuk kapasitas 4/5/6. Task 2/3 tetap menunggu giliran.
+1. Menambahkan preview feed akhir 100% dan memeriksa posisi seluruh kartu di ujung curl.
+2. Menjalankan validasi ketat dengan formatter, analyzer, seluruh tes, APK debug installable, preview foto/scan, feed 72%, dan feed 100% dari satu committed source SHA.
+3. Setelah APK dipasang di HP, mengevaluasi kehalusan, kecepatan, posisi nozzle, realisme feed/curl, dan stabilitas untuk kapasitas 4/5/6. Task 2/3 tetap menunggu giliran.
 
 Jangan mengulang audit M1, pengadaan aset/font, fondasi engine M2, perbaikan Run #50, atau generator preview yang sudah terbukti pada Run #53 tanpa bukti perubahan yang memerlukannya. M2 tetap menggunakan satu jalur renderer/controller/Ticker/player/audio manager dan satu SyntheticPrintJob untuk pengujian; jangan masuk ke M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal.
 

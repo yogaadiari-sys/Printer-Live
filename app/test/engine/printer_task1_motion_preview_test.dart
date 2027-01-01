@@ -154,6 +154,7 @@ void main() {
       late ui.Image movingSheet;
       late PrinterStageFrame photoFrame;
       late PrinterStageFrame curlFrame;
+      late PrinterStageFrame curlEndFrame;
 
       await tester.runAsync(() async {
         await loadPrinterTestFonts();
@@ -235,17 +236,23 @@ void main() {
           movingSheetLayer: movingSheet,
           completedSlots: <int>{3, 2, 1},
         );
+        const curlJob = SyntheticPrintJob(
+          id: 'task1-curl-preview',
+          kind: SyntheticPrintJobKind.free,
+          templateId: '01_free_classic',
+          slotNumber: 4,
+          previousSlotNumber: 1,
+          sheetTemplateId: 'T1',
+          isFinalCard: true,
+        );
+        final finalFeedTimeline = PrintTimeline(finalProfile);
         curlFrame = curlResolver(
-          const SyntheticPrintJob(
-            id: 'task1-curl-preview',
-            kind: SyntheticPrintJobKind.free,
-            templateId: '01_free_classic',
-            slotNumber: 4,
-            previousSlotNumber: 1,
-            sheetTemplateId: 'T1',
-            isFinalCard: true,
-          ),
-          PrintTimeline(finalProfile).frameAt(feedTime),
+          curlJob,
+          finalFeedTimeline.frameAt(feedTime),
+        );
+        curlEndFrame = curlResolver(
+          curlJob,
+          finalFeedTimeline.frameAt(feedSegment.end),
         );
       });
 
@@ -263,6 +270,11 @@ void main() {
         images: images,
         frame: curlFrame,
       );
+      final curlEndPng = await _captureScene(
+        tester,
+        images: images,
+        frame: curlEndFrame,
+      );
 
       final outputDirectory = Directory('build/visual-previews/task1-motion');
       await tester.runAsync(() async {
@@ -271,9 +283,11 @@ void main() {
             .writeAsBytes(photoPng, flush: true);
         await File(outputDirectory.path + '/task1-paper-curl.png')
             .writeAsBytes(curlPng, flush: true);
+        await File(outputDirectory.path + '/task1-paper-curl-final.png')
+            .writeAsBytes(curlEndPng, flush: true);
         await File(outputDirectory.path + '/README.txt').writeAsString(
           'PFP Printer — Task 1 motion previews\n' +
-              'Photo scan and paper curl are captured from Canvas.\n' +
+              'Photo scan, 72% feed, and 100% feed captured from Canvas.\n' +
               'Sample data only; no LIVE data. Full-scene 1536x1536 PNGs.\n',
           flush: true,
         );
@@ -281,12 +295,17 @@ void main() {
 
       expect(photoPng.length, greaterThan(1000));
       expect(curlPng.length, greaterThan(1000));
+      expect(curlEndPng.length, greaterThan(1000));
       expect(
         File(outputDirectory.path + '/task1-photo-sweep.png').lengthSync(),
         greaterThan(1000),
       );
       expect(
         File(outputDirectory.path + '/task1-paper-curl.png').lengthSync(),
+        greaterThan(1000),
+      );
+      expect(
+        File(outputDirectory.path + '/task1-paper-curl-final.png').lengthSync(),
         greaterThan(1000),
       );
     },
