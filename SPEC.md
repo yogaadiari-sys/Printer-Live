@@ -998,7 +998,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 
 **Urutan kerja dalam M2:**
 1. Buat satu mesin Canvas 2D, satu controller/timebase, satu ticker, dan satu renderer untuk seluruh profil kartu.
-2. Implementasikan gerakan standby, crossbar-slider, printhead, cahaya, scan, jeda, return, reveal kartu dan dedication sesuai kontrak/aset M1.
+2. Rancang dan implementasikan dari nol gerakan standby, crossbar-slider, printhead, cahaya, scan, jeda, return, serta reveal kartu dan dedication. **Wajib koordinasikan rancangan gerakan dengan pengguna dan dapatkan persetujuan eksplisit sebelum menetapkan atau mengimplementasikan lintasan, urutan, kecepatan, akselerasi, durasi, jeda, maupun batas gerak. Jangan menentukan parameter gerakan sendiri atau memakai kembali hasil/run dari akun GitHub yang terkena suspend sebagai referensi.** Geometri, anchor, ukuran aset, dan layout yang telah disetujui tetap dipertahankan; persetujuan gerakan tidak membuka ulang persetujuan desain tersebut.
 3. Tetapkan fase dan event timeline dari gerakan yang benar-benar berjalan; ini menjadi satu-satunya sumber waktu untuk efek audio.
 4. Bangun satu pemutar video 16:9 dengan satu decoder aktif serta kontrak katalog slot default/Small/Large/Very Large/Super. Uji pergantian slot melalui perintah uji dan katalog/klip sementara, bukan melalui UI impor atau queue produksi.
 5. Setelah durasi dan overlap fase mekanik diketahui, pilih/susun sumber efek suara natural dengan hak penggunaan jelas. Integrasikan melalui satu audio manager; uji SoundPool untuk efek pendek yang cocok dan jalur playback yang sesuai untuk efek kontinu/panjang. Sampel sementara hanya untuk tes sinkronisasi, bukan bukti kualitas akhir.
