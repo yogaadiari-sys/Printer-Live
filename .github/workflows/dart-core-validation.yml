@@ -15,6 +15,14 @@ on:
       - "app/**"
       - "packages/piratetok_live/**"
 
+  workflow_dispatch:
+    inputs:
+      build_apk:
+        description: "Build and upload a debug APK for an explicit device-evaluation checkpoint."
+        required: false
+        type: boolean
+        default: false
+
 permissions:
   contents: write
 
@@ -24,7 +32,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Format, analyze, test and build PFP Printer
+    name: Format, analyze, test and optionally build PFP Printer
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -158,9 +166,19 @@ jobs:
         working-directory: app
         run: flutter test --no-pub
 
-      - name: Build Android app foundation
+      - name: Build Android debug APK (manual opt-in only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         working-directory: app
         run: flutter build apk --debug --no-pub
+
+      - name: Upload Android debug APK artifact
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.build_apk }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pfp-printer-debug-${{ github.run_number }}
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Synchronize validated formatting and build inputs
         if: success()
