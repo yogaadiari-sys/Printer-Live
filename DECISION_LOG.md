@@ -1573,3 +1573,22 @@ Referensi:
 ### TINDAK LANJUT
 - Konfirmasi rekomendasi format dan perilaku rasio non-16:9.
 - M2 membuktikan decoder dan kualitas pada perangkat; M4 menerapkan validasi impor. Tidak perlu mencari atau membuat video saat ini.
+
+
+## BP. Persetujuan standar impor video dan penutupan M1 — 1 Januari 2027
+
+### KEPUTUSAN PENGGUNA — DISETUJUI
+- MP4 container dengan video H.264/AVC Baseline, rasio 16:9, 1280×720, 30 fps, target bitrate sekitar 2 Mbps.
+- Audio AAC-LC opsional; audio bawaan video dibisukan secara default.
+- Video non-16:9 ditampilkan dengan contain/letterbox agar seluruh gambar tetap terlihat; tidak diregangkan atau dipotong otomatis.
+- File yang codec-nya tidak didukung ditolak dengan pesan yang jelas; tidak ada transcode/konversi otomatis.
+- 1080p dan profil/codec lain hanya diterima setelah uji kompatibilitas serta performa pada HP sasaran.
+- Profil ini adalah target yang disetujui, bukan jaminan semua file MP4 atau variasi codec-level akan kompatibel.
+
+### DAMPAK MILESTONE
+- Seluruh keputusan media M1 sekarang ditutup. Tidak ada video pendamping atau efek suara printer final yang tersedia; ketiadaan aset final tidak menghalangi M2 dan merupakan penundaan yang disetujui.
+- M1 dinyatakan SELESAI pada 1 Januari 2027. M2 menjadi milestone aktif berikutnya dan belum dimulai sampai audit awal source/aset dilakukan.
+- M2 wajib membangun gerakan/timeline, satu player dengan test fixture sementara, dan satu audio manager. Suara natural dipilih setelah gerakan nyata tersedia.
+- M3 menyediakan satu queue/consumer dan job lifecycle status; M4 membuat importer/katalog lokal serta menghubungkan status aktif ke player M2. Pembagian ini tetap seperti keputusan BN.
+- commonMsgIdVerified=false tetap wajib; pengujian replay/reconnect/reuse ditunda ke uji APK/perangkat. Tidak ada PrintJob Gift LIVE produksi dan tidak ada auto-print.
+- Tidak ada source aplikasi yang berubah. Perubahan hanya dokumentasi pada project-notes; GitHub Actions tidak diperlukan.
