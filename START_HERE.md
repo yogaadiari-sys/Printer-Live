@@ -42,7 +42,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
 - HEAD `main`: `da7b8dd32aacdece16fc22150015a20bf04905f7` (README/docs-only); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
 - HEAD M2: `40c493bc9db722150f525aff672908ae596ce8da` (README/docs-only); source/test tree yang diformat dan divalidasi Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M2 belum digabung ke `main`.
-- HEAD `project-notes` sebelum commit handoff berikutnya: `8f6ad321e855fed9c5bc383fd759d39a3d1e6da1`; selalu periksa HEAD aktual.
+- HEAD `project-notes` tidak dipatok dalam template ini; selalu ambil branch HEAD live pada awal setiap chat.
 - M1 selesai. Jangan mengulang core LIVE/PrintJob, database, segmentasi, fondasi Flutter/Android, pengadaan aset, atau font yang sudah tersimpan.
 - M2 sudah memiliki satu `PrinterEngineCanvas`, satu controller/timebase/Ticker, satu `PrinterStage` Canvas, `SyntheticPrintJob`, `RuntimeAssetArchive` 32 aset, `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, satu audio manager, font Roboto Variable dan Roboto Serif Variable, serta tesnya. Jangan membuat jalur renderer/controller/Ticker/player/audio paralel.
 - Komposer statis menyiapkan raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Belum ada resolver pose/reveal atau gerakan runtime.
