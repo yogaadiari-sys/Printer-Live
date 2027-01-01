@@ -7,7 +7,7 @@ Tanggal pembaruan: 2 Januari 2027
 - M1 selesai pada `main`; M2 aktif pada `m2/engine-player-foundation-20270101`; dokumentasi di `project-notes`.
 - M2 belum digabung ke `main`. Periksa HEAD live sebelum bekerja.
 - Cakupan aktif: **M2 Task 1 — Free / Gift Small saja**.
-- Tahap aktif: geometri-first untuk permukaan kertas, segmen kertas baru, dan curl. Validasi tahap ini **PNG diagnostik saja**, tanpa APK. APK hanya dibuat ketika pengguna siap menilai gerak aktual di perangkat melalui workflow dispatch manual.
+- Tahap aktif: geometri-first untuk permukaan kertas, segmen kertas baru, dan curl. Validasi tahap ini **PNG diagnostik saja**, tanpa APK. APK hanya dibuat ketika pengguna siap menilai gerak aktual di perangkat melalui commit M2 bertanda `[device-eval]`.
 
 ## Validasi teknis dan evaluasi pengguna terakhir
 
@@ -20,7 +20,7 @@ Tanggal pembaruan: 2 Januari 2027
 - Pengguna menilai ketiga preview PNG Run #58 tidak sesuai harapan. Pemeriksaan visual menemukan seam/sambungan kertas, perubahan proporsi kartu yang terlihat ceper/melebar saat feed, dan curl yang belum mengikuti permukaan secara meyakinkan. **Sebagian kartu tertutup bibir curl pada tahap akhir adalah perilaku yang memang diinginkan**, bukan kerusakan dengan sendirinya. Penolakan berlaku pada distorsi, sambungan, dan occlusion yang tidak mengikuti kontur.
 - Karena itu, APK dan ketiga PNG Run #58 berstatus **artefak gagal/rejected untuk evaluasi pengguna**, bukan hasil yang diterima atau referensi visual. Jangan memakai bentuk/mesh/curl yang terlihat pada PNG tersebut sebagai contoh target atau bukti bahwa feed sudah benar.
 - Status CI SUCCESS Run #58 hanya menjelaskan keberhasilan langkah otomatis yang dijalankan; workflow tidak memasang dan menjalankan APK pada emulator/perangkat. Run #59 (`53212363012`) gagal pada Flutter analyzer sebelum tes/preview/build karena test helper belum menerima `key` dan test mekanik belum mengimpor `dart:ui` serta `PrinterStageGeometry`; tidak ada artifact APK/PNG dari run itu.
-- Batch perbaikan source berikutnya dicatat pada M2 commit `13a9b74...`: tes regresi lifecycle dan geometri dirapikan, mesh indeks disederhanakan, dan workflow diubah agar push M2 menghasilkan PNG saja. APK bersifat opt-in melalui `workflow_dispatch` `build_apk=true`. Hasil batch ini masih menunggu validasi Actions dan inspeksi PNG.
+- Batch perbaikan source berikutnya dicatat pada M2 commit `13a9b74...`: tes regresi lifecycle dan geometri dirapikan, mesh indeks disederhanakan, dan workflow diubah agar push M2 menghasilkan PNG saja. APK bersifat opt-in hanya melalui pesan commit M2 yang memuat `[device-eval]`. Hasil batch ini masih menunggu validasi Actions dan inspeksi PNG.
 - Kecepatan, kualitas gerak, realisme curl, jank, CPU/RAM, dan penerimaan visual tetap belum tervalidasi. Jangan menyimpulkan penyebab kerusakan hanya dari status CI atau nama artifact.
 
 ## Task 1 — aturan operasional yang dikunci
@@ -79,7 +79,7 @@ Nilai ini berada di source dan lolos analyzer/tes/build pada Run #58, tetapi has
 1. Perbaiki dan validasi batch geometri-first saat ini pada branch M2. Push harus menjalankan formatter, analyzer, tes, dan menghasilkan PNG diagnostik; **jangan membuat APK pada tahap ini**.
 2. Inspeksi PNG hasil run baru secara langsung: bandingkan scene idle dengan Run #53, periksa sambungan lembar di beberapa posisi feed, proporsi kartu, kontur curl, occlusion bibir curl yang disengaja, serta sambungan crossbar-ke-kuping printhead.
 3. Bila PNG mengungkap masalah, perbaiki dalam satu batch terkait; jangan kalibrasi speed/timing atau meminta uji perangkat sebelum permukaan geometri disetujui.
-4. Setelah geometri siap dan pengguna memang diminta menilai gerakan aktual, jalankan workflow manual dengan `build_apk=true`; APK dan PNG harus berasal dari satu committed `VALIDATED_SOURCE_SHA` yang sama.
+4. Setelah geometri siap dan pengguna memang diminta menilai gerakan aktual, buat commit khusus dengan penanda `[device-eval]`; APK dan PNG harus berasal dari satu committed `VALIDATED_SOURCE_SHA` yang sama.
 5. Jangan mengubah `main`, layout T1–T6 V3, geometri/anchor mekanisme v2, posisi standby, atau aturan operasional Task 1. Task 2/3, M3, dan M4 tetap di luar cakupan.
 
 ## Batas keselamatan dan media

@@ -483,7 +483,7 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 
 ### 10.4 Persyaratan pipeline dan penyerahan
 - Tentukan sejak preflight apakah batch memerlukan tes otomatis saja, preview visual, APK, atau keduanya. Semua deliverable yang diwajibkan harus menjadi langkah dalam workflow/run gabungan yang memvalidasi SHA source yang sama.
-- Jika workflow belum menghasilkan deliverable yang sesuai tahapnya, siapkan/perbaiki workflow sebelum memicu run. Tahap geometri-first memakai push PNG-only. Gate uji perangkat memakai workflow dispatch manual `build_apk=true` agar APK dan PNG dibuat dalam satu run.
+- Jika workflow belum menghasilkan deliverable yang sesuai tahapnya, siapkan/perbaiki workflow sebelum memicu run. Tahap geometri-first memakai push PNG-only. Gate uji perangkat memakai commit M2 dengan penanda `[device-eval]` agar APK dan PNG dibuat dalam satu run.
 - Hemat Actions dengan menggabungkan perubahan saling terkait dan variasi yang relevan ke satu batch/run. Ini bukan izin build APK untuk perubahan kecil yang tidak perlu penilaian perangkat.
 - Sebelum membagikan, periksa artifact benar-benar ada, dapat diunduh, berisi jenis file yang benar, dan berasal dari SHA yang diuji. Berikan tautan unduhan langsung; tautan halaman Actions/repository saja tidak cukup.
 - Bila deliverable gagal dibuat/diunggah, penilaian belum siap dilakukan. Jelaskan blocker; jangan menggantinya dengan klaim tes otomatis lulus.
@@ -895,10 +895,10 @@ Status branch, kode yang sudah ada, validasi terbaru, artifact, dan pekerjaan ak
 
 ## 16. Kebijakan workflow validasi dan build APK
 
-- Workflow utama `.github/workflows/dart-core-validation.yml` berlaku pada branch `main` dan `m2/engine-player-foundation-20270101`. Pemicu `push` tetap berjalan seperti biasa dan menjalankan formatter, analyzer, serta tes yang relevan.
-- Build APK dikendalikan oleh sakelar `BUILD_APK` di bagian atas file workflow. Nilai normal/default adalah string `'false'`; pada kondisi ini push tetap memvalidasi kode tetapi langkah build dan upload APK dilewati.
-- Bila sebuah checkpoint memang membutuhkan APK, ubah `BUILD_APK` menjadi `'true'` pada workflow di branch yang sedang dikerjakan dan push perubahan tersebut. Push yang sama akan menjalankan validasi, build APK debug, dan upload artifact. Tidak perlu pemicu workflow manual terpisah.
-- Setelah run APK selesai, kembalikan `BUILD_APK` menjadi `'false'` di branch tersebut sebelum push pekerjaan biasa berikutnya. Selama nilainya `'true'`, push yang cocok dengan filter workflow berikutnya juga akan membangun APK.
+- Workflow `.github/workflows/dart-core-validation.yml` pada branch M2 menjalankan formatter, analyzer, tes, dan mengunggah PNG diagnostik pada push biasa.
+- Push biasa tidak membangun APK. Build APK hanya aktif jika pesan commit pada branch M2 secara eksplisit memuat penanda `[device-eval]`.
+- Gunakan penanda itu hanya untuk satu batch yang memang siap meminta pengguna menilai gerak/audio aktual pada perangkat. Run tersebut menjalankan validasi, build APK debug, dan upload APK bersama PNG diagnostik dari satu `VALIDATED_SOURCE_SHA`.
+- Jangan menambahkan penanda `[device-eval]` pada commit geometri-first/preview-only. Jangan mengubah branch `main`; workflow M2 mengendalikan gate ini sendiri.
 - Bila build dijalankan, file `app/build/app/outputs/flutter-apk/app-debug.apk` diunggah sebagai artifact bernama `pfp-printer-debug-<run_number>` dengan masa simpan 7 hari. Jangan menyatakan APK tersedia sebelum artifact run diperiksa.
 - Action upload-artifact dipatok ke SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2).
 - Build hanya dilakukan ketika APK dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Pengambilan aset, pembaruan font, dokumentasi, formatter, analyzer, dan tes tidak dengan sendirinya menjadi alasan untuk mengaktifkan build.
