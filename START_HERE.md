@@ -36,7 +36,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — komposisi artwork M2 ditambahkan, tes sedang diverifikasi (1 Januari 2027)
+## Titik sambung aktif — komposer M2 ditambahkan, Run #50 gagal pada tes (1 Januari 2027)
 
 - Repository: yogaadiari-sys/Printer-Live; branch aplikasi main; branch kerja M2 m2/engine-player-foundation-20270101; branch dokumentasi project-notes.
 - HEAD main: 953b2aeb3d39ddf4deb386b5b65958fe7594072d. HEAD M2 pada commit source terakhir: ccf5c3f6137c189b0d9a7c51916e37564ef6b243; periksa ulang karena Actions dapat menyinkronkan formatter. HEAD dokumentasi dibaca ulang setiap sesi.
@@ -45,7 +45,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Komposer artwork baru berada di app/lib/engine/printer_artwork_composer.dart; tesnya di app/test/engine/printer_artwork_composer_test.dart. Komposer menyiapkan raster transparan 1536×1536 untuk lembar Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Avatar dinamis, nama, Gratitude/Follow, headline, pesan, dan penerima dimasukkan sebelum animasi.
 - Komposer memakai WebP ornament, JSON master, serta quad V3/V2 yang disetujui. Frame/ring/separator menggunakan geometri dan warna master. Proyeksi dan komposisi tidak dilakukan saat paint per frame. Slot lembar diproses berurutan untuk membatasi puncak RAM.
 - Pengguna sudah memilih maksimum dua baris untuk teks (Opsi A). Atur jarak dengan metrik tinggi huruf dan sela proporsional; jika tetap tak muat pada batas minimum layout, gagalkan komposisi daripada tumpang tindih. Jangan mengubah posisi, ukuran, atau batas minimum layout yang disetujui.
-- Actions Run #50 (ID 53167372074) pada SHA ccf5c3f6137c189b0d9a7c51916e37564ef6b243: formatter PASS dan Flutter analyzer PASS; Flutter tests masih berjalan saat checkpoint ini ditulis. Jangan mengklaim tes lulus sebelum status akhir diperiksa. Run #48/#49 gagal pada analyzer dan sudah diperbaiki pada commit berikutnya.
+- Actions Run #50 (ID 53167372074) pada SHA ccf5c3f6137c189b0d9a7c51916e37564ef6b243: formatter PASS dan Flutter analyzer PASS; Flutter tests FAILED, 19 passed / 3 failed. Dua kegagalan adalah fixture nama terlalu panjang untuk batas dua baris pada minimum 66 px dan 68 px (komposer menolak dengan benar); satu tes integrasi Canvas timeout setelah 10 menit. BUILD_APK=false, build/upload dilewati, 0 preview dan 0 APK. Periksa log sebelum memperbaiki; jangan menurunkan batas font atau menganggap hasil visual diterima.
 - BUILD_APK=false; tidak ada build APK, artifact, atau uji visual/perangkat dari batch ini. APK hanya dibuat bila dibutuhkan untuk evaluasi visual sesuai workflow.
 - Tidak ada perubahan pada motion resolver, posisi dinamis, timeline produksi, atau parameter gerak. Semua gerak harus dirancang dari nol, dijelaskan, dan mendapat persetujuan eksplisit pengguna sebelum coding.
 - Aset yang sudah disetujui tetap: Free/Small T1–T6 V3, Large+ V2, Dedication V2, latar statis resmi, empat komponen mekanisme PNG v4, mapping aktif hanya MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json. Kertas/curl/rel statis.

@@ -1796,3 +1796,15 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - Saat gerakan atau audio M2 perlu dinilai pada perangkat, run yang sama harus menghasilkan APK debug installable dengan jalur uji gerak/audio tersebut. Bila visual dan gerak/audio dinilai bersama, hasilkan PNG preview dan APK dari SHA yang sama.
 - Aturan ini tidak mengubah batas keamanan proyek: tidak ada Gift LIVE produksi/auto-print; commonMsgIdVerified=false tetap berlaku.
 
+
+## BY. Hasil akhir Actions Run #50 — 1 Januari 2027
+
+### STATUS TERVERIFIKASI
+- Run #50: ID `53167372074`; SHA pemicu `ccf5c3f6137c189b0d9a7c51916e37564ef6b243`; job ID `164641388045`.
+- Formatter PASS dan Flutter analyzer PASS.
+- Flutter tests FAILED: **19 passed, 3 failed**.
+- Dua test komposer gagal karena data uji `displayName` yang dipilih memang tidak muat dalam maksimal dua baris pada batas minimum layout (66 px untuk Free/Small dan 68 px untuk Large+). Komposer melempar StateError seperti kebijakan fail-closed; ini bukan alasan untuk menurunkan minimum font atau memperlonggar batas layout. Ganti fixture lulus dengan teks representatif yang muat, sambil mempertahankan tes negatif untuk teks yang mustahil dimuat.
+- Tes `one SyntheticPrintJob hands its prepared raster to the existing Canvas stage` timeout setelah 10 menit. Penyebabnya belum diketahui; periksa lifecycle widget/Ticker, await komposisi, dan log/test harness secara spesifik. Jangan langsung menganggapnya bug gerakan atau mengulang run tanpa diagnosis.
+- `BUILD_APK=false`; build dan upload APK dilewati. Run tidak menghasilkan preview PNG maupun APK, dan tidak memiliki artifact. Karena itu, komposisi belum diterima secara visual.
+- Keputusan deliverable BX sudah berlaku: run berikutnya yang ditujukan untuk penilaian komposisi harus menggabungkan validasi yang telah diperbaiki dengan render/unggah PNG preview adegan printer+kertas. Jangan menurunkan batas font, jangan menyebut hasil visual diterima, dan jangan memecah preview menjadi run tambahan yang sebenarnya bisa disiapkan bersamaan.
+
