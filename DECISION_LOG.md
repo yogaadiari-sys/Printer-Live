@@ -1889,3 +1889,20 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - Jumlah dan arah lima scan sudah dikonfirmasi.
 - Perilaku return printhead mengikuti video dan kebutuhan feed kertas/kartu sampai curl diterima sebagai persyaratan.
 - Detail lintasan return/feed, deformasi/occlusion curl, parameter runtime, teknik teknis final, serta bukti performa APK belum disetujui atau diuji. Jangan mulai coding motion sebelum rancangan lengkap disetujui.
+
+
+## DE. Batas akhir kartu di curl dan kewajiban APK setiap run Task 1 — 2 Januari 2027
+
+### ARAHAN WAJIB PENGGUNA
+- Peta geometri pengguna berukuran 1536×1536 menandai zona transisi lengkung sekitar Y=1220–1300 dan kotak oranye `MUKA CURL / LENGKUNG DEPAN` sekitar Y=1300–1436.
+- Kartu yang tergulung harus diam pada posisi akhir di dalam kotak oranye muka curl. Kartu tidak boleh melewati garis oranye paling atas kotak tersebut (sekitar Y=1300) ke arah atas.
+- Kartu wajib mengikuti kontur dan perspektif permukaan curl secara realistis; dilarang tampak seperti tempelan/stiker datar, melayang, menembus kertas, terpotong aneh, atau berubah bentuk secara tidak wajar.
+- Gerakan return printhead ke posisi standby adalah bagian Task 1 dan harus dikerjakan serta diuji dalam Task 1.
+- Setiap Actions run yang mengerjakan implementasi/perbaikan/validasi gerak Task 1 wajib menghasilkan APK debug installable untuk diuji langsung di HP. APK harus mencakup scan foto, penulisan nama, tracing bingkai, return printhead, feed kertas/kartu, serta hasil akhir diam di curl. Tidak boleh ada Task 1 motion run test-only tanpa APK. Bila visual turut dinilai, PNG preview juga wajib dari run/SHA yang sama.
+
+### BATAS TEKNIS DAN PERSETUJUAN
+- Lingkungan printer, meja, dan rel tetap statis. Latar resmi tetap sumber komposit awal; saat feed, lembar kertas dan artwork kartu bergerak bersama menuju curl.
+- Satu timeline/controller/Ticker/renderer tetap dipakai. Tidak boleh ada sistem animasi atau renderer kertas terpisah.
+- Teknik deformasi, mask/occlusion, pemisahan layer, timing, dan urutan/overlap return terhadap feed belum disetujui. Metode harus ringan namun tetap realistis; pembuktian melalui APK di HP diperlukan.
+- Perubahan ini mengganti arahan terdahulu yang mewajibkan kertas/curl tetap statis. Geometri standby mekanisme tetap seperti mapping v2 yang disetujui.
+- Catatan ini hanya dokumentasi; source aplikasi tidak berubah dan tidak ada Actions dijalankan.

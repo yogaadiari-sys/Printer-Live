@@ -30,7 +30,7 @@ Koordinat standby pada kanvas 1536×1536 yang sudah tercatat:
 - Printhead: (670, 200), ukuran 195×127.
 - Printhead berada di tengah crossbar dan lampu mati.
 
-Persetujuan standby/geometri ini **bukan** persetujuan terhadap lintasan kerja, urutan fase, kecepatan, akselerasi, durasi, jeda, batas gerak, atau gerakan return.
+Persetujuan standby/geometri ini **bukan** persetujuan terhadap lintasan kerja, urutan fase, kecepatan, akselerasi, durasi, jeda, atau batas gerak runtime. Namun pengguna sudah mewajibkan gerakan return printhead ke posisi standby setelah Task 1; detail lintasan dan timing return tetap harus dirancang serta disetujui.
 
 ## 3. Task 1 — Free / Gift Small
 
@@ -62,6 +62,11 @@ Karakter gerak:
 - Tidak boleh ada jeda berhenti pada sudut-sudut bingkai; perubahan arah harus berlangsung menyambung.
 - Bingkai muncul mengikuti printhead menelusuri lintasannya, dan merupakan bagian terakhir setelah foto/ornamen serta nama.
 - Jumlah putaran, profil tikungan, dan parameter geraknya belum ditetapkan.
+
+### Gerakan 4 — return printhead ke standby (WAJIB bagian Task 1)
+- Setelah proses cetak Task 1, printhead/rakitan harus kembali ke posisi standby yang sudah disetujui.
+- Pengguna secara eksplisit menetapkan bahwa gerakan kembali ini dikerjakan di Task 1 dan wajib masuk ke APK uji Task 1; jangan menunda return ke task lain.
+- Karakter gerak mengikuti video referensi. Lintasan, akselerasi, timing, dan apakah return berlangsung sebelum/bersamaan/overlap terhadap feed kertas masih harus dirancang; jangan menebak urutan mikro.
 
 ## 4. Task 2 — Gift Large+
 
@@ -105,7 +110,7 @@ Ketentuan reveal:
 - Task 2 mengikuti aturan yang sama, termasuk tulisan di bawah bingkai.
 - Task 3 mengikuti urutan reveal tulisan Dedication yang akan disepakati berdasarkan pemahaman video.
 
-Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, lampu, suara, serta perpindahan fase harus berasal dari satu timebase. Tidak boleh ada ticker atau timer terpisah untuk reveal maupun kertas. Lingkungan printer, meja, dan rel pemandu tetap statis; kertas bergerak selama fase feed dan artwork kartu yang telah tercetak harus mengikuti lembar yang sama sampai area curl.
+Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, lampu, suara, serta perpindahan fase harus berasal dari satu timebase. Tidak boleh ada ticker atau timer terpisah untuk reveal maupun kertas. Lingkungan printer, meja, dan rel pemandu tetap statis; kertas bergerak selama fase feed dan artwork kartu yang telah tercetak harus mengikuti lembar yang sama sampai area curl. Urutan dan overlap return printhead terhadap feed kertas masih harus dipastikan dalam rancangan; kedua gerak wajib tersedia pada alur Task 1.
 
 ## 7. Lampu, suara, standby, return, dan media
 
@@ -114,6 +119,8 @@ Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, la
 - Video pendamping tetap merupakan file milik pengguna yang kelak diimpor melalui Pengaturan M4, bukan video permanen bawaan aplikasi. Satu ExoPlayer/decoder tetap dipakai.
 - **Return printhead ke standby:** pengguna meminta gerakan kembali ke posisi standby mengikuti video referensi. Bentuk gerak/urutan mekanis harus dicocokkan dengan video; lintasan numerik, transisi, kecepatan, dan timing runtime belum ditetapkan.
 - **Feed kertas dan kartu menuju curl:** pengguna meminta gerakan kertas mengikuti video referensi. Kartu yang sudah tercetak harus tetap menjadi bagian dari lembar yang sama dan bergerak bersama kertas menuju serta memasuki zona curl. Kartu tidak boleh tampak terlepas, berhenti mendadak di batas bidang datar/curl, atau muncul sebagai kartu tambahan baru.
+- **Posisi akhir kartu di curl — WAJIB:** setelah tergulung, kartu berhenti dan diam pada area oranye bertanda `MUKA CURL / LENGKUNG DEPAN` pada peta geometri pengguna. Seluruh kartu harus mengikuti kontur serta perspektif muka curl secara realistis; tidak boleh terlihat seperti gambar datar/tempelan, melayang, menembus permukaan, atau berubah bentuk secara aneh.
+- Batas atas posisi akhir adalah garis oranye paling atas dari kotak `MUKA CURL / LENGKUNG DEPAN` (sekitar Y=1300 pada peta 1536×1536). Posisi akhir tidak boleh melewati garis tersebut ke arah atas. Zona transisi lengkung di atasnya sekitar Y=1220–1300 dan berbeda dari kotak muka curl; muka curl berada kira-kira Y=1300–1436. Kartu yang diam harus berada di dalam batas muka curl.
 - Arahan video ini adalah target perilaku visual. Jangan menyalin angka waktu, jumlah frame, atau angka kecepatan video secara langsung ke runtime; profil akan dirancang dan dikalibrasi pada APK.
 
 ## 8. Fakta implementasi M2 saat ini
@@ -123,6 +130,7 @@ Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, la
 - `PrinterStageFrame` sudah menyediakan posisi empat komponen, satu raster artwork transparan siap gambar, `revealClip`, dan input glow lampu.
 - **Belum ada jalur gerak kertas/kartu:** `PrinterStageImages` saat ini memuat `PFP_Printer_Static_Background_With_Paper.png` sebagai satu gambar latar; `PrinterStage` menggambarnya utuh dan `PrinterStageFrame` belum menyediakan transform/clip untuk feed kertas atau occlusion curl. Karena itu gerak kartu sampai curl belum tersedia di source/APK saat ini, walaupun secara teknis dapat dibuat dalam renderer Canvas yang sama.
 - Video referensi telah ditinjau ulang pada bagian gerak feed/curl dan return. Secara visual, lembar serta hasil cetak berlanjut ke area depan yang melengkung, sementara rakitan printhead kembali ke area parkir atas. Ini acuan visual kualitatif, bukan sumber parameter waktu.
+- Peta tambahan pengguna (1536×1536) menandai zona transisi lengkung sekitar Y=1220–1300 dan kotak `MUKA CURL / LENGKUNG DEPAN` sekitar Y=1300–1436. Garis oranye atas kotak muka curl (sekitar Y=1300) menjadi batas tertinggi posisi akhir kartu. Ini batas visual 2D dari gambar, bukan ukuran fisik 3D.
 - Artwork sudah disiapkan sebelum animasi melalui `PrinterArtworkComposer`; jangan membangun ulang artwork setiap frame.
 - Source/test M2 terakhir yang divalidasi Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. Run #53 lulus formatter, analyzer, dan 23 tes Flutter, tetapi tidak menguji gerakan atau menghasilkan APK.
 
@@ -135,6 +143,7 @@ Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, la
 - Gambar latar resmi tetap sumber visual. Pemisahan lingkungan statis, bidang kertas, dan penutup/occlusion curl harus mempertahankan komposit posisi awal agar cocok dengan preview yang telah diterima. Detail teknik final belum dikunci; harus dipilih setelah audit serta pengukuran.
 - Kartu pada curl membutuhkan penyesuaian perspektif/lengkungan. Pilih deformasi/mesh/strip/clip paling sederhana yang terlihat benar dan tetap ringan; jumlah subdivisi atau teknik final belum dikunci. Menggeser raster datar saja memang lebih murah, tetapi berisiko tampak mengambang atau menembus permukaan dan tidak boleh dipakai bila hasil visualnya gagal.
 - Klaim performa hanya boleh dibuat setelah APK debug diuji pada perangkat sasaran. Ukur frame drop/jank, CPU, RAM, dan kestabilan ketika mekanisme, feed kertas, player, serta audio berjalan bersama. Jika metode terpilih berat, sederhanakan implementasi/geometri tanpa mengurangi kualitas yang terlihat; jangan mengecilkan resolusi artwork sebagai jalan pintas.
+- **APK wajib pada setiap run Task 1:** setiap GitHub Actions run yang mengimplementasikan, mengubah, memperbaiki, atau memvalidasi gerakan Task 1 wajib menghasilkan APK debug yang bisa dipasang dan diuji di HP dari SHA source yang sama. APK harus memuat lima scan foto, gerakan menulis nama, penelusuran bingkai, return printhead ke standby, dan jalur uji feed kertas/kartu sampai berhenti di curl. Dilarang menjalankan run Task 1 motion yang hanya berisi tes/analyzer tanpa APK. Jika aspek visual juga dinilai, PNG preview harus dihasilkan pada run yang sama bersama APK. Aturan ini tidak berlaku pada perubahan dokumentasi-only yang tidak mengubah atau menjalankan Task 1.
 
 ## 10. Hal yang belum disetujui — jangan diisi dengan tebakan
 
@@ -143,11 +152,11 @@ Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, la
 - Detail gerakan menulis yang sedikit tersendat: bentuk gerak mikro dan transisi antarhuruf.
 - Jumlah putaran bingkai dan bentuk tikungan tanpa berhenti di sudut.
 - Urutan/lintasan tepat untuk baris-baris teks Dedication.
-- Lintasan return printhead/rakitan sampai standby yang mengikuti video, termasuk urutan, kecepatan, durasi, dan transisinya.
-- Lintasan feed kertas, transform artwork yang ikut bergerak, bentuk masuk/keluar zona curl, clipping/occlusion, dan cara deformasi perspektif pada muka curl.
+- Lintasan return printhead/rakitan sampai standby yang mengikuti video, termasuk urutan, kecepatan, durasi, dan transisinya; juga apakah return terjadi sebelum atau overlap dengan feed kertas.
+- Lintasan feed kertas, transform artwork yang ikut bergerak, bentuk masuk/keluar zona curl, clipping/occlusion, dan cara deformasi perspektif pada muka curl; posisi akhir harus berada di kotak muka curl tanpa melewati batas oranye atas.
 - Pemisahan layer latar/kertas/curl yang mempertahankan tampilan awal, metode render paling ringan, serta hasil pengukuran performa APK.
 - Profil akselerasi, kecepatan, durasi, jeda, travel, batas gerak, lampu per subfase, dan event audio.
-- Strategi uji serta parameter final yang harus dikalibrasi melalui APK debug di perangkat.
+- Strategi uji serta parameter final yang harus dikalibrasi melalui APK debug di perangkat; APK Task 1 harus menguji cetak, return ke standby, feed kertas/kartu, dan posisi akhir diam di curl.
 
 ## 11. Gerbang sebelum implementasi
 
@@ -156,6 +165,6 @@ Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, la
 3. Audit pilihan teknik dan risiko performa; jelaskan fakta, usulan, kelebihan, kelemahan, serta cara APK akan diukur. Jangan menjanjikan performa sebelum hasil perangkat tersedia.
 4. Dapatkan persetujuan eksplisit pengguna atas rancangan gerak lengkap dan teknik yang berdampak pada hasil/performa.
 5. Baru setelah itu implementasikan resolver/profil dan feed kertas pada fondasi M2 yang ada. Jangan membuat mesin, renderer, controller, Ticker, player, audio manager, atau komposer artwork baru.
-6. Saat gerakan/audio akan dinilai di HP, satu run yang sama wajib menghasilkan APK debug installable. Sertakan PNG preview pada run yang sama bila aspek visual juga dinilai.
+6. Setiap run yang mengerjakan kode/validasi gerakan Task 1 wajib menghasilkan APK debug installable pada run yang sama, termasuk ketika hanya memperbaiki sebagian gerakan Task 1. APK harus mencakup lima scan, tulisan, bingkai, return printhead ke standby, serta feed/kartu sampai curl. Sertakan PNG pada run yang sama bila aspek visual juga dinilai.
 
 M3 (queue/consumer produksi) dan M4 (UI importer video) tetap di luar cakupan. `commonMsgIdVerified=false` wajib dipertahankan; Gift LIVE produksi dan auto-print tetap nonaktif.

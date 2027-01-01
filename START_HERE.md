@@ -30,14 +30,14 @@ Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang 
 4. Baca bagian SPEC yang berkaitan dengan pekerjaan.
 5. Buka bagian relevan di `DECISION_LOG.md` sebelum mengubah hal yang pernah diuji atau diputuskan.
 6. Untuk pekerjaan mekanisme printer, baca `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`. Jangan gunakan `MECHANISM_MAPPING_v1.json`; file itu sudah ditandai usang karena titik sambung crossbar pada slider keliru.
-7. Untuk setiap diskusi atau implementasi gerak M2, baca `M2_MOTION_DESIGN.md` pada branch `project-notes`. Dokumen tersebut menyimpan tiga task gerak, lima scan foto yang sudah dikonfirmasi, return printhead ke standby, feed kertas/kartu sampai curl, syarat performa mutlak, acuan video, serta hal yang masih menunggu rancangan lengkap/persetujuan.
-7. Periksa source code dan aset aktual yang menjadi dasar perubahan. Catatan tidak menggantikan pemeriksaan implementasi.
+7. Untuk setiap diskusi atau implementasi gerak M2, baca `M2_MOTION_DESIGN.md` pada branch `project-notes`. Dokumen tersebut menyimpan tiga task, scan foto yang sudah dikonfirmasi, return Task 1, batas kotak oranye curl, syarat APK pada setiap run Task 1, syarat performa, acuan video, dan keputusan yang masih terbuka.
+8. Periksa source code dan aset aktual yang menjadi dasar perubahan. Catatan tidak menggantikan pemeriksaan implementasi.
 
 Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak kondisi proyek dan jangan membuat perubahan berisiko. Jelaskan hambatan yang benar-benar ditemukan. Jangan meminta pengguna mengulang informasi yang sudah ada di catatan.
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — komposisi diterima; scan foto dan feed/curl dikonfirmasi (2 Januari 2027)
+## Titik sambung aktif — komposisi diterima; Task 1 siap dirancang (2 Januari 2027)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
 - HEAD `main`: `3497a21fa6d39e80cda2ead6062bce3a5eb7bafb` (pembaruan README/docs-only); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
@@ -51,7 +51,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Artifact visual Run #53: `pfp-m2-visual-previews-53`, ID `18413843545`, 18.637.772 byte. Isinya 15 PNG adegan penuh 1536×1624 (T1–T6, Large+ 04–09, Dedication 10–12), satu contact sheet 1536×2707, dan README. [Buka Run #53 dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 - `BUILD_APK=false`; langkah build APK dilewati. Run #53 tidak menghasilkan APK dan tidak menguji gerakan, audio, atau performa pada HP.
 - **Status visual: DITERIMA pengguna pada 2 Januari 2027.** Pengguna secara eksplisit menyatakan komposisi statis Run #53 telah diterima dan disetujui. Jangan meminta penilaian ulang atau menampilkan ulang artifact hanya untuk approval. Penerimaan ini berlaku untuk komposisi statis yang ditampilkan; bukan penerimaan gerakan, audio, performa HP, atau hasil APK.
-- **Status gerak:** pengguna telah menetapkan tiga task; posisi standby disetujui; lima sapuan foto dikonfirmasi sebagai scan horizontal kiri-ke-kanan yang turun bertahap. Pengguna juga meminta return printhead mengikuti video referensi serta feed kertas/kartu bergerak bersama sampai curl. Performa ringan adalah syarat mutlak. Baca `M2_MOTION_DESIGN.md`; rancangan lengkap, parameter, dan teknik final tetap harus dibahas/disetujui sebelum coding.
+- **Status gerak:** pengguna telah menetapkan tiga task; lima scan foto Task 1 terkonfirmasi horizontal kiri-ke-kanan dan turun bertahap. Task 1 wajib mencakup return printhead ke standby. Kertas dan kartu bergerak menuju curl; posisi akhir kartu harus diam di kotak oranye muka curl, tidak melewati batas atasnya, dan mengikuti kontur/perspektif secara realistis. Setiap run implementasi/validasi gerakan Task 1 wajib menghasilkan APK debug installable. Baca `M2_MOTION_DESIGN.md`; rancangan lengkap/parameter masih harus disetujui sebelum coding.
 - Geometri, anchor, sambungan mekanik, standby, dan layout yang sudah disetujui tetap berlaku. Persetujuan geometri tidak sama dengan persetujuan lintasan/timing runtime.
 - Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, dan reveal runtime dibuat dari nol. Jangan memakai APK/run eksperimen lama, run/akun GitHub yang pernah ditangguhkan, atau GIF studi sebagai sumber parameter. `motion_study_only` pada JSON mapping hanya catatan studi hubungan mekanik, bukan profil gerak aplikasi.
 - Video pendamping dan suara printer final belum tersedia; bukan blocker untuk menyusun desain gerak. Pertahankan satu player/decoder dan satu audio manager. Jangan masuk M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal; `commonMsgIdVerified=false` tetap wajib.
@@ -142,7 +142,7 @@ Aturan ini berlaku untuk **semua chat, semua sesi, semua branch, dan semua miles
 - Aset visual yang sedang disetujui berada di Library folder `/PFP Printer - Aset APK Baru`: `PFP_Printer_Static_Background_With_Paper.png` (latar statis resmi dengan kertas dan curl menyatu), `01_crossbar.png`, `02_slider_left.png`, `03_slider_right.png`, `04_print_head.png`, serta paket `PFP_Printer_Dynamic_Transparent_v4.zip`.
 - Pemetaan layout yang disetujui juga tersimpan di folder yang sama: Free/Small T1–T6 revisi v3 (PNG, GIF, JSON, bundle, dan enam PNG individual), Large+ v2, Dedication v2, GIF perbandingan, serta `README_Pemetaan_Layout_Disetujui.txt`. Seluruh template Free/Small V3 T1–T6 sudah disetujui pengguna; data pemetaan JSON v3 boleh menjadi dasar implementasi M2. Pertahankan posisi, ukuran, gap, dan geometri yang disetujui. Verifikasi APK hanya memeriksa ketepatan implementasi, bukan membuka ulang persetujuan desain.
 - Video LIVE acuan ada di Library root sebagai `Screenrecorder-2026-12-10-05-44-04-957.mp4` (durasi sekitar 4 menit 26 detik).
-- Kertas adalah bagian gambar latar statis resmi. Jangan membuat/menjalankan animasi kertas atau memakai aset kertas bergerak terdahulu.
+- Gambar latar resmi menjadi dasar posisi awal. Lingkungan printer/meja/rel tetap statis; pada fase feed, kertas dan artwork kartu bergerak bersama menuju curl. Kartu berhenti tergulung di kotak oranye `MUKA CURL / LENGKUNG DEPAN`, tidak melewati batas atas kotak, dan wajib mengikuti kontur/perspektif curl secara realistis. Jangan memakai aset kertas bergerak lama tanpa audit.
 - Rel kiri dan kanan adalah bagian latar statis, bukan aset bergerak. Empat aset dinamis hanya crossbar, slider kiri, slider kanan, dan printhead. Crossbar masuk ke lubang besar kedua slider dan terpasang melalui dua kuping hitam pada printhead. Crossbar+dua slider bergerak bersama mengikuti rel statis; panjang batang mengikuti jarak slider saat rakitan turun. Printhead bergerak kiri-kanan sepanjang crossbar. Peta yang disetujui: `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`.
 - PNG dinamis v4 telah diperiksa sebagai gambar RGBA dengan transparansi alpha. Jangan menggunakan versi draft terdahulu atau menghasilkan ulang aset ini tanpa permintaan pengguna.
 - Periksa dimensi, transparansi, urutan layer, ruang warna, dan geometri sebelum mengintegrasikan aset.
@@ -273,13 +273,13 @@ CHECKPOINT TERAKHIR YANG SUDAH DIVERIFIKASI (2 JANUARI 2027)
 - Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027. Penerimaan ini tidak mencakup gerakan, audio, performa, atau uji perangkat.
 
 LANGKAH PERTAMA CHAT INI
-1. Catat bahwa komposisi statis Run #53 sudah diterima; jangan menampilkan ulang preview.
-2. Baca `M2_MOTION_DESIGN.md`; tiga task gerak sudah dicatat dan posisi standby telah diterima. Klarifikasi pertama: apakah lima sapuan foto profil adalah lima scan horizontal kiri-ke-kanan yang turun bertahap.
-3. Bahas rancangan lengkap Task 1, Task 2, dan Task 3, termasuk sinkronisasi satu timebase, reveal, lampu, suara, Dedication, standby, dan return. Pisahkan fakta dari usulan, serta jelaskan kelebihan dan kelemahannya.
-4. Minta persetujuan eksplisit atas rancangan sebelum coding atau menetapkan parameter. Setelah disetujui, implementasikan hanya resolver/profil pada fondasi M2 yang sudah ada.
+1. Mulai sesi khusus rancangan Task 1 saja; jangan mengulang klarifikasi lima scan karena sudah dikonfirmasi.
+2. Selesaikan desain foto lima scan, tulisan nama yang sedikit tersendat, bingkai terakhir, return printhead ke standby, serta feed kertas/kartu hingga posisi akhir curl.
+3. Pastikan batas akhir kartu: diam di dalam kotak oranye `MUKA CURL / LENGKUNG DEPAN`, tidak melewati batas oranye atas, dan mengikuti kontur/perspektif curl secara realistis.
+4. Jangan coding atau menetapkan parameter sampai rancangan Task 1 disetujui eksplisit. Setiap run yang mengerjakan gerak Task 1 wajib menghasilkan APK debug; bila visual ikut dinilai, run yang sama menghasilkan PNG dan APK. Jangan membuka Task 2/3 kecuali diminta.
 
 KEPUTUSAN DAN BATAS YANG SUDAH DISETUJUI
-- Free/Small T1–T6 V3, Large+ 04–09 V2, Dedication 10–12 V2, latar/kertas/curl statis, empat komponen mekanisme PNG v4, mapping mekanik v2 dan geometri standby yang disetujui tetap berlaku. Jangan membuka ulang atau mengubah geometri tanpa instruksi.
+- Free/Small T1–T6 V3, Large+ 04–09 V2, Dedication 10–12 V2, gambar latar resmi sebagai posisi awal, lingkungan printer/meja/rel statis, feed kertas/kartu menuju curl, empat komponen mekanisme PNG v4, mapping mekanik v2 dan geometri standby tetap berlaku. Jangan membuka ulang atau mengubah geometri tanpa instruksi.
 - 04_large_spotlight: artboard 1640×1500, footer 390 px, Follow baseline 1436 px, Gratitude minimum 96 px.
 - Teks dinamis maksimal dua baris (Opsi A). Boleh mengecilkan hanya sampai batas minimum layout; bila tetap tidak muat, gagalkan komposisi. Jangan memotong dengan elipsis atau membiarkan teks bertumpuk.
 - Komposisi artwork, avatar, frame/ring dan teks disiapkan sebelum animasi. Pertahankan satu raster siap gambar dan satu renderer; jangan decode/parse/compose ulang pada setiap frame.
@@ -293,7 +293,7 @@ GITHUB ACTIONS DAN DELIVERABLE
 - Audit seluruh source, import/path, dependency, tes, workflow, dan jenis artifact sebelum push. Jangan gunakan Actions sebagai alat untuk menemukan kesalahan format/sintaks.
 - Jangan membuat commit/run kecil berturut-turut. Gabungkan perubahan yang saling bergantung, lalu jalankan satu workflow gabungan pada satu SHA setelah preflight lengkap. Jangan ulangi tes yang sudah lulus pada source yang tidak berubah.
 - Perubahan README saja dan dokumentasi di project-notes tidak memerlukan Actions.
-- Penilaian gerakan/audio di HP wajib menghasilkan APK debug installable pada run yang sama. Jika tampilan visual turut dinilai, hasilkan PNG preview dan APK pada run yang sama.
+- Setiap run implementasi/perbaikan/validasi gerakan Task 1 wajib menghasilkan APK debug installable pada run yang sama untuk uji langsung pengguna. APK mencakup gerakan Task 1, return printhead, serta feed/kartu sampai curl. Untuk Task 2/3 dan penilaian gerak/audio lainnya, APK wajib pada run yang sama ketika evaluasi perangkat diminta. Jika visual turut dinilai, hasilkan PNG preview dan APK pada run yang sama.
 - Penilaian visual statis wajib PNG preview aktual dari renderer. Tes otomatis lulus tidak berarti desain diterima.
 - APK build normal tetap OFF (BUILD_APK=false) sampai tahap uji perangkat membutuhkan APK. Jangan membangun APK untuk sekadar menilai komposisi statis.
 - Setelah perubahan stabil, perbarui CURRENT_STATE/DECISION_LOG/README dan template handoff. Verifikasi semua file yang ditulis kembali dari GitHub. Jangan menyebut handoff selesai sebelum HEAD dan isi catatan diverifikasi.

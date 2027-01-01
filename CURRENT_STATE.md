@@ -1,8 +1,8 @@
 # CURRENT_STATE — PFP Printer Android
 
-> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — lima sapuan dikonfirmasi; return printhead dan feed kertas/kartu ke curl dicatat`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
+> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — batas akhir curl dan kewajiban APK setiap run Task 1 ditetapkan`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
 
-> Snapshot 2 Januari 2027. Run #53 berhasil dan komposisi statis diterima pengguna. Tiga task gerak, posisi standby, lima sapuan foto horizontal kiri-ke-kanan yang turun bertahap, return printhead mengikuti video referensi, serta feed kertas/kartu menuju curl sudah dicatat. Performa ringan adalah syarat mutlak. Rincian teknis tercatat di `M2_MOTION_DESIGN.md`; rancangan lengkap, parameter runtime, dan teknik final belum disetujui.
+> Snapshot 2 Januari 2027. Komposisi statis Run #53 diterima. Task 1 memiliki lima scan foto horizontal kiri-ke-kanan yang turun bertahap, tulisan nama sedikit tersendat, bingkai terakhir, dan return printhead ke standby. Kertas/kartu bergerak menuju curl; kartu berhenti di dalam kotak oranye muka curl tanpa melewati batas atasnya dan wajib mengikuti kontur/perspektif secara realistis. Setiap run implementasi/perbaikan/validasi gerakan Task 1 wajib menghasilkan APK debug untuk HP. Performa ringan adalah syarat mutlak. Rincian aktif di `M2_MOTION_DESIGN.md`.
 
 ## Status utama
 
@@ -16,7 +16,7 @@ Artifact Run #53 `pfp-m2-visual-previews-53` (ID `18413843545`, 18.637.772 byte)
 
 Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada file tes preview. Kesalahan tersebut diperbaiki bersama-sama sebelum Run #53; jangan mengulang cara kerja bertahap tersebut. Run #53 adalah validasi berhasil terbaru untuk source/test tree di atas.
 
-**Langkah berikutnya:** lanjutkan konsultasi rancangan gerak runtime dari nol. Komposisi Run #53 sudah diterima; jangan tampilkan ulang atau meminta penilaian visual lagi. Lima sapuan foto telah dikonfirmasi. Selesaikan rancangan ketiga task, return printhead, feed kertas/kartu menuju curl, dan strategi performa sebelum menulis resolver/profil atau menetapkan angka. Tunggu persetujuan eksplisit atas rancangan lengkap.
+**Langkah berikutnya:** buka chat baru khusus Task 1. Susun dan setujui rancangan foto lima scan, nama, bingkai, return printhead ke standby, serta feed kertas/kartu sampai posisi akhir curl. Jangan mengulang klarifikasi lima scan atau meninjau komposisi Run #53. Jangan coding sebelum rancangan Task 1 disetujui. Setiap Actions run yang mengerjakan gerakan Task 1 wajib membuat APK debug installable; bila visual turut dinilai, APK dan PNG harus berasal dari run/SHA yang sama.
 
 ## Repository dan checkpoint terverifikasi
 
@@ -388,3 +388,25 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Dokumentasi berubah; source aplikasi tidak berubah. Tidak ada APK, pengukuran RAM/CPU/frame drop, atau uji perangkat untuk gerak feed/return pada checkpoint ini. Tidak menjalankan GitHub Actions untuk pembaruan dokumentasi.
 - Tetap satu `PrinterEngineCanvas`, satu `SingleTickerPrintController`/timebase/Ticker, satu `PrinterStage` Canvas, satu player/decoder, dan satu audio manager. M3/M4 tetap di luar cakupan; `commonMsgIdVerified=false` tetap wajib.
 - Lanjutkan diskusi sampai rancangan lengkap ketiga task mencakup lintasan mekanik, return, feed kertas, gerak kartu/curl, reveal, lampu, suara, serta kriteria uji performa. Jangan coding atau menetapkan angka runtime sebelum persetujuan eksplisit pengguna.
+
+
+## Checkpoint M2 — batas curl diterima; Task 1 ditetapkan sebagai fokus chat berikutnya — 2 Januari 2027
+
+### Arahan pengguna yang diterima
+- Peta geometri terbaru dari pengguna berukuran 1536×1536. Zona transisi lengkung kira-kira Y=1220–1300; kotak oranye bertanda `MUKA CURL / LENGKUNG DEPAN` berada kira-kira Y=1300–1436.
+- Kartu yang tergulung harus berhenti dan diam di dalam kotak oranye muka curl. Batas tertingginya adalah garis oranye atas kotak muka curl (sekitar Y=1300); kartu tidak boleh melewati garis ini ke arah atas.
+- Kartu wajib mengikuti kontur, perspektif, dan permukaan curl secara realistis. Tidak boleh terlihat seperti tempelan/stiker datar, melayang, menembus, terpotong aneh, atau terdistorsi tidak wajar.
+- Gerakan return printhead ke posisi standby termasuk wajib di Task 1.
+- Setiap GitHub Actions run yang mengerjakan implementasi, perbaikan, atau validasi gerakan Task 1 wajib menghasilkan APK debug installable untuk diuji pengguna pada HP. APK harus mencakup seluruh gerakan Task 1, return, feed kertas/kartu, dan posisi akhir diam di curl. Tidak boleh ada Task 1 motion run test-only tanpa APK.
+- Performa APK ringan tetap syarat mutlak tanpa mengorbankan kualitas visual dan perspektif.
+
+### Fakta dan batas implementasi
+- `PrinterStage` saat ini menggunakan satu bitmap latar gabungan printer/kertas/curl; `PrinterStageFrame` belum memiliki transform feed, artwork mengikuti kertas, atau occlusion/deformasi curl.
+- `PrinterStageFrameResolver` belum memiliki gerakan produksi. Tidak ada APK atau pengukuran performa untuk gerakan ini.
+- Geometri mekanisme standby yang disetujui tidak berubah. Lingkungan printer/meja/rel diam; kertas dan artwork bergerak saat feed.
+- Urutan/overlap antara return printhead dan feed kertas belum dikunci; rancang dari video dan ajukan sebagai bagian rancangan Task 1, jangan menebak.
+
+### Fokus handoff
+- Task 1 saja: lima scan foto kiri-ke-kanan turun bertahap, tulisan nama sedikit tersendat, bingkai ditelusuri terakhir, return printhead ke standby, feed kertas/kartu hingga kartu diam di kotak muka curl.
+- Rancangan lengkap Task 1 dan metode teknis/performa harus disetujui sebelum coding. Task 2 dan Task 3 tidak perlu dibuka dalam chat khusus Task 1 kecuali diminta.
+- Dokumentasi diubah; source aplikasi tidak berubah. Tidak menjalankan Actions untuk dokumentasi-only.

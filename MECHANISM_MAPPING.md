@@ -33,7 +33,7 @@ Pusat lubang kedua slider berada pada sekitar `(206.3, 235.5)` dan `(1331.7, 235
 3. Crossbar dan kedua slider bergerak bersama di atas rel samping yang merupakan bagian latar statis.
 4. Ketika rakitan turun, kedua rel tampak semakin berjauhan karena perspektif. Posisi kedua ujung crossbar harus dihitung ulang dari pusat lubang slider pada setiap frame. Batang harus memanjang saat turun dan memendek saat kembali, sehingga kedua ujung tetap masuk ke lubang.
 5. Lampu di bawah printhead mati saat standby dan perjalanan non-cetak; hanya menyala selama sapuan cetak mendatar.
-6. Latar, rel, kertas dan curl tetap statis.
+6. Lingkungan printer, meja, dan rel pemandu tetap statis. Gambar latar resmi menjadi komposit posisi awal; selama fase feed, lembar kertas serta artwork kartu yang telah tercetak bergerak bersama menuju curl.
 
 ## Hasil pemeriksaan visual v2
 - `PFP_Mechanism_Standby_Composite_v2.png`: posisi standby dengan sambungan yang dikoreksi.
@@ -45,3 +45,11 @@ GIF, contact sheet, dan nilai dalam `MECHANISM_MAPPING_v2.json` bagian `motion_s
 
 ## Batas integrasi
 Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komponen akan masuk ke satu renderer Canvas 2D yang sama. Kecepatan final, percepatan, batas lintasan, dan kelancaran di HP harus dikalibrasi di aplikasi. Jangan membuat renderer atau ticker tambahan.
+
+## Addendum pengguna — gerak feed dan posisi akhir curl (2 Januari 2027)
+
+- Peta tambahan pengguna berukuran 1536×1536 menandai zona transisi lengkung sekitar Y=1220–1300 dan kotak oranye `MUKA CURL / LENGKUNG DEPAN` sekitar Y=1300–1436.
+- Setelah tergulung, kartu harus berhenti dan diam di dalam kotak oranye `MUKA CURL / LENGKUNG DEPAN`. Batas tertinggi posisi akhir adalah garis oranye atas kotak muka curl (sekitar Y=1300); kartu tidak boleh melewati garis tersebut ke arah atas.
+- Kartu wajib mengikuti kontur, perspektif, dan permukaan curl secara realistis. Tidak boleh tampak seperti gambar datar/tempelan, melayang, menembus kertas, terpotong aneh, atau berubah bentuk secara tidak wajar.
+- Addendum ini mengganti aturan lama yang menyatakan kertas/curl selalu statis. Geometri, anchor, dan sambungan mekanik empat aset yang sudah disetujui tidak berubah.
+- Geometri ini adalah batas visual 2D, bukan ukuran fisik 3D. Radius/kedalaman dan metode deformasi belum ditetapkan; jangan menyalin parameter gerak dari GIF studi mekanisme.

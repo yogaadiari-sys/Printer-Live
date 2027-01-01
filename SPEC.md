@@ -249,12 +249,19 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 ### Arahan pengguna terbaru — feed kertas dan kartu menuju curl wajib
 
 - Gambar `PFP_Printer_Static_Background_With_Paper.png` (1536 × 1536) tetap menjadi sumber tampilan awal yang telah disetujui; jangan mengganti atau mendesain ulang printer, meja, kertas, atau curl.
-- Ketika pencetakan selesai dan fase feed berlangsung, lembar bergerak mengikuti perilaku pada video referensi. Artwork kartu yang sudah tercetak tetap melekat pada lembar dan bergerak bersama kertas hingga masuk ke zona curl. Jangan membuat kartu baru atau membuat artwork menghilang mendadak di batas bidang datar.
+- Ketika fase feed berlangsung, lembar bergerak mengikuti perilaku pada video referensi. Artwork kartu yang sudah tercetak tetap melekat pada lembar dan bergerak bersama kertas hingga masuk ke zona curl. Jangan membuat kartu baru atau membuat artwork menghilang mendadak di batas bidang datar.
 - Lingkungan printer, meja, dan rel pemandu tetap diam. Feed kertas, artwork yang ikut bergerak, serta occlusion/curl harus menjadi bagian dari satu timeline dan satu Canvas renderer; jangan membuat ticker atau renderer khusus kertas.
 - Hasil komposit pada keadaan awal harus tetap cocok dengan background dan preview yang telah diterima. Pemisahan layer atau geometri baru hanya boleh menjadi sarana teknis untuk gerak, bukan perubahan tampilan.
 - Fakta source saat checkpoint ini: background runtime masih menyatukan bidang kertas dan curl dalam satu bitmap. Pemisahan layer lingkungan, bidang kertas, dan penutup/occlusion curl perlu diaudit. Metode final untuk membentuk tekukan harus dipilih berdasarkan kesetiaan visual dan uji performa; belum dianggap disetujui hanya karena dicatat di sini.
 - Kertas dan kartu harus mengikuti perspektif bidang utama dan lengkungan. Menggeser raster kartu datar saja boleh ditolak bila terlihat mengambang, menembus, atau tidak menyatu dengan permukaan.
 - Gambar latar dan semua layer yang disiapkan harus dimuat/didekode sekali lalu digunakan ulang; jangan decode ulang atau membangun bitmap besar pada setiap frame.
+
+### Posisi akhir kartu tergulung — batas wajib dari peta pengguna 2 Januari 2027
+
+- Setelah tergulung, kartu berhenti dan diam di area oranye bertanda `MUKA CURL / LENGKUNG DEPAN` pada gambar peta geometri 1536×1536.
+- Muka curl berada kira-kira pada rentang Y=1300–1436. Batas tertinggi posisi akhir adalah garis oranye paling atas kotak muka curl (sekitar Y=1300); kartu tidak boleh melewati garis itu ke arah atas. Zona transisi lengkung Y≈1220–1300 berada di atas muka curl dan bukan area parkir akhir.
+- Seluruh kartu harus mengikuti kontur, perspektif, dan permukaan curl secara realistis, tidak terlihat seperti stiker/gambar datar yang ditempel, melayang, menembus kertas, terdistorsi tidak wajar, atau keluar dari bidang oranye.
+- Setelah mencapai posisi akhir, kartu diam di curl dan tidak terus feed melewati area tersebut atau menghilang di balik badan printer. Batas ini berlaku untuk hasil akhir dari seluruh profil kartu.
 
 ### Pemetaan proyeksi geometri awal bidang kertas — hasil ukur 31 Desember 2026
 
@@ -432,7 +439,8 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 ### Kertas, curl, dan mekanik
 
 - Gambar latar resmi adalah sumber bentuk awal. Saat fase feed, kertas serta artwork yang telah tercetak bergerak menuju curl; lingkungan dan rel tetap diam.
-- Kartu tampak menyatu dengan permukaan kertas, mengikuti perspektif dan lengkungan tanpa efek melayang, menembus, atau berubah bentuk secara aneh.
+- Kartu yang tergulung harus berhenti dan diam di kotak oranye `MUKA CURL / LENGKUNG DEPAN`; posisi akhir tidak boleh melewati garis oranye atas area muka curl.
+- Kartu tampak menyatu dengan permukaan kertas, mengikuti perspektif dan lengkungan tanpa efek melayang, menembus, atau berubah bentuk secara aneh. Kartu tergulung diam di dalam batas kotak oranye muka curl dan tidak melewati batas atasnya.
 - Rol horizontal paling atas yang menyatu pada latar tetap diam. Crossbar lintang kedua masuk ke lubang besar bagian dalam pada kedua slider dan terpasang pada dua kuping hitam printhead. Crossbar dan kedua slider bergerak naik-turun bersama mengikuti rel statis; panjang batang menyesuaikan jarak lubang slider yang melebar ke arah bawah. Printhead bergerak kiri-kanan di sepanjang batang crossbar.
 - Tidak ada latar/bercak transparansi yang kotor di PNG komponen dinamis.
 - Lampu printer hanya aktif pada fase yang tepat.
@@ -472,6 +480,7 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 
 ### 10.3 Penilaian gerakan atau audio — APK WAJIB
 - Jika perubahan/run memerlukan pengguna menilai gerakan atau audio pada perangkat, run yang sama wajib membangun, mengunggah, dan menghasilkan APK debug yang benar-benar dapat dipasang.
+- **Aturan khusus Task 1 — tambahan wajib pengguna 2 Januari 2027:** setiap GitHub Actions run yang mengerjakan implementasi, perubahan, perbaikan, atau validasi gerakan Task 1 wajib menghasilkan APK debug installable untuk uji langsung pengguna, walaupun run tersebut hanya mengubah salah satu bagian gerak Task 1. APK uji Task 1 harus memuat rangkaian foto lima scan, nama, bingkai, return printhead ke posisi standby, dan feed kertas/kartu hingga berhenti di curl. Tidak boleh ada run Task 1 motion test-only tanpa APK. Pengecualian hanya untuk dokumentasi-only yang tidak mengubah atau menjalankan Task 1.
 - APK harus memuat jalur uji untuk menjalankan gerakan/audio terkait dengan PrintJob sintetis atau kontrol uji yang sudah ditentukan; tidak boleh mensyaratkan Gift LIVE produksi, auto-print, atau aset eksternal yang belum tersedia.
 - Untuk audio, verifikasi bahwa file suara benar-benar masuk ke APK, dapat dipicu, terdengar pada perangkat, dan sinkron dengan gerakan/timeline yang dimaksud. Lulus compile/analyzer tidak membuktikan audionya terdengar benar.
 - GIF/MP4 rekaman implementasi aktual boleh menjadi bukti tambahan untuk gerakan, tetapi tidak menggantikan APK. Penilaian kualitas gerak/audio pada HP tetap dilakukan melalui APK.
@@ -1024,7 +1033,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 
 **Urutan kerja dalam M2:**
 1. Buat satu mesin Canvas 2D, satu controller/timebase, satu ticker, dan satu renderer untuk seluruh profil kartu.
-2. Rancang dan implementasikan dari nol gerakan standby, crossbar-slider, printhead, cahaya, scan, jeda, return, serta reveal kartu dan dedication. **Wajib koordinasikan rancangan gerakan dengan pengguna dan dapatkan persetujuan eksplisit sebelum menetapkan atau mengimplementasikan lintasan, urutan, kecepatan, akselerasi, durasi, jeda, maupun batas gerak. Jangan menentukan parameter gerakan sendiri atau memakai kembali hasil/run dari akun GitHub yang terkena suspend sebagai referensi.** Geometri, anchor, ukuran aset, dan layout yang telah disetujui tetap dipertahankan; persetujuan gerakan tidak membuka ulang persetujuan desain tersebut.
+2. Rancang dan implementasikan dari nol gerakan standby, crossbar-slider, printhead, cahaya, scan, jeda, return, feed kertas/kartu ke curl, serta reveal kartu dan Dedication. Untuk Task 1, return printhead ke standby wajib termasuk dalam task dan APK uji Task 1. **Wajib koordinasikan rancangan gerakan dengan pengguna dan dapatkan persetujuan eksplisit sebelum menetapkan atau mengimplementasikan lintasan, urutan, kecepatan, akselerasi, durasi, jeda, maupun batas gerak. Jangan menentukan parameter gerakan sendiri atau memakai kembali hasil/run dari akun GitHub yang terkena suspend sebagai referensi.** Geometri, anchor, ukuran aset, dan layout yang telah disetujui tetap dipertahankan; persetujuan gerakan tidak membuka ulang persetujuan desain tersebut.
 3. Tetapkan fase dan event timeline dari gerakan yang benar-benar berjalan; ini menjadi satu-satunya sumber waktu untuk efek audio.
 4. Bangun satu pemutar video 16:9 dengan satu decoder aktif serta kontrak katalog slot default/Small/Large/Very Large/Super. Uji pergantian slot melalui perintah uji dan katalog/klip sementara, bukan melalui UI impor atau queue produksi.
 5. Setelah durasi dan overlap fase mekanik diketahui, pilih/susun sumber efek suara natural dengan hak penggunaan jelas. Integrasikan melalui satu audio manager; uji SoundPool untuk efek pendek yang cocok dan jalur playback yang sesuai untuk efek kontinu/panjang. Sampel sementara hanya untuk tes sinkronisasi, bukan bukti kualitas akhir.
@@ -1036,7 +1045,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 - Tidak membundel klip/video produk permanen. Klip fixture hanya untuk tes dan dikeluarkan dari APK rilis.
 - Tidak membuat renderer, player, controller, ticker, atau audio manager paralel.
 
-**Hasil M2:** satu mesin cetak untuk seluruh jenis kartu; timeline fase mekanisme; satu pemutar dan satu audio manager; katalog uji yang dapat memilih default/tier; preview PNG untuk penilaian visual, serta APK debug untuk pengujian gerakan/audio pada perangkat. Bila satu checkpoint membutuhkan keduanya, run yang sama menghasilkan preview dan APK.
+**Hasil M2:** satu mesin cetak untuk seluruh jenis kartu; timeline fase mekanisme; feed kertas/kartu sampai curl; satu pemutar dan satu audio manager; katalog uji yang dapat memilih default/tier; preview PNG untuk penilaian visual, serta APK debug untuk pengujian gerakan/audio pada perangkat. Setiap run implementasi/validasi gerakan Task 1 harus menghasilkan APK; bila visual juga dinilai, run yang sama juga menghasilkan preview PNG.
 
 **M2 selesai bila:** semua profil kartu yang disepakati dapat dijalankan pada mesin yang sama; gerak dan hasil visual diterima; video fixture jernih/lancar dan perpindahan slot uji benar; suara mekanik final terdengar natural dan sinkron; dan uji bersamaan tidak menyebabkan performa buruk pada perangkat sasaran. UI impor video dan video pribadi pengguna bukan syarat selesai M2.
 
