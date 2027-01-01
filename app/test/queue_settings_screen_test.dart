@@ -6,6 +6,31 @@ import 'package:pfp_printer/pfp_printer.dart';
 import 'package:pfp_printer_app/queue_settings_screen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  String failureMessage = 'The expected widget state was not reached.',
+}) async {
+  for (var attempt = 0; attempt < 100; attempt++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    if (condition()) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+  }
+  fail(failureMessage);
+}
+
+Future<void> _waitForSettingsToLoad(WidgetTester tester) async {
+  await _pumpUntil(
+    tester,
+    () => find.byKey(const ValueKey<String>('saveQueueSettings'))
+        .evaluate()
+        .isNotEmpty,
+    failureMessage: 'The settings screen did not finish loading from SQLite.',
+  );
+}
+
 Future<void> _enterValue(
   WidgetTester tester,
   String key,
@@ -16,11 +41,25 @@ Future<void> _enterValue(
   await tester.enterText(target, value);
 }
 
-Future<void> _tapVisible(WidgetTester tester, String key) async {
+Future<void> _tapAndWaitForSave(WidgetTester tester, String key) async {
   final target = find.byKey(ValueKey<String>(key));
   await tester.ensureVisible(target);
   await tester.tap(target);
-  await tester.pumpAndSettle();
+
+  if (key == 'saveQueueSettings') {
+    await _pumpUntil(
+      tester,
+      () => tester.widget<FilledButton>(target).onPressed != null,
+      failureMessage: 'Queue settings did not finish saving.',
+    );
+    return;
+  }
+
+  await _pumpUntil(
+    tester,
+    () => tester.widget<SwitchListTile>(target).onChanged != null,
+    failureMessage: 'The Free activity setting did not finish saving.',
+  );
 }
 
 void _useTallViewport(WidgetTester tester) {
@@ -59,7 +98,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: QueueSettingsScreen(store: store)),
     );
-    await tester.pumpAndSettle();
+    await _waitForSettingsToLoad(tester);
 
     expect(
       tester.widget<TextFormField>(
@@ -83,7 +122,7 @@ void main() {
     await _enterValue(tester, 'maxWaitingJobs', '150');
     await _enterValue(tester, 'maxFreeWaitingJobs', '100');
     await _enterValue(tester, 'reservedPaidGiftJobs', '50');
-    await _tapVisible(tester, 'saveQueueSettings');
+    await _tapAndWaitForSave(tester, 'saveQueueSettings');
 
     final settings = await store.getPrintQueueSettings();
     expect(settings.maxWaitingJobs, 150);
@@ -98,12 +137,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: QueueSettingsScreen(store: store)),
     );
-    await tester.pumpAndSettle();
+    await _waitForSettingsToLoad(tester);
 
     await _enterValue(tester, 'maxWaitingJobs', '100');
     await _enterValue(tester, 'maxFreeWaitingJobs', '90');
     await _enterValue(tester, 'reservedPaidGiftJobs', '20');
-    await _tapVisible(tester, 'saveQueueSettings');
+    await _tapAndWaitForSave(tester, 'saveQueueSettings');
 
     expect(
       find.byKey(const ValueKey<String>('queueSettingsError')),
@@ -119,10 +158,10 @@ void main() {
     'loads and persists all five Free activity switches independently',
     (tester) async {
       _useTallViewport(tester);
-    await tester.pumpWidget(
+      await tester.pumpWidget(
         MaterialApp(home: QueueSettingsScreen(store: store)),
       );
-      await tester.pumpAndSettle();
+      await _waitForSettingsToLoad(tester);
 
       const kinds = [
         LiveActivityKind.join,
@@ -139,8 +178,8 @@ void main() {
         expect(tile.value, isFalse);
       }
 
-      await _tapVisible(tester, 'freeSetting-follow');
-      await _tapVisible(tester, 'freeSetting-like');
+      await _tapAndWaitForSave(tester, 'freeSetting-follow');
+      await _tapAndWaitForSave(tester, 'freeSetting-like');
 
       final settings = await store.getFreeEventSettings();
       expect(settings.followEnabled, isTrue);
