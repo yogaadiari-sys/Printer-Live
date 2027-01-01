@@ -116,7 +116,7 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 **Urutan kerja untuk mencegah blocker:**
 - M1 menutup kontrak kebutuhan media dan batas kompatibilitas; tidak perlu menyediakan file final.
 - M2 membangun gerakan/timeline, satu video player, satu audio manager, dan uji satu PrintJob contoh. M2 tidak menunggu M3 queue atau M4 import UI.
-- M3 membangun queue/consumer tunggal di atas mesin M2 dan menerbitkan lifecycle status job stabil (queued, started/active, completed, failed/cancelled) untuk M4.
+- M3 membangun queue/consumer tunggal di atas mesin M2 dan menerbitkan lifecycle status stabil (queued, started/active, completed, failed) untuk M4; status cancelled hanya bila kebijakan pembatalan disetujui.
 - M4 mengimpor file video dari HP, menyimpan lokal, mengelola slot default/tier, lalu menghubungkan lifecycle M3 ke player M2. Tidak membuat player kedua.
 - M5 menguji file pengguna dan performa media bersama gerakan di HP.
 - Klip uji M2 tidak boleh dipakai sebagai konten permanen di APK rilis. Jangan transcode file pengguna otomatis; kompatibilitas diperiksa dan file yang tidak didukung ditolak dengan pesan jelas kecuali pengguna menyetujui solusi lain.
@@ -139,7 +139,7 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 |---|---|---|
 | M1 | Kunci core, aturan bisnis, kontrak media, keselamatan | PrintJob dan aturan; kontrak video/audio; pemisahan player M2 vs impor M4 |
 | M2 | Mesin satu-job, gerakan/timeline, satu player, satu audio manager | Engine yang menerima PrintJob contoh; fase animasi; test catalog video; audio terintegrasi; APK uji |
-| M3 | Satu queue dan satu consumer, prioritas dan deduplikasi | Job lifecycle status stabil: queued/started-active/completed/failed/cancelled |
+| M3 | Satu queue dan satu consumer, prioritas dan deduplikasi | Job lifecycle status stabil: queued/started-active/completed/failed |
 | M4 | Integrasi LIVE + M2/M3, UI impor dan pengelolaan video lokal | Video default/tier dari file pengguna; pemetaan berbasis job aktif; integrasi aman |
 | M5 | Uji terpadu pada HP dan perbaikan | Bukti kualitas, sinkronisasi, performa dan status gate Gift |
 | M6 | Pengemasan release | APK final terverifikasi |
