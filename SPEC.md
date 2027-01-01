@@ -1150,11 +1150,12 @@ Keputusan implementasi rutin yang sudah dibatasi SPEC boleh dipilih dengan metod
 
 ## 17. Kebijakan workflow validasi dan build APK
 
-- Workflow utama `.github/workflows/dart-core-validation.yml` berlaku pada branch `main` dan `m2/engine-player-foundation-20270101`. Push biasa menjalankan formatter, analyzer, dan tes yang relevan; **push tidak boleh membangun APK**.
-- Build APK hanya tersedia melalui pemicu manual `workflow_dispatch` di GitHub Actions. Input boolean `build_apk` harus diaktifkan secara eksplisit; nilai default wajib `false`. Workflow dispatch tersedia pada branch default `main` dan implementasi M2.
-- Bila `build_apk=false` atau pemicu adalah push, langkah build dan upload APK harus dilewati.
-- Bila `build_apk=true`, workflow membangun APK debug dari branch yang dipilih, lalu mengunggah file `app/build/app/outputs/flutter-apk/app-debug.apk` sebagai artifact bernama `pfp-printer-debug-<run_number>`. Masa simpan artifact 7 hari. Jangan menyatakan APK tersedia sebelum daftar artifact run diperiksa.
-- Action upload-artifact dipatok ke commit SHA yang telah diverifikasi, bukan tag bergerak. Mengganti versinya harus melalui pemeriksaan perubahan dan audit workflow.
-- Build hanya dilakukan ketika APK dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Pengambilan aset, pembaruan font, dokumentasi, formatter, analyzer, dan tes tidak dengan sendirinya menjadi alasan untuk build APK.
-- Dokumentasi pada branch `project-notes` dan README tidak boleh memicu workflow aplikasi. Perubahan workflow/config yang hanya dimaksudkan untuk memperbarui catatan harus menggunakan jalur commit yang tidak memicu Actions; jangan menjalankan build untuk memeriksa dokumentasi.
-- Satu run validasi perlu dilakukan setelah perubahan workflow jika pembuktian jalur eksekusi diperlukan. Pilih branch M2 dengan `build_apk=false` untuk memastikan format/analyzer/tes berfungsi tanpa membuat APK; jangan mengaktifkan build dalam validasi workflow biasa.
+- Workflow utama `.github/workflows/dart-core-validation.yml` berlaku pada branch `main` dan `m2/engine-player-foundation-20270101`. Pemicu `push` tetap berjalan seperti biasa dan menjalankan formatter, analyzer, serta tes yang relevan.
+- Build APK dikendalikan oleh sakelar `BUILD_APK` di bagian atas file workflow. Nilai normal/default adalah string `'false'`; pada kondisi ini push tetap memvalidasi kode tetapi langkah build dan upload APK dilewati.
+- Bila sebuah checkpoint memang membutuhkan APK, ubah `BUILD_APK` menjadi `'true'` pada workflow di branch yang sedang dikerjakan dan push perubahan tersebut. Push yang sama akan menjalankan validasi, build APK debug, dan upload artifact. Tidak perlu pemicu workflow manual terpisah.
+- Setelah run APK selesai, kembalikan `BUILD_APK` menjadi `'false'` di branch tersebut sebelum push pekerjaan biasa berikutnya. Selama nilainya `'true'`, push yang cocok dengan filter workflow berikutnya juga akan membangun APK.
+- Bila build dijalankan, file `app/build/app/outputs/flutter-apk/app-debug.apk` diunggah sebagai artifact bernama `pfp-printer-debug-<run_number>` dengan masa simpan 7 hari. Jangan menyatakan APK tersedia sebelum artifact run diperiksa.
+- Action upload-artifact dipatok ke SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2).
+- Build hanya dilakukan ketika APK dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Pengambilan aset, pembaruan font, dokumentasi, formatter, analyzer, dan tes tidak dengan sendirinya menjadi alasan untuk mengaktifkan build.
+- Dokumentasi pada branch `project-notes` dan README tidak boleh memicu workflow aplikasi. Perubahan workflow dan dokumentasi di sesi koreksi ini memakai `[skip ci]`; tidak diperlukan build untuk memeriksa dokumentasi.
+- Jangan mengubah aturan produk/milestone lain hanya karena kebijakan workflow ini diperbarui.
