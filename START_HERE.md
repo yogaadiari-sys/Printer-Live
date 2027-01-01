@@ -40,7 +40,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 - Baca CURRENT_STATE.md sebagai snapshot status aktif; periksa lagi HEAD branch main dan project-notes sebelum perubahan.
 - Repository: yogaadiari-sys/Printer-Live; branch aplikasi main, branch dokumentasi project-notes.
-- HEAD aplikasi yang telah diverifikasi sebelum revisi catatan ini: 2f1d342db8397de7d67e259d290bdd74c00f0d43. Perubahan tersebut hanya mengklarifikasi tidak adanya video pendamping/audio printer; core aplikasi tidak berubah.
+- HEAD aplikasi terbaru yang diverifikasi: e1d17b13e83deee8a54da009a41387259de11713. README diselaraskan dengan M1 selesai dan M2 sebagai langkah berikutnya; source aplikasi tidak berubah.
 - Validasi terakhir: GitHub Actions #41, ID 53125584286, SUCCESS. Hasilnya 96 tes root, 8 tes PirateTok, 4 tes Flutter; formatter/analyzer root/vendor/Flutter lulus; build APK debug berhasil. Tidak ada artifact APK yang diunggah dan belum ada uji HP.
 - Core Free/Like, PrintJob Gift/Free, SQLite schema v4, lima toggle Free, batas queue, segmentasi T1–T6, dan fondasi Flutter/Android tidak boleh dikerjakan ulang tanpa temuan baru pada source.
 - M1 SELESAI pada 1 Januari 2027 setelah pengguna menyetujui standar impor video. M2 SIAP DIMULAI tetapi belum dikerjakan; awal M2 wajib audit source/aset aktual dan tidak mengulang core/Flutter.
