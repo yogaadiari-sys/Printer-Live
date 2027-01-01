@@ -488,23 +488,24 @@ class _PrinterStagePainter extends CustomPainter {
     final indices = _paperMeshIndices;
     var vertex = 0;
 
+    final visibleSourceBottom =
+        (1436 - shift).clamp(250.0, 1436.0).toDouble();
     for (var row = 0; row <= rows; row++) {
-      final y = 250 + (1436 - 250) * row / rows;
+      final y = 250 + (visibleSourceBottom - 250) * row / rows;
       final leftSource = _paperEdge(y, left: true);
       final rightSource = _paperEdge(y, left: false);
       for (var column = 0; column <= columns; column++) {
         final u = column / columns;
         final sourceX = leftSource + (rightSource - leftSource) * u;
         final shiftedY = y + shift;
-        var targetY = y + (shiftedY - y) * progress;
+        var targetY = shiftedY;
         if (shiftedY > 1300) {
-          // The 1220..1300 transition stays continuous. The lower moving
-          // portion compresses into the 1300..1436 front curl as feed advances.
-          final curlProgress = ((shiftedY - 1300) / (136 + shift))
-              .clamp(0.0, 1.0)
-              .toDouble();
+          // Keep the 1220..1300 transition continuous. Only the front curl
+          // compresses the departing sheet as the feed completes.
+          final curlProgress =
+              ((shiftedY - 1300) / 136).clamp(0.0, 1.0).toDouble();
           final curledY = 1300 + 136 * math.sin(curlProgress * math.pi / 2);
-          targetY = y + (curledY - y) * progress;
+          targetY = shiftedY + (curledY - shiftedY) * progress;
         }
         targetY = targetY.clamp(250.0, 1436.0).toDouble();
         final leftTarget = _paperEdge(targetY, left: true);
@@ -552,19 +553,19 @@ class _PrinterStagePainter extends CustomPainter {
   }
 
   double _paperEdge(double y, {required bool left}) {
-    const samples = <(double y, double left, double right)>[
-      (250, 283, 1253),
-      (300, 272, 1264),
-      (500, 228, 1308),
-      (700, 183, 1353),
-      (900, 138, 1398),
-      (1100, 92, 1444),
-      (1220, 64, 1472),
-      (1260, 56, 1480),
-      (1300, 51, 1485),
-      (1340, 49, 1485),
-      (1380, 54, 1480),
-      (1436, 74, 1460),
+    const samples = <({double y, double left, double right})>[
+      (y: 250, left: 283, right: 1253),
+      (y: 300, left: 272, right: 1264),
+      (y: 500, left: 228, right: 1308),
+      (y: 700, left: 183, right: 1353),
+      (y: 900, left: 138, right: 1398),
+      (y: 1100, left: 92, right: 1444),
+      (y: 1220, left: 64, right: 1472),
+      (y: 1260, left: 56, right: 1480),
+      (y: 1300, left: 51, right: 1485),
+      (y: 1340, left: 49, right: 1485),
+      (y: 1380, left: 54, right: 1480),
+      (y: 1436, left: 74, right: 1460),
     ];
     final bounded = y.clamp(samples.first.y, samples.last.y).toDouble();
     for (var index = 0; index < samples.length - 1; index++) {

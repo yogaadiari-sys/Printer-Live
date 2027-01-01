@@ -351,7 +351,7 @@ class PrinterTask1MotionPlan {
   final List<int> orderedSlots;
   final Map<int, PrinterTask1SlotGeometry> cardsBySlot;
 
-  PrinterMotionProfile profileFor({
+  PrintMotionProfile profileFor({
     required int orderIndex,
     required bool isFinalCard,
   }) {
@@ -721,17 +721,17 @@ class _PrinterMechanismRects {
 }
 
 _PrinterMechanismRects _mechanismRectsForNozzle(ui.Offset nozzle) {
-  const samples = <(double y, double leftBore, double rightBore)>[
-    (200, 223.5, 1315.8),
-    (235.5, 206.3, 1331.7),
-    (300, 175.0, 1361.0),
-    (400, 154.0, 1382.0),
-    (500, 134.0, 1402.0),
-    (600, 114.0, 1422.0),
-    (700, 93.0, 1443.0),
-    (800, 73.0, 1463.0),
-    (900, 55.0, 1481.0),
-    (1000, 36.0, 1500.0),
+  const samples = <({double y, double leftBore, double rightBore})>[
+    (y: 200, leftBore: 223.5, rightBore: 1315.8),
+    (y: 235.5, leftBore: 206.3, rightBore: 1331.7),
+    (y: 300, leftBore: 175.0, rightBore: 1361.0),
+    (y: 400, leftBore: 154.0, rightBore: 1382.0),
+    (y: 500, leftBore: 134.0, rightBore: 1402.0),
+    (y: 600, leftBore: 114.0, rightBore: 1422.0),
+    (y: 700, leftBore: 93.0, rightBore: 1443.0),
+    (y: 800, leftBore: 73.0, rightBore: 1463.0),
+    (y: 900, leftBore: 55.0, rightBore: 1481.0),
+    (y: 1000, leftBore: 36.0, rightBore: 1500.0),
   ];
   final nozzleToRail =
       (240 - 87) / 309 * PrinterStageGeometry.printHeadRect.height;
