@@ -307,23 +307,18 @@ Catatan sebelumnya keliru menafsirkan angka 50% sebagai lebar panel aplikasi. Se
 Pengguna mengonfirmasi pada 31 Desember 2026 bahwa area visual printer menempati 50% dari tinggi keseluruhan area konten APK (di bawah status bar Android). Lebarnya tetap hampir memenuhi layar sesuai screenshot referensi. Angka 50% bukan ukuran lebar panel.
 
 
-## N. APK sebagai satu-satunya sarana penilaian visual oleh pengguna
+## N. Penilaian visual melalui preview PNG dan APK perangkat — aturan terdahulu disupersesi oleh BX
 
-### DITERIMA — APK uji untuk penilaian visual
+### HISTORIS — APK uji pernah diminta untuk penilaian visual dan gerakan
+Pada tahap keputusan awal, pengguna meminta APK yang dapat dipasang untuk menilai tampilan/gerakan secara langsung pada HP. Catatan ini menjelaskan keputusan pada waktu itu; aturan deliverable yang lebih baru di bagian BX memperjelas jenis bukti yang wajib untuk setiap jenis penilaian.
 
-Pengguna secara tegas meminta agar penilaian visual yang membutuhkan keterlibatan pengguna, terutama pada M2, dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP.
+### ATURAN AKTIF — rujuk bagian BX
+- Penilaian komposisi/tampilan statis dilakukan melalui PNG preview aktual dari renderer yang sedang diuji. Untuk penempatan artwork di printer, PNG harus memperlihatkan printer, kertas, dan artwork pada posisi sebenarnya.
+- Penilaian gerakan atau audio pada perangkat wajib menggunakan APK debug installable dari run yang sama. GIF/MP4 rekaman implementasi aktual boleh menjadi bukti tambahan, bukan pengganti APK.
+- Jika satu checkpoint menilai tampilan statis sekaligus gerakan/audio pada perangkat, run yang sama wajib menghasilkan PNG preview dan APK.
+- Jangan menerapkan butir historis pada bagian ini dengan menganggap APK sebagai pengganti preview statis. Bagian BX dan SPEC 10.2–10.4 adalah aturan yang berlaku.
 
-Aturan pelaksanaan:
-- M2 wajib menghasilkan APK uji untuk penilaian tampilan dan gerakan mekanisme printer, hasil cetak yang mengikuti kertas/curl statis, video pendamping, serta suara.
-- M5 juga menggunakan APK untuk pemeriksaan menyeluruh pada perangkat sasaran.
-- Setiap kali ada satu batch perbaikan visual yang bermakna setelah masukan pengguna, buat APK uji terbaru agar pengguna dapat memeriksa hasilnya langsung.
-- Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan terkait dan buat APK pada titik pemeriksaan yang jelas.
-- Utamakan membangun APK di lingkungan kerja yang tersedia. GitHub Actions bukan tempat mencoba-coba; jalankan paling banyak satu workflow setelah satu batch siap dan hanya bila memang dibutuhkan.
-- APK harus diberikan sebagai file yang dapat diunduh dan dipasang, bukan hanya tautan repository atau workflow.
-- Catat versi, sumber commit, dan hasil pemeriksaan APK di CURRENT_STATE.
-
-Penilaian visual oleh pengguna dilakukan melalui APK uji yang dapat dipasang langsung.
-
+## O. Konfirmasi wajib dan prompt kesinambungan
 
 ## O. Konfirmasi wajib dan prompt kesinambungan
 

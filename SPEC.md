@@ -336,7 +336,7 @@ Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip
 - Enam file pola terpisah: `T1_new_paper_v3.png` sampai `T6_new_paper_v3.png`.
 - Indeks folder: `README_Pemetaan_Layout_Disetujui.txt`.
 
-GIF tersebut hanya pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Seluruh layout yang tercantum telah disetujui dan belum diintegrasikan ke source aplikasi atau diuji dalam APK. Jangan revisi layout tanpa instruksi baru. Pemetaan mekanisme empat aset bergerak adalah pekerjaan terpisah yang kini sudah selesai pada tingkat desain visual dan disetujui di `MECHANISM_MAPPING.md` serta `MECHANISM_MAPPING_v2.json`; jangan mengulang pengukuran sambungan. Integrasi dan kalibrasi performa gerak tetap menjadi pekerjaan M2 di dalam APK.
+GIF tersebut hanya pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Layout yang disetujui sudah dimasukkan ke bundle runtime M2 dan dibaca oleh `PrinterArtworkComposer`; Actions Run #53 menghasilkan preview full-scene aktual untuk semua kelompok template terkait. Preview statis masih menunggu penilaian pengguna dan belum menjadi penerimaan visual atau bukti uji APK/perangkat. Jangan revisi layout yang sudah disetujui tanpa instruksi baru. Pemetaan mekanisme empat aset bergerak adalah pekerjaan terpisah yang telah selesai pada tingkat geometri/sambungan di `MECHANISM_MAPPING.md` serta `MECHANISM_MAPPING_v2.json`; jangan mengulang pengukuran sambungan. Integrasi gerakan, reveal dinamis, dan kalibrasi performa tetap menjadi pekerjaan M2 setelah rancangan gerak disetujui.
  
 ### Persyaratan hasil cetak di atas kertas yang melengkung
 
@@ -346,7 +346,7 @@ GIF tersebut hanya pergantian antar-preview layout untuk membandingkan template,
 - Perubahan bentuk hanya diterapkan sejauh diperlukan pada area lengkung. Jaga artwork, bingkai, dan teks tetap terbaca serta tidak tampak melebar, menebal, terpotong, atau berubah proporsi secara tidak wajar.
 - Siapkan geometri atau parameter yang diperlukan sebelum animasi bila memungkinkan. Gunakan cara Canvas 2D paling sederhana yang menghasilkan tampilan meyakinkan; hindari simulasi fisika penuh, decode ulang, atau pembuatan bitmap besar setiap frame.
 - Area hitam dan tepi depan latar/kertas harus dihormati sebagai batas perspektif. Jangan menggambar bagian kartu di luar permukaan kertas.
-- Detail pemetaan perspektif kartu ke lengkungan masih harus dibuktikan melalui prototipe APK. Jangan menyebutnya selesai sebelum diuji untuk Free/Small, Gift Large+, dan Dedication.
+- Komposisi/pemetaan statis pertama untuk Free/Small, Gift Large+, dan Dedication sudah dirender di atas latar printer/kertas aktual pada preview Run #53 dan menunggu penilaian pengguna. Preview tersebut membuktikan bahwa renderer menghasilkan adegan statis, bukan bahwa semua detail perspektif telah diterima atau perilaku dinamis di sepanjang curl sudah selesai. Pemetaan saat gerakan/reveal, kesetiaan visual saat job berjalan, dan performa tetap harus dibuktikan melalui APK setelah gerakan dirancang serta disetujui.
 
 ### Performa ketika diam
 
