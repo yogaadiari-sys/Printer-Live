@@ -73,49 +73,55 @@ Jangan menerapkan lebar panel 50%. Ukuran tinggi 50% sudah dikonfirmasi pengguna
 ## 2.3 Video pendamping
 
 **Kebutuhan produk yang telah ditetapkan:**
-- Area video pendamping berada di bawah area printer dan memakai rasio 16:9.
-- Saat tidak ada gift yang sedang diproses, video default terus diputar berulang.
-- Ketika gift sedang diproses, video pendamping mengikuti tier gift: Small, Large, Very Large, atau Super. Dasar pemetaan berdasarkan tier ini telah disetujui pengguna pada 1 Januari 2027.
-- Setelah proses cetak gift selesai, video kembali ke video default.
-- Video tidak perlu HD; yang penting jelas, tidak buram, dan tidak patah-patah.
-- Video kelak dapat diimpor dan dikelola melalui menu Pengaturan, disimpan lokal di HP, dan tidak bergantung pada internet/Dropbox.
-- Gunakan satu pemutar video aktif, manfaatkan decoder hardware Android bila tersedia, dan jangan memuat seluruh koleksi video ke memori.
+- Area video pendamping berada di bawah area printer dengan rasio tampilan 16:9.
+- Video adalah konten yang dimasukkan dan dikelola pengguna melalui Pengaturan; bukan video produk permanen yang ditentukan developer atau wajib dibundel ke APK.
+- Pengguna dapat menetapkan video default dan video untuk empat tier gift: Small, Large, Very Large, dan Super.
+- Ketika tidak ada gift berbayar yang sedang dicetak, video default berulang. Pekerjaan Free tetap memakai video default karena belum ada slot video Free yang disetujui.
+- Video tier berubah ketika PrintJob Gift benar-benar mulai aktif/dicetak, bukan ketika event diterima atau job masuk antrean. Gift yang masih menunggu tidak boleh mengubah video.
+- Jika gift aktif selesai dan gift berikutnya langsung mulai, video langsung mengikuti tier job berikutnya tanpa berkedip kembali ke default. Video default dipulihkan ketika tidak ada PrintJob Gift aktif.
+- Audio bawaan file video dibisukan secara default agar tidak bertabrakan dengan efek suara printer. Efek suara printer dikelola terpisah.
+- Video tidak harus HD; prioritasnya jelas, tidak buram karena pembesaran, dan lancar pada perangkat sasaran.
+- Video yang diimpor disimpan lokal dan dapat diputar tanpa internet, Dropbox, atau Library ChatGPT.
 
-**Ketersediaan aset saat ini — fakta, bukan asumsi:**
-- Belum ada file video pendamping aplikasi.
-- Belum ada daftar video default atau file video yang dipetakan ke empat tier.
-- Rekaman `Screenrecorder-2026-12-10-05-44-04-957.mp4` adalah screen recording TikTok LIVE portrait dengan overlay/chat. Itu hanya referensi mekanisme, bukan aset video pendamping 16:9.
-- Belum ada keputusan apakah video akan direkam dari mekanisme printer, dibuat sebagai animasi/visual baru, atau diperoleh dari sumber lain. Hak penggunaan dan cara mendapatkannya juga belum diputuskan.
+**Pembagian implementasi agar milestone tidak saling menunggu:**
+- M2 membangun satu pemutar video 16:9 dan kontrak katalog media/slot (default + empat tier). Pemutar diuji dengan katalog uji dan klip sementara yang bukan konten produk dan tidak dibundel dalam APK rilis. M2 juga menyediakan perintah uji untuk memilih slot default/tier tanpa menunggu M3 atau M4.
+- M2 tidak membuat UI impor/pengelolaan koleksi dan tidak mengasumsikan file video pengguna sudah tersedia.
+- M4 membuat UI Pengaturan untuk memilih file dari HP, menetapkan slot default/tier, mengganti/menghapus video, memeriksa kompatibilitas file, menyimpan salinan lokal, dan menyediakan katalog persisten yang memakai kontrak M2. M4 tidak membuat pemutar/decoder kedua.
+- M5 menguji video milik pengguna yang benar-benar diimpor pada HP sasaran, termasuk penggantian slot, pemulihan default, kompatibilitas, kejernihan, dan kelancaran.
 
-**Hal konsultasi yang belum diputuskan:**
-- Karakter/konsep visual video default dan konten video untuk masing-masing tier; apakah perlu empat klip berbeda atau solusi reuse yang lebih sederhana.
-- Cara memperoleh/membuat video, format akhir, jumlah/durasi klip, dan cara menyimpan/mengelola file.
-- Video berganti saat event diterima atau ketika job mulai diproses. Rekomendasi awal untuk dibahas: saat job benar-benar mulai diproses, supaya video tidak menampilkan gift yang masih mengantre.
-- Perilaku saat beberapa gift menunggu dan bagaimana kembali ke default.
-- Apakah audio asli video pendamping akan diputar atau dibisukan.
-- Jangan membuat, mengunduh, mengimpor, atau menetapkan file video sebelum pengguna menyetujui konsep dan sumbernya.
+**Batas format dan kualitas:**
+- Jangan menjanjikan semua format/codec akan didukung. Pemutar M2 harus menguji dukungan decoder pada perangkat sasaran; M4 hanya menerima file yang lolos validasi dan memberi pesan yang dapat dipahami untuk file yang tidak kompatibel.
+- Jangan melakukan transcode otomatis di latar belakang sebagai jalan pintas. Utamakan pemutaran langsung dari file lokal yang kompatibel agar tidak menambah beban CPU, waktu impor, dan ruang penyimpanan. Bila transcode kelak diperlukan, minta keputusan pengguna terlebih dahulu.
+- Pilih resolusi/frame rate yang sesuai area tampilan dan kemampuan perangkat setelah pengukuran; jangan mengecilkan kualitas secara buta atau memaksa semua file ke satu angka tanpa pengujian.
+- Hanya satu pemutar/decoder video aktif. Jangan memuat seluruh koleksi ke RAM.
+
+**Aset aktual saat M1:**
+- Belum ada video pendamping yang disediakan pengguna.
+- Satu file Library Screenrecorder-2026-12-10-05-44-04-957.mp4 adalah rekaman layar TikTok LIVE portrait dengan overlay/chat; hanya referensi visual mekanisme, bukan video pendamping.
+- Tidak ada video pendamping dalam repository aplikasi. Klip uji M2 harus sementara dan dikecualikan dari konten rilis.
 
 ## 2.4 Suara mekanisme printer
 
 **Kebutuhan produk yang telah ditetapkan:**
-- Printer harus memiliki suara natural yang sinkron dengan gerakannya, sekurangnya untuk kepala cetak bergerak, proses cetak/tinta, serta slider/rel.
-- Suara kertas hanya digunakan bila sumber suara benar-benar tersedia dan cocok dengan fase cetak.
-- Suara harus mengikuti fase gerak dari sumber waktu animasi yang sama, tidak mendahului/tertinggal atau berulang tidak wajar.
-- Suara panjang diputar selama fase terkait dan dihentikan pada akhir fase; suara pendek dipicu saat fase dimulai/berakhir. Jangan memicu audio per frame.
-- Gunakan satu pengelola suara sederhana, siapkan dan gunakan ulang file, serta batasi suara yang berjalan bersamaan.
+- Suara mekanisme harus terdengar natural, realistis, dan berkualitas; bukan bunyi elektronik sederhana seperti mainan.
+- Suara sekurangnya mencakup fase printhead bergerak, proses cetak/tinta, serta gerakan slider/rel. Suara kertas bukan kebutuhan wajib karena kertas/curl pada rancangan aplikasi bersifat statis; suara kertas hanya boleh ditambahkan bila ada sumber yang cocok dan pengguna menyetujuinya.
+- Semua efek harus disinkronkan dengan fase animasi dari satu sumber waktu/controller yang sama. Jangan mengatur sinkronisasi berdasarkan perkiraan timer terpisah.
+- Suara panjang/berulang dimulai dan dihentikan mengikuti fase; suara pendek dipicu pada transisi fase. Jangan memanggil pemutaran audio setiap frame.
+- Hanya satu pengelola audio yang mengatur seluruh efek dan jumlah suara yang dapat tumpang tindih dibatasi pada kombinasi yang benar-benar dibutuhkan.
+- Audio bawaan video pendamping dibisukan secara default; suara printer tetap menjadi jalur audio terpisah.
 
-**Ketersediaan aset saat ini — fakta, bukan asumsi:**
-- Belum ada file audio/efek suara printer yang disediakan atau disetujui untuk aplikasi.
-- Rekaman screen recording mekanisme memiliki track audio AAC mono, tetapi itu audio insidental dari rekaman layar; bukan rekaman efek printer yang bersih/terpisah dan bukan aset audio aplikasi yang disetujui.
-- Belum ada sumber/rekaman efek printhead, proses tinta/cetak, slider/rel, atau kertas yang sudah dipilih.
-- Bila efek suara natural belum tersedia, jangan menggantinya dengan bunyi generik tanpa persetujuan pengguna.
+**Pembagian implementasi:**
+- M1 mengunci tuntutan kualitas, sinkronisasi, dan batas arsitektur; tidak memerlukan file audio siap pakai.
+- M2 terlebih dahulu membangun gerakan dan timeline/fase yang nyata, lalu menentukan durasi dan pola suara yang diperlukan. Pencarian/pemilihan sumber efek suara natural yang memiliki hak penggunaan jelas, penyuntingan yang diperlukan, integrasi, dan kalibrasi dilakukan dalam M2, bukan diselesaikan dengan tebakan pada M1.
+- Untuk membuktikan integrasi sebelum aset final tersedia, M2 boleh memakai sampel uji sementara yang jelas bukan aset rilis. Sampel uji tidak boleh dianggap memenuhi penerimaan kualitas suara final.
+- SoundPool Android adalah kandidat untuk efek pendek yang dipersiapkan/dimuat terlebih dahulu dan cocok dengan batas teknisnya. SoundPool tidak boleh dipaksakan untuk suara panjang atau kontinu; backend untuk jenis suara tersebut dipilih setelah durasi, ukuran, latensi, dan perilaku loop diketahui.
+- Apa pun API pemutarannya, semua suara tetap berada di satu pengelola audio dan mengikuti event fase dari timeline animasi yang sama. Jangan membuat audio engine/manager paralel.
+- Sumber suara yang dipilih harus diperiksa kualitas dan lisensinya. Jangan mengambil audio insidental dari screen recording LIVE atau memakai efek generik tanpa persetujuan.
 
-**Hal konsultasi yang belum diputuskan:**
-- Sumber suara natural dan cara mendapatkannya (merekam mekanisme, menggunakan library efek berlisensi, atau pendekatan lain).
-- Suara mana yang perlu/diizinkan tumpang tindih ketika fase mekanik bersamaan.
-- Audio asli video pendamping ON atau OFF, terpisah dari efek suara printer.
-- Perlu tidaknya tombol mute dan pengaturan volume.
-- Jangan mencari, membuat, mengunduh, atau memasang file audio sebelum pengguna menyetujui arah dan sumbernya.
+**Aset aktual saat M1:**
+- Belum ada file audio/efek printer yang disediakan atau disetujui.
+- Track AAC mono di dalam rekaman LIVE adalah audio insidental rekaman, bukan aset efek printer.
+- M2 tidak boleh menyatakan kualitas suara final lulus hanya berdasarkan sampel uji sementara.
 
 ## 3. Jenis kartu dan cakupan cetak
 
@@ -378,20 +384,19 @@ Ukuran raster dan cache harus ditentukan dari ukuran aset, kualitas yang terliha
 
 ## 8.1 Performa video dan suara
 
-Multimedia tidak boleh membuat gerakan printer atau aplikasi menjadi berat.
+Multimedia tidak boleh mengurangi kejernihan, kualitas suara, atau kelancaran gerakan printer demi penghematan sumber daya yang tidak terukur.
 
-- Satu pemutar video aktif untuk satu area pendamping.
-- Jangan menjalankan beberapa video atau decoder bersamaan dan jangan menyimpan seluruh video dalam memori.
-- Jangan decode, mengubah, atau memproses video/audio setiap frame animasi.
-- Pilih ukuran video yang mendekati ukuran tampilan 16:9 dan cukup jelas; HD tidak diwajibkan.
-- Video default harus berulang dan dapat berganti dengan bersih tanpa membuat pemutar baru terus-menerus.
-- Suara printer dikelola satu sistem sederhana; jumlah suara yang berjalan bersamaan dibatasi pada kebutuhan nyata.
-- File video/suara yang sudah diimpor diputar dari penyimpanan lokal, tanpa ketergantungan pada Dropbox atau internet.
-- Audit APK lama tidak menemukan file video, MP3, WAV, M4A, atau aset audio lain yang dibundel. String `VIDEO PENDAMPING`/slot companion dan `SystemSound.play` bukan bukti bahwa efek suara printer sudah tersedia.
-- Rekaman LIVE acuan memiliki track AAC mono 44,1 kHz, tetapi isi audionya belum diidentifikasi. Jangan memakai track itu sebagai efek mekanisme atau audio video pendamping sebelum sumber/isinya dinilai dan disetujui.
-- Jangan membuat efek suara sementara dari tebakan atau memakai suara sistem sebagai pengganti efek mekanisme natural. Bila sumber suara belum tersedia, statusnya harus dinyatakan belum tersedia, bukan mengklaim fitur suara selesai.
-- Uji video, suara, dan animasi berjalan bersamaan pada perangkat sasaran. Hasil harus jelas, sinkron, tidak patah-patah, dan tidak menghabiskan memori secara berlebihan.
-- Jangan menyatakan performa ringan hanya dari tes komputer atau pemeriksaan kode; uji pada HP sasaran.
+- Satu pemutar video aktif dan paling banyak satu decoder video aktif pada area pendamping.
+- Utamakan decoding hardware Android bila tersedia dan cocok; tetap sediakan penanganan aman bila decoder hardware tidak mendukung file tertentu.
+- Jangan memuat seluruh koleksi video ke RAM. Buka hanya media untuk slot yang sedang aktif dan lepaskan resource ketika tidak lagi dibutuhkan.
+- Gunakan satu instance pemutar yang dapat mengganti sumber/slot dengan bersih; jangan membuat pemutar baru untuk setiap gift.
+- Hindari decode, transcode, resize, atau komposisi video/audio berulang pada setiap frame animasi.
+- Utamakan file lokal yang kompatibel dan pemutaran langsung; jangan transcode otomatis di latar belakang tanpa persetujuan.
+- Klip sementara untuk tes M2 tidak boleh ikut menjadi video default atau aset konten dalam APK rilis.
+- Audio dikelola satu manager. SoundPool hanya digunakan untuk efek pendek yang sesuai batas memori/durasi; suara panjang atau kontinu memakai jalur pemutaran yang lebih sesuai di bawah manager yang sama.
+- Mulai/stop/loop audio berdasarkan transisi fase dari satu timeline animasi. Batasi suara tumpang tindih, hindari pemanggilan per frame, dan pastikan tidak ada suara tertinggal setelah fase berakhir.
+- Video, audio, dan animasi diuji bersamaan di HP sasaran. Ukur kelancaran, frame drop, penggunaan CPU/RAM, waktu perpindahan, dan kestabilan; jangan mengklaim ringan hanya dari analyzer atau tes desktop.
+- Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. Verifikasi kembali ketika uji perangkat dilakukan.
 
 ## 9. Kriteria kualitas dan penerimaan
 
@@ -930,228 +935,192 @@ Cakupan Free/Like dan segmentasi yang sudah ada pada main:
 
 
 
-## 14. Roadmap resmi pembangunan ulang — batas kerja dan hubungan antar-tahap
+## 14. Roadmap resmi pembangunan ulang — batas kerja, kontrak, dan dependensi
 
-Roadmap ini memakai urutan M1 → M2 → M3 → M4 → M5 → M6. Setiap milestone menghasilkan sesuatu yang dibutuhkan milestone berikutnya. Tidak ada dua milestone yang boleh membangun bagian yang sama.
+Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperjelas siapa yang membuat komponen, siapa yang menyediakan data, dan bagaimana setiap milestone dapat diuji tanpa menunggu milestone yang belum menjadi dependensinya.
 
-**Status resmi:** pengguna menyetujui pembagian, urutan, dan batas kerja M1–M6 ini pada 31 Desember 2026. Semua chat wajib mengikuti roadmap ini. Perubahan urutan atau batas milestone memerlukan alasan nyata dan persetujuan pengguna.
+**Prinsip wajib lintas milestone:**
+- Satu print queue, satu consumer produksi, satu mesin/renderer Canvas, satu controller/timebase animasi, satu pemutar video, dan satu pengelola audio.
+- M2 harus dapat diuji mandiri dengan satu PrintJob contoh dan katalog media uji. M2 tidak boleh menunggu queue M3 atau UI impor M4.
+- M3 mengonsumsi mesin M2 dan wajib menghasilkan status siklus hidup job yang stabil untuk M4. M3 tidak membuat video/audio runtime.
+- M4 menghubungkan katalog media persisten dan UI impor ke pemutar M2, serta status job M3 ke pilihan video. M4 tidak menulis ulang engine atau membuat pemutar/manager kedua.
+- Tidak ada media uji yang menjadi konten permanen APK rilis. Video produk berasal dari file yang diimpor pengguna.
+- commonMsgIdVerified=false tetap berlaku sampai bukti dan persetujuan terpisah memenuhi pengaman identitas. Tidak ada PrintJob Gift produksi dari LIVE dan tidak ada auto-print sebelum gerbang dibuka.
 
 ### M1 — Kunci kebutuhan dan siapkan fondasi aplikasi
 
-**Tujuan:** memastikan semua bahan, aturan, dan kontrak yang diperlukan tahap berikutnya sudah jelas agar M2–M4 tidak dibangun dengan asumsi tersembunyi.
+**Tujuan:** menutup aturan produk, data, aset, dan kontrak lintas komponen agar M2–M4 tidak harus menebak keputusan atau menunggu bahan yang seharusnya belum diperlukan.
 
-**Status pada 1 Januari 2027:** M1 masih IN PROGRESS. Fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, serta fondasi Flutter/Android sudah dibuat dan divalidasi. Fokus tersisa yang pengguna tetapkan untuk chat berikutnya adalah pemeriksaan aset video/audio dan penutupan keputusan media. commonMsgIdVerified=false tetap menjadi pengaman; pembuktian replay/reconnect/reuse identitas ditunda sampai tahap uji APK/perangkat sesuai keputusan pengguna.
+**Status:** M1 masih IN PROGRESS. Fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, konektor LIVE dengan gate fail-closed, serta fondasi Flutter/Android telah dibuat dan divalidasi. Sisa M1 saat ini adalah menutup spesifikasi media dan dependensinya; bukan membuat player, audio engine, renderer, atau mencari file seolah pengguna sudah memilikinya.
 
-**Bagian M1 yang telah dilaksanakan:**
-- Aset visual dan seluruh layout yang disetujui sudah dipetakan: Free/Small T1–T6 v3, Large+/Dedication v2, latar statis resmi, dan mekanisme v4.
-- Threshold gift default dan pasangan template telah ditetapkan. Audit GiftTierOverrides warisan APK selesai sampai batas bukti; konfigurasi override tidak dapat dipulihkan dan tidak boleh dikarang.
-- Sumber event TikTok LIVE PirateTok 0.2.1 telah diadaptasi ke model internal. Enam ID transport tetap dipisahkan; harga Coins Indonesia terhubung ke katalog regional dengan batas bukti panel langsung yang dijelaskan pada §13.2.
-- Core Free/Like, klaim per kategori, milestone Like, lima toggle terpisah, transaksi atomik, satu model PrintJob Gift/Free, kapasitas queue, dan segmentasi logis PrintJob telah dibuat. Batas yang belum dibangun adalah dispatcher/scheduler/consumer produksi pada M3.
-- Fondasi Flutter/Android minimal telah dibuat. UI Pengaturan memuat lima toggle Free dan pengaturan kapasitas; SQLite adapter produksi digunakan aplikasi; analyzer, tes, serta build debug berhasil pada Actions #41.
-- Pemetaan utama video pendamping berdasarkan tier gift Small/Large/Very Large/Super telah disetujui pengguna pada 1 Januari 2027.
+**Bagian M1 yang telah selesai:**
+- Aset visual dan layout yang disetujui sudah dipetakan: Free/Small T1–T6 v3, Large+/Dedication v2, latar statis resmi, dan mekanisme v4.
+- Threshold gift default dan pasangan template ditetapkan. Audit GiftTierOverrides warisan APK selesai sampai batas bukti; konfigurasi override yang tidak dapat dipulihkan tidak boleh dikarang.
+- Sumber LIVE PirateTok 0.2.1 telah diadaptasi ke model internal. Enam ID transport tetap dipisahkan; katalog Coins Indonesia terintegrasi dengan batas bukti langsung yang dijelaskan pada §13.2.
+- Core Free/Like, lima toggle, transaksi atomik, satu model PrintJob Gift/Free, kapasitas queue, dan segmentasi logis PrintJob telah dibuat.
+- Fondasi Flutter/Android minimal telah dibuat. UI Pengaturan memuat lima toggle Free dan pengaturan kapasitas; SQLite adapter produksi digunakan aplikasi; analyzer, tes, dan build debug berhasil pada Actions #41.
+- Pemeriksaan aktual Library dan repository untuk media telah dilakukan: belum ada video pendamping atau efek suara printer. Rekaman LIVE yang ada hanya referensi visual mekanisme dan track audio AAC-nya bukan efek printer.
 
-**Fokus M1 yang masih harus dituntaskan:**
-- Periksa seluruh aset video dan audio aktual, metadata, kualitas, izin penggunaan, serta apakah rekaman yang tersedia memang cocok untuk video pendamping atau efek suara printer.
-- Tetapkan file default dan pemetaan file untuk masing-masing tier Small/Large/Very Large/Super.
-- Kunci waktu pergantian video (event diterima vs job mulai diproses) dan perlakuan ketika beberapa gift menunggu, sehingga video sesuai dengan job yang benar-benar aktif.
-- Kunci apakah audio asli video pendamping diputar atau dibisukan.
-- Periksa sumber efek suara printer; cocokkan dengan fase printhead, cetak, slider/rel, dan kertas hanya bila ada sumber yang tepat. Kunci suara yang boleh bersamaan serta apakah mute/volume diperlukan.
-- Jangan mengarang file, membeli/menambahkan sumber, atau memakai suara generik tanpa keputusan pengguna. Bila bukti/aset tidak tersedia, jelaskan keadaan sebenarnya dan minta satu keputusan yang paling penting.
-- Pengguna menyatakan pekerjaan video/audio dilakukan pada chat/tugas berikutnya. Jangan melanjutkan media pada sesi ini atau mendahului keputusan pengguna.
+**Kontrak media yang sudah disepakati untuk M2–M4:**
+- Video bukan konten permanen yang ditentukan developer. Pengguna akan memasukkan/mengelola video melalui Pengaturan pada M4; video disimpan lokal.
+- Tersedia slot video default dan empat slot tier gift: Small, Large, Very Large, Super.
+- Default berulang ketika tidak ada Gift PrintJob aktif. Video tier berganti ketika Gift PrintJob benar-benar mulai dicetak; job yang menunggu tidak mengganti video. Bila gift berikutnya langsung aktif, pemutar beralih ke tier berikutnya tanpa kedip ke default. Free job dan idle memakai video default.
+- Audio bawaan video dibisukan secara default agar tidak bertabrakan dengan efek suara printer.
+- M2 membangun satu pemutar 16:9 dan kontrak katalog media; tes memakai file/katalog sementara yang bukan konten produk dan tidak masuk APK rilis. M4 membuat UI impor/pengelolaan dan katalog persisten pada kontrak yang sama.
+- Suara printer harus natural/berkualitas dan sinkron dengan fase mekanisme dari satu timeline. SoundPool adalah kandidat untuk efek pendek, bukan pilihan wajib bagi suara panjang/kontinu. Pemilihan backend final mengikuti durasi, ukuran, latensi, dan uji perangkat setelah gerakan M2 tersedia.
+- Belum ada file video pengguna atau file audio printer. Ketidaktersediaan file tersebut tidak menghalangi pembangunan kontrak dan runtime M2: player diuji dengan fixture sementara; efek suara M2 dimulai dengan sampel uji lalu sumber final yang berlisensi dipilih setelah fase gerakan diukur.
 
-**Hasil M1 yang sudah tersedia:**
-1. Kontrak data satu PrintJob Gift/Free dan persistensi Free/Like atomik.
-2. Aturan kapasitas antrean tersimpan dan tervalidasi; nilai default total 1.000, Free 800, cadangan Gift 200.
-3. Segmentasi logis Free/Small 4/5/6 serta Large+ standalone yang menerima daftar PrintJob terurut.
-4. Lima toggle Free independen dan UI awal Pengaturan.
-5. Scaffold Flutter/Android, analyzer, tes dan build debug yang berhasil pada Actions #41.
+**Sisa pekerjaan M1:**
+- Selesaikan rincian penerimaan file video untuk impor (format/container dan codec rekomendasi, batas kompatibilitas, serta pesan untuk file yang tidak didukung) tanpa mengasumsikan semua format bisa diputar. Final kompatibilitas dibuktikan di M2 dan diterapkan validasinya di M4.
+- Pastikan keputusan yang masih benar-benar membutuhkan pilihan pengguna dicatat sebagai pertanyaan terpisah. Jangan menunda keputusan yang bisa ditetapkan dari kebutuhan yang sudah disetujui.
+- Tidak perlu mencari/membuat/mengunduh file video atau efek suara pada M1, dan tidak perlu menjalankan Actions hanya untuk perubahan dokumentasi.
 
-**Keterbatasan dan hal yang sengaja menunggu milestone berikutnya:**
-- M1 tidak menghasilkan consumer pencetakan produksi. Scheduler/dispatcher/consumer dan prioritas runtime dikerjakan pada M3; jangan membangunnya sebagai bagian dari tugas media.
-- M2 akan membuat mesin Canvas 2D, animasi mekanisme, video/audio player/runtime, serta APK uji untuk penilaian visual pengguna. Belum ada renderer/player/audio engine sekarang.
-- Build #41 hanya menghasilkan APK debug pada runner dan tidak mengunggah artifact. Belum ada pengujian pada HP.
-- Pemeriksaan identitas/replay/reconnect LIVE secara praktis ditunda sampai uji APK/perangkat; penundaan bukan izin untuk mengaktifkan commonMsgIdVerified.
+**Hasil M1 yang tersedia:** satu kontrak PrintJob Gift/Free dan penyimpanan Free/Like atomik; kapasitas queue; segmentasi Free/Small 4/5/6 dan Large+ standalone; lima toggle Free; fondasi Flutter/Android tervalidasi; spesifikasi media yang memisahkan player M2 dari impor M4.
 
-**Kriteria penutupan M1:** semua aturan/aset yang menghalangi M2–M4 sudah jelas atau memiliki penundaan eksplisit yang disetujui pengguna; fondasi data dan aplikasi tersedia serta dapat diverifikasi; tidak ada asumsi tersembunyi yang memengaruhi tahap berikutnya.
+**M1 selesai bila:** kontrak job, aturan antrean, kebutuhan media, pemisahan player vs impor, sinkronisasi audio, dan seluruh asumsi yang dapat menghambat M2–M4 sudah jelas atau ditunda secara eksplisit tanpa menahan pekerjaan yang tidak bergantung padanya.
 
-### M2 — Bangun mesin cetak dan hasil visual
+### M2 — Bangun satu mesin cetak, gerakan, dan runtime media
 
-**Tujuan:** membuat satu mesin yang mampu mencetak satu kartu dengan tampilan dan gerakan yang benar.
+**Tujuan:** menghasilkan mesin satu-kartu yang nyata dan dapat dinilai melalui APK, termasuk kemampuan pemutaran video dan suara yang mengikuti gerakan.
 
-Cakupan kerja terpadu:
-- Menyiapkan gambar akhir dari aset yang sudah diperiksa pada M1.
-- Membuat satu mesin cetak dengan Canvas 2D, satu pengatur waktu, dan satu penggambar.
-- Menampilkan hasil gambar sedikit demi sedikit mengikuti gerakan printhead.
-- Menyelesaikan tampilan standby, gerakan crossbar-slider dan printhead, cahaya, serta penempatan/reveal kartu yang mengikuti kertas statis dan lengkungannya.
-- Mendukung Free Classic, Small Rose, Small Ribbon, Gift Small, Gift Large+, dan dedication menggunakan profil kartu, bukan mesin terpisah.
-- Menggunakan satu contoh permintaan cetak untuk menjalankan preview yang hasilnya dapat diuji langsung melalui APK uji.
-- Membangun kembali susunan tampilan utama dan gaya visual aplikasi lama berdasarkan screenshot/video/referensi yang berhasil diverifikasi; jangan mengganti desainnya dengan rancangan baru.
-- Membuat area video 16:9 dengan satu pemutar: video default berulang dan pergantian video diuji memakai perintah gift contoh.
-- Membuat suara printhead, proses cetak, dan slider/rel melalui satu pengelola suara sederhana. Efek suara kertas hanya ditambahkan bila pengguna mengonfirmasi kebutuhan dan sumber yang sesuai.
-- Memeriksa video, suara, dan animasi dapat berjalan bersama dengan jelas dan lancar pada perangkat sasaran jika alat uji tersedia.
+**Input dari M1:** artwork/geometry yang sudah disetujui, PrintJob schema, profil kartu, keputusan media di atas. M2 tidak membutuhkan queue produksi, koneksi LIVE, UI impor, atau koleksi video final pengguna.
 
-**Batas agar tidak bertabrakan dengan M3:**
-- M2 hanya membuat dan membuktikan mesin yang mencetak satu permintaan.
-- M2 belum membuat antrean produksi, aturan prioritas gift, atau penghubung ke platform live.
-- Contoh permintaan cetak hanya alat pengujian; bukan antrean atau consumer kedua di aplikasi sebenarnya.
+**Urutan kerja dalam M2:**
+1. Buat satu mesin Canvas 2D, satu controller/timebase, satu ticker, dan satu renderer untuk seluruh profil kartu.
+2. Implementasikan gerakan standby, crossbar-slider, printhead, cahaya, scan, jeda, return, reveal kartu dan dedication sesuai kontrak/aset M1.
+3. Tetapkan fase dan event timeline dari gerakan yang benar-benar berjalan; ini menjadi satu-satunya sumber waktu untuk efek audio.
+4. Bangun satu pemutar video 16:9 dengan satu decoder aktif serta kontrak katalog slot default/Small/Large/Very Large/Super. Uji pergantian slot melalui perintah uji dan katalog/klip sementara, bukan melalui UI impor atau queue produksi.
+5. Setelah durasi dan overlap fase mekanik diketahui, pilih/susun sumber efek suara natural dengan hak penggunaan jelas. Integrasikan melalui satu audio manager; uji SoundPool untuk efek pendek yang cocok dan jalur playback yang sesuai untuk efek kontinu/panjang. Sampel sementara hanya untuk tes sinkronisasi, bukan bukti kualitas akhir.
+6. Uji satu PrintJob contoh dari awal sampai selesai. APK uji dapat menjalankan contoh tanpa LIVE atau scheduler M3.
 
-**Hasil yang harus diserahkan dari M2:**
-- Satu mesin cetak yang dapat menerima bentuk data PrintJob dari M1.
-- APK uji yang dapat dipasang pengguna dan menampilkan hasil/gerakan nyata dari seluruh kelompok kartu.
-- Bukti bahwa mesin yang sama dapat dipakai berbagai profil kartu.
-- Pengguna telah memasang dan meninjau APK uji pada HP, lalu menerima kualitas visual utama.
-- Video default dapat berulang, perpindahan dapat diuji dengan perintah gift contoh, dan suara printer mengikuti gerakan tanpa memerlukan koneksi platform live.
-- Menu Pengaturan untuk menambah/mengelola koleksi video belum dibuat pada M2; itu masuk M4.
+**Batas M2:**
+- Tidak membuat queue/consumer produksi, tidak menghubungkan LIVE, dan tidak membuat auto-print.
+- Tidak membuat UI impor, daftar koleksi, atau menu pengelolaan video; itu M4.
+- Tidak membundel klip/video produk permanen. Klip fixture hanya untuk tes dan dikeluarkan dari APK rilis.
+- Tidak membuat renderer, player, controller, ticker, atau audio manager paralel.
 
-**M2 selesai bila:** mesin cetak bekerja untuk semua jenis kartu yang tersedia, hasilnya sesuai artwork dan tampak menyatu dengan kertas serta lengkungan statis, gerakan mekanisme diterima, kualitas visual diterima, video default dan pergantian contoh berfungsi, suara mengikuti gerakan, dan tampilan mengikuti proporsi yang sudah dikonfirmasi.
+**Hasil M2:** satu mesin cetak untuk seluruh jenis kartu; timeline fase mekanisme; satu pemutar dan satu audio manager; katalog uji yang dapat memilih default/tier; APK debug untuk peninjauan visual dan multimedia.
 
-### M3 — Buat antrean gift, coin, dan prioritas
+**M2 selesai bila:** semua profil kartu yang disepakati dapat dijalankan pada mesin yang sama; gerak dan hasil visual diterima; video fixture jernih/lancar dan perpindahan slot uji benar; suara mekanik final terdengar natural dan sinkron; dan uji bersamaan tidak menyebabkan performa buruk pada perangkat sasaran. UI impor video dan video pribadi pengguna bukan syarat selesai M2.
 
-**Tujuan:** mengatur permintaan cetak agar hadiah yang lebih besar didahulukan tanpa membuat mesin cetak baru.
+### M3 — Buat antrean produksi dan status siklus hidup job
 
-Cakupan kerja terpadu:
-- Membuat satu antrean produksi dan hanya satu petugas proses (consumer) yang mengambil pekerjaan.
-- Mengubah data gift yang sudah dinormalkan menjadi PrintJob menggunakan aturan M1.
-- Menghitung coin dan menentukan jenis kartu sesuai tabel yang telah disetujui.
-- Menempatkan gift bernilai/prioritas lebih tinggi di depan gift yang lebih kecil selama masih menunggu.
-- Menerapkan FIFO untuk gift dengan harga satuan sama: yang diterima lebih dahulu diproses lebih dahulu di antara job dengan harga sama.
-- Tidak memotong job aktif: selesaikan kartu yang sedang dicetak, lalu pilih gift berprioritas tertinggi dari job yang masih menunggu.
-- Mencegah event yang sama dicetak dua kali.
-- Menangani gift tidak dikenal, data salah, antrean penuh, dan kegagalan satu pekerjaan secara aman.
-- Menguji aturan menggunakan contoh event; belum menghubungkan platform live.
-- Menyediakan status job/gift yang sedang diproses, mulai, selesai, atau gagal agar M4 dapat mengatur video pendamping.
-- M3 tidak mengelola pemutar video atau suara; M3 hanya memberikan status antrean/job.
+**Tujuan:** memilih satu PrintJob pada satu waktu sesuai aturan prioritas dan menyerahkannya ke mesin M2 tanpa membuat mesin cetak lain.
 
-**Batas agar tidak bertabrakan dengan M4:**
-- M3 membangun dan menguji aturan serta antrean dari data contoh yang sudah dinormalkan.
-- M3 belum memasang penghubung langsung ke layanan/platform gift dan belum membuat alur layar aplikasi secara penuh.
-- M3 harus memanggil mesin cetak M2; jangan membuat penggambar atau mesin cetak baru.
+**Input:** PrintJob dan aturan bisnis M1; satu mesin cetak M2 yang sudah dapat menerima satu job.
 
-**Hasil yang harus diserahkan dari M3:**
-- Satu antrean produksi, satu consumer, dan aturan prioritas yang sudah disetujui.
-- Tes yang membuktikan urutan gift, perhitungan coin, deduplikasi, dan penanganan error.
-- Antrean memanggil mesin cetak M2 tanpa menggandakan sistem.
+**Cakupan:**
+- Satu queue produksi persisten dan satu consumer.
+- Prioritas Gift berdasarkan harga satu gift individual tertinggi, FIFO pada harga satuan sama, Free di belakang Gift berbayar, dan job aktif tidak dipotong.
+- Penanganan queue penuh, gift tidak dikenal, jumlah combo, kegagalan, retry yang diizinkan, dan deduplikasi sesuai bukti/gate.
+- Consumer memanggil mesin M2 yang sama dan mengelola satu job aktif.
+- M3 wajib menerbitkan satu kontrak status siklus hidup job untuk M4: identitas job internal, kind (Gift/Free), gift tier bila Gift, serta status queued, started/active, completed, failed, atau cancelled; urutan perubahan status harus stabil dan tidak ambigu. M4 tidak boleh menebak job aktif dari event LIVE atau isi queue.
+- Tes menggunakan event dan job contoh; tidak membutuhkan koneksi LIVE nyata atau media player.
 
-**M3 selesai bila:** seluruh aturan antrean yang disetujui terbukti bekerja dengan data contoh dan setiap pekerjaan masuk ke mesin cetak yang sama.
+**Batas M3:** tidak mengelola video/audio, tidak membuat player, tidak membuat renderer, dan tidak mengubah pilihan media. M3 hanya menyediakan status job yang menjadi input resmi bagi M4.
 
-### M4 — Hubungkan sumber gift dan satukan alur aplikasi
+**M3 selesai bila:** satu queue dan satu consumer mengatur prioritas dengan benar; job dikirim ke mesin M2 yang sama; lifecycle status terbukti stabil untuk transisi aktif dan terminal; tes prioritas, penuh, deduplikasi, dan kegagalan lulus.
 
-**Tujuan:** membuat aplikasi berjalan dari event sebenarnya sampai kartu selesai dicetak.
+### M4 — Integrasikan LIVE, job, dan pengelolaan video pengguna
 
-Cakupan kerja terpadu:
-- Menghubungkan sumber/platform yang telah dipastikan pada M1 ke bentuk data yang dipakai M3.
-- Menyatukan alur: event diterima → diperiksa → menjadi permintaan cetak → masuk antrean → dipilih satu consumer → dicetak oleh mesin M2 → selesai → printer kembali standby.
-- Menghubungkan status antrean dan proses cetak ke elemen tampilan lama yang sesuai.
-- Menangani koneksi terputus, event terlambat/duplikat, aplikasi kembali aktif, dan pekerjaan gagal.
-- Mempertahankan susunan dan gaya layar lama; tahap ini menghubungkan perilaku, bukan mendesain ulang antarmuka.
-- Memastikan semua jenis gift menggunakan alur yang sama.
-- Membuat menu Pengaturan untuk memasukkan, melihat, menghapus, memilih video default, dan mengatur video untuk gift sesuai aturan M1.
-- Menyediakan editor ambang koin gift sesuai bagian 13.3: ubah batas, lihat rentang yang dihasilkan, simpan lokal, validasi, dan pulihkan nilai bawaan.
-- Menghubungkan status job aktif dari M3 ke satu pemutar video M2: video sesuai gift tampil ketika diproses dan kembali ke default setelah cetakan selesai.
-- Menangani beberapa gift menunggu tanpa menampilkan video yang tidak cocok dengan job yang sedang dikerjakan.
-- Memastikan suara printer dari M2 tetap sinkron selama cetakan gift sebenarnya; jangan membuat pengelola suara kedua.
+**Tujuan:** menyatukan komponen M2/M3 dan memungkinkan pengguna mengelola video sendiri.
 
-**Batas agar tidak bertabrakan:**
-- M4 hanya menghubungkan komponen yang telah dibuat di M2 dan M3.
-- Jangan menulis ulang mesin cetak atau aturan antrean yang sudah lulus pengujian.
-- Jika ditemukan masalah pada komponen M2/M3, perbaiki sumber masalahnya; jangan membuat sistem kedua sebagai jalan pintas.
+**Input:** mesin dan player/audio manager M2; queue/consumer dan lifecycle status M3; connector dan aturan event M1.
 
-**M4 selesai bila:** satu alur nyata dari event masuk sampai hasil cetak selesai dan kembali standby berhasil dijalankan; video mengikuti gift yang sedang diproses, kembali ke default setelah selesai, dan video dapat dikelola melalui Pengaturan.
+**Cakupan:**
+- Hubungkan event LIVE ternormalisasi ke M3 melalui gate keselamatan yang berlaku. Selama commonMsgIdVerified=false, event Gift produksi tetap tidak boleh menjadi PrintJob dan auto-print tetap mati; Free dan alur simulasi mengikuti batas aman yang ditetapkan.
+- Hubungkan status started/active dari M3 ke satu media coordinator/player M2. Video tier berubah hanya untuk Gift job yang benar-benar aktif; waiting job tidak mengubah layar; selesai/beralih ke Free/idle mengembalikan default sesuai aturan M1.
+- Buat Pengaturan untuk memilih video dari HP, menetapkan video default dan slot tier Small/Large/Very Large/Super, melihat video yang terpasang, mengganti/menghapus, dan melihat alasan bila file tidak kompatibel.
+- Salin file yang diterima ke penyimpanan lokal aplikasi dan simpan metadata/slot secara persisten; runtime tidak bergantung pada URI sementara, internet, Dropbox, atau Library.
+- Implementasikan adapter katalog persisten sesuai kontrak player M2. Jangan membuat player/decoder kedua.
+- Audio video tetap dibisukan secara default; efek printer tetap dari audio manager M2.
+- Tambahkan editor threshold gift sesuai §13.3 dengan validasi, simpan lokal, dan pemulihan default.
 
-### M5 — Uji seluruh aplikasi dan perbaiki kekurangan
+**Batas M4:** menghubungkan dan mengelola; bukan membangun ulang mesin cetak, antrean, player, decoder, atau audio manager. Tidak membuka commonMsgIdVerified hanya karena konektor LIVE berhasil tersambung.
 
-**Tujuan:** memastikan semua bagian bekerja bersama dengan baik pada perangkat sasaran.
+**M4 selesai bila:** alur komponen tersambung; job aktif yang dilaporkan M3 menentukan video yang benar; file video dapat diimpor dan dikelola lokal; default/tier/return bekerja; tidak ada duplikasi engine atau pelanggaran gate Gift.
 
-Cakupan kerja terpadu:
-- Menguji seluruh template kartu yang tersedia, bukan hanya satu contoh.
-- Menguji prioritas gift, coin, batas ambang, kuantitas, event duplikat, antrean padat, dan kegagalan.
-- Menguji langsung melalui APK pada HP untuk scan, jeda, return, gerak crossbar-slider, printhead, pemunculan kartu di bidang datar dan lengkung, dedication, dan standby; setiap temuan visual diperbaiki sebagai satu batch yang saling berkaitan, kemudian diuji lewat APK terbaru.
-- Menguji video default berulang, pergantian video gift, kembali ke default, dan pengelolaan video melalui Pengaturan.
-- Menguji suara printhead, proses cetak, dan slider/rel; pastikan tepat waktu dan berhenti pada fase yang benar. Efek suara kertas hanya diuji bila pengguna menyetujui kebutuhan serta file sumbernya.
-- Mengukur kelancaran animasi dan video saat suara aktif bersamaan, ukuran gambar/video, penggunaan memori, cache, dan kestabilan pada perangkat sasaran.
-- Memperbaiki masalah yang ditemukan dalam satu rangkaian perbaikan yang saling berkaitan.
-- Memastikan tidak ada fitur yang hanya bekerja pada data contoh tetapi gagal pada alur sebenarnya.
+### M5 — Uji terpadu dan perbaiki pada perangkat sasaran
 
-**Batas:** M5 berfokus pada pemeriksaan dan perbaikan. Jangan menambahkan fitur baru yang tidak diperlukan untuk memenuhi spesifikasi.
+**Tujuan:** membuktikan kualitas dan kestabilan semua komponen bersama pada HP, bukan hanya pada runner komputer.
 
-**M5 selesai bila:** semua tes penting lulus, hasil visual diterima, dan aplikasi stabil pada perangkat sasaran.
+**Cakupan:**
+- Buat APK uji yang dapat dipasang dan lakukan tes pada perangkat sasaran (terakhir tercatat Redmi 13C, Android 15, RAM 6 GB; verifikasi saat tes).
+- Uji seluruh profil dan layout kartu, gerakan, hasil flat/curl statis, dedication, standby, pergantian video, impor/ganti/hapus video, persistensi katalog, codec yang didukung, audio sinkron, audio mute, dan transisi antar-job.
+- Ukur frame drop, latensi pergantian video/audio, CPU, RAM, ukuran file, dan kestabilan setelah penggunaan panjang.
+- Jalankan pemeriksaan identitas/replay/reconnect/reuse yang sebelumnya ditunda hanya pada kondisi APK/perangkat yang sesuai. commonMsgIdVerified tetap false sampai bukti mencukupi dan pengguna menyetujui perubahan gate. Jika gate tidak dapat dibuka, Gift LIVE tetap fail-closed; status tersebut harus dilaporkan, bukan disamarkan sebagai alur Gift produksi selesai.
+- Gabungkan temuan terkait menjadi satu batch perbaikan, audit statis/lokal sebelum satu workflow gabungan bila memang diperlukan, lalu buat APK uji baru untuk satu titik penilaian yang jelas.
+
+**M5 selesai bila:** kualitas visual/multimedia dan stabilitas perangkat diterima; tes penting lulus; status gate Gift dinyatakan jujur dan aman; tidak ada ketergantungan pada data contoh yang menyamar sebagai jalur LIVE nyata.
 
 ### M6 — Buat dan serahkan APK final
 
-**Tujuan:** menghasilkan aplikasi siap dipasang dan diuji pengguna.
+**Tujuan:** mengemas dan menyerahkan hasil yang sudah diterima.
 
-Cakupan kerja terpadu:
-- Menetapkan identitas, versi, izin aplikasi, dan pengaturan rilis.
-- Mengatur tanda tangan aplikasi dengan cara aman; file rahasia tidak boleh masuk repository.
-- Menjalankan satu pemeriksaan final yang memang diperlukan.
-- Membuat APK rilis, memeriksa file, dan menguji pemasangan serta pembukaan aplikasi.
-- Memastikan alur gift, antrean, cetak, video pendamping, dan suara utama bekerja.
-- Memastikan izin dan pengelolaan file video yang diimpor berjalan aman.
-- Menyerahkan APK langsung beserta nomor versi dan checksum.
+**Cakupan:** tetapkan identitas/versi/izin, siapkan tanda tangan dengan aman, lakukan satu validasi final yang diperlukan, buat APK release, verifikasi pemasangan, ukuran dan checksum, lalu serahkan file APK langsung beserta informasi versi.
 
-**M6 selesai bila:** APK dapat dipasang, dibuka, dan menjalankan alur gift, cetak, video, dan suara pada perangkat uji; source dan catatan sesuai dengan APK yang diserahkan.
+**M6 selesai bila:** APK dapat dipasang dan dibuka; alur yang statusnya sudah disetujui berjalan; video impor lokal dan suara printer berfungsi sesuai penerimaan; source, konfigurasi, dan catatan sesuai dengan APK.
 
-### Hubungan antar-milestone dan pencegahan blocker
+### Peta dependensi dan kontrak keluaran
 
-| Tahap | Membutuhkan hasil dari | Memberikan hasil kepada |
+| Milestone | Input wajib | Keluaran yang wajib disediakan |
 |---|---|---|
-| M1 | Kebutuhan pengguna dan sumber aset/event | M2, M3, M4 |
-| M2 | Aset terpetakan dan bentuk PrintJob dari M1 | M3 dan M4 |
-| M3 | Aturan gift/coin M1 dan mesin cetak M2 | M4 |
-| M4 | Sumber event M1, antrean M3, mesin cetak M2 | M5 |
-| M5 | Aplikasi terpadu dari M4 | M6 |
-| M6 | Hasil validasi dan penerimaan M5 | APK final |
+| M1 | Kebutuhan pengguna, aset dan aturan yang sudah diverifikasi | PrintJob dan aturan; kontrak video/audio; batas keselamatan |
+| M2 | Keluaran M1 | Mesin satu-job, timeline, player/audio manager, test catalog dan APK uji |
+| M3 | PrintJob M1 + mesin M2 | Queue/consumer tunggal + lifecycle status job yang stabil |
+| M4 | Engine M2 + lifecycle M3 + connector M1 | Integrasi LIVE yang fail-closed + katalog video lokal dan UI Pengaturan |
+| M5 | Integrasi M4 | Bukti uji APK/perangkat, pengukuran dan persetujuan kualitas/gate |
+| M6 | Hasil penerimaan M5 | APK release terverifikasi |
 
-Artinya:
-- M1 harus menyelesaikan pertanyaan yang bisa menjadi penghalang di tahap berikutnya. Jangan menunda pertanyaan tentang gift/coin sampai M3.
-- M2 dapat diuji tanpa menunggu platform gift karena memakai contoh PrintJob dan perintah gift contoh. Video default, pergantian video simulasi, dan suara printer bisa diuji tanpa koneksi langsung.
-- M3 tidak perlu menunggu koneksi platform live. M3 hanya memberikan status job aktif/selesai; tidak mengelola video atau suara.
-- M4 menghubungkan sumber gift sebenarnya, status antrean, satu pemutar video, dan menu Pengaturan. M4 tidak membuat ulang mesin cetak, antrean, pemutar video, atau pengelola suara.
-- M5 baru menguji keseluruhan alur setelah komponen terhubung.
-- M6 hanya mengemas dan menguji hasil yang sudah diterima.
+**Jalur uji mandiri untuk mencegah blocker:**
+- M2: PrintJob contoh → mesin M2 → video dari test catalog → suara dari test/approved samples. Tidak menunggu M3/M4.
+- M3: event contoh → queue/consumer → mesin M2 → lifecycle status. Tidak menunggu LIVE nyata atau UI Pengaturan.
+- M4: katalog video persisten dari file picker → player M2; lifecycle M3 → pilihan slot; connector LIVE tetap dibatasi gate. Tidak membuat engine baru.
+- M5: uji integrasi di perangkat dan buka gate hanya bila bukti/izin tersedia.
 
 ### Aturan menjalankan roadmap
+- Urutan M1 → M2 → M3 → M4 → M5 → M6 tetap wajib.
+- Selesaikan satu milestone sebagai satu rangkaian kerja utuh; jangan memecah pekerjaan menjadi micro-task tanpa alasan teknis.
+- Jangan menahan milestone karena bahan yang baru dibutuhkan pada milestone berikutnya. File video pribadi tidak dibutuhkan untuk membangun player M2; UI impor tidak dibutuhkan untuk menguji player M2; queue M3 tidak dibutuhkan untuk menguji satu PrintJob M2.
+- Setiap antarmuka lintas milestone harus disediakan oleh milestone pemiliknya dan memiliki tes kontrak sebelum milestone berikutnya mengintegrasikan.
+- Bila ada keputusan/izin pengguna yang benar-benar dibutuhkan, lanjutkan pekerjaan independen dan tandai hanya bagian terkait sebagai menunggu. Jangan mengarang persetujuan atau mengganti keputusan dengan placeholder produksi.
+- Tes lokal dan audit source dilakukan terlebih dahulu. Actions tetap hemat: satu workflow gabungan pada satu SHA yang telah diaudit, bukan run dokumentasi atau eksperimen kecil.
 
-- Ikuti M1 → M2 → M3 → M4 → M5 → M6. Jangan melompat tahap.
-- Selesaikan satu milestone sebagai satu rangkaian kerja yang utuh. Jangan membuat task terpisah untuk setiap file, fungsi, atau perubahan kecil.
-- Jangan mulai milestone berikutnya sebelum hasil dan syarat milestone aktif terpenuhi.
-- Pisahkan pekerjaan hanya bila ada kebutuhan nyata: menunggu keputusan pengguna, bukti visual harus ditinjau, atau ada risiko yang tidak aman digabung.
-- Jika ada blocker, jelaskan penyebabnya dengan bahasa sederhana. Jangan menutupinya dengan mengerjakan bagian lain yang bergantung pada asumsi.
-- Perbaikan yang diperlukan untuk menyelesaikan milestone aktif tetap dikerjakan di milestone tersebut.
-- Tes lokal dilakukan lebih dahulu bila tool tersedia. GitHub Actions bukan hal terlarang: gunakan ketika diperlukan atau menjadi satu-satunya jalur praktis, tetapi hanya setelah audit source dan konfigurasi workflow memastikan kesalahan yang dapat diprediksi sudah ditangani. Jalankan satu kali pada SHA yang telah diperiksa; jangan gunakan workflow untuk menemukan kesalahan yang bisa ditemukan sebelum run.
-
-## 15. Status kepastian aturan bisnis
+## 15. Status kepastian aturan bisnis dan media
 
 | Aturan | Status |
 |---|---|
-| Gift berbayar didahulukan berdasarkan harga satu gift individual tertinggi | Ditetapkan pengguna; aturan produk, belum ada scheduler produksi |
+| Gift berbayar didahulukan berdasarkan harga satu gift individual tertinggi | Ditetapkan pengguna; scheduler belum dibuat |
 | Satu queue dan satu consumer | Ditetapkan; dispatcher/consumer belum dibuat |
 | FIFO untuk gift dengan harga satuan sama | Ditetapkan pengguna |
-| Job aktif tidak diinterupsi | Ditetapkan pengguna; belum dijalankan oleh consumer produksi |
+| Job aktif tidak diinterupsi | Ditetapkan pengguna; belum berjalan pada consumer produksi |
 | Threshold coin default | Ditetapkan: Small 1–49; Large 50–299; Very Large 300–499; Super 500+ |
-| Harga Coins Indonesia | Katalog regional sudah terintegrasi dan diverifikasi pada sampel; bukti panel langsung tetap false; region lain fail-closed |
-| GiftTierOverrides warisan APK | Audit selesai; simbol ditemukan, nilai/daftar override tidak dapat dipulihkan; jangan mengarang |
+| Harga Coins Indonesia | Katalog regional terintegrasi; bukti panel langsung tetap false; region lain fail-closed |
+| GiftTierOverrides warisan APK | Audit selesai; nilai/daftar override tidak dapat dipulihkan; jangan mengarang |
 | Dua template utama tiap tier gift, acak sederhana 50:50 per kartu | Pasangan aset diverifikasi; pemilihan disimpan pada PrintJob |
 | Free template | 01_free_classic tetap |
-| Font cetak | Roboto Serif Variable + Roboto Variable merupakan rekomendasi dari APK lama; bobot akhir belum dikunci melalui uji cetak pada perangkat |
+| Font cetak | Roboto Serif Variable + Roboto Variable rekomendasi dari APK lama; bobot akhir menunggu uji cetak perangkat |
 | Konektor LIVE dapat diganti melalui adapter internal | Ditetapkan; adapter aktif PirateTok 0.2.1 |
-| Identitas pesan Gift LIVE | commonMsgIdVerified=false; fail-closed sampai replay/stabilitas cukup dibuktikan |
-| Free Join/Follow/Share/Comment | Ditetapkan: satu klaim per viewer/kategori/sesi; PrintJob Free sudah persisten secara atomik |
-| Free Like | Ditetapkan: satu PrintJob per milestone 100 total Like; progress dan job disimpan atomik |
-| Pengaturan Free ON/OFF | Lima switch independen, default OFF; perilaku OFF: claim/progress dikonsumsi tetapi tidak ada job dan tidak ada cetak retroaktif |
-| Kapasitas queue | Nilai tersimpan dan dapat diedit: 1.000 total, maksimum Free 800, cadangan Gift 200; Free + cadangan tidak boleh melebihi total |
-| Queue penuh | Core menolak job yang melebihi kapasitas; claim/progress yang sudah diproses tetap dikonsumsi; tidak ada retry otomatis |
-| Segmentasi Free/Small | PrintJobSheetSegmenter memetakan Free/Small ke T1–T6; kapasitas 4/5/6; Large+ standalone; assignment logis, belum dijalankan consumer |
-| Pemilihan layout sheet T1/T2, T3/T4, T5/T6 | Dipilih acak 50:50 sekali saat sheet baru dibuka berdasarkan jumlah job Free/Small berurutan yang tersedia; dikunci selama sheet |
-| Area visual printer | 50% tinggi area konten APK; lebar hampir penuh; dikonfirmasi pengguna |
-| Pemetaan utama video pendamping | Ditetapkan pengguna berdasarkan tier gift: Small, Large, Very Large, Super |
-| File video, waktu perpindahan, beberapa gift menunggu | Belum dikunci setelah pemeriksaan aset |
-| Audio asli video pendamping | Belum dikunci |
-| Efek suara printer, simultanitas, mute/volume | Belum dikunci; harus didasarkan pada aset yang benar-benar tersedia |
-| Android/Flutter foundation | Scaffold, UI Pengaturan awal, analyzer/tes/build debug sudah lulus Actions #41; belum diuji pada HP |
-| Auto-print / consumer | Belum diaktifkan dan bukan bagian dari M1/validasi #41 |
+| Identitas pesan Gift LIVE | commonMsgIdVerified=false; fail-closed sampai bukti replay/stabilitas cukup dan gate disetujui |
+| Free Join/Follow/Share/Comment | Satu klaim per viewer/kategori/sesi; PrintJob persisten atomik |
+| Free Like | Satu PrintJob per milestone 100 total Like; progress/job atomik |
+| Pengaturan Free ON/OFF | Lima switch independen default OFF; OFF mengonsumsi claim/progress tetapi tidak membuat job atau cetak retroaktif |
+| Kapasitas queue | Tersimpan/editable: 1.000 total, max Free 800, cadangan Gift 200 |
+| Queue penuh | Job yang melewati kapasitas ditolak; claim/progress terproses tetap dikonsumsi; tanpa retry otomatis |
+| Segmentasi Free/Small | T1–T6 kapasitas 4/5/6; Large+ standalone; assignment logis belum dispatch runtime |
+| Pemilihan layout sheet | Acak 50:50 sekali per sheet; T1/T2, T3/T4, T5/T6 sesuai kapasitas |
+| Area visual printer | 50% tinggi area konten APK; lebar hampir penuh |
+| Slot video | Default + Small/Large/Very Large/Super; video dimasukkan pengguna pada M4, bukan aset produk permanen |
+| Pemutaran video | Default loop saat idle/Free; tier Gift baru aktif ketika job mulai dicetak; job menunggu tidak mengubah video |
+| Audio video pendamping | Track audio video dibisukan secara default |
+| Pemutar video | Satu pemutar/decoder aktif; M2 membangun runtime dengan test catalog, M4 membuat katalog persisten dan UI impor |
+| Suara mekanisme | Natural/realistis dan sinkron dari satu timeline; integrasi pada M2 setelah fase gerak tersedia |
+| Backend suara | SoundPool kandidat untuk efek pendek; jalur lain boleh dipakai untuk suara panjang dalam satu audio manager |
+| Aset media | Belum ada video pendamping atau efek printer yang disetujui; rekaman LIVE hanya referensi visual dengan audio insidental |
+| Android/Flutter foundation | Scaffold, UI Pengaturan awal, analyzer/tes/build debug lulus Actions #41; belum diuji di HP |
+| Auto-print / consumer | Belum diaktifkan; consumer produksi M3 dan gate Gift tetap terpisah |
 
-Item yang belum dikunci tidak boleh diberi nilai default tersembunyi. M2/M3/M4 tidak boleh menyatakan perilaku runtime selesai dengan mengandalkan asumsi untuk item yang memengaruhi hasil aplikasi.
+Item yang belum diputuskan tidak boleh diberi nilai default tersembunyi. Perbedaan antara keputusan produk, kandidat teknis, dan bukti perangkat harus tetap ditandai dengan jelas.
 
 ## 16. Protokol kepastian dan persetujuan
 
