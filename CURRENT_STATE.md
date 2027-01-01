@@ -1,6 +1,6 @@
 # CURRENT_STATE — PFP Printer Android
 
-> Snapshot kesinambungan diperbarui 1 Januari 2027 setelah revisi alur milestone media. Selalu periksa ulang HEAD GitHub sebelum bekerja.
+> Snapshot kesinambungan diselaraskan 1 Januari 2027 setelah verifikasi ulang branch aplikasi, branch M2, dan branch dokumentasi. Selalu periksa ulang HEAD GitHub sebelum bekerja.
 
 ## Status utama
 
@@ -8,39 +8,31 @@
 
 Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. Pemeriksaan aset media selesai; tidak ada video pendamping atau efek suara printer yang tersedia, dan pengguna telah menyetujui standar impor video serta pembagian kerja player M2/importer M4. Jangan mengulang pekerjaan core atau Flutter/Android yang sudah lulus.
 
-Audit awal M2 telah selesai pada 1 Januari 2027 berdasarkan HEAD main dan project-notes yang terverifikasi. Belum ada renderer Canvas 2D, animasi mekanisme runtime, player video, atau audio manager; source aplikasi belum diubah dalam audit ini. Kekosongan media final bukan blocker: player diuji dengan fixture debug-only yang tidak masuk APK rilis, sedangkan efek suara natural dipilih setelah fase/durasi gerak tersedia.
+Audit awal M2 selesai pada 1 Januari 2027. Verifikasi ulang terbaru memastikan source aplikasi masih belum memiliki renderer Canvas 2D, animasi mekanisme runtime, player video, atau audio manager; belum ada source M2 yang di-commit. **Fixture MP4 debug-only belum dibuat dan belum diuji.** Klaim pada sesi sebelumnya bahwa file MP4 uji sudah disiapkan adalah keliru; jangan menganggap file tersebut tersedia. Ketiadaan video/audio final bukan blocker M2: fixture sementara dapat dibuat pada batch M2 dan dikecualikan dari APK rilis; efek suara natural dipilih setelah fase/durasi gerak nyata tersedia.
 
 ## Repository dan checkpoint terverifikasi
 
-- Repository resmi: yogaadiari-sys/Printer-Live; visibilitas tetap public.
-- Branch aplikasi: main.
-- HEAD main terverifikasi setelah penyelarasan README: e1d17b13e83deee8a54da009a41387259de11713 — README kini menandai M1 selesai dan M2 sebagai langkah berikutnya; tidak ada source aplikasi yang berubah.
-- Commit source/aplikasi terakhir sebelum pembaruan README: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f — sinkronisasi otomatis formatting M1 dan scaffold Flutter/Android setelah validasi.
-- Commit PR #2 yang diuji oleh Actions: bbc654a9554a3b81b471c097cf1078c225d26b9.
-- PR #2 telah di-squash-merge ke main; isinya memisahkan UI Pengaturan dari implementasi SQLite melalui AppSettingsRepository.
-- Branch dokumentasi: project-notes; perubahan penutupan M1 tersimpan pada branch ini. Selalu periksa HEAD aktual lagi saat chat baru dimulai.
-- Workflow validasi gabungan: .github/workflows/dart-core-validation.yml. Workflow berjalan pada push main dengan path filter untuk kode/config aplikasi; perubahan dokumentasi saja tidak menjadi pemicu.
-- GitHub Actions run #41 (ID 53125584286): SUCCESS.
-  - Formatter dan verifikasi format: lulus.
-  - Analyzer Dart utama: lulus.
-  - Tes package utama: 96 lulus.
-  - Analyzer dan tes package PirateTok: lulus, 8 tes lulus.
-  - Flutter analyzer: lulus.
-  - Tes Flutter: 4 lulus.
-  - Build flutter build apk --debug: sukses; log menyatakan Built build/app/outputs/flutter-apk/app-debug.apk.
-  - Tahap sinkronisasi scaffold/formatting: sukses; commit otomatis 9a0324e masuk ke main.
-- Run #40 sebelumnya berakhir cancelled karena tes widget macet saat mencoba menunggu SQLite di dalam widget test. Akar masalah telah diperbaiki pada PR #2; jangan mengulang solusi lama yang menggunakan tester.runAsync untuk menunggu plugin database pada widget test.
-- Run #41 tidak mengunggah artifact APK. File APK hasil build tidak tersedia sebagai unduhan dari run tersebut. Build adalah bukti kompilasi, bukan bukti aplikasi berjalan di HP.
+- Repository resmi: `yogaadiari-sys/Printer-Live`; branch aplikasi: `main`; branch dokumentasi: `project-notes`.
+- HEAD `main` yang diverifikasi saat penyelarasan ini: `256440f724df4758ddd3da17d5566ea7cc86427a` (commit `docs: update README after M2 audit`). Commit tersebut adalah pembaruan README/dokumentasi; tidak mengubah source aplikasi.
+- Commit source/scaffold aplikasi M1 terakhir yang tercatat: `9a0324e7d5fd4f84fbb92a06e52444bad531fd3f`. Tidak ada perubahan source M2 setelahnya.
+- Branch kerja yang sudah dibuat: `m2/engine-player-foundation-20270101`. Saat diverifikasi, HEAD-nya sama persis dengan `main`, yaitu `256440f724df4758ddd3da17d5566ea7cc86427a`; branch belum berisi commit implementasi atau perubahan source.
+- HEAD `project-notes` sebelum penyelarasan dokumen ini: `63d5c50579dc622e8bbba121c88cd94d2b8dc119`. Setelah commit penyelarasan, chat baru wajib membaca HEAD aktual lagi.
+- Commit PR #2 yang diuji oleh Actions: `bbc654a9554a3b81b471c097cf1078c225d26b9`. PR #2 telah di-squash-merge ke `main`; isinya memisahkan UI Pengaturan dari implementasi SQLite melalui `AppSettingsRepository`.
+- GitHub Actions run #41 (ID `53125584286`): SUCCESS. Formatter/analyzer root, vendor, dan Flutter lulus; 96 tes root, 8 tes PirateTok, dan 4 tes Flutter lulus; build `flutter build apk --debug` sukses.
+- Run #41 tidak mengunggah artifact APK. File APK dari run tersebut tidak tersedia sebagai unduhan dan tidak ada uji instalasi pada HP.
+- Run #40 sebelumnya cancelled akibat pola tes widget yang menunggu SQLite dalam fake-async widget test. PR #2 memperbaiki akar masalah; jangan mengembalikan pendekatan `tester.runAsync`.
 - Tidak ada hasil uji perangkat Android, pengukuran RAM/CPU/frame drop, atau pengujian force-stop pada HP sasaran.
+- Tidak ada GitHub Actions M2 yang dijalankan, APK M2 yang dibuat, atau source M2 yang di-commit dalam sesi setelah audit. Beberapa draft kode yang pernah dibuat tidak masuk ke tree/commit/branch mana pun; jangan dipakai sebagai source implementasi.
+
 
 ## Audit awal M2 — selesai 1 Januari 2027
 
 ### HEAD dan source aplikasi
-- HEAD yang diperiksa: `main` `e1d17b13e83deee8a54da009a41387259de11713`; `project-notes` `d2a5aab1ce22668a01fd283b3c35e53056b2607a`.
-- Source aplikasi saat audit belum memiliki layar printer utama, renderer Canvas 2D, controller/timebase gerak, ticker animasi, pemutar video, atau audio manager. UI Flutter yang ada masih fondasi Pengaturan.
+- Audit awal dilakukan pada `main` `e1d17b13e83deee8a54da009a41387259de11713` dan `project-notes` `d2a5aab1ce22668a01fd283b3c35e53056b2607a`. Verifikasi ulang saat handoff ini: `main` dan branch M2 sama-sama `256440f724df4758ddd3da17d5566ea7cc86427a`; `project-notes` sebelum penyelarasan `63d5c50579dc622e8bbba121c88cd94d2b8dc119`.
+- Pohon `app/` pada HEAD terbaru hanya berisi fondasi Pengaturan: `app/lib/main.dart`, `queue_settings_screen.dart`, `settings_repository.dart`, dan dua tes Flutter. `main.dart` masih membuka `QueueSettingsScreen`; belum ada layar printer utama, renderer Canvas 2D, controller/timebase gerak, ticker animasi, pemutar video, audio manager, maupun aset runtime printer di `app/`.
 - Core M1 sudah mempunyai `PrintJob`, profil template, status, dan `PrintJobSheetSegmenter`. Segmenter hanya memberi assignment pada daftar job yang disediakan pemanggil; ia bukan queue atau consumer.
 - `PrintJobFactory` Gift mensyaratkan identitas pesan terverifikasi. Untuk M2, gunakan objek/fixed fixture sintetis yang dibuat langsung untuk demo lokal; jangan memanggil jalur LIVE produksi, menyimpan demo sebagai transaksi produksi, atau mengubah `commonMsgIdVerified=false`.
-- Build setup Android sudah memakai Java/Kotlin 17 dan berhasil dikompilasi pada M1. Belum ada dependency renderer/video/audio.
+- `app/pubspec.yaml` saat ini hanya memuat Flutter SDK, `material_ui`, path dependency `pfp_printer`, dan `sqflite`; belum ada dependency video/audio. `MainActivity.kt` masih `FlutterActivity` kosong, belum ada bridge Media3/ExoPlayer. Android build M1 pernah berhasil dengan Java/Kotlin 17; itu bukan validasi player atau engine M2.
 
 ### Aset dan integritas paket
 - Folder Library `/PFP Printer - Aset APK Baru` berisi latar resmi `PFP_Printer_Static_Background_With_Paper.png` RGB 1536×1536, empat komponen mekanisme v4, enam plate panduan T1–T6, JSON pemetaan V3, bundle V3, dan preview Large+/Dedication V2.
@@ -72,7 +64,7 @@ Audit awal M2 telah selesai pada 1 Januari 2027 berdasarkan HEAD main dan projec
 
 ### Tes, workflow, dan status tindakan
 - Tes M1 pada SHA sumber yang tidak berubah tetap dianggap lulus: 96 root, 8 PirateTok, 4 Flutter, formatter/analyzer; jangan diulang tanpa perubahan source terkait.
-- Workflow saat ini memicu pada perubahan `app/**` tetapi juga menjalankan ulang tes root dan PirateTok. Sebelum batch M2, rapikan workflow yang sama agar root/vendor hanya berjalan bila source terkait berubah, sedangkan formatter/analyzer/tes Flutter dan build debug APK berjalan untuk perubahan `app/**`. Tetap satu workflow gabungan dan satu run pada satu SHA; jangan buat workflow/run per fitur kecil.
+- Workflow `.github/workflows/dart-core-validation.yml` saat ini hanya trigger `push` ke branch `main` (path filter termasuk `app/**`). Saat ada perubahan `app/**`, job yang sama tetap menjalankan formatter/analyzer/tes root dan PirateTok serta Flutter tests/build; belum ada conditional skip untuk root/vendor. Langkah sinkronisasi setelah sukses mendorong `HEAD:main` secara hard-coded. Karena itu branch `m2/engine-player-foundation-20270101` belum memicu workflow. Sebelum validasi M2, pilih dengan sengaja: implementasi satu batch pada `main`, atau sesuaikan workflow sekali dalam batch agar branch M2 ikut tervalidasi dan hasil sinkronisasi tetap kembali ke branch yang sama. Jangan commit setengah jadi untuk mengetes trigger.
 - Letakkan implementasi M2 di `app/` (Flutter renderer, Android Kotlin bridge, assets dan tests) agar sinkronisasi workflow `git add -- app` mencakup source baru. Bila ada perubahan root, update daftar staging workflow.
 - Audit ini tidak mengubah source aplikasi, tidak membuat APK, dan tidak menjalankan GitHub Actions.
 
@@ -178,16 +170,19 @@ Audit awal M2 telah selesai pada 1 Januari 2027 berdasarkan HEAD main dan projec
 
 ## Langkah berikutnya
 
-**Mulai M2 dengan audit awal, belum mengubah source sebelum inventaris dan prasyarat diperiksa.**
-1. Periksa HEAD terbaru branch main dan project-notes.
-2. Audit source aktual, dependencies, tests dan seluruh aset M2 yang disetujui; periksa dimensi, alpha, geometri, layer order, lisensi dan status integrasi.
-3. Baca MECHANISM_MAPPING.md serta MECHANISM_MAPPING_v2.json; jangan gunakan mapping v1.
-4. Cocokkan kebutuhan M2 dengan source yang benar-benar ada. Jangan mengulang core/Flutter tests yang sudah lulus jika source tidak berubah.
-5. Susun satu batch implementasi M2 yang utuh: satu Canvas renderer, satu controller/timebase, satu ticker, satu player video, satu audio manager, dan satu PrintJob contoh. Pisahkan hanya jika ada gerbang visual/perangkat nyata.
-6. Lakukan audit statis dan tes lokal yang tersedia sebelum satu workflow gabungan; jangan menjalankan Actions per perubahan kecil.
-7. Jangan membangun queue/consumer produksi (M3), UI import/pengelolaan video (M4), auto-print, atau membuka commonMsgIdVerified.
+**Langsung mulai implementasi M2 dalam satu batch koheren. Audit awal sudah selesai; jangan mengulang audit M1 atau meminta ulang keputusan yang telah disetujui.**
 
-M1 sudah ditutup. Tidak perlu meminta keputusan media yang sudah disetujui lagi.
+1. Verifikasi ulang HEAD `main`, `m2/engine-player-foundation-20270101`, dan `project-notes`. Gunakan branch M2 yang sudah ada sebagai ruang kerja kecuali ada alasan teknis jelas untuk bekerja di `main`. Jangan menganggap branch M2 berisi kode: saat handoff ia masih identik dengan `main`.
+2. Siapkan aset runtime dari Library `/PFP Printer - Aset APK Baru` ke `app/`: latar statis resmi, empat PNG mekanisme v4, 12 ornament WebP + 12 layout JSON dari master artwork v1.2, font Roboto yang disetujui beserta lisensinya, dan data pemetaan yang dibutuhkan. Jangan mengambil latar/komponen gerak lama dari kandidat ZIP runtime yang sudah digantikan. Jangan mengubah metadata status draft JSON V3.
+3. Bangun satu jalur mesin: komposisi/raster kartu sebelum animasi, satu Canvas renderer, satu controller/timebase, satu ticker, gerak mekanisme sesuai `MECHANISM_MAPPING.md` + `MECHANISM_MAPPING_v2.json`, reveal dan fase kartu seluruh tier. Pertahankan geometri layout yang telah disetujui; gunakan SCAN Free/Small yang telah diterima tanpa rekonstruksi/retune tanpa bukti baru. Latar, kertas, curl, dan rel tetap statis.
+4. Integrasikan satu player video dan katalog slot default/Small/Large/Very Large/Super. Audit awal merekomendasikan satu native AndroidX Media3 ExoPlayer melalui satu bridge/view, dengan perpindahan media pada instance yang sama; buktikan lifecycle, loop, mute, switch slot, dan satu decoder. Buat fixture MP4 debug/test-only karena fixture belum tersedia; pastikan tidak masuk APK rilis dan jangan membuat UI importer M4.
+5. Setelah timeline gerak nyata tersedia, pilih sumber efek printer yang natural dan berlisensi, lalu integrasikan melalui satu audio manager yang mengikuti fase dari timebase yang sama. SoundPool hanya kandidat untuk efek pendek; jangan paksakan untuk suara panjang/kontinu.
+6. Jalankan satu PrintJob contoh sintetis tanpa LIVE/queue. Uji beberapa variasi Free/Small (target 4–6 pola T1–T6), Large+, Very Large, Super, dan Dedication; buat APK debug pada satu titik penilaian visual yang utuh.
+7. Sebelum satu workflow gabungan, audit seluruh source/import/path/dependency/manifest/Gradle/assets/licence/tests dan workflow. Root/PirateTok M1 tidak perlu diulang bila source-nya tidak berubah. Selesaikan formatter/analyzer/tes relevan lebih dulu; pastikan hasil APK benar-benar diunggah sebagai artifact yang dapat diunduh. Workflow saat ini perlu penyesuaian yang telah dicatat di atas bila branch M2 akan digunakan.
+8. Jangan membuat queue/consumer produksi (M3), UI importer/katalog persisten (M4), player/renderer/controller/ticker/audio manager kedua, PrintJob Gift LIVE produksi, atau auto-print. `commonMsgIdVerified=false` tetap wajib.
+
+**Status media yang perlu diingat:** belum ada video pendamping atau file efek suara printer final. Ini bukan blocker; video uji sementara dibuat sebagai fixture non-rilis saat batch M2. Jangan memakai audio dari rekaman LIVE sebagai efek printer.
+
 
 ## Roadmap dan kontrak antar-milestone
 
@@ -211,3 +206,11 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Selesaikan audit source, import/path, dependency, konfigurasi, formatter, analyzer, tes relevan, serta workflow preflight sebelum menjalankan satu workflow gabungan pada satu SHA.
 - Perubahan dokumentasi di project-notes dan README saja tidak boleh memicu workflow aplikasi.
 - Build APK hanya bila dibutuhkan untuk uji perangkat atau deliverable tahapnya; run #41 hanya memverifikasi kompilasi debug, tidak menyediakan APK unduhan.
+
+
+## Koreksi hasil sesi sebelum handoff
+
+- Tidak ada file MP4 fixture yang berhasil dibuat pada sesi sebelumnya. Klaim bahwa fixture sudah disiapkan telah dikoreksi; file tersebut belum ada di repository dan belum diuji.
+- Tidak ada source M2 yang berhasil di-commit. Branch M2 hanya dibuat dan masih menunjuk ke commit dasar yang sama dengan `main`.
+- Tidak ada GitHub Actions M2 atau APK M2. Validasi terakhir yang benar-benar berhasil tetap Actions #41 untuk fondasi M1.
+- Draft kode yang hanya dibuat sebagai Git blob tanpa tree/commit/ref bukan source proyek dan tidak boleh dipulihkan tanpa audit serta penulisan ulang yang bersih.

@@ -1631,3 +1631,25 @@ Referensi:
 - Sebelum workflow M2, rapikan workflow gabungan yang sama agar tes root/PirateTok hanya berjalan bila source terkait berubah. Perubahan app menjalankan analyzer/tes Flutter dan build debug APK dalam satu workflow. Jangan mengulang tes M1 yang source-nya tidak berubah.
 - Implementasi M2 sebaiknya berada di app/ (renderer, Android bridge, assets dan tests) agar sinkronisasi workflow git add -- app menangkap source baru.
 - Audit tidak mengubah source aplikasi, tidak membuat APK, dan tidak menjalankan GitHub Actions.
+
+
+## BR. Verifikasi ulang checkpoint M2 dan koreksi klaim fixture — 1 Januari 2027
+
+### FAKTA REPOSITORY SAAT HANDOFF
+- HEAD `main` yang diverifikasi: `256440f724df4758ddd3da17d5566ea7cc86427a` (commit dokumentasi/README setelah audit awal; tidak mengubah source aplikasi).
+- Branch `m2/engine-player-foundation-20270101` saat diverifikasi menunjuk ke SHA yang sama persis dengan `main`; belum ada commit atau perubahan implementasi M2 di branch tersebut.
+- HEAD `project-notes` sebelum commit penyelarasan catatan ini: `63d5c50579dc622e8bbba121c88cd94d2b8dc119`.
+- Pohon `app/` masih berupa fondasi Pengaturan. `app/pubspec.yaml` belum memiliki dependency video/audio; `MainActivity.kt` masih hanya mewarisi `FlutterActivity`; belum ada renderer, ticker, player, bridge Media3, audio manager, atau aset runtime printer dalam `app/`.
+- Workflow `.github/workflows/dart-core-validation.yml` hanya trigger `push` branch `main`. Ia menjalankan tes root/vendor dan Flutter dalam satu job, dan langkah sinkronisasi mendorong `HEAD:main` secara hard-coded. Branch M2 tidak akan tervalidasi oleh workflow apa adanya; penyesuaian trigger dan target sinkronisasi harus diperiksa sebagai bagian batch sebelum run.
+- Actions #41 (ID `53125584286`) tetap satu-satunya validasi otomatis M1 yang berhasil. Tidak ada Actions M2 atau APK M2 setelahnya.
+
+### KOREKSI PENTING
+- Tidak ada file MP4 fixture debug-only yang berhasil dibuat pada sesi sebelumnya. Pernyataan bahwa fixture sudah disiapkan adalah keliru; fixture belum ada, belum masuk tree, dan belum diuji.
+- Draft kode yang pernah dibuat sebagai Git blob tetapi tidak pernah dimasukkan ke tree/commit/ref bukan implementasi repository. Jangan gunakan atau anggap draft tersebut sebagai source; implementasi M2 harus ditulis dan diaudit terhadap source/asset aktual.
+- Tidak ada perubahan source aplikasi dalam sesi setelah audit. M2 tetap berstatus **AUDIT SELESAI, IMPLEMENTASI BELUM DIMULAI**.
+
+### LANGKAH BERIKUTNYA
+- Lanjutkan implementasi M2 dalam satu batch koheren pada branch kerja yang telah disiapkan setelah verifikasi ulang HEAD.
+- Gunakan aset Library yang sudah tersedia; pertahankan geometri/layout yang telah disetujui; jangan mengulang audit M1 atau meminta persetujuan yang sudah diberikan.
+- Sebelum satu workflow, audit seluruh batch dan selaraskan trigger/target push workflow agar tidak memicu run ganda atau mendorong hasil ke branch yang salah.
+- Tidak ada perubahan pada `commonMsgIdVerified=false`, gate Gift LIVE, batas M3/M4, atau keputusan visual/media yang telah diterima.

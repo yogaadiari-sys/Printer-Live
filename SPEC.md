@@ -91,13 +91,13 @@ Jangan menerapkan lebar panel 50%. Ukuran tinggi 50% sudah dikonfirmasi pengguna
 - M5 menguji video milik pengguna yang benar-benar diimpor pada HP sasaran, termasuk penggantian slot, pemulihan default, kompatibilitas, kejernihan, dan kelancaran.
 
 **Batas format dan kualitas:**
-**Rekomendasi format impor awal (belum menjadi whitelist final sebelum uji perangkat):**
-- Format yang paling aman untuk dijadikan target utama: container MP4, video H.264/AVC Baseline Profile, 16:9, 1280×720, 30 fps; target bitrate awal sekitar 2 Mbps. Track audio AAC-LC boleh ada atau tidak; bila ada tetap dibisukan.
-- Profil ini dipilih sebagai rekomendasi kompatibilitas, bukan jaminan semua file MP4 bisa diputar. Android mendokumentasikan decoder H.264 Baseline dan container MP4, serta merekomendasikan 720p/30 fps/sekitar 2 Mbps untuk profil tersebut. Dukungan codec/level/bitrate aktual tetap bergantung pada perangkat dan wajib diuji pada HP sasaran: https://developer.android.com/media/platform/supported-formats
+**Profil target impor yang DISETUJUI pengguna pada 1 Januari 2027 (kompatibilitas aktual tetap diuji pada perangkat):**
+- Gunakan container MP4, video H.264/AVC Baseline Profile, rasio 16:9, 1280×720, 30 fps, dengan target bitrate sekitar 2 Mbps. Track audio AAC-LC boleh ada atau tidak; bila ada tetap dibisukan secara default.
+- Profil di atas adalah target impor yang telah disetujui, bukan jaminan universal bahwa setiap file MP4 atau variasi codec/level/bitrate akan kompatibel. Dukungan aktual tetap bergantung pada perangkat dan wajib diuji pada HP sasaran: https://developer.android.com/media/platform/supported-formats
 - Flutter video_player memang memakai ExoPlayer pada Android, tetapi API controller saat ini memublikasikan dataSource sebagai nilai final tanpa setter: https://pub.dev/documentation/video_player/latest/video_player/VideoPlayerController-class.html. Karena produk mensyaratkan satu instance player yang dapat berganti sumber, rekomendasi audit M2 adalah bridge native AndroidX Media3 dengan satu ExoPlayer dan satu PlayerView/platform view. Player.setMediaItem() mengganti item pada instance Player yang sama: https://developer.android.com/reference/androidx/media3/common/Player#setMediaItem(androidx.media3.common.MediaItem). Ini pilihan implementasi yang perlu dibuktikan di APK/HP, bukan klaim performa yang sudah teruji.
 - Video 1080p atau codec/profil lain hanya diterima setelah uji M2 membuktikan decoder perangkat dapat memutarnya lancar bersama animasi dan suara. Jangan menganggap ekstensi .mp4 sendiri membuktikan codec kompatibel.
 - M4 memeriksa metadata/codec file saat impor. File yang tidak didukung ditolak dengan pesan jelas yang menyebut profil rekomendasi; aplikasi tidak melakukan konversi/transcode otomatis.
-- Untuk file non-16:9, rekomendasi awal adalah mempertahankan seluruh gambar dengan contain/letterbox, bukan meregangkan atau memotong otomatis. Perilaku ini menunggu konfirmasi pengguna sebelum dijadikan aturan final.
+- File non-16:9 ditampilkan dengan contain/letterbox agar seluruh gambar tetap terlihat; jangan meregangkan atau memotong otomatis. Keputusan ini telah disetujui pengguna pada 1 Januari 2027.
 - Hanya satu pemutar/decoder video aktif. Jangan memuat seluruh koleksi ke RAM.
 
 **Aset aktual saat M1:**

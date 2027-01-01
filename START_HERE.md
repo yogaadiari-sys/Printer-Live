@@ -36,22 +36,23 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif per 1 Januari 2027 — revisi alur milestone media
+## Titik sambung aktif — M2 siap diimplementasikan (1 Januari 2027)
 
-- Baca CURRENT_STATE.md sebagai snapshot status aktif; periksa lagi HEAD branch main dan project-notes sebelum perubahan.
-- Repository: yogaadiari-sys/Printer-Live; branch aplikasi main, branch dokumentasi project-notes.
-- HEAD aplikasi terbaru yang diverifikasi: e1d17b13e83deee8a54da009a41387259de11713. README diselaraskan dengan M1 selesai dan M2 sebagai langkah berikutnya; source aplikasi tidak berubah.
-- Validasi terakhir: GitHub Actions #41, ID 53125584286, SUCCESS. Hasilnya 96 tes root, 8 tes PirateTok, 4 tes Flutter; formatter/analyzer root/vendor/Flutter lulus; build APK debug berhasil. Tidak ada artifact APK yang diunggah dan belum ada uji HP.
-- Core Free/Like, PrintJob Gift/Free, SQLite schema v4, lima toggle Free, batas queue, segmentasi T1–T6, dan fondasi Flutter/Android tidak boleh dikerjakan ulang tanpa temuan baru pada source.
-- M1 SELESAI pada 1 Januari 2027. Audit awal M2 selesai pada 1 Januari 2027; source aplikasi belum diubah. Langkah berikutnya adalah satu batch implementasi M2 berdasarkan hasil audit di CURRENT_STATE.md. Jangan mengulang core/Flutter yang sudah lulus.
-- Media aktual telah diperiksa: tidak ada video pendamping atau file efek suara printer. Rekaman LIVE root Library adalah referensi visual mekanisme portrait 720×1600 dengan overlay/chat dan audio insidental; bukan konten pendamping/efek printer. Folder aset printer memuat gambar/layer/layout/ZIP, bukan video atau efek audio.
-- Keputusan media: pengguna akan mengimpor video sendiri melalui Pengaturan pada M4; video default + slot Small/Large/Very Large/Super; satu player M2 diuji dengan fixture sementara yang tidak dibundel ke rilis; video tier berubah ketika Gift PrintJob mulai aktif, bukan saat diterima/menunggu; audio bawaan video dibisukan default.
-- Standar video impor disetujui pengguna: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, target sekitar 2 Mbps; AAC-LC opsional dan dibisukan; contain/letterbox untuk non-16:9; file tak kompatibel ditolak, tanpa transcode otomatis. 1080p/codec lain hanya setelah uji perangkat.
-- SoundPool hanya untuk efek pendek; batas hasil decode sekitar 1 MB per sampel. Efek panjang/kontinu memakai jalur yang sesuai di dalam satu audio manager.
-- Suara printer dibangun bersama gerakan M2 setelah timeline gerak nyata tersedia; harus natural dan berkualitas. SoundPool hanya kandidat untuk efek pendek; efek panjang/kontinu memakai jalur sesuai dalam satu audio manager. Tidak ada file audio final yang dibutuhkan untuk memulai M2.
-- Pembagian pengaman: M2 diuji dengan satu PrintJob contoh dan test catalog; M3 membuat satu queue/consumer dan wajib menerbitkan lifecycle status job; M4 memasang UI impor + katalog video lokal dan menghubungkan lifecycle M3 ke player M2. Jangan membuat engine/queue/consumer kedua.
-- commonMsgIdVerified=false tetap wajib. Tidak ada Gift PrintJob produksi dari LIVE dan tidak ada auto-print sebelum bukti serta persetujuan gate.
-- Jangan ulang observer LIVE #1/#2/#4, audit decoder, probe katalog Coins, atau tes core yang sudah lulus tanpa bukti/kebutuhan baru. Jangan menjalankan Actions untuk perubahan dokumentasi.
+- Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch dokumentasi `project-notes`.
+- M1 SELESAI. Audit awal M2 juga SELESAI. **M2 belum memiliki implementasi source**; sekarang waktunya mengerjakan batch M2, bukan mengulang audit.
+- HEAD `main` yang diverifikasi saat penyelarasan ini: `256440f724df4758ddd3da17d5566ea7cc86427a`. Branch kerja `m2/engine-player-foundation-20270101` saat diperiksa menunjuk ke SHA yang sama dan masih kosong dari perubahan implementasi.
+- HEAD `project-notes` sebelum pembaruan dokumen ini adalah `63d5c50579dc622e8bbba121c88cd94d2b8dc119`; periksa HEAD terbaru ketika chat dimulai.
+- Aplikasi saat ini baru fondasi Pengaturan. Belum ada layar printer, Canvas renderer, controller/timebase, ticker, player video, audio manager, bridge Media3, atau aset runtime printer dalam folder `app/`.
+- Actions #41 (ID 53125584286) tetap valid sebagai hasil M1: 96 tes root, 8 tes PirateTok, 4 tes Flutter; formatter/analyzer lulus; build APK debug berhasil. Tidak ada artifact APK yang dapat diunduh dari run itu dan belum ada uji HP.
+- **Fixture MP4 debug-only belum dibuat.** Klaim sesi sebelumnya bahwa MP4 uji telah disiapkan adalah keliru. Tidak ada source M2 yang di-commit, tidak ada Actions M2, dan tidak ada APK M2.
+- Keputusan visual T1–T6 V3, Large+/Dedication V2, JSON koordinat V3, latar statis resmi, mekanisme PNG v4, serta mapping mekanisme v2 tetap berlaku. Jangan meminta persetujuan ulang atau mengubah geometri yang telah disetujui.
+- Media: tidak ada video pendamping atau efek suara printer final. Video pengguna akan diimpor melalui Pengaturan M4. Profil target impor yang disetujui: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional dan dibisukan; non-16:9 contain/letterbox; codec tak didukung ditolak tanpa transcode.
+- Playback: satu player/decoder; default loop saat idle/Free; slot gift hanya berganti ketika Gift PrintJob mulai aktif, tanpa flash default di antara gift aktif. Suara printer natural dan sinkron dengan timeline M2.
+- M2 memakai satu PrintJob sintetis, satu Canvas renderer, satu controller/timebase, satu ticker, satu player, dan satu audio manager. Jangan membangun queue/consumer M3 atau UI importer M4.
+- Workflow Actions saat ini hanya berjalan untuk `push` branch `main` dan langkah sinkronisasi mendorong ke `main` secara hard-coded. Branch M2 tidak memicu workflow; audit/preflight dan penyesuaian workflow harus masuk dalam satu batch sebelum satu run validasi.
+- `commonMsgIdVerified=false` tetap wajib; tidak ada PrintJob Gift LIVE produksi atau auto-print.
+
+
 
 ## Aturan kerja yang tidak boleh dilanggar
 
@@ -235,42 +236,49 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 Salin prompt berikut untuk melanjutkan ke M2. Chat baru harus memverifikasi repository dan memulai dengan audit aktual, bukan mengulang M1.
 
 ~~~text
-Lanjutkan proyek PFP Printer Android dari repository terbaru.
+Lanjutkan proyek PFP Printer Android langsung ke implementasi M2. Audit awal M2 sudah selesai; jangan mengulang pekerjaan M1 atau mengklaim source M2 sudah ada.
 
 Repository: https://github.com/yogaadiari-sys/Printer-Live
 Branch aplikasi: main
 Branch dokumentasi: project-notes
+Branch kerja M2 yang sudah dibuat: m2/engine-player-foundation-20270101
 
-M1 SUDAH SELESAI pada 1 Januari 2027. Milestone berikutnya M2 — Bangun satu mesin cetak, gerakan, dan runtime media. Jangan mengulang core PrintJob/Free/Like, Flutter/Android foundation, observer LIVE #1/#2/#4, audit decoder, atau probe Coins tanpa bukti baru.
+WAJIB SEBELUM BEKERJA:
+1. Periksa HEAD terbaru untuk main, m2/engine-player-foundation-20270101, dan project-notes. Branch M2 terakhir diverifikasi masih identik dengan main pada SHA 256440f724df4758ddd3da17d5566ea7cc86427a; jangan menganggap ini masih benar tanpa pemeriksaan.
+2. Baca project-notes/START_HERE.md, CURRENT_STATE.md, bagian terkait SPEC.md, DECISION_LOG.md terbaru, MECHANISM_MAPPING.md, dan MECHANISM_MAPPING_v2.json.
+3. Periksa source/aset/workflow aktual pada branch kerja. Abaikan draft kode yang tidak pernah masuk commit/tree/ref. Tidak ada MP4 fixture yang berhasil dibuat; buat fixture debug/test-only pada batch M2 bila dibutuhkan.
+4. Audit awal M2 sudah selesai dan dicatat di CURRENT_STATE. Jangan ulang audit core M1, observer LIVE #1/#2/#4, audit decoder, atau probe katalog Coins tanpa bukti baru. Jangan minta ulang keputusan yang sudah disetujui.
 
-WAJIB:
-1. Periksa HEAD aktual main dan project-notes.
-2. Baca START_HERE.md, CURRENT_STATE.md, SPEC.md bagian 2.3, 2.4, 8.1, 9, 14, dan bagian terbaru DECISION_LOG.md.
-3. Baca MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json; jangan gunakan mapping v1.
-4. Audit source, tests, dependencies, workflow dan aset M2 yang benar-benar tersedia sebelum mengubah source. Periksa isi/dimensi/alpha/layer/geometri aset, bukan nama saja.
-5. Cocokkan hasil audit dengan satu batch M2 yang utuh. Hindari micro-task dan gunakan GitHub Actions secara hemat.
+STATUS TERAKHIR YANG BENAR:
+- M1 selesai. Actions #41 (ID 53125584286) lulus: 96 tes root, 8 PirateTok, 4 Flutter, formatter/analyzer, dan build debug. APK tidak diunggah sebagai artifact dan belum diuji di HP.
+- Source app masih berupa fondasi Pengaturan. Belum ada layar printer, renderer Canvas, controller/timebase, ticker, player, audio manager, bridge Media3, atau aset runtime printer yang diintegrasikan.
+- Tidak ada source M2 yang di-commit, tidak ada Actions M2, dan tidak ada APK M2.
+- app/pubspec.yaml belum berisi dependency video/audio. MainActivity.kt masih FlutterActivity biasa.
+- Workflow saat ini hanya trigger push main dan menyinkronkan dengan tujuan HEAD:main. Branch M2 tidak akan memicu workflow apa adanya. Audit lalu sesuaikan workflow secara aman dalam batch M2 sebelum run; pertahankan satu run gabungan setelah semua source siap.
+- Aset sumber sudah tersedia di Library /PFP Printer - Aset APK Baru; jangan meminta pengguna mengirim ulang atau mencari aset alternatif.
 
-KEPUTUSAN MEDIA YANG SUDAH DISETUJUI:
-- Video bukan konten permanen/bawaan developer. Pengguna akan mengimpor dan mengelola file sendiri melalui Pengaturan pada M4.
-- Slot: default + Small + Large + Very Large + Super.
-- Video default loop saat idle atau Free job aktif. Video Gift berubah hanya ketika Gift PrintJob benar-benar mulai aktif; job yang menunggu tidak boleh mengubah video. Jika Gift berikutnya langsung aktif, ganti slot tanpa flash default.
-- Standar impor: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, target sekitar 2 Mbps; AAC-LC opsional dan dibisukan; file non-16:9 tampil contain/letterbox; file tak kompatibel ditolak tanpa transcode otomatis. 1080p/codec lain hanya setelah uji perangkat.
-- M2 membangun satu player dan kontrak katalog dengan fixture sementara yang dikecualikan dari APK rilis. M4 membangun UI importer dan katalog file lokal; jangan membuat player kedua.
-- Suara printer harus natural, berkualitas dan sinkron dari satu timeline animasi. Implementasi suara dibuat bersama gerakan pada M2 setelah fase nyata diketahui. SoundPool kandidat untuk efek pendek saja; pilih jalur lain untuk suara panjang/kontinu dalam satu audio manager. Tidak ada audio printer final saat ini.
+KEPUTUSAN YANG SUDAH DISETUJUI — JANGAN DITANYAKAN ULANG:
+- Free/Small T1–T6 V3 telah disetujui; JSON koordinat V3 boleh menjadi basis runtime. Pertahankan posisi, ukuran, gap, dan geometri. Jangan mengubah metadata draft JSON.
+- Large+ dan Dedication V2 disetujui. 04_large_spotlight khusus: artboard 1640×1500, footer 390 px, Follow baseline 1436 px, Gratitude minimum 96 px.
+- Gunakan latar statis resmi PFP_Printer_Static_Background_With_Paper.png dan empat PNG mekanisme v4. Mapping aktif hanya MECHANISM_MAPPING.md + MECHANISM_MAPPING_v2.json; jangan gunakan mapping v1. Kertas/curl/rel tetap statis.
+- Free/Small scan yang sudah diterima tidak direkonstruksi atau di-retune tanpa bukti baru. Satu timeline/timebase untuk printhead, crossbar-slider, reveal dan suara.
+- Video milik pengguna diimpor/dikelola melalui Pengaturan M4, bukan konten permanen/bundled.
+- Slot video: default + Small/Large/Very Large/Super. Default loop saat idle/Free. Video gift berubah hanya ketika Gift PrintJob benar-benar mulai aktif; job menunggu tidak mengubah slot; pindah langsung antar-gift tanpa flash default.
+- Profil impor target: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, target sekitar 2 Mbps; AAC-LC opsional dan dibisukan; non-16:9 ditampilkan contain/letterbox; codec tak didukung ditolak, tanpa transcode otomatis. 1080p/codec lain perlu bukti uji perangkat.
+- Satu player/decoder; rekomendasi audit teknis adalah native AndroidX Media3 ExoPlayer satu instance melalui satu bridge/view, ganti media item pada instance yang sama. Ini masih harus dibuktikan di APK/HP.
+- Efek printer harus natural/berkualitas dan sinkron dengan timeline. Dikerjakan bersama gerakan setelah fase terukur; SoundPool hanya kandidat efek pendek, satu audio manager.
+- M2: satu Canvas renderer, satu controller/timebase, satu ticker, satu player, satu audio manager, dan satu PrintJob contoh sintetis. M3 membuat satu queue/consumer; M4 membuat UI importer/katalog lokal. Jangan membangun keduanya pada M2.
 
-BATAS MILESTONE:
-- M2: satu Canvas renderer, satu controller/timebase, satu ticker, satu player video, satu audio manager. Uji dengan satu PrintJob contoh, tanpa LIVE atau queue M3.
-- M3: satu queue dan satu consumer; wajib menerbitkan lifecycle status job queued, started/active, completed, failed untuk M4. Jangan menambah cancelled kecuali kebijakannya disetujui.
-- M4: integrasi status M3 dengan player M2, UI impor/pengelolaan video dan penyimpanan lokal. Tidak mengulang engine.
-- M5: uji APK/perangkat dan pengukuran kualitas/performa.
-
-PENGAMAN:
+BATAS PENGAMAN:
 - commonMsgIdVerified=false tetap wajib.
-- Jangan membuat PrintJob Gift dari event LIVE produksi dan jangan mengaktifkan auto-print.
-- Jangan menggunakan groupId, orderId, timestamp, sender, username atau harga sebagai fallback ID pesan.
-- Uji replay/reconnect/reuse identitas ditunda sampai pengujian APK/perangkat dan tidak membuka gate otomatis.
+- Jangan buat PrintJob Gift dari event LIVE produksi, jangan aktifkan auto-print, jangan pakai groupId/orderId/timestamp/pengirim/username/harga sebagai fallback ID pesan.
+- Replay/reconnect/reuse identity masih ditunda sampai uji APK/perangkat dan tidak membuka gate otomatis.
+- Jangan membuat Actions untuk perubahan dokumentasi. Selesaikan implementasi dan audit seluruh batch; inventaris tes yang perlu diulang; baru jalankan satu workflow gabungan pada satu SHA. Hasil APK debug harus benar-benar tersedia sebagai artifact unduhan bila dibutuhkan untuk penilaian pengguna.
 
-Mulai sekarang dengan audit M2. Jangan mengubah source sampai audit sumber, aset, ketergantungan dan tes yang sudah lulus/fail/tertunda selesai. Bila ditemukan keputusan visual yang tidak tercatat, tanyakan satu hal yang paling penting.
+LANGKAH KERJA:
+Lanjutkan langsung dengan batch implementasi M2 yang utuh berdasarkan CURRENT_STATE.md dan SPEC.md. Masukkan aset runtime, renderer/animasi, player/katalog/fixture, audio manager dan tes yang saling bergantung dalam satu batch. Lakukan audit statis, formatter, dependency/path/Gradle/workflow preflight sebelum satu Actions run. Jangan membuat micro-commit atau memakai Actions sebagai formatter. Bila ada ketidakpastian material yang belum terjawab catatan/aset/source, tanyakan satu pertanyaan penting saja; selain itu langsung kerjakan.
+~~~
+
 ~~~
 
 ## Prosedur kesinambungan dan handoff antarchat
