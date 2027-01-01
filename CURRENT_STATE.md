@@ -1,6 +1,6 @@
 # CURRENT_STATE — PFP Printer Android
 
-> Snapshot kesinambungan diselaraskan 1 Januari 2027 setelah Actions #45 dan pemeriksaan ulang branch aplikasi, M2, serta dokumentasi. Selalu periksa ulang HEAD GitHub sebelum bekerja.
+> Snapshot kesinambungan diselaraskan 1 Januari 2027 setelah workflow APK diperbaiki di `main` dan M2, README diselaraskan, serta branch M2 disinkronkan dengan `main`. Selalu periksa ulang HEAD GitHub sebelum bekerja.
 
 ## Status utama
 
@@ -15,8 +15,9 @@ Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan po
 ## Repository dan checkpoint terverifikasi
 
 - Repository resmi: `yogaadiari-sys/Printer-Live`; branch utama aplikasi: `main`; branch implementasi M2 yang sedang berjalan: `m2/engine-player-foundation-20270101`; branch dokumentasi: `project-notes`.
-- HEAD `main`: `256440f724df4758ddd3da17d5566ea7cc86427a`. M2 belum digabung ke `main`.
-- HEAD branch M2: `315886c19f3e84992fef0fed2dd094830cda7a04`. M2 belum digabung ke `main`.
+- HEAD `main`: `fbb0184b35bc921cf279f7cd17d97222919d762d`.
+- HEAD branch M2: `4927f585dc702f384ce63fdedb5480fd04d942bc`; branch berada 11 commit di depan dan 0 commit di belakang `main`. M2 belum digabung ke `main`.
+- Commit workflow M2: `88c01b55d055083a84539875a3a5b780d40e72a3`; commit workflow `main`: `fc16c0596b59c875a5ebeb923db5924782469ba2`. Branch M2 kemudian disinkronkan dengan HEAD `main` melalui merge commit `4927f585dc702f384ce63fdedb5480fd04d942bc`, dengan workflow khusus M2 dipertahankan.
 - Riwayat source/scaffold M1 tetap menjadi bagian dasar; jangan mengulang perubahan M1 yang sudah lulus.
 - HEAD `project-notes` harus selalu diperiksa ulang ketika chat baru dimulai.
 - GitHub Actions #42–#44 tetap tercatat sebagai riwayat perbaikan sebelumnya. Run #45 (ID `53155384221`) berhasil pada commit pemicu `d03bfbe27fc18663c46afd41d10014dc35c89f8a`; workflow menyinkronkan font dan input hasil validasi sehingga HEAD M2 menjadi `315886c19f3e84992fef0fed2dd094830cda7a04`.
@@ -24,7 +25,8 @@ Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan po
 - Run #45 tidak mengunggah artifact APK. Tidak ada APK yang tersedia untuk diunduh. Tidak ada uji visual/performa di HP.
 - Tidak ada hasil uji perangkat Android, pengukuran RAM/CPU/frame drop, atau uji lifecycle player pada HP sasaran.
 - Run #45 sudah selesai; tidak ada workflow aktif/queued pada pemeriksaan terakhir.
-- **Temuan proses penting:** workflow `.github/workflows/dart-core-validation.yml` saat ini selalu menjalankan `flutter build apk --debug` pada setiap push yang menyentuh `app/**`. Ini bertentangan dengan aturan SPEC bahwa build hanya dilakukan saat perlu evaluasi perangkat, diminta pengguna, atau menjadi deliverable. Perbaiki kondisi build menjadi opt-in sebelum push perubahan app berikutnya. Jangan menjalankan build hanya untuk mengunduh/menambahkan aset.
+- **Koreksi workflow sudah diterapkan:** push pada `main` dan branch M2 tetap menjalankan format/analyzer/tes yang relevan, tetapi tidak membangun APK. Build APK hanya terjadi pada `workflow_dispatch` manual dengan input boolean `build_apk=true`; default `false`. Jika aktif, workflow mengunggah `app/build/app/outputs/flutter-apk/app-debug.apk` sebagai artifact `pfp-printer-debug-<run_number>` selama 7 hari. Action upload dipatok pada SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2).
+- Perubahan workflow dibuat dengan commit `[skip ci]`; tidak ada Actions run atau build APK baru yang terpicu oleh pembaruan workflow/dokumentasi ini. Konfigurasi sudah diperiksa secara statis; satu run validasi manual tanpa build masih diperlukan untuk membuktikan jalur eksekusi setelah perubahan.
 
 
 ## Checkpoint terbaru setelah Actions #45 — 1 Januari 2027
@@ -33,7 +35,7 @@ Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan po
 - Font families sudah terdaftar, tetapi bobot akhir, nilai axis variable, dan pemetaan gaya setiap elemen kartu belum disetujui/ditetapkan. Jangan menganggap pendaftaran asset sebagai penerimaan tipografi final.
 - Actions #45 sukses; build APK yang ikut berjalan tidak menghasilkan artifact unduhan dan tidak menguji perilaku pada perangkat.
 - Source M2 masih berupa fondasi: `PrinterStage` statis, kerangka timeline/Ticker, asset archive, PrintJob sintetis, dan bridge video/audio. Belum ada komposisi kartu lengkap, renderer/reveal terpadu, runtime motion profile, atau alur cetak end-to-end.
-- Langkah kerja berikutnya: (1) perbaiki workflow agar build APK tidak otomatis pada push biasa; (2) lanjutkan integrasi renderer Canvas 2D dan komposisi statis dengan aset/layout yang telah disetujui, tetap memakai satu controller/timebase/ticker/renderer; (3) sebelum menentukan urutan lintasan, kecepatan, akselerasi, jeda, durasi, dan batas gerak, konsultasikan rancangan gerakan kepada pengguna sesuai SPEC.
+- Langkah kerja berikutnya: jalankan satu validasi workflow manual pada branch M2 dengan `build_apk=false` untuk membuktikan format/analyzer/tes berjalan dan build tetap dilewati. Setelah itu lanjutkan integrasi renderer Canvas 2D dan komposisi statis memakai aset/layout disetujui, satu controller/timebase/ticker/renderer. Sebelum menentukan lintasan, urutan, kecepatan, akselerasi, jeda, durasi, atau batas gerak, konsultasikan rancangan gerakan dengan pengguna sesuai SPEC.
 - Jangan membuat gerakan atau angka timing sendiri, jangan mengulang audit/pekerjaan M1 dan font yang sudah selesai, dan jangan membangun APK sampai evaluasi perangkat benar-benar menjadi gerbang berikutnya.
 ## Audit awal M2 — selesai 1 Januari 2027
 
@@ -74,9 +76,9 @@ Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan po
 
 ### Tes, workflow, dan status tindakan
 - Tes M1 pada SHA sumber yang tidak berubah tetap dianggap lulus: 96 root, 8 PirateTok, 4 Flutter, formatter/analyzer; jangan diulang tanpa perubahan source terkait.
-- Workflow `.github/workflows/dart-core-validation.yml` sekarang memicu push pada `main` dan branch `m2/engine-player-foundation-20270101`. Pada branch M2, workflow menjalankan formatter/analyzer/tes/build Flutter serta membuat fixture MP4 debug-only; tes root/PirateTok hanya berjalan pada `main`. Langkah sinkronisasi mendorong ke branch pemicu yang sama.
-- Source M2 ditempatkan di `app/` agar sinkronisasi workflow mencakup bridge, aset, Flutter engine, dan tes. Jika batch berikutnya mengubah core root atau paket PirateTok, audit daftar staging dan kondisi workflow sebelum satu run gabungan.
-- Validasi M2 terakhir adalah run #44: Flutter formatter, analyzer, tes, dan build APK debug berhasil. Tidak ada artifact APK yang diunggah; belum ada uji HP.
+- Workflow `.github/workflows/dart-core-validation.yml` memicu push di `main` dan branch M2. Push hanya menjalankan formatter/analyzer/tes yang sesuai; build APK dibatasi pada pemicu manual `workflow_dispatch` dan input `build_apk=true`. `main` menjalankan tes root/vendor dan Flutter; M2 menjalankan Flutter analyzer/tes serta fixture H.264 debug-only. Sinkronisasi hasil mengikuti branch pemicu.
+- Artifact APK hanya dibuat saat build manual diaktifkan dan diunggah dengan nama `pfp-printer-debug-<run_number>` (retensi 7 hari). Build tidak boleh dimasukkan ke jalur push normal.
+- Validasi M2 terakhir tetap Actions #45: formatter, analyzer, tes Flutter, dan build debug sukses; tidak ada artifact di run tersebut dan tidak ada uji HP. Workflow yang baru diubah belum dijalankan; validasi manual tanpa build menjadi langkah verifikasi berikutnya.
 
 ## Implementasi yang sekarang ada di main
 
@@ -220,12 +222,12 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 
 ## Status implementasi M2 setelah chat terputus — 1 Januari 2027
 
-- Branch `m2/engine-player-foundation-20270101` memiliki enam commit di atas `main`; implementasi source M2 benar-benar sudah tersimpan. Jangan mulai ulang dari audit awal atau membuat ulang file yang sudah ada.
+- Branch `m2/engine-player-foundation-20270101` memiliki 11 commit di atas `main` dan tidak tertinggal; implementasi source M2 benar-benar sudah tersimpan. Jangan mulai ulang dari audit awal atau membuat ulang file yang sudah ada.
 - Source yang sudah ada: `printer_stage.dart` (CustomPainter untuk latar dan mekanisme standby), `print_timeline.dart` (fase umum, progress berbasis elapsed time, satu Ticker), `printer_audio_manager.dart`, `printer_companion_video.dart`, `printer_video_surface.dart`, `runtime_asset_archive.dart` (arsip 32 file), `synthetic_print_job.dart`, serta Kotlin `PfpPrinterMediaBridge.kt` dengan satu ExoPlayer dan satu SoundPool.
 - Asset runtime bundle ada di `app/assets/pfp_m2_runtime_assets_bundle.zip`; fixture H.264 debug-only ada di `app/android/app/src/debug/assets/pfp_m2_fixture.mp4`. Fixture bukan video produk dan tidak boleh masuk APK rilis.
-- Tes baru mencakup validasi timeline generik, alignment geometri standby, pembacaan bundle/decode gambar, pergantian slot video melalui mock channel, dan routing panggilan audio melalui mock channel. Semuanya lulus dalam Actions #44.
+- Tes baru mencakup validasi timeline generik, alignment geometri standby, pembacaan bundle/decode gambar, pergantian slot video melalui mock channel, routing audio melalui mock channel, dan pemeriksaan file font/lisensi. Semuanya lulus dalam Actions #45.
 - Durasi yang dipakai sebagai contoh pada unit test timeline adalah data uji deterministik, bukan timing produksi. Tidak ada lintasan, kecepatan, akselerasi, durasi, jeda, atau batas gerak runtime yang disetujui; semuanya dibuat dari nol.
 - Source Flutter belum menghubungkan stage, timeline/ticker, renderer kartu, media, dan satu PrintJob menjadi layar/alur cetak utuh. `app/lib/main.dart` masih membuka `QueueSettingsScreen`. Native player/sound bridge dan controller Flutter juga belum dibuktikan pada perangkat.
 - **Langkah berikutnya menurut SPEC M2:** tuntaskan butir 1 dengan menyatukan satu engine Canvas 2D, satu controller/timebase, satu ticker, dan satu renderer untuk seluruh profil kartu. Setelah fondasi terpadu berjalan, lanjutkan butir 2: gerakan standby, crossbar-slider, printhead, lampu, scan, jeda, return, dan reveal kartu/dedication; semua parameter gerak dirancang dari nol.
 - Setelah gerak nyata tersedia, tetapkan fase/event timeline untuk audio (butir 3), verifikasi katalog uji dan satu player 16:9 (butir 4), pilih serta integrasikan suara natural berlisensi (butir 5), lalu uji satu PrintJob sintetis dari awal sampai selesai dan siapkan APK uji (butir 6).
-- Actions #44 tidak mengunggah APK artifact dan belum ada pengujian HP. Jangan menyatakan M2 selesai atau performa diterima sebelum uji visual/perangkat yang dipersyaratkan SPEC.
+- Actions #45 tidak mengunggah APK artifact dan belum ada pengujian HP. Jangan menyatakan M2 selesai atau performa diterima sebelum uji visual/perangkat yang dipersyaratkan SPEC.

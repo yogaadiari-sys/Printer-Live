@@ -36,11 +36,11 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — lanjutkan implementasi M2 yang sudah berjalan (1 Januari 2027; checkpoint diperbarui setelah Actions #45)
+## Titik sambung aktif — lanjutkan implementasi M2 (1 Januari 2027; workflow APK sudah diperbaiki)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch utama `main`; branch implementasi M2 `m2/engine-player-foundation-20270101`; branch dokumentasi `project-notes`.
 - M1 SELESAI. M2 **sudah berjalan dan memiliki source**; jangan mengulang audit M1 atau membuat ulang fondasi yang sudah tersimpan.
-- HEAD `main`: `256440f724df4758ddd3da17d5566ea7cc86427a`. HEAD branch M2 terakhir terverifikasi: `315886c19f3e84992fef0fed2dd094830cda7a04`. M2 belum digabung ke main.
+- HEAD `main`: `fbb0184b35bc921cf279f7cd17d97222919d762d`. HEAD branch M2: `4927f585dc702f384ce63fdedb5480fd04d942bc` (11 commit ahead, tidak tertinggal dari main). M2 belum digabung ke main.
 - Baca HEAD terbaru untuk semua branch sebelum bekerja; kondisi dapat berubah setelah snapshot ini.
 - Implementasi M2 yang sudah ada: bundle aset runtime 32 file, stage printer statis/standby, kerangka timeline dan satu Ticker, SyntheticPrintJob, wrapper player/audio, bridge native satu Media3 ExoPlayer dan satu SoundPool, serta tes engine terkait. Layar utama masih `QueueSettingsScreen`; komponen belum disatukan menjadi alur cetak penuh.
 - Actions #45 (ID `53155384221`) berhasil pada commit pemicu `d03bfbe27fc18663c46afd41d10014dc35c89f8a`; setelah sinkronisasi workflow, HEAD branch M2 menjadi `315886c19f3e84992fef0fed2dd094830cda7a04`. Formatter, Flutter analyzer, tes Flutter, dan build APK debug berhasil; tes root/PirateTok dilewati karena source terkait tidak berubah.
@@ -51,7 +51,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Media: belum ada video pendamping atau efek suara printer final. Video pengguna diimpor melalui Pengaturan M4; profil MP4/H.264 AVC Baseline 16:9, 1280×720, 30 fps, target sekitar 2 Mbps; AAC-LC opsional dan dibisukan; non-16:9 contain/letterbox; codec tak didukung ditolak tanpa transcode.
 - Playback tetap satu player/decoder; default loop saat idle/Free; slot Gift berganti ketika job benar-benar aktif. Suara printer natural harus disinkronkan dengan timeline setelah fase gerak nyata tersedia.
 - Semua lintasan, kecepatan, akselerasi, durasi, jeda, travel, dan batas gerak Free/Small, Gift Small, Large+, dan Dedication dirancang dari nol. Jangan memakai hasil run eksperimen atau akun GitHub yang sudah tidak tersedia sebagai referensi; pertahankan anchor dan geometri mekanisme/layout yang disetujui.
-- Workflow kini memicu push pada `main` dan branch M2; target sinkronisasi mengikuti branch pemicu. **Masalah proses belum diperbaiki:** langkah build APK masih berjalan otomatis pada setiap push yang cocok dengan filter `app/**`. Sebelum push perubahan app berikutnya, ubah workflow agar format/analyzer/tes tetap otomatis tetapi build APK hanya opt-in saat evaluasi perangkat/deliverable; pada saat build APK nanti benar-benar dibutuhkan, unggah artifact agar dapat diuji.
+- Workflow `.github/workflows/dart-core-validation.yml` di `main` dan branch M2 sudah diselaraskan: push biasa menjalankan format/analyzer/tes tanpa membangun APK. Build hanya melalui Actions → Dart core validation → Run workflow pada branch yang benar dengan input `build_apk = true` (default `false`). Jika diaktifkan, APK debug diunggah sebagai artifact `pfp-printer-debug-<run_number>` dengan masa simpan 7 hari. Build tidak boleh dijalankan hanya untuk mengambil asset atau perubahan kecil.
 - `commonMsgIdVerified=false` tetap wajib; tidak ada PrintJob Gift LIVE produksi atau auto-print.
 
 
@@ -116,6 +116,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Jangan menjalankan workflow hanya untuk memperbarui dokumentasi. Branch `project-notes` tidak boleh memicu build atau tes aplikasi.
 - Jangan menjalankan workflow pada source yang belum diaudit hanya karena ingin cepat mengetahui apakah kode bisa dikompilasi. Kecepatan tidak menggantikan pemeriksaan kesiapan.
 - Build APK hanya ketika dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Hindari build berulang untuk perubahan kecil.
+- Untuk workflow utama, pemicu `push` tidak pernah membangun APK. Saat APK memang dibutuhkan, buka GitHub Actions → `Dart core validation` → `Run workflow`, pilih branch `main` atau `m2/engine-player-foundation-20270101` yang benar, lalu aktifkan input `build_apk`. Jika tidak diaktifkan, workflow hanya melakukan validasi kode. Artifact harus diperiksa keberadaannya sebelum membagikan tautan APK.
 - Hindari workflow yang terpicu pada perubahan dokumentasi/non-aplikasi atau oleh beberapa trigger yang menggandakan run. Bila workflow belum ada atau konfigurasi yang ada belum cocok, periksa dan siapkan workflow yang benar terlebih dahulu; jangan menekan Run pada workflow yang tidak sesuai.
 
 ### E. Hasil visual dan deliverable

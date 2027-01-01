@@ -1146,3 +1146,15 @@ Tidak boleh ada asumsi tersembunyi pada keputusan yang memengaruhi:
 Chat wajib memeriksa repository dan sumber yang tersedia terlebih dahulu. Bila ketidakpastian material tetap ada, minta konfirmasi pengguna sebelum mengimplementasikan keputusan yang terdampak. Jangan menyelesaikan ketidakpastian dengan nilai tebakan, asumsi default tersembunyi, atau sekadar menyebutnya "sementara" lalu memasukkannya ke produksi.
 
 Keputusan implementasi rutin yang sudah dibatasi SPEC boleh dipilih dengan metode paling sederhana yang terbukti, selama tidak mengubah perilaku yang terlihat, aturan bisnis, kualitas hasil, atau risiko performa. Jika ada keraguan tentang kesesuaiannya dengan SPEC, konfirmasi dahulu.
+
+
+## 17. Kebijakan workflow validasi dan build APK
+
+- Workflow utama `.github/workflows/dart-core-validation.yml` berlaku pada branch `main` dan `m2/engine-player-foundation-20270101`. Push biasa menjalankan formatter, analyzer, dan tes yang relevan; **push tidak boleh membangun APK**.
+- Build APK hanya tersedia melalui pemicu manual `workflow_dispatch` di GitHub Actions. Input boolean `build_apk` harus diaktifkan secara eksplisit; nilai default wajib `false`. Workflow dispatch tersedia pada branch default `main` dan implementasi M2.
+- Bila `build_apk=false` atau pemicu adalah push, langkah build dan upload APK harus dilewati.
+- Bila `build_apk=true`, workflow membangun APK debug dari branch yang dipilih, lalu mengunggah file `app/build/app/outputs/flutter-apk/app-debug.apk` sebagai artifact bernama `pfp-printer-debug-<run_number>`. Masa simpan artifact 7 hari. Jangan menyatakan APK tersedia sebelum daftar artifact run diperiksa.
+- Action upload-artifact dipatok ke commit SHA yang telah diverifikasi, bukan tag bergerak. Mengganti versinya harus melalui pemeriksaan perubahan dan audit workflow.
+- Build hanya dilakukan ketika APK dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Pengambilan aset, pembaruan font, dokumentasi, formatter, analyzer, dan tes tidak dengan sendirinya menjadi alasan untuk build APK.
+- Dokumentasi pada branch `project-notes` dan README tidak boleh memicu workflow aplikasi. Perubahan workflow/config yang hanya dimaksudkan untuk memperbarui catatan harus menggunakan jalur commit yang tidak memicu Actions; jangan menjalankan build untuk memeriksa dokumentasi.
+- Satu run validasi perlu dilakukan setelah perubahan workflow jika pembuktian jalur eksekusi diperlukan. Pilih branch M2 dengan `build_apk=false` untuk memastikan format/analyzer/tes berfungsi tanpa membuat APK; jangan mengaktifkan build dalam validasi workflow biasa.

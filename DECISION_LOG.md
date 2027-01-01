@@ -1703,3 +1703,18 @@ Referensi:
 - Build APK tersebut tidak diperlukan untuk mengambil atau mendaftarkan font. Langkah build berjalan karena workflow M2 masih menjalankan build tanpa kondisi pada setiap push aplikasi. Ini adalah kesalahan proses dan tidak boleh diulang.
 - Aturan SPEC tetap berlaku: build hanya saat dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Sebelum push source app berikutnya, ubah workflow agar pemeriksaan format/analyzer/tes tetap berjalan tetapi build APK bersifat opt-in. Saat build benar-benar dibutuhkan, sediakan artifact yang bisa diunduh.
 - Run #45 tidak berarti M2 selesai. Engine cetak terpadu, komposisi kartu/reveal, profil gerakan yang disetujui, dan satu alur PrintJob masih menjadi pekerjaan M2.
+
+
+## BU. Perbaikan workflow APK menjadi opt-in — 1 Januari 2027
+
+### DITERIMA — validasi otomatis tidak membangun APK
+- Workflow `.github/workflows/dart-core-validation.yml` di branch default `main` dan branch kerja `m2/engine-player-foundation-20270101` sekarang memiliki `workflow_dispatch` dengan input boolean `build_apk`, default `false`.
+- Push normal tetap menjalankan format, analyzer, dan tes yang sesuai branch, tetapi langkah `flutter build apk --debug` dan upload artifact dilewati.
+- Build hanya dijalankan saat pemicu manual dipilih dan `build_apk=true`. Hasil file diunggah sebagai artifact `pfp-printer-debug-<run_number>`, retensi 7 hari.
+- Upload menggunakan `actions/upload-artifact` v7.0.2 pada SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9`.
+- Workflow `main` diperbarui pada commit `fc16c0596b59c875a5ebeb923db5924782469ba2`; workflow M2 pada commit `88c01b55d055083a84539875a3a5b780d40e72a3`. README diperbarui pada kedua branch. M2 kemudian disinkronkan terhadap main melalui merge commit `4927f585dc702f384ce63fdedb5480fd04d942bc`; branch M2 kembali 0 commit di belakang main.
+- Commit workflow/README memakai `[skip ci]`; tidak ada Actions run atau APK build baru yang terpicu dari pekerjaan ini. Konfigurasi diperiksa secara statis, tetapi belum dibuktikan melalui eksekusi workflow baru. Validasi yang disarankan adalah satu dispatch di branch M2 dengan `build_apk=false`.
+
+### BATAS
+- Perbaikan workflow ini tidak mengubah source aplikasi/engine dan tidak berarti M2 selesai.
+- Jangan membangun APK dalam push normal atau untuk kebutuhan mengambil aset/font. Build hanya untuk gerbang evaluasi perangkat atau deliverable yang jelas.
