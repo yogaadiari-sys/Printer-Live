@@ -24,15 +24,19 @@ Dokumen ini hanya menyimpan keputusan yang masih berlaku dan penolakan penting. 
 - Geometri mekanik, anchor, sambungan crossbar, slider, printhead, dan standby v2 sudah disetujui. Detail tunggal ada di peta mekanik v2; jangan mengubahnya.
 - Lampu mati saat standby/perjalanan non-cetak dan menyala pada sapuan cetak.
 
-## 4. Gerakan M2
-- Pengguna meminta tiga profil gerak: Task 1 Free/Gift Small, Task 2 Gift Large+, dan Task 3 Dedication. Ketiganya berbagi mesin dan timeline.
-- Task 1: satu event menyelesaikan satu kartu penuh (foto+ornamen → nama/username → bingkai). Foto/ornamen memakai lima sapuan zig-zag turun bergantian kiri-ke-kanan dan kanan-ke-kiri; semua lima sapuan mencetak.
-- Nama bergerak kiri-ke-kanan dengan karakter sedikit tersendat seperti menulis. Bingkai ditelusuri berurutan dari kiri atas, kanan atas, kanan bawah, kiri bawah, kembali ke kiri atas; tanpa berhenti di sudut.
-- Return ke standby dilakukan setelah satu lembar penuh, sebelum feed. Return dan feed berurutan, tidak overlap.
-- Urutan slot kartu diacak sekali per lembar dan setiap slot aktif dipakai tepat satu kali. Jangan mengganti urutan ini dengan slot terdekat.
-- Tidak ada feed di antara kartu. Setelah seluruh slot pada lembar penuh, feed tepat satu kali. Kertas dan kartu yang sudah dicetak bergerak bersama menuju curl. Kartu berhenti di dalam area oranye muka curl dan tidak melewati batas atas.
-- Titik lintasan, bentuk gerak mikro, kurva sudut, profil return, teknik feed/curl, serta parameter waktu/kecepatan hanya ditetapkan melalui rancangan Task 1 yang disetujui. Jangan menyalin angka dari video atau GIF/studi mekanisme.
-- Detail operasional lengkap dan status yang belum disepakati ada di `M2_MOTION_DESIGN.md`.
+## 4. Gerakan M2 — keputusan Task 1 dari percakapan pengguna
+
+- Tiga task gerak memakai mesin/timeline yang sama; fokus aktif sekarang hanya Task 1 Free/Gift Small.
+- **Satu event menyelesaikan satu kartu penuh** dengan urutan foto profil+ornamen → nama/username → bingkai. Tidak boleh berpindah ke slot lain di tengah kartu. Jangan menunggu seluruh sheet terisi untuk mulai; setelah satu kartu selesai, tunggu event berikutnya.
+- Foto profil dan ornamen dicetak melalui lima sapuan turun zig-zag: kiri→kanan, kanan→kiri, kiri→kanan, kanan→kiri, kiri→kanan. **Kelima arah aktif mencetak dan me-reveal**; tidak ada sapuan balik kosong. Ini mengoreksi catatan lebih lama yang hanya menyebut lima sapuan ke kanan.
+- Nama dicetak sesudah foto/ornamen, dari kiri ke kanan, sedikit tersendat seperti menulis; reveal mengikuti printhead dan tidak bergerak mundur acak.
+- Bingkai dicetak terakhir: kiri atas → kanan atas → kanan bawah → kiri bawah → kembali kiri atas; cepat dan berkesinambungan tanpa berhenti di sudut.
+- Untuk sheet 4/5/6, urutan slot diacak satu kali sebelum mencetak sheet, setiap slot digunakan tepat sekali, dan posisi fisik template tidak berubah. Contoh: 4 slot 3→2→1→4; 5 slot 4→1→5→2→3; 6 slot 5→2→6→1→4→3. Jangan menyusun ulang slot menjadi urutan terdekat.
+- Kertas tidak bergerak antar-kartu. Setelah semua slot sheet penuh, printhead/rakitan kembali ke posisi standby; baru setelah itu kertas feed sekali. Return dan feed tidak overlap. Satu feed membawa sheet penuh/kartu ke curl dan menyiapkan lembar kosong berikutnya.
+- Kartu harus mengikuti kontur/perspektif curl, berhenti diam dalam kotak oranye muka curl, dan tidak melewati garis atas sekitar Y=1300. Zona transisi sekitar Y=1220–1300 dan muka curl sekitar Y=1300–1436.
+- Performa ringan adalah syarat mutlak tanpa mengurangi kualitas visual/ketajaman/perspektif/kelancaran. Setiap Actions run yang mengubah atau memvalidasi gerakan Task 1 wajib membuat APK debug installable dari SHA yang sama; PNG juga wajib dalam run yang sama bila visual dinilai.
+- Geometri dan standby tetap mengikuti mapping v2. Video menjadi referensi visual kualitatif; angka lintasan/timing/kecepatan runtime tidak disalin.
+- Titik/koordinat rinci, jarak, timing, akselerasi, micro-stutter, kurva sudut, profil return, serta algoritme deformasi/occlusion belum diputuskan. Usulan 2D Canvas dengan deformasi lokal pernah dibahas, tetapi tidak boleh dianggap persetujuan pengguna atas implementasi spesifik.
 
 ## 5. Kertas dan curl
 - Aturan lama bahwa kertas/curl selalu statis telah digantikan. Latar awal tetap sama, tetapi saat feed kertas dan seluruh kartu yang menempel harus bergerak bersama.
