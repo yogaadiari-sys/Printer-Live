@@ -110,7 +110,8 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 - Audio bawaan video dibisukan secara default supaya tidak bertabrakan dengan suara printer.
 - M2 membuat satu pemutar video 16:9 dan kontrak katalog; uji menggunakan katalog/klip sementara yang bukan konten produk dan tidak masuk APK rilis. M4 membuat UI impor/pengelolaan dan katalog persisten sesuai kontrak yang sama.
 - Suara printer harus natural, berkualitas, dan sinkron dengan gerakan. Semua fase mengikuti satu timeline. Suara kertas bukan keharusan karena kertas/curl statis.
-- SoundPool Android adalah kandidat untuk efek pendek yang cocok; tidak dipaksakan untuk efek panjang/kontinu. Backend final dipilih pada M2 setelah durasi, ukuran, dan kebutuhan loop diketahui, tetap di bawah satu audio manager.
+- SoundPool Android adalah kandidat untuk efek pendek yang cocok (batas sekitar 1 MB per sampel hasil decode); tidak dipaksakan untuk efek panjang/kontinu. Backend final dipilih pada M2 setelah durasi, ukuran, dan kebutuhan loop diketahui, tetap di bawah satu audio manager.
+- Rekomendasi awal video impor (menunggu konfirmasi): MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional dan dibisukan. Android mendokumentasikan dukungan H.264 Baseline/MP4 serta rekomendasi 720p30; codec lain hanya diterima setelah uji perangkat. File non-16:9 direkomendasikan memakai contain/letterbox, bukan dipotong/diregangkan. File tidak kompatibel ditolak dengan pesan jelas; tanpa transcode otomatis.
 
 **Urutan kerja untuk mencegah blocker:**
 - M1 menutup kontrak kebutuhan media dan batas kompatibilitas; tidak perlu menyediakan file final.
@@ -121,8 +122,9 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 - Klip uji M2 tidak boleh dipakai sebagai konten permanen di APK rilis. Jangan transcode file pengguna otomatis; kompatibilitas diperiksa dan file yang tidak didukung ditolak dengan pesan jelas kecuali pengguna menyetujui solusi lain.
 
 **Langkah M1 berikutnya:**
-- Kunci format video yang direkomendasikan dan perilaku aplikasi bila pengguna memasukkan file yang tidak kompatibel. Kemampuan aktual player akan dibuktikan M2 dan pemeriksaan impor dibangun M4.
-- Setelah kontrak file dan keputusan sumber suara yang memang membutuhkan persetujuan telah ditutup, perbarui SPEC/CURRENT_STATE/DECISION_LOG sebagai M1 final. Jangan mulai M2 sebelum penutupan M1 dinyatakan.
+- Minta konfirmasi pengguna untuk profil video rekomendasi: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional dan dibisukan.
+- Minta konfirmasi perilaku file di luar rasio 16:9: rekomendasi contain/letterbox agar seluruh gambar terlihat tanpa distorsi/crop. File yang codec-nya tidak didukung ditolak dengan pesan jelas; tidak ada transcode otomatis.
+- Setelah keputusan tersebut dikunci, M1 dapat ditutup tanpa menunggu video/audio final. Sumber efek suara final dipilih pada M2 setelah timeline gerak terukur; hal itu tidak menghalangi dimulainya M2. Jangan mulai M2 sebelum pengguna mengonfirmasi standar impor dan M1 dinyatakan selesai.
 
 ## Status gerbang identitas dan produksi
 
