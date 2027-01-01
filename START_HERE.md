@@ -37,7 +37,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — komposisi Run #53 diterima; konsultasi gerak M2 (2 Januari 2027)
+## Titik sambung aktif — komposisi diterima; tiga task gerak M2 dicatat (2 Januari 2027)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
 - HEAD `main`: `beb1bc88f47dd02b8c4731fa3b08fa2f91716e3d` (pembaruan README untuk merujuk catatan gerak); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
