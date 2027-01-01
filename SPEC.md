@@ -11,7 +11,7 @@ Aplikasi bukan sekadar galeri gambar atau slideshow. Gerakan mekanis dan kemuncu
 ## 2. Batas dan sumber kebenaran
 
 - Aplikasi dan source code baru berada di GitHub `main`.
-- Empat catatan kesinambungan berada di branch `project-notes`.
+- Dokumentasi proyek berada di branch `project-notes`; fungsi tiap file dijelaskan di `START_HERE.md`.
 - Sumber kerja artwork, layout, dan aset mekanisme yang disediakan pengguna berada di Library ChatGPT, folder `/PFP Printer - Aset APK Baru`; video referensi mekanisme berada di Library root. Seluruh artwork yang dibutuhkan untuk pekerjaan saat ini sudah tersedia di Library.
 - Folder tersebut memuat latar statis resmi, empat PNG mekanisme v4, paket aset dinamis, Free/Small T1–T6 V3 beserta PNG/JSON/bundle, serta layout Large+ V2 dan Dedication V2.
 - Seluruh template Free/Small V3 T1–T6 telah disetujui pengguna. Pemetaan JSON V3 boleh menjadi dasar implementasi M2; pertahankan posisi, ukuran, gap, dan geometri yang disetujui. Verifikasi APK hanya menilai ketepatan implementasi dan tidak membuka ulang persetujuan desain.
@@ -152,18 +152,13 @@ Jangan mengasumsikan semua template memiliki ukuran atau urutan layer yang sama.
 
 ## 4. Arsitektur runtime yang dituju
 
-Gunakan satu alur utama:
-
-1. **Print queue:** menyimpan urutan job cetak.
-2. **Satu consumer:** mengambil dan menjalankan satu job pada satu waktu.
-3. **Print job/profile:** membawa identitas kartu, aset komposisi, dimensi, dan konfigurasi fase.
-4. **Satu controller/timebase:** menjadi sumber waktu dan progres seluruh gerakan.
-5. **Satu ticker:** meminta frame hanya selama animasi aktif.
-6. **Satu Canvas renderer:** menggambar mekanisme printer yang bergerak, printhead, dan reveal hasil cetak di atas gambar latar statis resmi. Kertas sudah menjadi bagian dari gambar latar dan tidak digambar atau dianimasikan sebagai layer tersendiri.
-
-Kode boleh dipisah menjadi helper/fungsi yang terorganisasi, tetapi helper tersebut tetap bekerja di dalam satu alur renderer dan tidak membuat sistem render atau ticker terpisah.
-
-Tidak boleh ada queue kedua, consumer kedua, renderer paralel, controller animasi kedua, atau fallback compositor yang menduplikasi tanggung jawab.
+- Satu queue dan satu consumer produksi ketika M3/M4 diaktifkan. M2 dapat diuji dengan satu `SyntheticPrintJob` tanpa queue produksi.
+- Satu PrintJob/profile membawa identitas kartu, artwork siap gambar, dimensi, dan profil fase.
+- Satu controller/timebase menjadi sumber waktu dan progres seluruh gerak, reveal, feed kertas, lampu, dan event audio.
+- Satu Ticker hanya aktif selama animasi berjalan.
+- Satu Canvas renderer menggambar mekanisme, printhead, artwork/reveal, serta transform kertas/kartu selama feed. Latar resmi mempertahankan lingkungan printer, meja, dan rel yang diam serta tampilan awal kertas/curl.
+- Saat feed, kertas dan artwork kartu yang menempel bergerak bersama di dalam renderer Canvas yang sama. Jangan menggeser gambar latar gabungan sehingga printer/meja ikut bergerak.
+- Helper/fungsi boleh dipisah untuk keteraturan kode, tetapi tidak boleh membentuk renderer, ticker, controller, queue, atau consumer paralel.
 
 ## 5. Pipeline artwork dan hasil cetak
 
@@ -532,256 +527,17 @@ Isi bagian yang belum diketahui setelah inspeksi dan pengujian, bukan dengan teb
 
 Bagian ini mengatur perilaku bisnis di atas arsitektur satu queue/consumer/renderer. Prioritas utama ditentukan oleh harga satu gift individual dari tertinggi ke terendah; FIFO hanya menjadi pemecah seri ketika harga satu gift sama.
 
-### 13.1 Normalisasi event masuk
+### 13.1 Normalisasi event Gift dan konektor LIVE
 
-Sumber event yang dipilih pengguna adalah **TikTok LIVE melalui paket Dart `piratetok_live` versi tepat 0.2.1**. Package dipakai pada lapisan koneksi saja; mesin cetak dan antrean tidak boleh bergantung langsung pada tipe `TikTokEvent` atau struktur map dari package. Buat adapter tipis yang mengubah event ke bentuk internal PFP Printer.
-
-Dokumentasi package menyatakan event diterima sebagai `TikTokEvent` dengan `type`, `data` (map yang bisa null), dan `roomId`. Gift berada pada `data['gift']`; kode paket membaca `gift.name`, `gift.type`, dan `gift.diamondCount`, sementara data event juga memakai `repeatCount`, `repeatEnd`, dan `groupId`. Untuk combo (gift type 1), `repeatCount` adalah total berjalan; `GiftStreakTracker` melacak berdasarkan `groupId`, menghitung delta, menganggap `repeatEnd == 1` sebagai akhir streak, dan membersihkan entri yang tidak aktif selama 60 detik. Untuk gift non-combo, helper menghasilkan satu gift per event. Gunakan hasil helper (`eventGiftCount`, `totalGiftCount`, `eventDiamondCount`, `totalDiamondCount`, `isFinal`) dan jangan menjumlahkan `repeatCount` kumulatif berulang kali. Helper ini hanya memori lokal, bukan deduplikasi permanen: pemrosesan ulang event final setelah state streak dihapus dapat menghasilkan total yang sama lagi. Karena itu lapisan adapter tetap memerlukan deduplikasi terpisah berdasarkan ID/identitas stabil yang benar-benar ditemukan pada payload. Threshold default pembangunan ulang telah ditetapkan pengguna: Gift Kecil 1–49, Gift Besar 50–299, Gift Sangat Besar 300–499, dan Gift Super Besar 500+ koin. Nilai `diamondCount` tetap disimpan sebagai nilai sumber mentah per unit. Untuk region Indonesia, nilai ini hanya menjadi dasar `individualCoinPrice` bila katalog TikTok region `ID` mempunyai `giftId` yang sama, harga positif, dan nilai event per-unit cocok persis; bukti semantik regional dan implementasinya dirinci pada bagian 13.2. Ini sudah terintegrasi pada `main` dan divalidasi melalui Actions #29. Bukti panel langsung tetap dipisahkan (`panelPriceVerified=false`), dan region lain tetap fail-closed. Pengecualian gift/override warisan dari APK lama masih perlu diperiksa; jangan menebak fallback atau meminta pengguna menjelaskan istilah internal paket. Dokumentasi/source: https://pub.dev/packages/piratetok_live/versions/0.2.1 dan https://github.com/PirateTok/live-dart
-
-Paket hanya mensyaratkan Dart SDK >= 3.0.0, mencantumkan Android sebagai platform, dan menyatakan tanpa dependency eksternal. Ini belum membuktikan koneksi TikTok akan selalu stabil di Android; kompatibilitas, koneksi, reconnect, dan penghentian bersih wajib diuji pada APK. `diamondCount` yang disediakan paket adalah nilai dari payload gift; jangan mengubahnya menjadi threshold bisnis baru. Pertahankan nilai mentah `diamondCount` pada adapter. `individualCoinPrice` hanya diisi melalui katalog regional yang semantik Coin-nya memiliki bukti; pada region `ID`, syarat `giftId` dan harga per-unit harus cocok persis. Jangan membuat konversi payout atau fallback dari nilai `diamondCount` saja. Jangan meminta pengguna menentukan konversi istilah teknis. Publisher pub.dev ditandai belum terverifikasi, jadi periksa source/izin paket sebelum rilis publik.
-
-Data minimal yang perlu tersedia:
-- Identitas pesan sumber: schema `WebcastGiftMessage` memiliki `common` (field 1), gift-level `logId` (field 16), dan `orderId` (field 28); `CommonMessageData` di dalam `common` memiliki `msgId` (field 2) serta `logId` (field 12). Pada source PirateTok tepat tag `v0.2.1` (commit `39249572ec211349020e5d7a2867f9af3ed71229`), `Common.fromProto` membaca `msgId` tetapi tidak membaca `common.logId`, dan `decodeGift` tidak memanggilnya serta tidak memasukkan `common`, gift-level `logId`, atau `orderId` ke data callback. `frames.dart` juga membaca `WebcastPushFrame.logId` (field 2) untuk ACK dan membaca `WebcastResponse.messages[].msgId` (field 3), tetapi `wss.dart` tidak meneruskan ID pesan pembungkus itu ke router. Semua ID tersebut berbeda cakupan dan wajib diberi nama terpisah; jangan menyatukan semuanya sebagai `logId`. `TikTokEvent` hanya membawa `type`, `data`, dan `roomId`. Karena itu adapter menggunakan fork/vendor lokal dari source 0.2.1 untuk mempertahankan metadata sebelum callback; pemisahan enam ID tersebut sudah diterapkan pada `main`. Verifikasi LIVE bahwa `common.msgId` benar-benar terisi, berbeda pada update combo yang sah, dan stabil ketika pesan yang sama dikirim ulang sebelum mengaktifkan `roomId + common.msgId` sebagai kunci deduplikasi produksi. `logId` hanya boleh menjadi fallback setelah stabilitasnya terbukti; `orderId` adalah kandidat penghubung transaksi/combo, bukan ID setiap update.
-- Identitas gift atau kode gift yang bisa dicocokkan dengan katalog.
-- Kuantitas gift bila event mendukung pengiriman beberapa unit; untuk gift combo, hitung delta dengan `GiftStreakTracker`, bukan menjumlahkan `repeatCount` kumulatif. `groupId` dipakai untuk mengaitkan streak dalam cakupan room/session, bukan sebagai ID pesan universal (testdata menunjukkan beberapa gift non-combo berbeda memakai `groupId = 0`).
-- Nilai coin per unit atau total coin event yang tervalidasi. `diamondCount` dari PirateTok tetap disimpan sebagai nilai mentah. Nilai itu hanya dipetakan ke Coin per-unit bila `giftId`, harga positif katalog regional, dan nilai event per-unit cocok persis; region Indonesia sudah memiliki dasar semantik dan integrasi, sedangkan region lain tetap fail-closed.
-- Waktu diterima/urutan masuk yang stabil.
-- Profil cetak/kelas hadiah yang dipetakan dari aturan konfigurasi.
-
-Jangan mengikat logika inti antrean ke satu platform. Buat adapter tipis untuk sumber event; setelah dinormalisasi, queue hanya menerima model event internal.
-
-### 13.1.2 Kontrak konektor LIVE yang dapat diganti
-
-- Definisikan satu kontrak internal `LiveConnector` untuk mengelola sambungan LIVE, status koneksi, aliran event, penghentian koneksi, dan pelaporan kesalahan. Nama ini adalah batas arsitektur; bentuk fungsi konkretnya ditentukan saat implementasi.
-- Implementasi aktif pertama adalah `TikTokLiveConnector` yang membungkus `piratetok_live 0.2.1`. Semua tipe `TikTokEvent`, map payload, dan detail paket PirateTok harus berhenti di adapter ini.
-- Adapter mengubah data sumber ke model internal PFP Printer (misalnya `NormalizedLiveEvent`). Queue, PrintJob, pengatur prioritas, mesin cetak, renderer, dan tampilan aplikasi tidak boleh mengimpor atau bergantung pada tipe paket konektor.
-- Jika PirateTok kelak tidak dapat diandalkan, buat adapter baru yang mengikuti kontrak sama, petakan payload platform baru ke model internal, lalu jalankan tes koneksi, normalisasi, combo, deduplikasi, reconnect, dan disconnect. Mesin cetak dan antrean yang sudah ada tidak perlu ditulis ulang.
-- Hanya satu konektor aktif pada satu waktu. Jangan membuat beberapa koneksi LIVE paralel, loader plugin dinamis, atau sistem pergantian runtime yang menambah ukuran dan kerumitan tanpa kebutuhan nyata.
-- Penggantian konektor bukan berarti tanpa perubahan kode sama sekali: adapter dan pemetaan sumber tetap harus dibuat/diperiksa, lalu aplikasi umumnya perlu dibangun menjadi APK baru. Yang dijaga adalah agar perubahan tidak merembet ke mesin cetak, antrean, dan tampilan inti.
-
-**Bentuk kontrak yang sudah diterapkan di source M1:**
-- `LiveConnector.connectionStates` berisi status transport (connecting, connected, reconnecting, disconnected, failed).
-- `LiveConnector.liveEnded` adalah stream terpisah yang membawa `roomId` ketika adapter menerima `EventType.liveEnded` dari PirateTok (Control action 3). Adapter lalu meminta client menghentikan reconnect loop.
-- Disconnect jaringan biasa tidak boleh mengirim `liveEnded`. Pembersihan state deduplikasi/combo hanya boleh dipertimbangkan setelah sinyal akhir sesi yang eksplisit; jangan menghapusnya saat reconnect biasa.
-- Jalur ini sudah diuji dengan fake client pada Actions run #7 dan dibuktikan diterima pada sesi LIVE nyata #2. Hal itu belum membuktikan bahwa control event selalu tiba pada TikTok LIVE nyata atau sebelum jaringan putus.
-- `LiveSessionManager` menjadi pemilik runtime tunggal: satu konektor, satu store SQLite, dan satu `GiftEventCoordinator`. Manager menerima `LiveConnector` melalui dependency injection; ia tidak bergantung langsung pada PirateTok dan tidak membuat koneksi paralel.
-- `LiveSessionManager.open()` membuka store, memulihkan snapshot combo sekali, lalu memasang listener stream. Koneksi dimulai secara eksplisit melalui `connect()`. Event gift diteruskan ke coordinator yang sama; activity stream dan status koneksi tetap tersedia sebagai stream internal.
-- Manager selalu membuka coordinator dengan `commonMsgIdVerified=false`; tidak ada parameter runtime untuk menaikkan nilai itu. Hanya setelah bukti retransmisi/semantik ID cukup, keputusan terpisah boleh mengubahnya. Dalam kondisi sekarang event gift dilaporkan sebagai belum diverifikasi dan tidak menulis pesan/combo/job ke SQLite.
-- Disconnect/reconnect hanya mengubah status koneksi. Sinyal `liveEnded` mengunci room dari event lanjutan, mengantrekan pembersihan setelah pekerjaan yang sudah diterima, dan menghapus state room tersebut; riwayat PrintJob tetap dipertahankan.
-
-
-
-
-### 13.1.1 Bukti implementasi dari APK lama — audit 31 Desember 2026
-
-Pengguna menyerahkan `app-release.apk` sebagai APK aplikasi sebelumnya. File ini adalah build Flutter release untuk ARM64 dengan kode Dart AOT di `libapp.so`; snapshot memuat fingerprint Dart 3.14.0. APK lama dipakai sebagai bukti perilaku bisnis dan struktur data, bukan sebagai source code dasar untuk pembangunan ulang.
-
-Temuan yang dapat dibuktikan dari kode/string dan skema SQLite yang tertanam:
-
-- Snapshot memuat `NormalizedGiftEvent`, `GiftStreakDelta`, `GiftPrintRuleEngine`, `GiftTierThresholds`, `GiftTierOverrides`, dan `GiftTierResolution`.
-- Nama field yang ditemukan dalam snapshot meliputi `giftId`, `giftName`, `individualCoinPrice`, `streakId`, `repeatCount`, `senderUserId`, `senderUsername`, `senderDisplayName`, dan `liveSessionId`. Nama-nama ini adalah bukti struktur yang pernah dipakai; hubungan lengkap tiap field dan sumber pemetaannya masih perlu diturunkan dari kode AOT.
-- Pesan validasi lama secara eksplisit menyebut harga koin individual dan batas tier. Artinya, implementasi lama menggunakan konsep harga koin per gift untuk resolusi tier. Ini belum membuktikan bagaimana nilai itu diperoleh dari payload PirateTok, dan tidak membuktikan bahwa nilainya identik dengan `diamondCount`.
-- Tabel `gift_streaks` menyimpan `streak_id`, `last_repeat_count`, dan `updated_at_ms`. Ini membuktikan aplikasi menyimpan kemajuan combo/streak, tetapi bukan bukti adanya ID unik untuk setiap event transport.
-- Tabel `print_jobs` memiliki nomor urut otomatis, prioritas, status `pending/active/completed`, dan payload. Indeks dispatch memakai `priority ASC, sequence ASC`, sehingga nomor urut menjadi pemecah urutan ketika nilai prioritas sama pada jalur database tersebut.
-- Tabel `print_segments` membatasi kapasitas lembar pada 4, 5, atau 6 dan menyimpan urutan job pertama. Kode memvalidasi bahwa hanya gift berprioritas Small serta job Free/Like dapat masuk lembar gabungan. Pesan validasi juga menyatakan hanya gift Large+ yang boleh menjadi job mandiri.
-- Job Large+ membawa artwork/konten dedication; urutan cetak mengharuskan profil selesai sebelum tahap FEED dedication.
-- `free_event_preferences` mengenal Join, Follow, Like, dan Share. `free_event_claims` memakai kunci gabungan sesi LIVE, jenis event, dan ID pengguna untuk mencegah klaim Join/Follow/Share berulang dalam sesi yang sama. `like_session_progress` menyimpan jumlah Like tertinggi per sesi, sejalan dengan pemrosesan Like berbasis milestone agregat.
-
-**Batas pemulihan dan pencocokan aset:** APK yang diberikan tidak berisi file database SQLite, katalog/konfigurasi gift JSON terpisah, atau `pubspec.yaml`. Nama kelas threshold/override dan validasi harga koin ditemukan, tetapi nilai threshold bawaan dan isi konfigurasi override lama belum berhasil dipulihkan. Pengguna kemudian menetapkan threshold default baru secara eksplisit; lihat bagian 13.3. Jangan mengklaim nilai pengguna tersebut berasal dari ekstraksi APK.
-
-Pencocokan paket v2 dengan APK lama menunjukkan seluruh 12 WebP runtime (9 artwork utama dan 3 dedication) memiliki checksum SHA-256 yang sama byte-per-byte. Dua belas JSON layout memiliki ID template dan kategori tier yang sesuai, tetapi tidak identik byte-per-byte dengan JSON yang tertanam di APK; ada perubahan font dan beberapa nilai layout. Karena itu gunakan paket v2 untuk metadata terbaru kecuali nilai yang lebih baru telah disetujui pengguna. Pengecualian `04_large_spotlight` yang telah disetujui tetap 1640 × 1500, footer 390 px, dan baseline Follow 1436 px; jangan menggantinya dengan 1640 × 1390/footer 260/baseline 1330 dari JSON ZIP v2.
-
-Audit string AOT tambahan menemukan `individualCoinPrice` dan nama kolom `individual_coin_price`, tetapi pencarian string tidak menemukan key `diamondCount`, `coinCount`, `TikTokLiveClient`, atau `roomId`. Ini tidak membuktikan seluruh kode konektor tidak ada karena APK adalah hasil kompilasi AOT, tetapi tidak memberikan bukti yang cukup untuk memulihkan cara field PirateTok dipetakan ke harga coin. Jangan mengisi nilai coin dari nama field yang belum terbukti. Lanjutkan pemeriksaan alur event aktual dan katalog gift; jangan menyimpulkan isi penyimpanan privat HP dari file APK saja.
-
-Aset latar `14095.jpg` dan empat komponen motion lama yang ikut dalam APK adalah aset build terdahulu; keduanya **bukan** pengganti latar resmi `15045.png` dan empat PNG dinamis v4 yang kini telah disetujui.
-
-### 13.1.3 Identitas pesan, deduplikasi, dan kelanjutan combo — audit source upstream PirateTok 0.2.1
-
-**Status aktual setelah LIVE Observer #4 — 1 Januari 2027:** decoder lokal telah memperbaiki tiga ID string; pengamatan pada username publik `abukultsum116gmail.com` berhasil terhubung selama 300 detik dan menerima 123 gift. Hasilnya: `commonMsgId` tersedia/unik 123/123; `commonLogId` dan `giftLogId` tersedia 123/123 dengan 90 fingerprint unik dan 33 pengulangan masing-masing; `orderId` 0/123; `responseMessageMsgId` 123/123 unik; `pushFrameLogId` 123/123 dengan 92 unik/31 pengulangan; `groupId` 117/123. Combo: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final, tanpa payload invalid/count turun/kandidat reuse. Retransmisi dan reconnect tidak teramati; penanda LIVE berakhir juga tidak terlihat sebelum durasi habis.
-
-**Keputusan pengguna:** pengujian praktis replay/reconnect/reuse identitas ditunda sampai APK tersedia untuk uji integrasi/perangkat; jangan menjalankan observasi LIVE mandiri tambahan hanya untuk mengejar bukti tersebut. Penundaan bukan berarti identitas sudah terverifikasi: `commonMsgIdVerified` tetap `false`, dan event LIVE tidak boleh membuat PrintJob produksi/auto-print sampai syarat identitas benar-benar dibuktikan. Jangan memakai `groupId`, `orderId`, timestamp, pengirim, atau harga sebagai fallback ID pesan.
-
-**Catatan status terkini (1 Januari 2027):** bagian ini menyimpan temuan historis tentang source upstream PirateTok 0.2.1. Source upstream memang membuang sejumlah ID, tetapi salinan lokal di `packages/piratetok_live/` sudah dipatch agar keenam ID transport diteruskan secara terpisah. Rekomendasi implementasi pada bagian ini bukan lagi daftar pekerjaan source yang belum dibuat. Status pipeline, transaksi, PrintJob, dan tes yang berlaku ada di bagian 13.1.4. Hal yang masih memerlukan bukti nyata adalah apakah ID tersebut hadir dan stabil pada payload TikTok LIVE.
-
-**DITEMUKAN pada source upstream asli tag `v0.2.1` (commit `39249572ec211349020e5d7a2867f9af3ed71229`):**
-- `decodeGift` meneruskan `giftId`, `repeatCount`, `repeatEnd`, `groupId`, `gift`, `sendType`, dan `diamondTotal` ke map event.
-- Decoder tidak meneruskan `common` dari field protobuf 1, `logId` dari field 16, atau `orderId` dari field 28 ke `TikTokEvent.data`. Kelas `TikTokEvent` sendiri hanya berisi `type`, `data`, dan `roomId`, sehingga identitas pesan tidak dapat dipakai oleh aplikasi melalui API package saat ini.
-- Struktur protokol WebcastGiftMessage mendefinisikan `common` pada field 1, `logId` pada field 16, dan `orderId` pada field 28. `CommonMessageData` mendefinisikan `msgId` pada field 2 serta `logId` pada field 12. PirateTok 0.2.1 sudah memiliki pembaca `msgId` pada parser Common, tetapi `decodeGift` tidak memanggilnya dan tidak menyertakan hasilnya di event. Ini berarti identitas sumber tampaknya tersedia di payload mentah, tetapi dibuang sebelum sampai ke listener.
-- `orderId` adalah kandidat penghubung transaksi gift, bukan pengganti ID pesan untuk setiap pembaruan combo. Jangan melakukan deduplikasi seluruh pesan combo hanya berdasarkan `orderId`, sebab beberapa pesan kemajuan dapat menjadi bagian dari satu pengiriman.
-
-**DITEMUKAN pada rekaman uji publik PirateTok:**
-- Manifest rekaman `calvinterest6` dan `happyhappygaltv` memperlihatkan `groupId = 0` pada beberapa gift non-combo yang berbeda. Jadi `groupId` bukan ID unik universal dan tidak boleh dipakai sendirian untuk menolak event.
-- Untuk combo, `GiftStreakTracker` menyimpan total berjalan berdasarkan `groupId` di memori dan menghitung delta `repeatCount`. Saat `repeatEnd == 1`, state streak dihapus. Jika pesan final yang sama dikirim ulang setelah state itu terhapus, pemrosesan baru dapat menganggap seluruh total sebagai delta baru. Untuk non-combo helper selalu memberi delta satu; tidak ada deduplikasi permanen di dalam helper.
-
-**Status implementasi terhadap rancangan di atas:**
-1. **Sudah diterapkan:** PirateTok lokal 0.2.1 berada di batas adapter dan meneruskan enam ID transport ke model internal secara terpisah. Jangan mengubah tipe PirateTok agar masuk ke queue/renderer.
-2. **Terbukti sebagian pada LIVE nyata:** run #1 menemukan `commonMsgId` tersedia dan unik pada 109/109 event gift selama satu sesi. **Belum terbukti:** semantik ID untuk setiap update combo dan kestabilan saat retransmisi, karena retransmisi tidak teramati. Sampai bukti yang cukup ada, `commonMsgIdVerified` wajib false dan pemroses tetap fail-closed.
-3. **Sudah diterapkan sebagai pemisahan data:** `orderId` disimpan terpisah dan bukan pengganti ID pesan. Jangan menggunakannya untuk menolak semua update dari satu pengiriman/combo.
-4. **Fondasi sudah diterapkan:** deduplikasi pesan, state combo, dan PrintJob disimpan dalam satu transaksi SQLite; state memori baru diterbitkan setelah commit. Disconnect/reconnect biasa tidak membersihkan data; hanya sinyal `liveEnded` eksplisit yang boleh membersihkan data sesi. Satu sesi LIVE nyata sudah menguji penerimaan event dan sebagian metadata gift; reconnect, final combo, retransmisi, dan sinyal `liveEnded` belum teramati. Adapter SQLite Android tetap belum dibuat/diuji.
-5. **Tetap berlaku:** bila ID tidak tersedia/stabil pada LIVE, jangan membuat fallback dari nama, waktu, harga, `groupId`, atau `orderId`. Event harus tetap ditahan sampai ada aturan yang dibuktikan.
-
-**Tes wajib sebelum konektor dianggap siap:**
-- Dua gift non-combo berbeda dengan `groupId = 0` tetap diterima sebagai dua gift; pengiriman ulang pesan yang sama hanya diterima sekali.
-- Combo dengan `repeatCount` 1 → 2 → 2 (pesan final) menghasilkan delta 1 → 1 → 0; pesan final yang sama dikirim ulang tidak menghasilkan cetakan lagi.
-- Dua pembaruan combo dengan `orderId` sama tetapi `msgId` berbeda tetap diproses sesuai delta, bukan dianggap duplikat seluruh transaksi.
-- Reconnect saat combo berjalan melanjutkan dari `lastRepeatCount` yang tersimpan, bukan menghitung ulang total sebelumnya.
-- Pergantian room/session tidak mencampur ID pesan atau state streak.
-
-**Referensi source/schema:**
-- PirateTok v0.2.1: https://github.com/PirateTok/live-dart/tree/39249572ec211349020e5d7a2867f9af3ed71229/lib/src/proto
-- WebcastGiftMessage field map: https://ttlj.docs.isaackogan.com/schema/webcast/webcastgiftmessage/
-- CommonMessageData field map: https://ttlj.docs.isaackogan.com/schema/data/commonmessagedata/
-- Rekaman uji dan manifest PirateTok: https://github.com/PirateTok/live-testdata
-
-
-**Implementasi core dan transport lokal di repository — 31 Desember 2026 (belum siap auto-print):**
-- `packages/piratetok_live/` memuat salinan lokal source PirateTok v0.2.1 dari commit upstream `39249572ec211349020e5d7a2867f9af3ed71229`, dengan lisensi 0BSD asli dipertahankan. `UPSTREAM.md` mencatat sumber, versi, dan batas patch.
-- Patch decoder gift mengekspose `commonMsgId`, `commonLogId`, `giftLogId`, dan `orderId`. Patch router/WSS meneruskan `responseMessageMsgId` dan `pushFrameLogId`. Semua tetap sebagai ID berbeda.
-- Event `connected` sekarang dipancarkan setelah handshake WebSocket berhasil, bukan langsung setelah room ID ditemukan. Konektor PFP menerima event tersebut sebagai status transport tersambung.
-- `lib/src/live/tiktok_live_connector.dart` menghubungkan PirateTok lokal ke `PirateTokGiftPayloadAdapter` dan hanya memancarkan `NormalizedGiftEvent`; queue dan renderer tidak menerima tipe PirateTok.
-- Pemroses tetap menolak event jika `commonMsgIdVerified` belum true atau `commonMsgId` kosong. Deduplikasi memakai `roomId + commonMsgId` sebelum delta combo; tidak ada fallback ID. Non-combo berbeda tetap dapat diterima walau `groupId = 0`. Combo harus memiliki `groupId` positif dan `senderUserId` setelah trim yang bukan kosong/`0`; `repeatCount` harus positif dan `repeatEnd` hanya boleh 0 atau 1. Hitungan yang turun atau pesan setelah streak final ditahan secara fail-closed; penggunaan ulang `groupId` setelah final masih menunggu bukti LIVE.
-
-
-**Koreksi audit decoder lokal — 1 Januari 2027:**
-- commonMsgId = CommonMessageData.msgId field 2 (int64). commonLogId = CommonMessageData.logId field 12 (string). giftLogId = WebcastGiftMessage.logId field 16 (string). orderId = WebcastGiftMessage.orderId field 28 (string). responseMessageMsgId berasal dari BaseProtoMessage envelope; pushFrameLogId dari WebcastPushFrame. Keenamnya bukan identitas yang dapat dipertukarkan.
-- Tiga field string tersebut sebelumnya salah dibaca memakai getVarint; wire type length-delimited menghasilkan nol. Commit main 7bdea2cf8783cfea76fba8875c4d3427f06571ef memperbaiki pembacaan menjadi getString dan mengoreksi fixture tes vendor. commonMsgId tidak berubah.
-- Karena itu statistik LIVE lama 0/109 dan 0/89 untuk commonLogId/giftLogId/orderId tidak valid; ukur ulang dengan observasi setelah perbaikan. Statistik commonMsgId, responseMessageMsgId, pushFrameLogId tidak terdampak.
-- Schema independen mengonfirmasi nomor dan tipe field, tetapi tidak menjamin server mempertahankan commonMsgId ketika pesan logis yang sama dikirim ulang. Schema bukan kontrak exactly-once atau replay stability.
-- Actions #30 ID 53045267975 pada SHA tersebut sukses: 71 tes root + 8 tes vendor = 79; formatter, analyzer root/vendor, tes root/vendor lulus.
-
-### 13.1.4 Kontrak transisi atomik dan PrintJob gift — implementasi awal M1
-
-**Riwayat implementasi awal per 1 Januari 2027 (telah disusul oleh batch BF/BG):** jalur penerimaan gift LIVE tersambung melalui `LiveSessionManager` ke satu `LiveConnector`, satu `GiftEventCoordinator`, dan satu `SqliteGiftEventStore`. Catatan lama pada paragraf ini menjelaskan keadaan sebelum katalog harga final disambungkan; gunakan status terkini di CURRENT_STATE dan bagian BG–BH DECISION_LOG untuk keadaan sesudah integrasi harga serta koreksi decoder.
-
-**Pembaruan status setelah integrasi Free/PrintJob dan CI #41 — 1 Januari 2027:**
-- Kontrak PrintJob kini mendukung PrintJobKind.gift dan PrintJobKind.freeActivity; SQLite schema version 4 menyimpan keduanya pada satu tabel print_jobs.
-- Free claims/progress dan Free PrintJob disimpan secara atomik. Detail sakelar, perilaku OFF/queue penuh, dan segmentasi lihat §§13.1.6–13.1.7.
-- Katalog Coins Indonesia sudah terhubung pada factory default; jangan memakai catatan awal di bawah yang menyebut EmptyGiftCoinPriceCatalog sebagai default aktif. Panel harga langsung tetap belum diverifikasi (panelPriceVerified=false).
-- Fondasi Flutter/Android ada pada app/; scaffold Android sudah tersimpan pada app/android/. Aplikasi memakai SqliteAppSettingsRepository. Build debug dan tes lulus Actions #41; SQLite FFI belum membuktikan perilaku plugin/database pada HP Android.
-- PrintJobSheetSegmenter dapat mengassign daftar PrintJob yang telah diurutkan, tetapi belum ada scheduler/dispatcher/consumer produksi. commonMsgIdVerified=false tetap menahan Gift LIVE.
-- Status validasi terbaru: GitHub Actions run #41 (ID 53125584286), 96 tes root + 8 vendor + 4 Flutter lulus, formatter/analyzer lulus, build APK debug sukses. APK tidak diunggah sebagai artifact.
-
-
-**Perhitungan transisi sebelum penyimpanan:**
-- `GiftEventProcessor.prepare(event, snapshot: ...)` adalah fungsi transisi murni. Hasilnya berupa `GiftProcessingPlan`; fungsi ini tidak mengubah state memori, tidak menandai ID sebagai sudah diproses, dan tidak menulis PrintJob.
-- Snapshot lama berisi kemajuan combo yang sudah berhasil disimpan. Kunci ID pesan permanen dikelola database, bukan daftar tak terbatas di memori.
-- Kunci kandidat pesan adalah gabungan panjang-prefiks `roomId` + `commonMsgId` sehingga pemisahan nilai tidak ambigu. Ini tetap calon kunci dan **belum diaktifkan untuk produksi**: `commonMsgIdVerified` wajib false sampai bukti retransmisi dan semantik ID cukup. Default pada `GiftEventCoordinator.open()` juga false.
-- Keenam ID transport tetap properti terpisah: `commonMsgId`, `commonLogId`, `giftLogId`, `orderId`, `responseMessageMsgId`, dan `pushFrameLogId`. `orderId` bukan ID pesan dan tidak boleh menjadi pengganti.
-
-**Validasi input fail-closed yang sudah diimplementasikan:**
-- Identitas `commonMsgId` harus ada setelah trim dan bukan `0`; ID lain tidak boleh menjadi pengganti.
-- Untuk combo, `groupId` harus positif dan `senderUserId` harus ada setelah trim serta bukan kosong/`0`.
-- `repeatCount` combo harus positif dan `repeatEnd` hanya menerima `0` (belum final) atau `1` (final). Payload malformed ditahan tanpa membuat unit cetak.
-- Baris combo tersimpan yang memiliki room/sender/ID/count tidak valid tidak dipulihkan sebagai progress yang sah.
-- Mapping harga menolak `giftId` yang tidak cocok, harga Coins atau nilai sumber per unit yang tidak positif, dan nilai per unit event yang berbeda dari nilai pada entri katalog. Pemeriksaan ini hanya menguji konsistensi record; harga tetap perlu bukti panel/catalog LIVE nyata.
-
-**Satu transaksi SQLite:**
-- `processed_messages` menyimpan kunci pesan yang diterima/ditolak dengan room dan waktu proses.
-- `combo_progress` menyimpan identitas combo, `last_repeat_count`, dan penanda final.
-- `print_jobs` menyimpan satu row untuk setiap unit baru, payload PrintJob, status, harga individual bila sudah terverifikasi, dan urutan sequence otomatis.
-- Saat satu `GiftEventCoordinator` dibuka, `SqliteGiftEventStore.loadSnapshot()` memuat state `combo_progress` satu kali untuk memulihkan snapshot sesi.
-- Setiap event berikutnya diproses berurutan menggunakan snapshot committed milik coordinator. `commitEvent()` tidak membaca ulang seluruh tabel `combo_progress`; bila identitas pesan belum boleh diproses atau `commonMsgIdVerified=false`, fungsi kembali sebelum membuka transaksi SQLite.
-- Untuk event yang memang boleh disimpan, satu transaksi database memeriksa `message_key` pada `processed_messages`, lalu menyimpan ID pesan, perubahan combo yang relevan, dan semua PrintJob dari delta. Bila satu langkah gagal, seluruh transaksi dibatalkan, termasuk ID pesan, perubahan combo, dan job yang lebih dahulu sempat ditulis.
-- `GiftEventCoordinator` memproses event satu per satu dan hanya menerbitkan snapshot baru setelah transaksi berhasil commit. Kegagalan database tidak boleh membuat event dinyatakan selesai dalam memori. Pola ini mengharuskan satu coordinator menjadi satu-satunya pemilik store selama sesi aktif.
-- Saat `liveEnded`, penghapusan row ID/combo per room dilakukan dalam transaksi; snapshot coordinator menghapus room tersebut secara lokal setelah commit, tanpa membaca ulang seluruh tabel. Riwayat PrintJob tidak ikut dihapus.
-- Hanya sinyal `liveEnded` yang eksplisit yang boleh memanggil pembersihan ID/combo per room. Disconnect/reconnect biasa tidak boleh menghapusnya. Riwayat PrintJob tidak ikut dihapus.
-
-**Efisiensi jalur SQLite LIVE — perubahan source sudah diterapkan:** pemuatan tabel penuh hanya terjadi saat coordinator memulihkan snapshot awal. Event yang sudah lolos gerbang identitas memakai snapshot coordinator; transaksi tidak melakukan `SELECT` seluruh `combo_progress`. Ini menghilangkan pemindaian SQLite berulang pada setiap event. Namun `GiftEventProcessor.prepare` masih membentuk snapshot immutable baru dengan menyalin map combo (`...snapshot.comboProgress`) saat combo berubah. Jadi biaya baca database berulang sudah dihilangkan, tetapi masih ada salinan map di memori yang skalanya mengikuti jumlah combo aktif. Belum ada pengukuran HP untuk menyatakan apakah ini hambatan; jangan mengganti model immutable tanpa alasan terukur. Tidak ada cache, worker, atau antrean paralel baru.
-
-**Kontrak PrintJob gift saat ini:**
-- Satu PrintJob mewakili satu unit gift baru. Gift non-combo menghasilkan satu unit; combo menghasilkan selisih `repeatCount` terhadap hitungan tersimpan. Contoh `1 → 2 → 2-final` menghasilkan delta `1 → 1 → 0`. Update final tanpa unit baru tetap dicatat sebagai pesan, tetapi tidak membuat job.
-- ID job deterministik dari kunci pesan sumber dan nomor unit combo. Replay pesan yang sama dan restart tidak boleh menghasilkan job dengan identitas berbeda.
-- Setiap unit/kartu memilih satu dari dua ID template tier yang disetujui dengan peluang seimbang sekali ketika job dibuat; ID yang dipilih disimpan dalam job. Large/Very Large/Super membawa halaman dedication tetap sebagai bagian profil job yang sama.
-- Profil dan tier hanya ditetapkan bila harga individual sudah cocok dengan mapping terverifikasi untuk `giftId` yang sama serta nilai mentah per unit yang diharapkan. Tanpa bukti harga, job disimpan sebagai `awaitingCoinPrice`, tanpa tier dan tanpa profil. `diamondCount` tidak pernah dipakai langsung sebagai harga Coins.
-- Threshold default tetap Small 1–49, Large 50–299, Very Large 300–499, Super 500+. Pengaturan threshold dinamis tetap perlu dibuat kemudian.
-- `queueSequence` disimpan dari SQLite AUTOINCREMENT agar tersedia urutan FIFO yang stabil. Ini belum mengimplementasikan dispatch antrean berdasarkan prioritas.
-
-**Batas yang masih terbuka:**
-- `commonMsgIdVerified` tetap false. Run LIVE #1 dan #2 sama-sama menunjukkan `commonMsgId` tersedia dan unik pada semua gift yang tertangkap di masing-masing sesi (109/109 dan 89/89), tetapi tidak ada retransmisi alami yang tertangkap. Keunikan satu sesi belum membuktikan perilaku saat pengiriman ulang.
-- Run #2 menangkap 8 penanda final combo; kombinasi room + pengirim + gift + `groupId` yang sama setelah final belum dipakai ulang dalam sampel. Pemakaian ulang `groupId` setelah final tetap belum terbukti ataupun tersangkal. Kode saat ini menahan kondisi tersebut secara fail-closed.
-- Catatan awal EmptyGiftCoinPriceCatalog sebagai default sudah superseded oleh integrasi katalog Coins Indonesia pada factory default. Probe regional dan sampel pembanding dicatat pada bagian BF. panelPriceVerified=false tetap berlaku; jangan menyamakan kecocokan katalog regional dengan bukti harga langsung panel pengguna.
-- Free PrintJob kini dibuat dan dipersistenkan bersama claims/progress dalam satu transaksi; kapasitas total/Free/cadangan Gift juga tersimpan. Namun dispatcher/scheduler, status runtime aktif/selesai, dan satu consumer produksi tetap belum diimplementasikan.
-- SQLite core dan adapter settings diuji dengan `sqflite_common_ffi` pada runner Linux. Aplikasi Android memakai sqflite melalui SqliteAppSettingsRepository, dan scaffold/build APK debug sukses, tetapi penggunaan plugin di perangkat Android serta ketahanan saat aplikasi HP dimatikan paksa belum diuji.
-- Sambungan runtime `LiveConnector` → `LiveSessionManager` → `GiftEventCoordinator` → SQLite sudah ada dan diuji dengan fake connector. `commonMsgIdVerified=false` tetap menahan semua pembentukan PrintJob dan penulisan event sampai gerbang identitas dibuktikan.
-- Tidak ada cetak otomatis. Implementasi core belum memiliki mesin cetak/consumer produksi.
-
-**Bukti CI:**
-- Run #22, ID `53020594224`, SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`: 46 tes root + 2 vendor = 48.
-- Run #23, ID `53026115199`, SHA `41212d9293e6f027bdf79850d054a91d8945ab06`: 55 tes root + 2 vendor = 57; mencakup parser/katalog dan pemeriksaan konektor tambahan.
-- Run #24, ID `53026738174`, SHA `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: 55 tes root + 8 vendor = 63.
-- Run #25, ID `53033074747`, SHA `c81e66e245055b3c5ae3065672d0cf996293c6e9`: analyzer berhenti karena import yang tidak dipakai; tidak ada tes yang dijalankan.
-- Run #26, ID `53033220614`, SHA `0e5be017f370280827b9ddc7917ef1c8ef9b54c7`: 58 tes root + 8 vendor = 66; format dan analyzer root/vendor lulus. Tiga tes baru mencakup pengelola sesi, burst fail-closed, retensi saat reconnect/disconnect, dan pembersihan room.
-- Run #27, ID `53037163007`, SHA `d4e99712bccef5257b2b8dcea0a40aab52abd565`: 62 tes root + 8 tes vendor = 70; format dan analyzer root/vendor lulus. Empat tes baru mencakup katalog room/regional tiruan, respons invalid, dan kecocokan nilai event-katalog.
-- Semua hasil tersebut adalah tes lokal/fake dan SQLite FFI di runner Linux; tidak membuktikan SQLite Android atau performa pada HP.
-
-
-
-### 13.1.5 Pengamat LIVE manual dan normalisasi Free Event — diperbarui 1 Januari 2027
-
-**Tujuan:** menyediakan alat diagnostik Dart kecil yang berjalan melalui GitHub Actions secara manual, tanpa APK dan tanpa membuat sistem koneksi/pemrosesan produksi kedua. Pengamat dipakai untuk mengumpulkan bukti protokol dari username akun TikTok publik yang sedang LIVE. Dua sesi LIVE nyata sudah dijalankan; detail dan batas bukti ada di bawah.
-
-**Event yang dinormalkan dari satu koneksi yang sama:**
-- Gift mengalir melalui `giftEvents` sebagai `NormalizedGiftEvent`; keenam ID transport tetap terpisah.
-- `LiveConnector.activityEvents` mengeluarkan `NormalizedLiveActivityEvent` untuk Follow, Share, Like, Comment, dan Join.
-- Pemetaan mengikuti router PirateTok lokal: Follow/Share dari convenience sub-event `EventType.follow`/`EventType.share`, Like dari `EventType.like`, Comment dari `EventType.chat`, dan Join dari `EventType.join`.
-- Konektor mendengarkan Follow/Share convenience, bukan parent Social sekaligus, agar satu pesan sumber tidak dihitung dua kali.
-- Model aktivitas hanya menyimpan jenis event, room ID untuk konteks internal, penanda ketersediaan ID/teks, nilai `count`/`total` Like, dan ID envelope yang tersedia. ID pengirim, username, nama tampilan, serta isi komentar tidak diteruskan sebagai nilai.
-- Bagian ini hanya menjelaskan alat observasi manual. Tool observer tidak membuat PrintJob atau queue. Normalisasi activity dan pemrosesan klaim Free/Like pada core runtime dijelaskan terpisah di bagian 13.1.6; segmentasi lembar di 13.1.7.
-
-**Program dan workflow:**
-- Program: `tool/live_observer.dart`.
-- Workflow: `.github/workflows/tiktok-live-observer.yml`, pemicu `workflow_dispatch` saja. Nilai default saat ini adalah username publik `eripras3_` dan durasi 480 detik; pilihan durasi 180/300/480 detik. Tidak ada pemicu push, pull_request, schedule, atau workflow otomatis pada commit. Repository public, sehingga nilai default username dapat dilihat publik.
-- Timeout koneksi awal dibatasi 2 menit di dalam program; batas langkah Actions 11 menit dan batas job 12 menit. Program melakukan disconnect dan menutup stream setelah durasi habis atau sinyal LIVE berakhir.
-- Koneksi memakai `TikTokLiveConnector` dan PirateTok lokal. PirateTok memperoleh `ttwid` transport lewat permintaan publik anonim; workflow tidak meminta password, cookie login, session ID, token pribadi, API key, atau layanan signing.
-- Program melaporkan state koneksi, error/reconnect, jumlah gift dan Free Event, ketersediaan enam ID, fingerprint ID berulang, perubahan combo, kandidat penggunaan ulang `groupId`, dan status katalog.
-- Fingerprint memakai HMAC-SHA256 dengan secret acak per sesi. Secret tidak ditulis ke log/artifact dan hilang saat proses selesai. Detail event dibatasi 500 baris; identitas unik yang dilacak dibatasi 10.000 entri. Ringkasan Actions hanya berisi hitungan agregat.
-- Tidak ada payload mentah, ID mentah, username penonton, nama tampilan, atau teks komentar yang ditulis ke log/ringkasan. Input username akun publik tetap menjadi metadata pemicu workflow.
-- Program hanya melakukan observasi; tidak memanggil `GiftEventProcessor`, `GiftEventCoordinator`, `PrintJob`, atau `SqliteGiftEventStore`; tidak membuat database, queue, consumer, atau auto-print.
-
-**Combo dan identitas pesan:**
-- Fingerprint `commonMsgId` digunakan hanya untuk membandingkan pengulangan dalam sesi. Keunikan fingerprint dalam satu sesi tidak membuktikan retransmisi atau jaminan identitas lintas sesi.
-- Pengamatan combo memakai fingerprint room + sender + gift + groupId untuk mengamati kemajuan, final, penurunan count, dan kandidat reuse. Pengamat tidak melonggarkan validasi produksi.
-- Jika sesi dimulai setelah combo berlangsung, alat hanya menyatakan event pertama yang terlihat; alat tidak mengklaim awal streak telah diamati.
-- Kandidat reuse setelah final bukan bukti penggunaan ulang `groupId`; replay, retransmisi, atau batas observasi dapat memberi gejala serupa.
-- `commonMsgIdVerified` tetap `false`; tidak ada aturan deduplikasi, transaksi SQLite, validasi combo, atau perilaku produksi yang diubah berdasarkan log pengamat.
-
-**Katalog harga:**
-- Setelah gift pertama diterima, alat mencoba endpoint publik `webcast/gift/list/` tanpa cookie, token, signing, atau proxy. Pada run #1 respons malformed; pada run #2 HTTP 200 dengan content-type `application/json` tetapi badan kosong 0 byte. Penyebabnya belum diketahui dan tidak ada signed fallback.
-- Gift dicocokkan berdasarkan `giftId`; entri ganda dianggap ambigu. Nama katalog, `diamond_count`, dan nilai sumber event dibandingkan terpisah.
-- Kesamaan nilai `diamondCount` event dan `diamond_count` katalog bukan bukti harga Coins. Harga harus diverifikasi dengan panel gift LIVE; jangan mengisi katalog produksi berdasarkan `diamondCount`.
-- Tes parser katalog memakai JSON lokal buatan; itu bukan bukti endpoint TikTok berhasil atau katalog aktual valid.
-
-**Validasi CI dan bukti LIVE nyata:**
-- Actions run #22, ID `53020594224`, SHA `b9c110c43afdc87deb7d5eeaf6152511fac778d7`: 46 tes root + 2 vendor = 48, success.
-- Actions run #23, ID `53026115199`, SHA `41212d9293e6f027bdf79850d054a91d8945ab06`: 55 tes root + 2 vendor = 57, success.
-- Actions run #24, ID `53026738174`, SHA `1dbb3854c234aaead9faf87a83dbb67b3c0b9cbd`: 55 tes root + 8 vendor = 63, success.
-- LIVE run #1: akun publik `momskitchenponorogo`, ID `53022745889`, success, handshake berhasil, observasi 300 detik setelah handshake. Gift 109; Follow 5; Share 5; Like 121; Comment 30; Join 510. Tidak ada error/reconnect; akhir LIVE tidak terlihat.
-- LIVE run #2: akun publik `eripras3_`, ID `53028585435`, success, handshake berhasil. Durasi diminta 480 detik tetapi observasi aktif berakhir setelah sekitar 3 menit 31 detik karena penanda LIVE berakhir diterima. Tidak ada error atau reconnect yang tercatat.
-- Event LIVE run #2: Gift 89; Follow 17; Share 8; Like 196; Comment 458; Join 208 (976 event total). Like `count` terlapor 2.164 dan total Like terakhir 160.515; ini bukan jumlah Like unik. Isi 458 komentar tidak disimpan atau dicetak.
-- ID run #2: `commonMsgId` 89/89 tersedia, 89 fingerprint unik, pengulangan 0; `responseMessageMsgId` 89/89 dan 89 unik; `pushFrameLogId` 89/89, 84 fingerprint unik, 5 pengulangan. Angka historis `commonLogId`, `giftLogId`, dan `orderId` 0/89 tidak valid karena decoder pada waktu itu salah membaca field string sebagai varint; jangan gunakan sebagai bukti ketiadaan field.
-- `groupId` run #2 tersedia 85/89, memiliki 9 fingerprint unik dan 76 pengulangan. Ini konsisten dengan update combo dalam sesi; bukan bukti reuse setelah combo final.
-- Combo run #2: 85 event combo, 9 event pertama yang terlihat, 76 pembaruan, 8 penanda final; payload tidak valid 0, count turun 0, kandidat reuse `groupId` 0, ID final yang sama muncul lagi 0. Awal dari semua combo tidak selalu teramati.
-- Koneksi run #2: connecting lalu connected; penanda LIVE berakhir diterima; tidak ada error atau reconnect. Ini bukti sinyal akhir LIVE pada sesi tersebut, tetapi reconnect nyata tetap belum teruji.
-- Katalog run #2: HTTP 200, `application/json`, content-length 0, diterima 0 byte, issue `invalid_json`; sembilan giftId pada sesi itu tidak dapat dicocokkan oleh observer versi lama. Temuan ini kemudian ditangani melalui probe katalog global dengan profil browser lengkap dan integrasi harga Coins Indonesia pada `main` (lihat bagian 13.2 dan keputusan BE–BF).
-- Bukti LIVE ini membuktikan penerimaan dan bentuk event pada dua sesi/akun/sampel tertentu, bukan jaminan semua variasi protokol. Tidak ada PrintJob diproses, SQLite/queue/renderer/controller yang disentuh, APK dibangun, atau auto-print dijalankan.
-
-**Batas yang tetap berlaku:** `commonMsgIdVerified=false`; katalog TikTok Coins Indonesia sudah dimuat oleh factory default, tetapi region lain tidak otomatis dipercaya; reuse `groupId` setelah final, retransmisi, dan reconnect nyata belum teramati. Hasil pengamat tidak boleh mengaktifkan produksi secara otomatis.
-
-
-**Pengamatan LIVE #4 setelah koreksi decoder — 1 Januari 2027:**
-- Actions [run #4](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53048668480) pada SHA `7bdea2cf8783cfea76fba8875c4d3427f06571ef`: success; username publik `abukultsum116gmail.com`; handshake berhasil; observasi 300 detik; 123 Gift; disconnect 0; reconnect 0; error 0.
-- Identitas: `commonMsgId` 123/123 tersedia, unik 123, pengulangan 0; `commonLogId` 123/123 tersedia, unik 90, pengulangan 33; `giftLogId` 123/123 tersedia, unik 90, pengulangan 33; `orderId` 0/123; `responseMessageMsgId` 123/123 unik; `pushFrameLogId` 123/123, unik 92, pengulangan 31; `groupId` 117/123, unik 38, pengulangan 79.
-- Combo: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final, payload tidak valid 0, count turun 0, kandidat penggunaan ulang `groupId` 0, ID final sama muncul lagi 0. Penanda LIVE berakhir belum terlihat; observasi berhenti karena durasi yang diminta selesai.
-- Tidak ada retransmisi atau reconnect yang teramati. Keunikan `commonMsgId` 123/123 hanya menggambarkan sesi ini, bukan kontrak replay server.
-
-**Batas observer, retensi, dan bukti identitas — pembaruan 1 Januari 2027:**
-- Observer membandingkan shape ternormalisasi dengan shape pertama untuk room+commonMsgId, bukan byte protobuf mentah. Shape/fingerprint berulang adalah petunjuk, bukan bukti retransmisi. Set tag identifier dibatasi 10.000 tetapi tidak memberi counter overflow khusus.
-- ID update combo perlu dibuktikan pada satu streak dengan room+sender+gift+groupId sama, repeatCount meningkat/final, dan commonMsgId berbeda pada tiap event. Sampel lama 109/109 dan 89/89 unik mendukung sampel, bukan jaminan universal.
-- Replay stability perlu satu pesan logis yang diketahui benar-benar dikirim ulang oleh server/transport atau packet replay dengan asal pengulangan terbukti; bandingkan ID sumber. Shape sama tidak cukup.
-- Reuse groupId perlu streak baru setelah final pada scope sama, commonMsgId baru, dan pola awal combo. Reconnect nyata perlu gangguan jaringan saat combo aktif dan pemeriksaan event/count setelah koneksi pulih. Tes fake hanya membuktikan state lokal tidak dibersihkan.
-- processed_messages tidak memiliki TTL atau batas row per room; hanya dibersihkan pada liveEnded eksplisit. commonMsgIdVerified=false sekarang menahan event sebelum transaksi. Jangan membuat TTL sebelum replay window dan siklus room terbukti.
-- Bila syarat tersebut tidak terlihat dalam sesi baru, catat belum teramati; jangan simpulkan tidak terjadi.
-
+- Sumber koneksi yang dipilih adalah `piratetok_live 0.2.1`. Semua tipe dan payload paket harus berhenti di satu adapter `TikTokLiveConnector`; logika PFP memakai model internal.
+- Adapter menormalisasi identitas gift, kuantitas, combo, waktu/urutan penerimaan, dan metadata transport. `GiftStreakTracker` menghitung delta dari `repeatCount` kumulatif; jangan menjumlahkan nilai kumulatif berulang kali.
+- Identitas yang tersedia harus tetap terpisah: `commonMsgId`, `commonLogId`, `giftLogId`, `responseMessageMsgId`, `pushFrameLogId`, dan `orderId`. Jangan menyatukan field yang berbeda cakupan.
+- `groupId` mengaitkan update combo; bukan ID pesan universal. `orderId` bukan ID setiap update combo. Jangan memakai timestamp, pengirim, nama gift, harga, `groupId`, atau `orderId` sebagai fallback ID pesan.
+- **Gate produksi tetap fail-closed:** `commonMsgIdVerified=false`. Selama false, event Gift LIVE tidak boleh membuat PrintJob atau auto-print. Keunikan ID dalam satu sesi belum membuktikan ketahanan terhadap replay/retransmisi/reconnect. Perubahan gate memerlukan bukti dan keputusan pengguna terpisah.
+- Harga/tier Gift dihitung dari harga Coins satu gift individual, bukan total combo. Untuk region Indonesia, harga hanya sah bila `giftId` sama, harga katalog regional positif, dan nilai event per-unit cocok persis. Region lain fail-closed; `panelPriceVerified=false`. Rincian pemetaan harga ada di §13.2.
+- Gunakan satu kontrak internal `LiveConnector` untuk status koneksi, event, penghentian, dan error. Hanya satu konektor aktif. Perubahan provider memerlukan adapter/pemetaan baru, bukan perubahan ke mesin cetak atau queue.
+- Disconnect jaringan biasa tidak boleh diperlakukan sebagai akhir LIVE. Hanya sinyal akhir sesi yang eksplisit boleh menutup room dan membersihkan state sesi sesuai kontrak penyimpanan.
+- Pengamat LIVE adalah alat diagnostik saja; hasil observasi tidak membuka gate produksi dan tidak boleh membuat PrintJob.
 
 ### 13.1.6 Aturan Free Event dan Like — keputusan pengguna dan implementasi M1 terbaru 1 Januari 2027
 
@@ -1132,58 +888,12 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 - Bila ada keputusan/izin pengguna yang benar-benar dibutuhkan, lanjutkan pekerjaan independen dan tandai hanya bagian terkait sebagai menunggu. Jangan mengarang persetujuan atau mengganti keputusan dengan placeholder produksi.
 - Tes lokal dan audit source dilakukan terlebih dahulu. Actions tetap hemat: satu workflow gabungan pada satu SHA yang telah diaudit, bukan run dokumentasi atau eksperimen kecil.
 
-## 15. Status kepastian aturan bisnis dan media
+## 15. Status pelaksanaan
 
-| Aturan | Status |
-|---|---|
-| Gift berbayar didahulukan berdasarkan harga satu gift individual tertinggi | Ditetapkan pengguna; scheduler belum dibuat |
-| Satu queue dan satu consumer | Ditetapkan; dispatcher/consumer belum dibuat |
-| FIFO untuk gift dengan harga satuan sama | Ditetapkan pengguna |
-| Job aktif tidak diinterupsi | Ditetapkan pengguna; belum berjalan pada consumer produksi |
-| Threshold coin default | Ditetapkan: Small 1–49; Large 50–299; Very Large 300–499; Super 500+ |
-| Harga Coins Indonesia | Katalog regional terintegrasi; bukti panel langsung tetap false; region lain fail-closed |
-| GiftTierOverrides warisan APK | Audit selesai; nilai/daftar override tidak dapat dipulihkan; jangan mengarang |
-| Dua template utama tiap tier gift, acak sederhana 50:50 per kartu | Pasangan aset diverifikasi; pemilihan disimpan pada PrintJob |
-| Free template | 01_free_classic tetap |
-| Font cetak | Roboto Serif Variable + Roboto Variable rekomendasi dari APK lama; bobot akhir menunggu uji cetak perangkat |
-| Konektor LIVE dapat diganti melalui adapter internal | Ditetapkan; adapter aktif PirateTok 0.2.1 |
-| Identitas pesan Gift LIVE | commonMsgIdVerified=false; fail-closed sampai bukti replay/stabilitas cukup dan gate disetujui |
-| Free Join/Follow/Share/Comment | Satu klaim per viewer/kategori/sesi; PrintJob persisten atomik |
-| Free Like | Satu PrintJob per milestone 100 total Like; progress/job atomik |
-| Pengaturan Free ON/OFF | Lima switch independen default OFF; OFF mengonsumsi claim/progress tetapi tidak membuat job atau cetak retroaktif |
-| Kapasitas queue | Tersimpan/editable: 1.000 total, max Free 800, cadangan Gift 200 |
-| Queue penuh | Job yang melewati kapasitas ditolak; claim/progress terproses tetap dikonsumsi; tanpa retry otomatis |
-| Segmentasi Free/Small | T1–T6 kapasitas 4/5/6; Large+ standalone; assignment logis belum dispatch runtime |
-| Pemilihan layout sheet | Acak 50:50 sekali per sheet; T1/T2, T3/T4, T5/T6 sesuai kapasitas |
-| Area visual printer | 50% tinggi area konten APK; lebar hampir penuh |
-| Slot video | Default + Small/Large/Very Large/Super; video dimasukkan pengguna pada M4, bukan aset produk permanen |
-| Pemutaran video | Default loop saat idle/Free; tier Gift baru aktif ketika job mulai dicetak; job menunggu tidak mengubah video |
-| Audio video pendamping | Track audio video dibisukan secara default |
-| Profil impor video | Rekomendasi: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional; menunggu konfirmasi pengguna dan uji target device |
-| Pemutar video | Satu instance player/decoder aktif dan dapat mengganti sumber; rekomendasi M2: satu native Media3 ExoPlayer melalui bridge Flutter; M4 membuat katalog persisten dan UI impor |
-| Suara mekanisme | Natural/realistis dan sinkron dari satu timeline; integrasi pada M2 setelah fase gerak tersedia |
-| Backend suara | SoundPool kandidat untuk efek pendek (batas sekitar 1 MB per sampel decoded); jalur lain untuk suara panjang di bawah satu audio manager |
-| Aset media | Belum ada video pendamping atau efek printer yang disetujui; rekaman LIVE hanya referensi visual dengan audio insidental |
-| Android/Flutter foundation | Scaffold, UI Pengaturan awal, analyzer/tes/build debug lulus Actions #41; belum diuji di HP |
-| Auto-print / consumer | Belum diaktifkan; consumer produksi M3 dan gate Gift tetap terpisah |
-
-Item yang belum diputuskan tidak boleh diberi nilai default tersembunyi. Perbedaan antara keputusan produk, kandidat teknis, dan bukti perangkat harus tetap ditandai dengan jelas.
-
-## 16. Protokol kepastian dan persetujuan
-
-Tidak boleh ada asumsi tersembunyi pada keputusan yang memengaruhi:
-- perilaku gift, coin, threshold, kuantitas, dan prioritas antrean;
-- hasil artwork, bingkai, geometri, ukuran, dan komposisi;
-- waktu/fase animasi, kecepatan, jalur printhead/return, gerak rakitan crossbar-slider, feed kertas, serta pemetaan kartu menuju dan mengikuti curl;
-- arsitektur, pilihan library/engine, penggunaan memori, atau target performa;
-- urutan milestone, cakupan fitur, dan perubahan terhadap keputusan yang sudah diterima.
-
-Chat wajib memeriksa repository dan sumber yang tersedia terlebih dahulu. Bila ketidakpastian material tetap ada, minta konfirmasi pengguna sebelum mengimplementasikan keputusan yang terdampak. Jangan menyelesaikan ketidakpastian dengan nilai tebakan, asumsi default tersembunyi, atau sekadar menyebutnya "sementara" lalu memasukkannya ke produksi.
-
-Keputusan implementasi rutin yang sudah dibatasi SPEC boleh dipilih dengan metode paling sederhana yang terbukti, selama tidak mengubah perilaku yang terlihat, aturan bisnis, kualitas hasil, atau risiko performa. Jika ada keraguan tentang kesesuaiannya dengan SPEC, konfirmasi dahulu.
+Status branch, kode yang sudah ada, validasi terbaru, artifact, dan pekerjaan aktif hanya dicatat di `CURRENT_STATE.md` agar tidak ada tabel status yang cepat usang di dalam spesifikasi.
 
 
-## 17. Kebijakan workflow validasi dan build APK
+## 16. Kebijakan workflow validasi dan build APK
 
 - Workflow utama `.github/workflows/dart-core-validation.yml` berlaku pada branch `main` dan `m2/engine-player-foundation-20270101`. Pemicu `push` tetap berjalan seperti biasa dan menjalankan formatter, analyzer, serta tes yang relevan.
 - Build APK dikendalikan oleh sakelar `BUILD_APK` di bagian atas file workflow. Nilai normal/default adalah string `'false'`; pada kondisi ini push tetap memvalidasi kode tetapi langkah build dan upload APK dilewati.
