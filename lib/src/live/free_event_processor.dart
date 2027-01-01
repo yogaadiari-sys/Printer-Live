@@ -106,7 +106,8 @@ class FreePrintRequest {
     required String viewerSessionHash,
     required int createdAtMs,
   }) {
-    final sourceKey = jsonEncode([roomId, kind.name, viewerSessionHash]);
+    final sourceKey =
+        jsonEncode([roomId, kind.name, viewerSessionHash, createdAtMs]);
     return FreePrintRequest._(
       id: _stableFreeRequestId(sourceKey),
       roomId: roomId,
@@ -122,7 +123,8 @@ class FreePrintRequest {
     required int milestone,
     required int createdAtMs,
   }) {
-    final sourceKey = jsonEncode([roomId, 'like', milestone]);
+    final sourceKey =
+        jsonEncode([roomId, 'like', milestone, createdAtMs]);
     return FreePrintRequest._(
       id: _stableFreeRequestId(sourceKey),
       roomId: roomId,
