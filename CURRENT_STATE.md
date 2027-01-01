@@ -7,6 +7,7 @@ Tanggal pembaruan: 2 Januari 2027
 - M1 selesai pada `main`; M2 aktif pada `m2/engine-player-foundation-20270101`; dokumentasi di `project-notes`.
 - M2 belum digabung ke `main`. Periksa HEAD live sebelum bekerja.
 - Cakupan aktif: **M2 Task 1 — Free / Gift Small saja**.
+- Tahap aktif: geometri-first untuk permukaan kertas, segmen kertas baru, dan curl. Validasi tahap ini **PNG diagnostik saja**, tanpa APK. APK hanya dibuat ketika pengguna siap menilai gerak aktual di perangkat melalui workflow dispatch manual.
 
 ## Validasi teknis dan evaluasi pengguna terakhir
 
@@ -15,9 +16,11 @@ Tanggal pembaruan: 2 Januari 2027
 - Artifact APK: `pfp-printer-debug-58`, ID `18428188130`. Artifact visual: `pfp-m2-visual-previews-58`, ID `18428465971`. [Actions Run #58](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53205670164).
 - SHA-256 APK debug: `88547fa41f055f03c0da1a0e2934120ce6843bec6f19ac91eed770a3ee423046`. APK dibuat sebagai debug APK untuk layar uji Task 1; ini hanya deskripsi tujuan build, bukan klaim APK berhasil dipasang atau berjalan pada perangkat pengguna.
 - PNG yang dihasilkan dari source SHA yang sama: `task1-photo-sweep.png`, `task1-paper-curl.png` (72%), dan `task1-paper-curl-final.png` (100%). File `task1-motion/source-sha.txt` mencatat trigger dan validated SHA.
-- **Laporan pengguna (2 Januari 2027):** pengguna telah mengunduh APK Run #58 dan menyatakan APK tersebut gagal saat dicoba. Tahap dan gejala tepatnya belum dijelaskan; jangan mengasumsikan gagal dipasang, gagal dibuka, crash, atau gagal menjalankan gerakan. Pengguna juga menilai preview PNG Run #58 **"ancur"** dan menolak hasil visualnya.
+- **Laporan pengguna (2 Januari 2027):** APK Run #58 dapat dibuka, tetapi ketika tombol simulasi ditekan Flutter menampilkan `setState() or markNeedsBuild() called during build`. Kegagalan terjadi ketika callback fase pertama memanggil `setState` pada `PrinterTask1DebugScreen` saat Flutter masih membangun descendant `PrinterEngineCanvas`. Perbaikan yang diterapkan menunda notifikasi fase awal ke post-frame dan mengabaikan callback tertunda dari job lama; satu controller dan ticker tetap dipakai. Pengguna belum bisa menilai gerak karena exception ini.
+- Pengguna menilai ketiga preview PNG Run #58 tidak sesuai harapan. Pemeriksaan visual menemukan seam/sambungan kertas, perubahan proporsi kartu yang terlihat ceper/melebar saat feed, dan curl yang belum mengikuti permukaan secara meyakinkan. **Sebagian kartu tertutup bibir curl pada tahap akhir adalah perilaku yang memang diinginkan**, bukan kerusakan dengan sendirinya. Penolakan berlaku pada distorsi, sambungan, dan occlusion yang tidak mengikuti kontur.
 - Karena itu, APK dan ketiga PNG Run #58 berstatus **artefak gagal/rejected untuk evaluasi pengguna**, bukan hasil yang diterima atau referensi visual. Jangan memakai bentuk/mesh/curl yang terlihat pada PNG tersebut sebagai contoh target atau bukti bahwa feed sudah benar.
-- Status CI SUCCESS hanya menjelaskan bahwa formatter, analyzer, tes, pemeriksaan SHA, dan build berhasil. Itu tidak membatalkan laporan gagal pengguna. Penyebab teknis belum diketahui dan menunggu penjelasan gejala dari pengguna di chat berikutnya.
+- Status CI SUCCESS Run #58 hanya menjelaskan keberhasilan langkah otomatis yang dijalankan; workflow tidak memasang dan menjalankan APK pada emulator/perangkat. Run #59 (`53212363012`) gagal pada Flutter analyzer sebelum tes/preview/build karena test helper belum menerima `key` dan test mekanik belum mengimpor `dart:ui` serta `PrinterStageGeometry`; tidak ada artifact APK/PNG dari run itu.
+- Batch perbaikan source berikutnya dicatat pada M2 commit `13a9b74...`: tes regresi lifecycle dan geometri dirapikan, mesh indeks disederhanakan, dan workflow diubah agar push M2 menghasilkan PNG saja. APK bersifat opt-in melalui `workflow_dispatch` `build_apk=true`. Hasil batch ini masih menunggu validasi Actions dan inspeksi PNG.
 - Kecepatan, kualitas gerak, realisme curl, jank, CPU/RAM, dan penerimaan visual tetap belum tervalidasi. Jangan menyimpulkan penyebab kerusakan hanya dari status CI atau nama artifact.
 
 ## Task 1 — aturan operasional yang dikunci
@@ -45,7 +48,7 @@ Detail lengkap termasuk kronologi koreksi serta pemisahan keputusan vs usulan te
 - Setiap job sintetis menuntaskan satu kartu dengan tahap foto/ornamen → nama → bingkai. Foto/ornamen menggunakan lima sapuan zig-zag aktif. Nama bergerak kiri→kanan dengan progres bertahap monoton. Bingkai mengikuti perimeter clockwise.
 - Mekanisme mengikuti anchor nozzle pada aset printhead resmi; posisi crossbar/slider dihitung agar sambungan tetap pada rel. Lampu standby OFF dan aktif pada fase reveal cetak.
 - `PrinterTask1FrameResolver` memberi reveal clip foto, nama, dan bingkai pada satu painter. Satu raster artwork disiapkan sebelum timeline berjalan; tidak ada komposisi raster baru setiap frame.
-- Latar resmi di-load menjadi lingkungan tetap, layer kertas kosong, dan lip curl. Pada paper feed, satu gambar lembar (tekstur + artwork) dipetakan dengan mesh Canvas `Vertices` 12×18. Satu timeline mengatur feed; tidak ada renderer/controller/Ticker/queue kedua.
+- Latar resmi dipisah menjadi lingkungan tetap, layer kertas kosong, dan lip curl. Implementasi baru memetakan koordinat material kertas dengan satu fungsi permukaan; segmen kertas kosong yang muncul dan lembar tercetak memakai mesh Canvas `Vertices` yang berbagi baris sambungan. Mesh dibatasi 12 kolom × 24 baris, satu painter/renderer tetap, tanpa physics engine, controller, ticker, atau queue tambahan. Metode ini masih kandidat dan belum diterima visual/performa sebelum PNG baru diperiksa.
 - `PrinterTask1DebugScreen` menyediakan simulasi kapasitas 4/5/6 dan kontrol event manual; satu event menyelesaikan satu kartu lalu menunggu event berikutnya. Jalur ini hanya fixture debug/synthetic, bukan integrasi LIVE.
 - Tes motion memeriksa arah lima sapuan, urutan return lalu satu feed, semua enam template T1–T6 sesuai kapasitas, dan penolakan slot duplikat/hilang. Tes preview mengekspor frame foto, feed 72%, dan feed 100%.
 
@@ -73,12 +76,11 @@ Nilai ini berada di source dan lolos analyzer/tes/build pada Run #58, tetapi has
 
 ## Langkah berikutnya
 
-1. Mulai dari laporan pengguna: APK Run #58 gagal saat dicoba dan preview PNG dinilai rusak. Pengguna akan menjelaskan gejala rinci di chat baru. Jangan menebak tahap kegagalan APK atau bagian visual yang bermasalah.
-2. Setelah penjelasan itu tersedia, cocokkan gejalanya dengan source M2 aktual, workflow, artefak Run #58, dan PNG yang dibuat dari `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`. Bedakan kegagalan build CI (yang lulus) dari kegagalan APK/hasil visual pada evaluasi pengguna (yang ditolak).
-3. Jangan meminta pengguna mengunduh/memasang ulang APK yang sama, jangan mengulang Run #58, dan jangan mengubah source secara tebakan. Lakukan audit terarah dulu; jelaskan bukti, akar masalah yang dapat dibuktikan, serta perbaikan koheren sebelum satu run validasi gabungan.
-4. Jangan mulai ulang M1, komposisi statis Run #53, pemetaan aset, atau fondasi M2 yang tidak terkait dengan bukti kegagalan. Jangan gunakan preview Run #58 sebagai referensi desain yang diterima.
-5. Setiap run perubahan/validasi gerak tetap wajib menghasilkan APK debug dan PNG diagnostik (bila visual dinilai) dari satu committed `VALIDATED_SOURCE_SHA` yang sama.
-6. Task 2/3, M3, dan M4 tetap di luar cakupan.
+1. Perbaiki dan validasi batch geometri-first saat ini pada branch M2. Push harus menjalankan formatter, analyzer, tes, dan menghasilkan PNG diagnostik; **jangan membuat APK pada tahap ini**.
+2. Inspeksi PNG hasil run baru secara langsung: bandingkan scene idle dengan Run #53, periksa sambungan lembar di beberapa posisi feed, proporsi kartu, kontur curl, occlusion bibir curl yang disengaja, serta sambungan crossbar-ke-kuping printhead.
+3. Bila PNG mengungkap masalah, perbaiki dalam satu batch terkait; jangan kalibrasi speed/timing atau meminta uji perangkat sebelum permukaan geometri disetujui.
+4. Setelah geometri siap dan pengguna memang diminta menilai gerakan aktual, jalankan workflow manual dengan `build_apk=true`; APK dan PNG harus berasal dari satu committed `VALIDATED_SOURCE_SHA` yang sama.
+5. Jangan mengubah `main`, layout T1–T6 V3, geometri/anchor mekanisme v2, posisi standby, atau aturan operasional Task 1. Task 2/3, M3, dan M4 tetap di luar cakupan.
 
 ## Batas keselamatan dan media
 - `commonMsgIdVerified=false` tetap wajib. Gift LIVE produksi dan auto-print tetap nonaktif.

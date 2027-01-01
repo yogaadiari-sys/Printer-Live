@@ -69,8 +69,10 @@ Dokumen ini hanya menyimpan keputusan yang masih berlaku dan penolakan penting. 
 ## 9. Validasi dan penggunaan Actions
 - Periksa source, import, dependensi, tes, konfigurasi, dan workflow sebelum menjalankan Actions. Gabungkan tes yang saling terkait dalam satu batch dan satu run yang siap.
 - Jangan gunakan Actions untuk perubahan dokumentasi-only, eksperimen kecil, atau menemukan kesalahan yang dapat dicegah lewat audit.
-- Setiap run implementasi/perbaikan/validasi gerakan Task 1 wajib menghasilkan APK debug installable dari SHA yang sama. PNG juga wajib pada run yang sama bila visual ikut dinilai.
+- Tahap geometri-first sebelum uji perangkat memakai validasi PNG-only; tidak membangun APK. APK dan PNG wajib dibuat bersama dari satu SHA pada run yang disiapkan untuk menilai gerakan/audio aktual di perangkat. Workflow manual memakai `build_apk=true` untuk membuka gate APK.
 - Jangan menyebut hasil tes, APK, atau performa berhasil tanpa memeriksa hasil/artifact sebenarnya.
+
+- **Keputusan pengguna 2 Januari 2027 — urutan validasi geometri-first:** benahi lebih dahulu geometri permukaan kertas, sambungan kertas, perspektif artwork/kartu, curl, lalu mekanisme. Selama tahap ini cukup PNG diagnostik; jangan membangun APK karena belum ada gerakan yang diminta untuk dinilai. APK dibuat pada gate berikutnya ketika pengguna akan menguji gerakan aktual di perangkat.
 
 ## 10. Keputusan ditolak atau digantikan
 - Peta mekanik v1 salah pada titik sambungan crossbar-slider; gunakan v2 saja.

@@ -474,17 +474,16 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 - GIF/MP4 hanya wajib sebagai bukti bila yang dinilai adalah animasi aktual. GIF slideshow perbandingan layout statis tidak boleh disebut animasi mekanisme printer. Preview statis tetap PNG.
 - Jika yang sedang dinilai mencakup tampilan sekaligus gerakan/audio, preview tetap wajib dan tidak boleh diganti hanya dengan APK.
 
-### 10.3 Penilaian gerakan atau audio — APK WAJIB
-- Jika perubahan/run memerlukan pengguna menilai gerakan atau audio pada perangkat, run yang sama wajib membangun, mengunggah, dan menghasilkan APK debug yang benar-benar dapat dipasang.
-- **Aturan khusus Task 1 — tambahan wajib pengguna 2 Januari 2027:** setiap GitHub Actions run yang mengerjakan implementasi, perubahan, perbaikan, atau validasi gerakan Task 1 wajib menghasilkan APK debug installable untuk uji langsung pengguna, walaupun run tersebut hanya mengubah salah satu bagian gerak Task 1. APK uji Task 1 harus memuat rangkaian foto lima scan, nama, bingkai, return printhead ke posisi standby, dan feed kertas/kartu hingga berhenti di curl. Tidak boleh ada run Task 1 motion test-only tanpa APK. Pengecualian hanya untuk dokumentasi-only yang tidak mengubah atau menjalankan Task 1.
-- APK harus memuat jalur uji untuk menjalankan gerakan/audio terkait dengan PrintJob sintetis atau kontrol uji yang sudah ditentukan; tidak boleh mensyaratkan Gift LIVE produksi, auto-print, atau aset eksternal yang belum tersedia.
+### 10.3 Penilaian gerakan atau audio — APK pada gate uji perangkat
+- APK debug wajib dibuat pada run yang memang disiapkan untuk meminta pengguna menilai gerakan atau audio aktual pada perangkat. APK harus benar-benar dapat dipasang dan memuat jalur uji PrintJob sintetis/kontrol uji; tidak boleh mensyaratkan Gift LIVE produksi, auto-print, atau aset eksternal yang belum tersedia.
+- **Pengecualian tahap geometri-first yang dikonfirmasi pengguna 2 Januari 2027:** ketika pekerjaan masih memvalidasi bentuk permukaan kertas, kontinuitas sambungan, perspektif kartu, curl, dan sambungan mekanik melalui gambar diagnostik—dan pengguna belum diminta menilai gerakan pada HP—Actions menghasilkan PNG saja. Jangan membangun APK pada tahap ini.
+- **Aturan Task 1 untuk gate uji perangkat:** sebelum pengguna diminta menilai gerakan aktual, satu run yang sama wajib menghasilkan APK debug dan PNG diagnostik yang relevan dari satu committed `VALIDATED_SOURCE_SHA`. APK harus memuat urutan foto lima scan, nama, bingkai, return printhead ke standby, dan feed kertas/kartu hingga berhenti di curl.
 - Untuk audio, verifikasi bahwa file suara benar-benar masuk ke APK, dapat dipicu, terdengar pada perangkat, dan sinkron dengan gerakan/timeline yang dimaksud. Lulus compile/analyzer tidak membuktikan audionya terdengar benar.
-- GIF/MP4 rekaman implementasi aktual boleh menjadi bukti tambahan untuk gerakan, tetapi tidak menggantikan APK. Penilaian kualitas gerak/audio pada HP tetap dilakukan melalui APK.
-- Jika visual dan gerakan/audio sama-sama perlu dinilai, satu run yang sama wajib menghasilkan preview visual DAN APK.
+- GIF/MP4 rekaman implementasi aktual boleh menjadi bukti tambahan untuk gerakan, tetapi tidak menggantikan APK. Penilaian kualitas gerak/audio pada HP tetap dilakukan melalui APK setelah gate perangkat dimulai.
 
 ### 10.4 Persyaratan pipeline dan penyerahan
 - Tentukan sejak preflight apakah batch memerlukan tes otomatis saja, preview visual, APK, atau keduanya. Semua deliverable yang diwajibkan harus menjadi langkah dalam workflow/run gabungan yang memvalidasi SHA source yang sama.
-- Jika workflow belum menghasilkan preview atau APK yang diwajibkan, siapkan/perbaiki workflow dan audit sebelum memicu run. Jangan menjalankan test-only run terlebih dahulu lalu memisahkan deliverable yang sebenarnya sudah diketahui perlu dibuat.
+- Jika workflow belum menghasilkan deliverable yang sesuai tahapnya, siapkan/perbaiki workflow sebelum memicu run. Tahap geometri-first memakai push PNG-only. Gate uji perangkat memakai workflow dispatch manual `build_apk=true` agar APK dan PNG dibuat dalam satu run.
 - Hemat Actions dengan menggabungkan perubahan saling terkait dan variasi yang relevan ke satu batch/run. Ini bukan izin build APK untuk perubahan kecil yang tidak perlu penilaian perangkat.
 - Sebelum membagikan, periksa artifact benar-benar ada, dapat diunduh, berisi jenis file yang benar, dan berasal dari SHA yang diuji. Berikan tautan unduhan langsung; tautan halaman Actions/repository saja tidak cukup.
 - Bila deliverable gagal dibuat/diunggah, penilaian belum siap dilakukan. Jelaskan blocker; jangan menggantinya dengan klaim tes otomatis lulus.

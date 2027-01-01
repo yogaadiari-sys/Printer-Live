@@ -1,6 +1,10 @@
 # M2 — Rancangan Gerak Printer
 
-**Status Task 1:** alur operasional pengguna tetap dikunci. Implementasi gerak baseline berada di branch M2, tetapi evaluasi pengguna atas Run #58 **DITOLAK**: pengguna melaporkan APK gagal saat dicoba dan preview PNG "ancur". Pipeline CI Run #58 lulus formatter, analyzer, tes, pemeriksaan SHA, dan build APK debug pada source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9`; keberhasilan teknis ini tidak sama dengan APK berjalan atau visual diterima. Gejala APK belum dijelaskan; metode, path, mask, dan parameter source belum disetujui sebagai hasil akhir.
+**Status Task 1:** alur operasional pengguna tetap dikunci. Evaluasi Run #58 **DITOLAK**. Screenshot perangkat menunjukkan APK dapat dibuka, tetapi tombol simulasi memicu Flutter exception `setState() or markNeedsBuild() called during build`; akar masalahnya adalah callback fase awal memanggil `setState` layar induk ketika descendant `PrinterEngineCanvas` masih dibangun. Perbaikan lifecycle ditambahkan dengan menunda notifikasi fase awal ke post-frame dan menjaga satu controller/Ticker.
+
+Preview PNG Run #58 ditolak karena seam sambungan kertas, proporsi kartu yang ceper/melebar saat feed, dan curl yang terasa seperti tempelan. Occlusion sebagian kartu oleh bibir curl pada tahap akhir justru **disengaja dan diharapkan** bila kontur serta proporsi tetap meyakinkan.
+
+**Urutan kerja yang disetujui pengguna:** geometri permukaan kertas → kontinuitas segmen/kertas → pemetaan perspektif artwork → transisi/curl dan occlusion → gerak feed → validasi gerak printhead/mekanisme. Sampai geometri dinilai melalui PNG, lakukan validasi PNG-only; jangan membangun APK karena belum ada gerakan yang diminta untuk dinilai. APK dibuat nanti pada satu run gabungan dengan PNG ketika pengguna siap melakukan penilaian gerak di perangkat.
 
 **Sumber pemahaman:** dua percakapan yang diberikan pengguna, yaitu `Audit Task 1 PFP (1).pdf` (22 halaman) dan `Lanjutkan Proyek M2 (1).pdf` (25 halaman). Catatan ini menyelaraskan urutan kronologis dan koreksi pengguna dari keduanya. Instruksi pengguna yang lebih baru di percakapan Audit Task 1 mengoreksi interpretasi satu arah yang lebih lama di percakapan Lanjutkan Proyek M2.
 
@@ -108,6 +112,14 @@ Pengguna menyetujui urutan: **printhead/rakitan selesai kembali ke posisi standb
 - Setelah mencapai posisi akhir, kartu berhenti dan tetap diam di curl. Tidak ada feed lanjutan setelah itu.
 
 Koordinat tersebut adalah batas visual 2D dari peta pengguna, bukan ukuran fisik radius/kedalaman 3D. Video menunjukkan karakter gerak kertas dan curl; jangan menyalin angka waktu/frame dari video.
+
+### 6A. Geometri-first dan batas performa — instruksi pengguna 2 Januari 2027
+
+- Geometri permukaan kertas harus dibuktikan lebih dahulu sebelum speed/timing atau gerak runtime dinilai. Pertahankan gambar latar, batas page, anchor, layout, dan geometri curl yang sudah ditentukan.
+- Gunakan satu Canvas 2D dan mesh beresolusi terbatas yang dibangun dari koordinat material kertas. Segmen kosong baru dan lembar tercetak harus berbagi model permukaan serta titik sambung yang sama. Jangan gunakan physics engine atau menambah renderer/controller/Ticker/queue.
+- Kalkulasi geometri harus ringan: lookup/interpolasi koordinat, vertex mesh terbatas, reuse tekstur/raster yang sudah disiapkan; tidak ada decode, komposisi artwork, atau pembuatan bitmap besar setiap frame.
+- Pada tahap ini, keluaran yang diminta hanya PNG diagnostik. Tidak membuat APK sampai pengguna siap menilai gerakan aktual pada perangkat.
+- Proporsi kartu tetap wajar di bidang datar dan transisi curl. Kartu boleh tertutup bibir curl secara progresif pada tahap akhir; itu perilaku yang disetujui, bukan clipping rusak jika mengikuti kontur yang benar.
 
 ## 7. Sinkronisasi, lampu, dan audio
 
