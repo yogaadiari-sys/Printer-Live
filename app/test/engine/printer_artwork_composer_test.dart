@@ -69,224 +69,234 @@ void main() {
     expect(transform.matrix4.length, 16);
   });
 
-  test('prepares a V3 six-slot Free/Small raster for the single Canvas stage', () async {
-    final archive = await RuntimeAssetArchive.load();
-    final composer = PrinterArtworkComposer(archive);
-    final avatar = await _avatarFixture();
-    final profiles = [
-      '01_free_classic',
-      '02_small_rose',
-      '03_small_ribbon',
-      '01_free_classic',
-      '02_small_rose',
-      '03_small_ribbon',
-    ];
-    final prepared = await composer.prepareFreeSmallSheet(
-      sheetTemplateId: 'T6',
-      cards: [
-        for (var index = 0; index < profiles.length; index++)
-          PrinterCardArtworkInput(
-            templateId: profiles[index],
-            avatarBytes: avatar,
-            displayName: index == 0
-                ? 'CONTOH PENGGUNA'
-                : 'CONTOH ' + (index + 1).toString(),
-          ),
-      ],
-    );
-    addTearDown(prepared.dispose);
-
-    expect(prepared.width, 1536);
-    expect(prepared.height, 1536);
-    final pixels = await prepared.toByteData(
-      format: ui.ImageByteFormat.rawRgba,
-    );
-    expect(pixels, isNotNull);
-    final rgba = pixels!.buffer.asUint8List(
-      pixels.offsetInBytes,
-      pixels.lengthInBytes,
-    );
-    var visiblePixels = 0;
-    for (var index = 3; index < rgba.length; index += 4) {
-      if (rgba[index] != 0) visiblePixels++;
-    }
-    expect(visiblePixels, greaterThan(100));
-
-    // Exercise every approved sheet pattern without changing its geometry;
-    // the visual export test below fills all physical slots for T1-T6.
-    for (var pattern = 1; pattern <= 5; pattern++) {
-      final sheet = await composer.prepareFreeSmallSheet(
-        sheetTemplateId: 'T' + pattern.toString(),
+  test(
+    'prepares a V3 six-slot Free/Small raster for the single Canvas stage',
+    () async {
+      final archive = await RuntimeAssetArchive.load();
+      final composer = PrinterArtworkComposer(archive);
+      final avatar = await _avatarFixture();
+      final profiles = [
+        '01_free_classic',
+        '02_small_rose',
+        '03_small_ribbon',
+        '01_free_classic',
+        '02_small_rose',
+        '03_small_ribbon',
+      ];
+      final prepared = await composer.prepareFreeSmallSheet(
+        sheetTemplateId: 'T6',
         cards: [
-          PrinterCardArtworkInput(
-            templateId: profiles[(pattern - 1) % profiles.length],
-            avatarBytes: avatar,
-            displayName: 'CONTOH POLA ' + pattern.toString(),
-          ),
+          for (var index = 0; index < profiles.length; index++)
+            PrinterCardArtworkInput(
+              templateId: profiles[index],
+              avatarBytes: avatar,
+              displayName: index == 0
+                  ? 'CONTOH PENGGUNA'
+                  : 'CONTOH ' + (index + 1).toString(),
+            ),
         ],
       );
-      expect(sheet.width, 1536);
-      expect(sheet.height, 1536);
-      sheet.dispose();
-    }
-  });
+      addTearDown(prepared.dispose);
 
-  test('prepares the approved Large+ override and Dedication V2 raster', () async {
-    final archive = await RuntimeAssetArchive.load();
-    final composer = PrinterArtworkComposer(archive);
-    final avatar = await _avatarFixture();
+      expect(prepared.width, 1536);
+      expect(prepared.height, 1536);
+      final pixels = await prepared.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
+      expect(pixels, isNotNull);
+      final rgba = pixels!.buffer.asUint8List(
+        pixels.offsetInBytes,
+        pixels.lengthInBytes,
+      );
+      var visiblePixels = 0;
+      for (var index = 3; index < rgba.length; index += 4) {
+        if (rgba[index] != 0) visiblePixels++;
+      }
+      expect(visiblePixels, greaterThan(100));
 
-    final large = await composer.prepareStandaloneGift(
-      PrinterCardArtworkInput(
-        templateId: '04_large_spotlight',
-        avatarBytes: avatar,
-        displayName: 'CONTOH PENGIRIM',
-        gratitudeText: 'TERIMA KASIH',
-        followText: 'FOLLOW @PFP',
-      ),
-    );
-    addTearDown(large.dispose);
-    expect(large.width, 1536);
-    expect(large.height, 1536);
+      // Exercise every approved sheet pattern without changing its geometry;
+      // the visual export test below fills all physical slots for T1-T6.
+      for (var pattern = 1; pattern <= 5; pattern++) {
+        final sheet = await composer.prepareFreeSmallSheet(
+          sheetTemplateId: 'T' + pattern.toString(),
+          cards: [
+            PrinterCardArtworkInput(
+              templateId: profiles[(pattern - 1) % profiles.length],
+              avatarBytes: avatar,
+              displayName: 'CONTOH POLA ' + pattern.toString(),
+            ),
+          ],
+        );
+        expect(sheet.width, 1536);
+        expect(sheet.height, 1536);
+        sheet.dispose();
+      }
+    },
+  );
 
-    for (final templateId in [
-      '05_large_comet',
-      '06_very_large_emerald',
-      '07_very_large_diamond',
-      '08_super_ruby_crown',
-      '09_super_ruby_flourish',
-    ]) {
-      final page = await composer.prepareStandaloneGift(
+  test(
+    'prepares the approved Large+ override and Dedication V2 raster',
+    () async {
+      final archive = await RuntimeAssetArchive.load();
+      final composer = PrinterArtworkComposer(archive);
+      final avatar = await _avatarFixture();
+
+      final large = await composer.prepareStandaloneGift(
         PrinterCardArtworkInput(
-          templateId: templateId,
+          templateId: '04_large_spotlight',
           avatarBytes: avatar,
           displayName: 'CONTOH PENGIRIM',
           gratitudeText: 'TERIMA KASIH',
           followText: 'FOLLOW @PFP',
         ),
       );
-      expect(page.width, 1536);
-      expect(page.height, 1536);
-      page.dispose();
-    }
+      addTearDown(large.dispose);
+      expect(large.width, 1536);
+      expect(large.height, 1536);
 
-    final dedication = await composer.prepareDedication(
-      const PrinterDedicationArtworkInput(
-        templateId: '10_dedication_large',
-        headline: 'APRESIASI',
-        message: 'Terima kasih atas dukunganmu.',
-        recipientName: 'CONTOH PENGIRIM',
-      ),
-    );
-    addTearDown(dedication.dispose);
-    expect(dedication.width, 1536);
-    expect(dedication.height, 1536);
+      for (final templateId in [
+        '05_large_comet',
+        '06_very_large_emerald',
+        '07_very_large_diamond',
+        '08_super_ruby_crown',
+        '09_super_ruby_flourish',
+      ]) {
+        final page = await composer.prepareStandaloneGift(
+          PrinterCardArtworkInput(
+            templateId: templateId,
+            avatarBytes: avatar,
+            displayName: 'CONTOH PENGIRIM',
+            gratitudeText: 'TERIMA KASIH',
+            followText: 'FOLLOW @PFP',
+          ),
+        );
+        expect(page.width, 1536);
+        expect(page.height, 1536);
+        page.dispose();
+      }
 
-    for (final templateId in [
-      '11_dedication_very_large',
-      '12_dedication_super',
-    ]) {
-      final page = await composer.prepareDedication(
-        PrinterDedicationArtworkInput(
-          templateId: templateId,
+      final dedication = await composer.prepareDedication(
+        const PrinterDedicationArtworkInput(
+          templateId: '10_dedication_large',
           headline: 'APRESIASI',
           message: 'Terima kasih atas dukunganmu.',
           recipientName: 'CONTOH PENGIRIM',
         ),
       );
-      expect(page.width, 1536);
-      expect(page.height, 1536);
-      page.dispose();
-    }
-  });
+      addTearDown(dedication.dispose);
+      expect(dedication.width, 1536);
+      expect(dedication.height, 1536);
 
-  test('text that cannot fit into two lines is rejected rather than overlapped', () async {
-    final archive = await RuntimeAssetArchive.load();
-    final composer = PrinterArtworkComposer(archive);
-    await expectLater(
-      composer.prepareDedication(
-        PrinterDedicationArtworkInput(
-          templateId: '10_dedication_large',
-          headline: List.filled(600, 'X').join(),
-          message: 'Pesan uji.',
-          recipientName: 'PENERIMA',
-        ),
-      ),
-      throwsA(isA<StateError>()),
-    );
-  });
+      for (final templateId in [
+        '11_dedication_very_large',
+        '12_dedication_super',
+      ]) {
+        final page = await composer.prepareDedication(
+          PrinterDedicationArtworkInput(
+            templateId: templateId,
+            headline: 'APRESIASI',
+            message: 'Terima kasih atas dukunganmu.',
+            recipientName: 'CONTOH PENGIRIM',
+          ),
+        );
+        expect(page.width, 1536);
+        expect(page.height, 1536);
+        page.dispose();
+      }
+    },
+  );
 
-  testWidgets('one SyntheticPrintJob hands its prepared raster to the existing Canvas stage', (
-    tester,
-  ) async {
-    late PrinterStageImages images;
-    late ui.Image artwork;
-
-    // rootBundle, image codecs and rasterization use real asynchronous engine
-    // replies. Keep those operations outside testWidgets' fake-async zone;
-    // the frame pump itself remains under the normal widget-test clock.
-    await tester.runAsync(() async {
+  test(
+    'text that cannot fit into two lines is rejected rather than overlapped',
+    () async {
       final archive = await RuntimeAssetArchive.load();
-      images = await PrinterStageImages.load(archive);
       final composer = PrinterArtworkComposer(archive);
-      final avatar = await _avatarFixture();
-      artwork = await composer.prepareFreeSmallSheet(
-        sheetTemplateId: 'T1',
-        cards: [
-          PrinterCardArtworkInput(
-            templateId: '01_free_classic',
-            avatarBytes: avatar,
-            displayName: 'CONTOH PENGGUNA',
-          ),
-        ],
-      );
-    });
-
-    addTearDown(images.dispose);
-    addTearDown(artwork.dispose);
-
-    final preparedFrame = PrinterStageFrame(
-      crossbarRect: PrinterStageGeometry.crossbarRect,
-      leftSliderRect: PrinterStageGeometry.leftSliderRect,
-      rightSliderRect: PrinterStageGeometry.rightSliderRect,
-      printHeadRect: PrinterStageGeometry.printHeadRect,
-      preparedArtworkLayer: artwork,
-    );
-    var completed = 0;
-    final job = SyntheticPrintJob(
-      id: 'm2-artwork-composition-check',
-      kind: SyntheticPrintJobKind.free,
-      templateId: '01_free_classic',
-    );
-
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: SizedBox(
-          width: 320,
-          height: 320,
-          child: PrinterEngineCanvas(
-            images: images,
-            job: job,
-            profile: PrintMotionProfile([
-              MotionSegment(
-                phase: PrinterMotionPhase.verticalDescent,
-                start: Duration.zero,
-                duration: const Duration(milliseconds: 16),
-              ),
-            ]),
-            resolveFrame: (_, __) => preparedFrame,
-            onCompleted: () => completed++,
+      await expectLater(
+        composer.prepareDedication(
+          PrinterDedicationArtworkInput(
+            templateId: '10_dedication_large',
+            headline: List.filled(600, 'X').join(),
+            message: 'Pesan uji.',
+            recipientName: 'PENERIMA',
           ),
         ),
-      ),
-    );
+        throwsA(isA<StateError>()),
+      );
+    },
+  );
 
-    expect(find.byType(PrinterStage), findsOneWidget);
-    final stage = tester.widget<PrinterStage>(find.byType(PrinterStage));
-    expect(identical(stage.frame.preparedArtworkLayer, artwork), isTrue);
+  testWidgets(
+    'one SyntheticPrintJob hands its prepared raster to the existing Canvas stage',
+    (tester) async {
+      late PrinterStageImages images;
+      late ui.Image artwork;
 
-    await tester.pump(const Duration(milliseconds: 32));
-    expect(completed, 1);
-  });
+      // rootBundle, image codecs and rasterization use real asynchronous engine
+      // replies. Keep those operations outside testWidgets' fake-async zone;
+      // the frame pump itself remains under the normal widget-test clock.
+      await tester.runAsync(() async {
+        final archive = await RuntimeAssetArchive.load();
+        images = await PrinterStageImages.load(archive);
+        final composer = PrinterArtworkComposer(archive);
+        final avatar = await _avatarFixture();
+        artwork = await composer.prepareFreeSmallSheet(
+          sheetTemplateId: 'T1',
+          cards: [
+            PrinterCardArtworkInput(
+              templateId: '01_free_classic',
+              avatarBytes: avatar,
+              displayName: 'CONTOH PENGGUNA',
+            ),
+          ],
+        );
+      });
+
+      addTearDown(images.dispose);
+      addTearDown(artwork.dispose);
+
+      final preparedFrame = PrinterStageFrame(
+        crossbarRect: PrinterStageGeometry.crossbarRect,
+        leftSliderRect: PrinterStageGeometry.leftSliderRect,
+        rightSliderRect: PrinterStageGeometry.rightSliderRect,
+        printHeadRect: PrinterStageGeometry.printHeadRect,
+        preparedArtworkLayer: artwork,
+      );
+      var completed = 0;
+      final job = SyntheticPrintJob(
+        id: 'm2-artwork-composition-check',
+        kind: SyntheticPrintJobKind.free,
+        templateId: '01_free_classic',
+      );
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SizedBox(
+            width: 320,
+            height: 320,
+            child: PrinterEngineCanvas(
+              images: images,
+              job: job,
+              profile: PrintMotionProfile([
+                MotionSegment(
+                  phase: PrinterMotionPhase.verticalDescent,
+                  start: Duration.zero,
+                  duration: const Duration(milliseconds: 16),
+                ),
+              ]),
+              resolveFrame: (_, __) => preparedFrame,
+              onCompleted: () => completed++,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(PrinterStage), findsOneWidget);
+      final stage = tester.widget<PrinterStage>(find.byType(PrinterStage));
+      expect(identical(stage.frame.preparedArtworkLayer, artwork), isTrue);
+
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(completed, 1);
+    },
+  );
 }

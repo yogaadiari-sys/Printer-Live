@@ -86,7 +86,11 @@ class PrinterArtworkComposer {
       throw ArgumentError.value(sheetTemplateId, 'sheetTemplateId');
     }
     if (cards.isEmpty) {
-      throw ArgumentError.value(cards, 'cards', 'A sheet needs at least one card.');
+      throw ArgumentError.value(
+        cards,
+        'cards',
+        'A sheet needs at least one card.',
+      );
     }
     if (cards.any((card) => !_freeSmallTemplates.contains(card.templateId))) {
       throw ArgumentError('T1-T6 sheets only accept Free/Small card profiles.');
@@ -98,7 +102,9 @@ class PrinterArtworkComposer {
     final pattern = _asMap(patterns[sheetTemplateId]);
     final slots = pattern['slots'] as List<dynamic>;
     if (cards.length > slots.length) {
-      throw ArgumentError('More cards were supplied than the selected sheet holds.');
+      throw ArgumentError(
+        'More cards were supplied than the selected sheet holds.',
+      );
     }
 
     final sourceFrameValues =
@@ -141,9 +147,7 @@ class PrinterArtworkComposer {
   }
 
   /// Composes one Large+/Very Large/Super standalone gift page.
-  Future<ui.Image> prepareStandaloneGift(
-    PrinterCardArtworkInput input,
-  ) async {
+  Future<ui.Image> prepareStandaloneGift(PrinterCardArtworkInput input) async {
     if (!_giftTemplates.contains(input.templateId)) {
       throw ArgumentError.value(input.templateId, 'templateId');
     }
@@ -202,8 +206,7 @@ class PrinterArtworkComposer {
       final baselineLines = (message['baseline_lines'] as List<dynamic>)
           .map(_number)
           .toList(growable: false);
-      if (baselineLines.length != 2 ||
-          baselineLines[1] <= baselineLines[0]) {
+      if (baselineLines.length != 2 || baselineLines[1] <= baselineLines[0]) {
         throw FormatException(
           'Dedication message requires two increasing approved baseline anchors.',
         );
@@ -358,11 +361,10 @@ class PrinterArtworkComposer {
         'art_layers/main/' + input.templateId + '.webp',
       );
       ornament = decodedOrnament;
-      return await _rasterize(size.width.toInt(), size.height.toInt(), (canvas) {
-        final center = ui.Offset(
-          _number(avatar['cx']),
-          _number(avatar['cy']),
-        );
+      return await _rasterize(size.width.toInt(), size.height.toInt(), (
+        canvas,
+      ) {
+        final center = ui.Offset(_number(avatar['cx']), _number(avatar['cy']));
         final radius = _number(avatar['radius_px']);
         _drawCircularAvatar(canvas, avatarImage, center, radius);
 
@@ -400,10 +402,11 @@ class PrinterArtworkComposer {
             ? _number(footer['y'])
             : _number(frame['y']) + _number(frame['height']);
         final nameZoneTop = ringBottom + 18;
-        final nameZoneBottom = math.min(
-          _number(frame['y']) + _number(frame['height']),
-          footerTop,
-        ).toDouble() - 18;
+        final nameZoneBottom =
+            math
+                .min(_number(frame['y']) + _number(frame['height']), footerTop)
+                .toDouble() -
+            18;
 
         _paintTextGroup(
           canvas,
@@ -483,10 +486,7 @@ class PrinterArtworkComposer {
         ..color = accent.withValues(alpha: 0.95),
     );
 
-    final center = ui.Offset(
-      _number(avatar['cx']),
-      _number(avatar['cy']),
-    );
+    final center = ui.Offset(_number(avatar['cx']), _number(avatar['cy']));
     canvas.drawCircle(
       center,
       _number(avatar['radius_px']) + 10,
@@ -577,8 +577,11 @@ class PrinterArtworkComposer {
       }
       if (fontSize <= spec.minimumFontSize) {
         throw StateError(
-          'Teks "' + text + '" tidak muat dalam dua baris pada ukuran minimum ' +
-          spec.minimumFontSize.toStringAsFixed(0) + ' px.',
+          'Teks "' +
+              text +
+              '" tidak muat dalam dua baris pada ukuran minimum ' +
+              spec.minimumFontSize.toStringAsFixed(0) +
+              ' px.',
         );
       }
       fontSize = math.max(spec.minimumFontSize, fontSize - 1).toDouble();
@@ -600,17 +603,18 @@ class PrinterArtworkComposer {
         final lineMetrics = painter.computeLineMetrics();
         if (lineMetrics.length != 1) {
           painter.dispose();
-          throw StateError('A prepared artwork text line did not produce one line.');
+          throw StateError(
+            'A prepared artwork text line did not produce one line.',
+          );
         }
         metrics ??= lineMetrics.single;
         painters.add(painter);
       }
 
       final lineMetrics = metrics!;
-      final lineSpacing = math.max(
-      lineMetrics.height + fontSize * 0.08,
-      spec.sourceLineSpacing,
-    ).toDouble();
+      final lineSpacing = math
+          .max(lineMetrics.height + fontSize * 0.08, spec.sourceLineSpacing)
+          .toDouble();
       return _PreparedTextBlock(
         spec: spec,
         painters: painters,
@@ -662,7 +666,9 @@ class PrinterArtworkComposer {
     required double zoneTop,
     required double zoneBottom,
   }) {
-    final activeSpecs = specs.where((spec) => spec.text.trim().isNotEmpty).toList();
+    final activeSpecs = specs
+        .where((spec) => spec.text.trim().isNotEmpty)
+        .toList();
     if (activeSpecs.isEmpty) return;
 
     final blocks = <_PreparedTextBlock>[];
@@ -698,8 +704,7 @@ class PrinterArtworkComposer {
         }
         if (shrinkIndex < 0) {
           throw StateError(
-            'Teks pada satu area kartu tidak memiliki ruang cukup. ' +
-            'Komposisi dihentikan agar tulisan tidak dempet atau bertumpuk.',
+            'Teks pada satu area kartu tidak memiliki ruang cukup. ' + 'Komposisi dihentikan agar tulisan tidak dempet atau bertumpuk.',
           );
         }
 
@@ -729,10 +734,9 @@ class PrinterArtworkComposer {
     for (var index = 1; index < blocks.length; index++) {
       final previous = blocks[index - 1];
       final current = blocks[index];
-      final interBlockGap = math.max(
-        18.0,
-        math.min(previous.fontSize, current.fontSize) * 0.18,
-      ).toDouble();
+      final interBlockGap = math
+          .max(18.0, math.min(previous.fontSize, current.fontSize) * 0.18)
+          .toDouble();
       prefix[index] =
           prefix[index - 1] +
           previous.descent +
@@ -746,17 +750,16 @@ class PrinterArtworkComposer {
     final preferredShiftedBaselines = <double>[];
     for (var index = 0; index < blocks.length; index++) {
       final block = blocks[index];
-      lowerBound = math.max(
-        lowerBound,
-        zoneTop + block.leading + block.ascent - prefix[index],
-      ).toDouble();
-      upperBound = math.min(
-        upperBound,
-        zoneBottom - block.descent - prefix[index],
-      ).toDouble();
-      preferredShiftedBaselines.add(
-        block.preferredBaseline - prefix[index],
-      );
+      lowerBound = math
+          .max(
+            lowerBound,
+            zoneTop + block.leading + block.ascent - prefix[index],
+          )
+          .toDouble();
+      upperBound = math
+          .min(upperBound, zoneBottom - block.descent - prefix[index])
+          .toDouble();
+      preferredShiftedBaselines.add(block.preferredBaseline - prefix[index]);
     }
     if (lowerBound > upperBound) return null;
 
@@ -781,10 +784,7 @@ class PrinterArtworkComposer {
         final right = buckets.removeLast();
         final left = buckets.removeLast();
         buckets.add(
-          _IsotonicBucket(
-            left.sum + right.sum,
-            left.count + right.count,
-          ),
+          _IsotonicBucket(left.sum + right.sum, left.count + right.count),
         );
       }
     }
@@ -832,7 +832,12 @@ class PrinterArtworkComposer {
     return _rasterize(stageDimension, stageDimension, (canvas) {
       canvas.save();
       canvas.clipRect(
-        ui.Rect.fromLTWH(0, 0, stageDimension.toDouble(), stageDimension.toDouble()),
+        ui.Rect.fromLTWH(
+          0,
+          0,
+          stageDimension.toDouble(),
+          stageDimension.toDouble(),
+        ),
       );
       for (final page in pages) {
         _drawProjectedPage(canvas, page.image, page.transform);
@@ -851,12 +856,7 @@ class PrinterArtworkComposer {
     canvas.drawImageRect(
       image,
       _imageRect(image),
-      ui.Rect.fromLTWH(
-        0,
-        0,
-        image.width.toDouble(),
-        image.height.toDouble(),
-      ),
+      ui.Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
       _imagePaint(),
     );
     canvas.restore();
@@ -898,12 +898,8 @@ class PrinterArtworkComposer {
     }
   }
 
-  ui.Rect _imageRect(ui.Image image) => ui.Rect.fromLTWH(
-    0,
-    0,
-    image.width.toDouble(),
-    image.height.toDouble(),
-  );
+  ui.Rect _imageRect(ui.Image image) =>
+      ui.Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
 
   ui.Paint _imagePaint() => ui.Paint()
     ..isAntiAlias = true
@@ -933,12 +929,14 @@ class PrinterArtworkComposer {
     if (raw is! List || raw.length != 4) {
       throw FormatException('Expected four target-artboard corners.');
     }
-    return raw.map((point) {
-      if (point is! List || point.length != 2) {
-        throw FormatException('Invalid target-artboard point.');
-      }
-      return ui.Offset(_number(point[0]), _number(point[1]));
-    }).toList(growable: false);
+    return raw
+        .map((point) {
+          if (point is! List || point.length != 2) {
+            throw FormatException('Invalid target-artboard point.');
+          }
+          return ui.Offset(_number(point[0]), _number(point[1]));
+        })
+        .toList(growable: false);
   }
 
   Map<String, dynamic> _asMap(Object? value) {
@@ -1031,7 +1029,8 @@ class _PreparedTextBlock {
 
   void paint(ui.Canvas canvas, double lastBaseline) {
     for (var index = 0; index < painters.length; index++) {
-      final baseline = lastBaseline - (painters.length - 1 - index) * lineSpacing;
+      final baseline =
+          lastBaseline - (painters.length - 1 - index) * lineSpacing;
       final painter = painters[index];
       final metrics = painter.computeLineMetrics().single;
       painter.paint(
@@ -1061,10 +1060,7 @@ class _IsotonicBucket {
 }
 
 class _ProjectedArtworkPage {
-  const _ProjectedArtworkPage({
-    required this.image,
-    required this.transform,
-  });
+  const _ProjectedArtworkPage({required this.image, required this.transform});
 
   final ui.Image image;
   final Float64List transform;
@@ -1078,15 +1074,26 @@ class PrinterProjectiveTransform {
   final List<double> _values;
 
   Float64List get matrix4 => Float64List.fromList([
-    _values[0], _values[3], 0, _values[6],
-    _values[1], _values[4], 0, _values[7],
-    0, 0, 1, 0,
-    _values[2], _values[5], 0, 1,
+    _values[0],
+    _values[3],
+    0,
+    _values[6],
+    _values[1],
+    _values[4],
+    0,
+    _values[7],
+    0,
+    0,
+    1,
+    0,
+    _values[2],
+    _values[5],
+    0,
+    1,
   ]);
 
   ui.Offset transformPoint(ui.Offset point) {
-    final denominator =
-        _values[6] * point.dx + _values[7] * point.dy + 1;
+    final denominator = _values[6] * point.dx + _values[7] * point.dy + 1;
     return ui.Offset(
       (_values[0] * point.dx + _values[1] * point.dy + _values[2]) /
           denominator,
@@ -1100,7 +1107,9 @@ class PrinterProjectiveTransform {
     List<ui.Offset> target,
   ) {
     if (target.length != 4 || source.width <= 0 || source.height <= 0) {
-      throw ArgumentError('A non-empty rectangle and four target corners are required.');
+      throw ArgumentError(
+        'A non-empty rectangle and four target corners are required.',
+      );
     }
     final points = <ui.Offset>[
       source.topLeft,
@@ -1130,7 +1139,9 @@ class PrinterProjectiveTransform {
         }
       }
       if (rows[pivot][column].abs() < 1e-12) {
-        throw ArgumentError('The target quadrilateral cannot define a projection.');
+        throw ArgumentError(
+          'The target quadrilateral cannot define a projection.',
+        );
       }
       final swap = rows[column];
       rows[column] = rows[pivot];

@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 Future<void> loadPrinterTestFonts() async {
   final roboto = FontLoader('Roboto')
     ..addFont(rootBundle.load('assets/fonts/roboto/Roboto[wdth,wght].ttf'))
-    ..addFont(rootBundle.load('assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf'));
+    ..addFont(
+      rootBundle.load('assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf'),
+    );
   await roboto.load();
 
   final robotoSerif = FontLoader('Roboto Serif')
