@@ -39,7 +39,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 ## Titik sambung aktif — komposer M2 ditambahkan, Run #50 gagal pada tes (1 Januari 2027)
 
 - Repository: yogaadiari-sys/Printer-Live; branch aplikasi main; branch kerja M2 m2/engine-player-foundation-20270101; branch dokumentasi project-notes.
-- HEAD main: 953b2aeb3d39ddf4deb386b5b65958fe7594072d. HEAD M2 pada commit source terakhir: ccf5c3f6137c189b0d9a7c51916e37564ef6b243; periksa ulang karena Actions dapat menyinkronkan formatter. HEAD dokumentasi dibaca ulang setiap sesi.
+- HEAD main saat sinkronisasi: 65cc778c29ebfe55ba43872d269cc52df378eec8 (commit README saja); baseline source aplikasi M1 tetap 953b2aeb3d39ddf4deb386b5b65958fe7594072d. HEAD M2: 749953bbf071e8a5a614c26009a743a22d4bea3c (commit README saja); baseline source implementasi M2 tetap ccf5c3f6137c189b0d9a7c51916e37564ef6b243. HEAD project-notes selalu baca langsung.
 - M1 selesai. Jangan mengulang audit M1, audit/pengadaan aset, atau fondasi engine M2.
 - Satu jalur M2 sudah ada: PrinterEngineCanvas menggunakan kembali satu SingleTickerPrintController dan satu PrinterStage Canvas. Tes engine sebelumnya (Run #47) lulus untuk penggantian SyntheticPrintJob Free lalu Gift Large pada controller/Ticker yang sama.
 - Komposer artwork baru berada di app/lib/engine/printer_artwork_composer.dart; tesnya di app/test/engine/printer_artwork_composer_test.dart. Komposer menyiapkan raster transparan 1536×1536 untuk lembar Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Avatar dinamis, nama, Gratitude/Follow, headline, pesan, dan penerima dimasukkan sebelum animasi.
@@ -263,9 +263,9 @@ WAJIB SEBELUM MENGUBAH APA PUN
 5. Gunakan repository sebagai sumber kebenaran, bukan ingatan chat. Jangan meminta pengguna mengulang keputusan yang sudah tercatat.
 
 SNAPSHOT TERAKHIR YANG SUDAH DIVERIFIKASI (1 JANUARI 2027)
-- main: 953b2aeb3d39ddf4deb386b5b65958fe7594072d.
-- M2: ccf5c3f6137c189b0d9a7c51916e37564ef6b243.
-- project-notes: b2f734a1e8057d3c18a5b51cb2e6e07601ec2355.
+- main HEAD (README-only): 65cc778c29ebfe55ba43872d269cc52df378eec8; source M1: 953b2aeb3d39ddf4deb386b5b65958fe7594072d.
+- M2 HEAD (README-only): 749953bbf071e8a5a614c26009a743a22d4bea3c; source M2: ccf5c3f6137c189b0d9a7c51916e37564ef6b243.
+- project-notes: baca HEAD terbaru langsung dari GitHub.
 - M1 selesai. M2 aktif, belum digabung ke main.
 - M2 sudah memiliki PrinterEngineCanvas yang menghubungkan satu SingleTickerPrintController/timebase/Ticker ke satu PrinterStage Canvas; SyntheticPrintJob; RuntimeAssetArchive; satu bridge Media3 ExoPlayer; satu pengelola audio; font Roboto Variable dan Roboto Serif Variable berlisensi; serta bundle runtime 32 aset.
 - Komposer baru sudah ada: app/lib/engine/printer_artwork_composer.dart; tes: app/test/engine/printer_artwork_composer_test.dart. Komposer menyusun raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Raster diteruskan ke PrinterStageFrame.preparedArtworkLayer. Ini komposisi statis; gerak/reveal produksi belum dibuat.
