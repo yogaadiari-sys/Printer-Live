@@ -287,7 +287,9 @@ void main() {
       final composer = PrinterArtworkComposer(archive);
       final outputDirectory = Directory('build/visual-previews');
       if (outputDirectory.existsSync()) {
-        outputDirectory.deleteSync(recursive: true);
+        for (final entry in outputDirectory.listSync()) {
+          if (entry is File) entry.deleteSync();
+        }
       }
       outputDirectory.createSync(recursive: true);
 

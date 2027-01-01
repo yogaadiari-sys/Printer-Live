@@ -44,6 +44,7 @@ class _PrinterEngineCanvasState extends State<PrinterEngineCanvas>
   late PrinterStageFrame _stageFrame;
   PrintTimelineFrame? _lastTimelineFrame;
   bool _suppressFrameSetState = true;
+  int _jobGeneration = 0;
 
   @override
   void initState() {
@@ -65,6 +66,7 @@ class _PrinterEngineCanvasState extends State<PrinterEngineCanvas>
   );
 
   void _startCurrentJob() {
+    _jobGeneration++;
     _lastTimelineFrame = null;
     _controller.start(job: widget.job, profile: widget.profile);
   }
@@ -82,7 +84,20 @@ class _PrinterEngineCanvasState extends State<PrinterEngineCanvas>
   }
 
   void _handlePhaseStarted(PrinterMotionPhase phase) {
-    if (mounted) widget.onPhaseStarted?.call(phase);
+    if (!mounted) return;
+    if (!_suppressFrameSetState) {
+      widget.onPhaseStarted?.call(phase);
+      return;
+    }
+
+    // Starting/replacing an engine from initState/didUpdateWidget can happen
+    // while an ancestor is still building. Defer only that initial phase
+    // notification; the existing controller and Ticker remain unchanged.
+    final generation = _jobGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || generation != _jobGeneration) return;
+      widget.onPhaseStarted?.call(phase);
+    });
   }
 
   void _handleCompleted() {

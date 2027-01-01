@@ -37,8 +37,71 @@ PrintMotionProfile _testOnlyProfile(PrinterMotionPhase phase) =>
       ),
     ]);
 
+class _PhaseCallbackHost extends StatefulWidget {
+  const _PhaseCallbackHost({super.key, required this.images});
+
+  final PrinterStageImages images;
+
+  @override
+  State<_PhaseCallbackHost> createState() => _PhaseCallbackHostState();
+}
+
+class _PhaseCallbackHostState extends State<_PhaseCallbackHost> {
+  late final PrintMotionProfile _profile = _testOnlyProfile(
+    PrinterMotionPhase.horizontalScan,
+  );
+
+  int phaseCallbacks = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    const job = SyntheticPrintJob(
+      id: 'phase-callback-regression',
+      kind: SyntheticPrintJobKind.free,
+      templateId: '01_free_classic',
+    );
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        width: 300,
+        height: 300,
+        child: PrinterEngineCanvas(
+          images: widget.images,
+          job: job,
+          profile: _profile,
+          resolveFrame: (_, __) => const PrinterStageFrame.standby(),
+          onPhaseStarted: (_) {
+            setState(() => phaseCallbacks++);
+          },
+        ),
+      ),
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'initial phase callback does not setState during the ancestor build',
+    (tester) async {
+      final images = await _makeStageImages();
+      addTearDown(images.dispose);
+
+      final hostKey = GlobalKey<_PhaseCallbackHostState>();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: _PhaseCallbackHost(key: hostKey, images: images),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(hostKey.currentState!.phaseCallbacks, 1);
+    },
+  );
 
   testWidgets(
     'one Canvas stage and one ticker are reused for successive synthetic jobs',
