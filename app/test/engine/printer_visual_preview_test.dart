@@ -286,9 +286,8 @@ void main() {
 
       final composer = PrinterArtworkComposer(archive);
       final outputDirectory = Directory('build/visual-previews');
-      if (outputDirectory.existsSync()) {
-        outputDirectory.deleteSync(recursive: true);
-      }
+      // Preserve Task 1 motion previews written by the companion test in this
+      // same Actions run; each static preview below overwrites its own file.
       outputDirectory.createSync(recursive: true);
 
       final exportedPngs = <Uint8List>[];
@@ -433,10 +432,17 @@ void main() {
         File('build/visual-previews/preview-contact-sheet.png').lengthSync(),
         greaterThan(1000),
       );
-      expect(
-        Directory('build/visual-previews').listSync().whereType<File>().length,
-        17,
-      );
+      for (final fileName in [
+        ...exportedNames,
+        'preview-contact-sheet.png',
+        'README.txt',
+      ]) {
+        expect(
+          File('build/visual-previews/' + fileName).existsSync(),
+          isTrue,
+          reason: 'Missing static preview $fileName',
+        );
+      }
     },
   );
 }

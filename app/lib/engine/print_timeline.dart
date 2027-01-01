@@ -4,8 +4,8 @@ import 'package:flutter/scheduler.dart';
 
 import 'synthetic_print_job.dart';
 
-/// Phase vocabulary only. Real durations, speeds, accelerations and pass
-/// counts are supplied after the user approves the new motion design.
+/// Shared phases and elapsed-time controller for the single Canvas motion path.
+/// Task-specific durations and trajectories are prepared before each job starts.
 enum PrinterMotionPhase {
   verticalDescent,
   horizontalScan,
@@ -13,6 +13,14 @@ enum PrinterMotionPhase {
   largePlusContinuation,
   dedication,
   returnToStandby,
+  moveToPhotoStart,
+  photoSweep,
+  photoTurnaround,
+  moveToNameStart,
+  nameWrite,
+  moveToFrameStart,
+  frameWrite,
+  paperFeed,
 }
 
 class MotionSegment {
@@ -21,6 +29,7 @@ class MotionSegment {
     required this.start,
     required this.duration,
     this.passIndex,
+    this.slotNumber,
     this.curve = Curves.linear,
   });
 
@@ -28,6 +37,7 @@ class MotionSegment {
   final Duration start;
   final Duration duration;
   final int? passIndex;
+  final int? slotNumber;
   final Curve curve;
 
   Duration get end => start + duration;

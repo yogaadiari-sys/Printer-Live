@@ -37,4 +37,11 @@ void main() {
     );
     expect(PrinterStageGeometry.standbyLampEnabled, isFalse);
   });
+
+  test('standby nozzle anchor matches the official printhead opening', () {
+    final nozzle = PrinterStageGeometry.standbyNozzle;
+
+    expect(nozzle.dx, closeTo(767.8, 0.5));
+    expect(nozzle.dy, closeTo(298.7, 0.5));
+  });
 }

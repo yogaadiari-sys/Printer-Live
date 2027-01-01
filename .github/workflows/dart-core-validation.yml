@@ -16,7 +16,8 @@ on:
       - "packages/piratetok_live/**"
 
 
-# Set to 'true' only when this branch needs a device-evaluation APK.
+# Task 1 on the M2 branch always produces an installable debug APK.
+# Other branches can opt in by setting this switch to 'true'.
 env:
   BUILD_APK: 'false'
 
@@ -50,7 +51,8 @@ jobs:
             dart format lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart packages/piratetok_live/test
             dart format --output=none --set-exit-if-changed lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart packages/piratetok_live/test
           else
-            dart format app/lib app/test
+            # M2 artifacts must match the triggering commit SHA. Formatting
+            # is checked here, never rewritten after checkout.
             dart format --output=none --set-exit-if-changed app/lib app/test
           fi
 
@@ -163,7 +165,28 @@ jobs:
         working-directory: app
         run: flutter test --no-pub
 
-      - name: Upload static visual preview PNGs
+      - name: Confirm Task 1 validation uses the triggering source SHA
+        if: github.ref_name == 'm2/engine-player-foundation-20270101'
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
+
+      - name: Build Android debug APK (required for Task 1)
+        if: ${{ github.ref_name == 'm2/engine-player-foundation-20270101' || env.BUILD_APK == 'true' }}
+        working-directory: app
+        run: flutter build apk --debug --no-pub
+
+      - name: Upload Android debug APK artifact
+        if: ${{ success() && (github.ref_name == 'm2/engine-player-foundation-20270101' || env.BUILD_APK == 'true') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pfp-printer-debug-${{ github.run_number }}
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload static and Task 1 motion preview PNGs
         if: ${{ success() && github.ref_name == 'm2/engine-player-foundation-20270101' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -172,22 +195,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Build Android debug APK (switch-controlled)
-        if: ${{ env.BUILD_APK == 'true' }}
-        working-directory: app
-        run: flutter build apk --debug --no-pub
-
-      - name: Upload Android debug APK artifact
-        if: ${{ success() && env.BUILD_APK == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pfp-printer-debug-${{ github.run_number }}
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Synchronize validated formatting and build inputs
-        if: success()
+        if: success() && github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

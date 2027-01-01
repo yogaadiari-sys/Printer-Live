@@ -9,6 +9,10 @@ class SyntheticPrintJob {
     required this.kind,
     required this.templateId,
     this.giftTier,
+    this.slotNumber,
+    this.previousSlotNumber,
+    this.sheetTemplateId,
+    this.isFinalCard = false,
   }) : assert(
          (kind == SyntheticPrintJobKind.gift) == (giftTier != null),
          'Only synthetic Gift jobs have a Gift tier.',
@@ -18,6 +22,10 @@ class SyntheticPrintJob {
   final SyntheticPrintJobKind kind;
   final String templateId;
   final GiftTier? giftTier;
+  final int? slotNumber;
+  final int? previousSlotNumber;
+  final String? sheetTemplateId;
+  final bool isFinalCard;
 
   bool get isSynthetic => true;
 
@@ -30,6 +38,10 @@ class SyntheticPrintJob {
     'kind': kind.name,
     'templateId': templateId,
     'giftTier': giftTier?.name,
+    'slotNumber': slotNumber,
+    'previousSlotNumber': previousSlotNumber,
+    'sheetTemplateId': sheetTemplateId,
+    'isFinalCard': isFinalCard,
     'commonMsgIdVerified': false,
   };
 }

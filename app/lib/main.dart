@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:pfp_printer/pfp_printer.dart';
 import 'package:sqflite/sqflite.dart' show databaseFactory, getDatabasesPath;
 
+import 'printer_task1_debug_screen.dart';
 import 'queue_settings_screen.dart';
 import 'settings_repository.dart';
 
@@ -31,7 +33,9 @@ class PfpPrinterApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF315B79)),
         useMaterial3: true,
       ),
-      home: QueueSettingsScreen(repository: repository),
+      home: kDebugMode
+          ? const PrinterTask1DebugScreen()
+          : QueueSettingsScreen(repository: repository),
     );
   }
 }

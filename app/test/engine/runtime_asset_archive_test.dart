@@ -29,6 +29,8 @@ void main() {
 
     expect(images.background.width, 1536);
     expect(images.background.height, 1536);
+    expect(images.blankPaper?.width, 1536);
+    expect(images.curlLip?.height, 1536);
     expect(images.crossbar.width, 1490);
     expect(images.leftSlider.width, 252);
     expect(images.rightSlider.width, 253);
