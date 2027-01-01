@@ -265,7 +265,7 @@ class PrinterArtworkComposer {
             ..style = ui.PaintingStyle.stroke
             ..strokeWidth = 3
             ..strokeCap = ui.StrokeCap.round
-            ..color = _parseColor(headline['color']).withOpacity(0.9),
+            ..color = _parseColor(headline['color']).withValues(alpha: 0.9),
         );
 
         final ornamentBottom =
@@ -376,13 +376,13 @@ class PrinterArtworkComposer {
         // WebP contains the transparent colored ornament only. Native square
         // frame and portrait rings below are drawn once from the SVG geometry.
         canvas.drawImageRect(
-          ornament!,
+          ornament,
           _imageRect(ornament),
           ui.Rect.fromLTWH(
             0,
             0,
-            ornament!.width.toDouble(),
-            ornament!.height.toDouble(),
+            ornament.width.toDouble(),
+            ornament.height.toDouble(),
           ),
           _imagePaint(),
         );
@@ -479,7 +479,7 @@ class PrinterArtworkComposer {
         ..style = ui.PaintingStyle.stroke
         ..strokeWidth = _number(frame['inner_accent_width_px'])
         ..strokeJoin = ui.StrokeJoin.miter
-        ..color = accent.withOpacity(0.95),
+        ..color = accent.withValues(alpha: 0.95),
     );
 
     final center = ui.Offset(
@@ -584,9 +584,6 @@ class PrinterArtworkComposer {
     }
 
     final resolvedLines = lines;
-    if (resolvedLines == null) {
-      throw StateError('Could not prepare the dynamic text lines.');
-    }
     final style = styleForSize();
     final painters = <TextPainter>[];
     try {
