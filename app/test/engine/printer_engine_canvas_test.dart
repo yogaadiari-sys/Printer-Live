@@ -47,6 +47,9 @@ class _PhaseCallbackHost extends StatefulWidget {
 }
 
 class _PhaseCallbackHostState extends State<_PhaseCallbackHost> {
+  late final PrintMotionProfile _profile =
+      _testOnlyProfile(PrinterMotionPhase.horizontalScan);
+
   int phaseCallbacks = 0;
 
   @override
@@ -64,7 +67,7 @@ class _PhaseCallbackHostState extends State<_PhaseCallbackHost> {
         child: PrinterEngineCanvas(
           images: widget.images,
           job: job,
-          profile: _testOnlyProfile(PrinterMotionPhase.horizontalScan),
+          profile: _profile,
           resolveFrame: (_, __) => const PrinterStageFrame.standby(),
           onPhaseStarted: (_) {
             setState(() => phaseCallbacks++);
