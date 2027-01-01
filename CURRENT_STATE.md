@@ -21,9 +21,9 @@ Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada
 ## Repository dan checkpoint terverifikasi
 
 - Repository resmi: `yogaadiari-sys/Printer-Live`.
-- HEAD `main` setelah sinkronisasi catatan 2 Januari 2027: `3497a21fa6d39e80cda2ead6062bce3a5eb7bafb`; source aplikasi M1 tetap pada baseline `953b2aeb3d39ddf4deb386b5b65958fe7594072d`.
-- HEAD branch M2 setelah sinkronisasi catatan 2 Januari 2027: `bf3b3bedf0bd0a751b298c918ad66ec758abb526`. Source/test tree yang diformat dan diuji Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`.
-- HEAD `project-notes` berubah melalui commit dokumentasi pada sesi handoff ini; selalu baca branch secara langsung dan jangan mengasumsikan SHA sebelumnya.
+- HEAD `main` setelah sinkronisasi README 2 Januari 2027: `da7b8dd32aacdece16fc22150015a20bf04905f7`; source aplikasi M1 tetap pada baseline `953b2aeb3d39ddf4deb386b5b65958fe7594072d`.
+- HEAD branch M2 setelah sinkronisasi README 2 Januari 2027: `40c493bc9db722150f525aff672908ae596ce8da`. Source/test tree yang diformat dan diuji Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`.
+- HEAD `project-notes` pada checkpoint ini: `8f6ad321e855fed9c5bc383fd759d39a3d1e6da1` sebelum pembaruan referensi HEAD file ini; periksa HEAD aktual pada setiap chat baru.
 - M2 tetap di branch terpisah dan belum digabung ke `main`. Tidak ada source M1 yang diubah dalam pekerjaan ini.
 - Workflow terbaru adalah `.github/workflows/dart-core-validation.yml`; untuk M2, langkah ekspor dan upload preview PNG sudah tersedia. `BUILD_APK=false` adalah keadaan normal.
 - Run #51 (ID `53171047002`) dan #52 (ID `53171246494`) failure analyzer akibat tes preview yang belum selesai diperiksa; Run #53 (ID `53171363760`) adalah validasi gabungan sukses terbaru, 23 tes lulus.

@@ -40,9 +40,9 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 ## Titik sambung aktif — komposisi diterima; Task 1 siap dirancang (2 Januari 2027)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
-- HEAD `main`: `3497a21fa6d39e80cda2ead6062bce3a5eb7bafb` (pembaruan README/docs-only); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
-- HEAD M2: `bf3b3bedf0bd0a751b298c918ad66ec758abb526` (pembaruan README/docs-only); source/test tree yang diformat dan divalidasi Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M2 belum digabung ke `main`.
-- HEAD `project-notes`: `e134fbd89967923386d11639ce0e8c45b9e4ca7c`; seluruh keputusan dan status terbaru berada di branch ini.
+- HEAD `main`: `da7b8dd32aacdece16fc22150015a20bf04905f7` (README/docs-only); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
+- HEAD M2: `40c493bc9db722150f525aff672908ae596ce8da` (README/docs-only); source/test tree yang diformat dan divalidasi Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M2 belum digabung ke `main`.
+- HEAD `project-notes` sebelum commit handoff berikutnya: `8f6ad321e855fed9c5bc383fd759d39a3d1e6da1`; selalu periksa HEAD aktual.
 - M1 selesai. Jangan mengulang core LIVE/PrintJob, database, segmentasi, fondasi Flutter/Android, pengadaan aset, atau font yang sudah tersimpan.
 - M2 sudah memiliki satu `PrinterEngineCanvas`, satu controller/timebase/Ticker, satu `PrinterStage` Canvas, `SyntheticPrintJob`, `RuntimeAssetArchive` 32 aset, `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, satu audio manager, font Roboto Variable dan Roboto Serif Variable, serta tesnya. Jangan membuat jalur renderer/controller/Ticker/player/audio paralel.
 - Komposer statis menyiapkan raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Belum ada resolver pose/reveal atau gerakan runtime.
@@ -265,7 +265,8 @@ WAJIB DI AWAL
 
 CHECKPOINT TERAKHIR YANG SUDAH DIVERIFIKASI (2 JANUARI 2027)
 - M1 selesai dan tidak perlu diulang.
-- M2 HEAD snapshot setelah README-only sync: a74e95baee4524054ba5b1d29fdcf9efc7380e86. Source/test tree yang sudah diformat dan divalidasi: 2b2c87e4eb12b31543f365f11bbec9661e2f3532. Verifikasi HEAD aktual sebelum memakai SHA ini.
+- M1 source baseline: `953b2aeb3d39ddf4deb386b5b65958fe7594072d` pada `main`.
+- M2 HEAD setelah README/docs sync: `40c493bc9db722150f525aff672908ae596ce8da`. Source/test tree yang sudah diformat dan divalidasi Run #53: `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. Verifikasi HEAD aktual sebelum memakai SHA ini.
 - Run #51 dan #52 gagal pada analyzer akibat kesalahan tes preview yang belum diperiksa dengan benar; jangan mengulang eksperimen tersebut.
 - Run #53 ID 53171363760, SHA pemicu 1c76e81c3cde6fbad6103f2888f7cfb4f9922516: formatter PASS, Flutter analyzer PASS, 23 tes Flutter PASS. Format yang divalidasi disinkronkan ke source/test tree 2b2c87e4eb12b31543f365f11bbec9661e2f3532.
 - Artifact: pfp-m2-visual-previews-53, ID 18413843545, 18.637.772 byte. Berisi 15 PNG full scene 1536×1624 (Free/Small T1–T6, Large+ 04–09, Dedication 10–12), contact sheet 1536×2707, dan README. Run/artifact: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760.
