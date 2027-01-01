@@ -303,7 +303,7 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 
 ### Source dan arsitektur yang dipertahankan
 - Repository `yogaadiari-sys/Printer-Live`; branch M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
-- HEAD M2 setelah sinkronisasi dokumentasi README: `28051ac3f0bf7ea157c1f602218b40dea0c80ee9`. Source/test tree yang diformat dan diuji tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M1 tetap di branch `main`, tidak berubah oleh source M2.
+- HEAD M2 setelah sinkronisasi dokumentasi README/tautan catatan gerak: `a4e4efa1557fdc0fe817d6d2da44477a1104fb5d`. Source/test tree yang diformat dan diuji tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M1 tetap di branch `main`, tidak berubah oleh source M2.
 - Pertahankan satu `PrinterEngineCanvas`, satu `SingleTickerPrintController`/timebase/Ticker, satu `PrinterStage` Canvas, satu `SyntheticPrintJob`, satu bridge Media3 ExoPlayer, dan satu audio manager. `PrinterStageFrameResolver` belum memiliki implementasi gerak produksi.
 - Komposer `PrinterArtworkComposer` menyiapkan raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Pengolahan artwork, avatar, frame/ring, proyeksi, serta teks dilakukan sebelum animasi, bukan saat paint setiap frame.
 
