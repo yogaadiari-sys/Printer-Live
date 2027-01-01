@@ -9,6 +9,8 @@ import 'package:pfp_printer_app/engine/printer_artwork_composer.dart';
 import 'package:pfp_printer_app/engine/printer_stage.dart';
 import 'package:pfp_printer_app/engine/runtime_asset_archive.dart';
 
+import 'test_font_loader.dart';
+
 const _stageWidth = 1536.0;
 const _stageHeight = 1536.0;
 const _bannerHeight = 88.0;
@@ -279,7 +281,7 @@ void main() {
     late Uint8List avatar;
 
     await tester.runAsync(() async {
-      await loadAppFonts();
+      await loadPrinterTestFonts();
       archive = await RuntimeAssetArchive.load();
       stageImages = await PrinterStageImages.load(archive);
       avatar = await _avatarFixture();
@@ -433,7 +435,7 @@ void main() {
       greaterThan(1000),
     );
     expect(
-      File('build/visual-previews').listSync().whereType<File>().length,
+      Directory('build/visual-previews').listSync().whereType<File>().length,
       17,
     );
   });

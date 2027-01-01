@@ -10,6 +10,8 @@ import 'package:pfp_printer_app/engine/printer_stage.dart';
 import 'package:pfp_printer_app/engine/runtime_asset_archive.dart';
 import 'package:pfp_printer_app/engine/synthetic_print_job.dart';
 
+import 'test_font_loader.dart';
+
 Future<Uint8List> _avatarFixture() async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
@@ -41,7 +43,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await loadAppFonts();
+    await loadPrinterTestFonts();
   });
 
   test('projective transform maps all source corners to the approved quad', () {
