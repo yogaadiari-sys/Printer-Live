@@ -1513,3 +1513,39 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Jangan memperlakukan screen recording sebagai stok video pendamping atau audio printer.
 - Jangan melakukan pencarian, pembuatan, pengunduhan, pemetaan file, atau implementasi player/audio engine sebelum pengguna menyetujui arahnya.
 - Ajukan satu pertanyaan penting pada satu waktu; keputusan selain pemetaan tier tetap milik pengguna.
+
+
+## BN. Revisi alur milestone video/audio agar tidak saling memblokir — 1 Januari 2027
+
+### KEPUTUSAN PENGGUNA
+- Pengguna menegaskan video pendamping bukan konten tetap yang dibundel/dipilih developer; pengguna akan memasukkan dan mengelolanya sendiri melalui Pengaturan.
+- Pengguna menyetujui pendekatan performa: satu pemutar video, decoding hardware Android bila tersedia, sumber video lokal, dan menjaga kejernihan/kelancaran tanpa mengejar RAM kecil dengan mengorbankan kualitas.
+- Pengguna menyetujui suara mekanisme dikerjakan bersamaan dengan gerakan pada M2, karena fase/durasi/kecepatan gerakan belum tersedia sebelum animasi runtime dibuat.
+- Suara harus natural dan berkualitas, bukan seperti mainan, serta mengikuti gerakan. SoundPool adalah kandidat untuk efek pendek; tidak dipaksakan untuk efek panjang/kontinu.
+- Audio bawaan video pendamping dibisukan sebagai pengaturan default untuk mencegah tabrakan dengan efek printer.
+
+### PEMBAGIAN TANGGUNG JAWAB YANG DIKUNCI
+- M1: kebutuhan dan kontrak media; tidak memerlukan file video/audio final.
+- M2: satu pemutar 16:9 dan kontrak katalog slot default + Small/Large/Very Large/Super; dites dengan fixture sementara yang bukan konten rilis. Membuat gerakan dan timeline; setelah fase terukur, memilih/menyiapkan efek suara natural yang hak penggunaannya jelas, lalu mengintegrasikan satu audio manager. Satu PrintJob contoh menguji mesin tanpa queue atau LIVE.
+- M3: membangun satu queue/consumer di atas engine M2 dan wajib menyediakan lifecycle job yang stabil: queued, started/active, completed, failed, cancelled; memuat kind dan tier bila Gift. M3 tidak mengelola pemutar/audio.
+- M4: membuat UI impor/pengelolaan video, menyalin file kompatibel ke penyimpanan lokal, menyimpan pemetaan default/tier, dan menghubungkan lifecycle M3 ke player M2. Tidak membuat player/decoder kedua.
+- M5: menguji video milik pengguna, suara, gerakan dan performa bersama di HP sasaran; menguji gate identitas sesuai persetujuan/bukti.
+- M6: kemas APK final setelah hasil M5 diterima.
+
+### ATURAN PLAYBACK YANG DISETUJUI
+- Video default berulang ketika idle atau Free job aktif.
+- Video tier berubah ketika Gift PrintJob benar-benar mulai diproses; event yang baru diterima dan job yang masih menunggu tidak boleh mengganti video.
+- Bila gift berikutnya langsung aktif, pemutar beralih langsung ke tier job berikutnya tanpa flash default; default kembali ketika tidak ada Gift PrintJob aktif.
+- Hanya satu player/decoder aktif; tidak memuat semua koleksi ke RAM. File pengguna diputar lokal; tidak ada transcode otomatis tanpa persetujuan.
+
+### ALASAN PERUBAHAN ROADMAP
+- M2 tidak boleh menunggu M3 untuk menguji mesin cetak: gunakan satu PrintJob contoh dan perintah uji.
+- M2 tidak boleh menunggu M4 untuk menguji video: gunakan test catalog dan klip sementara yang dikeluarkan dari APK rilis.
+- M3 wajib menyediakan lifecycle status agar M4 tidak menebak job aktif dari event/queue.
+- M4 membuat persistent catalog/import UI pada kontrak M2, bukan membuat ulang player.
+- Tidak ada file video pendamping atau efek suara printer yang saat ini tersedia. Ketiadaan file final tidak menghalangi M2 membangun runtime dan mengujinya dengan fixture; kualitas suara final baru diterima setelah sumber yang sah dan natural dipilih serta diuji.
+
+### STATUS PENGAMAN
+- commonMsgIdVerified=false tetap berlaku.
+- Tidak ada PrintJob Gift LIVE produksi, auto-print, queue/consumer kedua, player kedua, atau audio manager kedua.
+- Perubahan ini hanya dokumentasi pada branch project-notes; tidak ada source aplikasi yang berubah dan tidak perlu GitHub Actions.
