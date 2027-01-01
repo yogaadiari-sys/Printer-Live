@@ -957,7 +957,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 
 **Tujuan:** menutup aturan produk, data, aset, dan kontrak lintas komponen agar M2–M4 tidak harus menebak keputusan atau menunggu bahan yang seharusnya belum diperlukan.
 
-**Status:** M1 masih IN PROGRESS. Fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, konektor LIVE dengan gate fail-closed, serta fondasi Flutter/Android telah dibuat dan divalidasi. Sisa M1 saat ini adalah menutup spesifikasi media dan dependensinya; bukan membuat player, audio engine, renderer, atau mencari file seolah pengguna sudah memilikinya.
+**Status:** M1 SELESAI per 1 Januari 2027. Fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, konektor LIVE dengan gate fail-closed, fondasi Flutter/Android, serta kontrak video/audio telah ditetapkan. Pengguna menyetujui standar impor video pada 1 Januari 2027. M2 belum dimulai; tidak ada renderer Canvas 2D, animasi mekanisme runtime, pemutar video, atau audio manager yang dibuat pada M1.
 
 **Bagian M1 yang telah selesai:**
 - Aset visual dan layout yang disetujui sudah dipetakan: Free/Small T1–T6 v3, Large+/Dedication v2, latar statis resmi, dan mekanisme v4.
@@ -976,14 +976,18 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 - Suara printer harus natural/berkualitas dan sinkron dengan fase mekanisme dari satu timeline. SoundPool adalah kandidat untuk efek pendek, bukan pilihan wajib bagi suara panjang/kontinu. Pemilihan backend final mengikuti durasi, ukuran, latensi, dan uji perangkat setelah gerakan M2 tersedia.
 - Belum ada file video pengguna atau file audio printer. Ketidaktersediaan file tersebut tidak menghalangi pembangunan kontrak dan runtime M2: player diuji dengan fixture sementara; efek suara M2 dimulai dengan sampel uji lalu sumber final yang berlisensi dipilih setelah fase gerakan diukur.
 
-**Sisa pekerjaan M1:**
-- Kontrak dan inventaris media sudah selesai. Rekomendasi format impor yang menunggu konfirmasi: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional karena audio video dibisukan. File lain hanya diterima bila lulus uji codec/perangkat; file tidak kompatibel ditolak dengan pesan jelas, tanpa transcode otomatis. Untuk rasio non-16:9, rekomendasi awal adalah contain/letterbox tanpa distorsi atau crop. M2 membuktikan kompatibilitas pada HP sasaran dan M4 menerapkan validasi impor.
-- Konfirmasi dua hal terakhir: profil file video yang direkomendasikan dan perilaku contain/letterbox untuk file non-16:9. Sumber suara printer final tidak harus tersedia di M1; pemilihan dan integrasinya dilakukan dalam M2 setelah timeline gerak terukur.
-- Tidak perlu mencari/membuat/mengunduh file video atau efek suara pada M1, dan tidak perlu menjalankan Actions hanya untuk perubahan dokumentasi.
+**Penutupan M1 — selesai pada 1 Januari 2027:**
+- Inventaris Library/repository memastikan belum ada video pendamping atau efek suara printer. Rekaman LIVE hanya referensi visual mekanisme; audionya bukan efek printer.
+- Pengguna menyetujui standar impor MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, target sekitar 2 Mbps; AAC-LC opsional dan dibisukan; file non-16:9 memakai contain/letterbox; file tidak kompatibel ditolak tanpa transcode otomatis.
+- Video pengguna akan diimpor dan dikelola melalui Pengaturan M4, bukan dibundel permanen. M2 membangun player satu-decoder dengan fixture uji sementara yang dikeluarkan dari APK rilis.
+- Suara printer natural dan sinkron akan dikerjakan bersama gerakan pada M2 setelah timeline nyata tersedia. SoundPool hanya kandidat untuk efek pendek; backend final mengikuti durasi/pola suara dan uji perangkat.
+- File video/audio final tidak diperlukan untuk memulai M2; kekosongan aset final adalah penundaan yang disetujui dan bukan blocker.
+- Pemeriksaan replay/reconnect/reuse identitas Gift LIVE tetap ditunda ke pengujian APK/perangkat; commonMsgIdVerified=false tidak berubah.
+- Tidak ada lagi pertanyaan atau blocker media M1 yang menahan M2. Perubahan dokumentasi ini tidak memerlukan GitHub Actions.
 
 **Hasil M1 yang tersedia:** satu kontrak PrintJob Gift/Free dan penyimpanan Free/Like atomik; kapasitas queue; segmentasi Free/Small 4/5/6 dan Large+ standalone; lima toggle Free; fondasi Flutter/Android tervalidasi; spesifikasi media yang memisahkan player M2 dari impor M4.
 
-**M1 selesai bila:** pengguna mengonfirmasi rekomendasi file/rasio video atau memilih alternatif; kontrak job dan aturan antrean tersedia; pemisahan player M2 vs impor M4, sinkronisasi audio M2, dan seluruh dependensi M2–M4 jelas. Video/audio final tidak diwajibkan sebagai bahan masuk M2 karena player dan audio engine diuji dengan fixture sementara yang bukan konten rilis.
+**M1 selesai bila:** pengguna telah mengonfirmasi standar impor/penampilan video, kontrak job dan aturan bisnis tersedia, player M2 terpisah dari importer M4, kebutuhan sinkronisasi audio M2 jelas, dan seluruh penundaan lintas-milestone tercatat tanpa blocker tersembunyi. **Kriteria ini terpenuhi pada 1 Januari 2027.**
 
 ### M2 — Bangun satu mesin cetak, gerakan, dan runtime media
 
