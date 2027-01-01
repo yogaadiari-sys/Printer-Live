@@ -18,7 +18,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - **Actions Run #53** (ID \`53171363760\`, SHA pemicu \`1c76e81c3cde6fbad6103f2888f7cfb4f9922516\`) selesai SUCCESS: formatter, Flutter analyzer, dan seluruh **23 tes Flutter lulus**. Artifact tersebut berasal dari source lama; hasil Run #53 tidak memvalidasi implementasi Task 1 yang baru.
 - Artifact visual Run #53: \`pfp-m2-visual-previews-53\`, artifact ID \`18413843545\`. [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 - **Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027.** Persetujuan itu berlaku untuk komposisi statis, bukan gerakan, audio, atau performa perangkat.
-- **Status Task 1 sekarang: implementasi awal telah melewati validasi gabungan pada Run #58; visual belum dinyatakan diterima dan belum diuji di HP.** Run #58 (ID `53205670164`, trigger SHA `587b51b19c71a47333b375f88652152c8269a245`) memformat dan meng-commit source lebih dahulu menjadi SHA validasi `3040e1516d011c7c53e086d5b8c463f047f968d9`; Flutter analyzer, seluruh tes, verifikasi SHA, dan build APK debug selesai SUCCESS. Artifact APK `pfp-printer-debug-58` (ID `18428188130`); artifact visual `pfp-m2-visual-previews-58` (ID `18428465971`). PNG Task 1 mencakup sapuan foto, feed 72%, dan feed 100%; file `source-sha.txt` mencatat trigger dan validated source SHA. SHA-256 APK: `88547fa41f055f03c0da1a0e2934120ce6843bec6f19ac91eed770a3ee423046`. [Run #58](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53205670164). Hasil ini membuktikan build/test, bukan performa perangkat atau persetujuan visual final.
+- **Status evaluasi pengguna Run #58: DITOLAK.** Pipeline CI Run #58 (ID `53205670164`) memang selesai SUCCESS: formatter, Flutter analyzer, seluruh tes, verifikasi SHA, dan build APK debug berhasil pada source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9` (trigger SHA `587b51b19c71a47333b375f88652152c8269a245`). Namun, setelah mengunduhnya, pengguna melaporkan APK gagal saat dicoba; tahap dan gejala kegagalannya belum dijelaskan. Pengguna juga menilai preview PNG Run #58 **"ancur"** dan menolak hasil visualnya. Karena itu APK/PNG tersebut tidak boleh disebut berhasil secara fungsional atau diterima secara visual. Artifact APK `pfp-printer-debug-58` (ID `18428188130`), visual `pfp-m2-visual-previews-58` (ID `18428465971`), SHA-256 APK `88547fa41f055f03c0da1a0e2934120ce6843bec6f19ac91eed770a3ee423046`. [Run #58](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53205670164). Penyebab belum diketahui; jangan menebak sebelum pengguna menjelaskan gejalanya dan source diperiksa.
 
 ## Implementasi awal Task 1 — Free / Gift Small
 
@@ -53,8 +53,8 @@ Nilai di atas adalah baseline implementasi untuk APK evaluasi, bukan keputusan v
 - **Setiap run pada branch M2 Task 1** menjalankan formatter, analyzer, seluruh tes Flutter, membangun APK debug installable, dan mengunggah PNG dari satu committed source SHA yang sama. Step formatter dapat membuat commit format sebelum analyzer/build; run mencatat `GITHUB_SHA` pemicu dan `VALIDATED_SOURCE_SHA` yang benar-benar diuji/dibangun.
 - Run yang menilai visual juga mengekspor dan mengunggah PNG pada run yang sama: preview frame aktual saat foto disapu, feed 72%, dan feed 100%, ditambah preview statis T1–T6 dan lainnya yang sudah ada.
 - Workflow M2 memformat source dan, bila ada perubahan format, membuat commit sebelum analyzer/test/build. Sesudah itu workflow memastikan HEAD, working tree, dan index bersih serta HEAD sama dengan \`VALIDATED_SOURCE_SHA\` yang diuji/dibangun; nilai ini dapat berbeda dari trigger \`GITHUB_SHA\` jika terjadi commit format otomatis. Langkah sinkronisasi khusus branch \`main\` tidak dijalankan pada branch M2.
-- APK dan PNG Run #58 tersedia sebagai artifact evaluasi. Jangan memakai APK atau PNG Run #53 sebagai bukti gerak Task 1.
-- Tes/formatter/analyzer lulus tidak menggantikan evaluasi visual/perangkat. Belum ada persetujuan final atas gerakan atau performa.
+- APK dan PNG Run #58 hanya disimpan sebagai artefak diagnostik/reproduksi, bukan hasil yang diterima. Jangan menjadikan PNG Run #58 sebagai referensi visual yang disetujui; jangan memakai APK/PNG Run #53 sebagai bukti gerak Task 1.
+- Keberhasilan formatter/analyzer/tes/build pada CI tidak mengesampingkan laporan pengguna bahwa APK gagal dan preview PNG rusak. Belum ada gerakan Task 1 yang diterima pengguna.
 
 ## Core M1 yang sudah tersedia
 
@@ -81,9 +81,10 @@ Nilai di atas adalah baseline implementasi untuk APK evaluasi, bukan keputusan v
 
 ## Fokus pekerjaan berikutnya
 
-1. Pasang APK debug Run #58 dan evaluasi hasil pada HP untuk kapasitas 4/5/6: lima scan, nozzle, tulisan, bingkai, return, feed/curl, kehalusan, dan stabilitas.
-2. Revisi hanya cacat yang benar-benar terlihat/terukur. Setiap run perubahan/validasi gerak wajib menghasilkan APK dan, bila visual dinilai, PNG dari satu committed `VALIDATED_SOURCE_SHA`.
-3. Task 2/3, M3, dan M4 tetap di luar cakupan.
+1. Lanjutkan dari laporan pengguna bahwa APK Run #58 gagal saat dicoba dan preview PNG-nya rusak. Pengguna akan menjelaskan gejala rinci di chat berikutnya; jangan mengasumsikan apakah APK gagal dipasang, dibuka, atau saat menjalankan simulasi. Jangan meminta pengguna mengulang keputusan proyek yang sudah tercatat.
+2. Diagnosis harus dimulai dengan mencocokkan gejala yang dijelaskan pengguna terhadap source, workflow, artefak, dan PNG yang benar-benar dibuat dari `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`. Perlakukan APK/PNG Run #58 sebagai hasil gagal/rejected, bukan baseline visual yang diterima. Jangan langsung mengulang Run #58, meminta instalasi ulang, atau mengubah kode secara tebakan.
+3. Setelah akar masalah dan cakupan perbaikan didukung bukti, susun satu batch perbaikan koheren pada branch M2. Run perubahan/validasi gerak tetap wajib menghasilkan APK dan PNG diagnostik dari satu committed `VALIDATED_SOURCE_SHA` yang sama.
+4. Task 2/3, M3, dan M4 tetap di luar cakupan.
 
 Jangan mengulang audit M1, pengadaan aset/font, fondasi engine M2, perbaikan Run #50, atau generator preview yang sudah terbukti pada Run #53 tanpa bukti perubahan yang memerlukannya. M2 tetap menggunakan satu jalur renderer/controller/Ticker/player/audio manager dan satu SyntheticPrintJob untuk pengujian; jangan masuk ke M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal.
 
