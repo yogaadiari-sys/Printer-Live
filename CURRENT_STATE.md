@@ -21,8 +21,8 @@ Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada
 ## Repository dan checkpoint terverifikasi
 
 - Repository resmi: `yogaadiari-sys/Printer-Live`.
-- HEAD `main`: `5a5102e43de44d0100450c8731f09ddf14ddf9df` (README-only checkpoint); source aplikasi M1 tidak berubah dan tetap pada baseline `953b2aeb3d39ddf4deb386b5b65958fe7594072d`.
-- HEAD branch M2: `a74e95baee4524054ba5b1d29fdcf9efc7380e86` (README-only checkpoint). Source/test tree yang diformat dan diuji Run #53 adalah `2b2c87e4eb12b31543f365f11bbec9661e2f3532`.
+- HEAD `main` setelah sinkronisasi catatan 2 Januari 2027: `3497a21fa6d39e80cda2ead6062bce3a5eb7bafb`; source aplikasi M1 tetap pada baseline `953b2aeb3d39ddf4deb386b5b65958fe7594072d`.
+- HEAD branch M2 setelah sinkronisasi catatan 2 Januari 2027: `bf3b3bedf0bd0a751b298c918ad66ec758abb526`. Source/test tree yang diformat dan diuji Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`.
 - HEAD `project-notes` berubah melalui commit dokumentasi pada sesi handoff ini; selalu baca branch secara langsung dan jangan mengasumsikan SHA sebelumnya.
 - M2 tetap di branch terpisah dan belum digabung ke `main`. Tidak ada source M1 yang diubah dalam pekerjaan ini.
 - Workflow terbaru adalah `.github/workflows/dart-core-validation.yml`; untuk M2, langkah ekspor dan upload preview PNG sudah tersedia. `BUILD_APK=false` adalah keadaan normal.
@@ -358,6 +358,12 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 
 
 ## Checkpoint M2 — lima sapuan dikonfirmasi; return printhead dan feed kertas/kartu menuju curl — 2 Januari 2027
+
+### HEAD branch terakhir diverifikasi (2 Januari 2027)
+- `main`: `3497a21fa6d39e80cda2ead6062bce3a5eb7bafb` (README/docs-only; baseline source M1 tetap).
+- `m2/engine-player-foundation-20270101`: `bf3b3bedf0bd0a751b298c918ad66ec758abb526` (README/docs-only; source/test M2 tervalidasi tetap di tree Run #53).
+- `project-notes`: `e134fbd89967923386d11639ce0e8c45b9e4ca7c` (pembaruan spesifikasi, rancangan gerak, status, keputusan, dan handoff).
+- Actions terbaru tetap Run #53; pembaruan dokumentasi ini tidak mengubah source aplikasi dan tidak memicu Actions.
 
 ### Arahan pengguna yang diterima
 - Lima sapuan foto Task 1 adalah lima lintasan horizontal kiri-ke-kanan; setiap lintasan berikutnya bergerak ke jalur yang lebih bawah hingga foto profil dan ornamen selesai di-reveal.
