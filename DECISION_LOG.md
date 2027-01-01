@@ -71,7 +71,7 @@ Dokumen ini hanya menyimpan keputusan yang masih berlaku dan penolakan penting. 
 - Peta mekanik v1 salah pada titik sambungan crossbar-slider; gunakan v2 saja.
 - Nilai dalam `motion_study_only`, GIF mekanisme, atau eksperimen gerak lama bukan parameter runtime.
 - Asumsi bahwa kertas dan curl selalu menjadi gambar statis telah digantikan oleh feed kertas/kartu menuju curl.
-- Jangan menghidupkan kembali Run #156 atau pendekatan yang telah ditolak; jangan mengulang eksperimen yang sama tanpa alasan teknis baru.
+- Jangan mengulang pendekatan yang sudah ditolak atau eksperimen lama tanpa alasan teknis baru.
 - Jangan memakai source, run, atau APK eksperimen dari akun/repository lama sebagai dasar lintasan gerak runtime.
 
 ## Cara memperbarui
