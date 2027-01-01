@@ -1808,3 +1808,9 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - `BUILD_APK=false`; build dan upload APK dilewati. Run tidak menghasilkan preview PNG maupun APK, dan tidak memiliki artifact. Karena itu, komposisi belum diterima secara visual.
 - Keputusan deliverable BX sudah berlaku: run berikutnya yang ditujukan untuk penilaian komposisi harus menggabungkan validasi yang telah diperbaiki dengan render/unggah PNG preview adegan printer+kertas. Jangan menurunkan batas font, jangan menyebut hasil visual diterima, dan jangan memecah preview menjadi run tambahan yang sebenarnya bisa disiapkan bersamaan.
 
+
+## BZ. Sinkronisasi catatan dan template handoff — 1 Januari 2027
+- Snapshot repository saat handoff: main `953b2aeb3d39ddf4deb386b5b65958fe7594072d`; M2 `ccf5c3f6137c189b0d9a7c51916e37564ef6b243`; project-notes sebelum sinkronisasi ini `b2f734a1e8057d3c18a5b51cb2e6e07601ec2355`. Selalu periksa ulang HEAD sebelum bekerja.
+- README pada main dan M2 diselaraskan dengan komposer artwork, hasil Run #50, dan aturan preview PNG/APK.
+- START_HERE mengganti template chat baru yang usang dengan prompt handoff M2 saat ini. CURRENT_STATE memperjelas langkah berikutnya dan menghapus instruksi lama yang mengarahkan penilaian statis melalui APK sebagai pengganti preview. SPEC menyamakan deliverable hasil M2: preview PNG untuk visual, APK untuk gerakan/audio, atau keduanya pada satu run bila kedua jenis penilaian diperlukan.
+- Run #50 tetap FAILURE: formatter/analyzer PASS, 19 tes PASS dan 3 FAIL, build/APK/preview tidak ada. Sinkronisasi dokumentasi tidak mengubah source aplikasi dan tidak memicu Actions.

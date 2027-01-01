@@ -215,7 +215,7 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Sebelum satu run, inventarisasikan tes yang sudah lulus, yang berubah, dan yang memang perlu diulang.
 - Selesaikan audit source, import/path, dependency, konfigurasi, formatter, analyzer, tes relevan, serta workflow preflight sebelum menjalankan satu workflow gabungan pada satu SHA.
 - Perubahan dokumentasi di project-notes dan README saja tidak boleh memicu workflow aplikasi.
-- Build APK hanya bila dibutuhkan untuk uji perangkat atau deliverable tahapnya; run #41 hanya memverifikasi kompilasi debug, tidak menyediakan APK unduhan.
+- Preview PNG wajib untuk run yang membutuhkan penilaian visual. APK debug wajib pada run yang membutuhkan penilaian gerakan/audio di perangkat; bila keduanya dinilai, satu run menghasilkan preview dan APK. Build APK tidak perlu untuk penilaian komposisi statis saja.
 
 
 ## Riwayat status implementasi M2 sebelum jalur Canvas tersambung — sudah disupersesi oleh checkpoint terbaru di bagian akhir
@@ -282,7 +282,7 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 
 ### Berikutnya
 - Perbaiki dua fixture teks dan diagnosis timeout secara terpisah dalam satu batch yang koheren. Run validasi berikutnya yang disiapkan untuk penilaian visual wajib sekaligus menghasilkan paket PNG preview sesuai aturan deliverable.
-- Setelah validasi lulus, lakukan peninjauan komposisi statis melalui APK hanya bila diperlukan untuk penilaian visual pengguna.
+- Setelah validasi komposer lulus, hasilkan dan serahkan PNG preview adegan printer/kertas pada run yang sama untuk penilaian statis T1–T6, Large+ 04–09, dan Dedication 10–12 yang relevan. APK tidak menggantikan preview; APK wajib pada run yang menilai gerakan atau audio di perangkat.
 - Setelah komposisi statis siap, konsultasikan rancangan gerakan lengkap dari nol dan tunggu persetujuan eksplisit sebelum implementasi.
 - Pertahankan satu PrinterEngineCanvas, satu controller/timebase, satu ticker, satu renderer, satu player, satu audio manager. Jangan masuk M3/M4, jangan aktifkan Gift LIVE produksi atau auto-print; commonMsgIdVerified=false tetap wajib.
 

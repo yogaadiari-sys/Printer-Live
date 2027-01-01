@@ -1031,7 +1031,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 - Tidak membundel klip/video produk permanen. Klip fixture hanya untuk tes dan dikeluarkan dari APK rilis.
 - Tidak membuat renderer, player, controller, ticker, atau audio manager paralel.
 
-**Hasil M2:** satu mesin cetak untuk seluruh jenis kartu; timeline fase mekanisme; satu pemutar dan satu audio manager; katalog uji yang dapat memilih default/tier; APK debug untuk peninjauan visual dan multimedia.
+**Hasil M2:** satu mesin cetak untuk seluruh jenis kartu; timeline fase mekanisme; satu pemutar dan satu audio manager; katalog uji yang dapat memilih default/tier; preview PNG untuk penilaian visual, serta APK debug untuk pengujian gerakan/audio pada perangkat. Bila satu checkpoint membutuhkan keduanya, run yang sama menghasilkan preview dan APK.
 
 **M2 selesai bila:** semua profil kartu yang disepakati dapat dijalankan pada mesin yang sama; gerak dan hasil visual diterima; video fixture jernih/lancar dan perpindahan slot uji benar; suara mekanik final terdengar natural dan sinkron; dan uji bersamaan tidak menyebabkan performa buruk pada perangkat sasaran. UI impor video dan video pribadi pengguna bukan syarat selesai M2.
 
