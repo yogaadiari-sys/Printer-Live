@@ -63,8 +63,9 @@ void main() {
         PrinterPaperSurface.topY,
         feedDistance,
       );
-      final visibleSourceBottom =
-          PrinterPaperSurface.sourceYAtVisibleBottom(feedDistance);
+      final visibleSourceBottom = PrinterPaperSurface.sourceYAtVisibleBottom(
+        feedDistance,
+      );
       for (var y = 255.0; y <= visibleSourceBottom; y += 5) {
         final current = PrinterPaperSurface.mapMaterialY(y, feedDistance);
         expect(current, greaterThan(previous));
