@@ -26,11 +26,18 @@
 - Jangan menanyakan ulang keputusan yang sudah tercatat. Ketidaklengkapan catatan tidak membuktikan pengguna belum pernah menjelaskan sesuatu. Periksa percakapan yang tersedia terlebih dahulu; jangan mengganti penjelasan pengguna dengan rancangan generik.
 - Jangan mengubah layout, artwork, geometri, anchor, atau posisi standby yang sudah disetujui.
 - Semua lintasan dan parameter gerak runtime harus mengikuti arahan pengguna serta dibuat untuk implementasi baru. Angka dari GIF/studi ilustratif atau eksperimen lama bukan parameter runtime.
-- Source M2 sekarang sudah memiliki implementasi baseline Task 1. Jangan mengulang rancangan atau membangun ulang dari nol. Perlakukan angka/runtime di source sebagai provisional sampai dievaluasi pada APK/HP; revisi hanya berdasarkan masalah konkret dan persetujuan bila perubahan berdampak material.
+- Source M2 memiliki implementasi baseline Task 1, tetapi APK dan preview PNG Run #58 telah DITOLAK pengguna: APK dilaporkan gagal saat dicoba dan PNG dinilai rusak. Jangan menganggap implementasi itu diterima atau memakai preview Run #58 sebagai target visual. Jangan pula membangun ulang seluruh proyek tanpa diagnosis; tunggu penjelasan gejala, cocokkan dengan source/artefak, lalu tentukan perbaikan berdasarkan bukti.
 - Pertahankan satu alur mesin cetak: satu queue/consumer saat tahapnya aktif, satu Canvas renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager. Jangan membuat jalur paralel.
 - Kualitas visual dan gerak tidak boleh dikurangi demi menekan RAM/CPU. Ukur performa pada APK dan perangkat sasaran sebelum membuat klaim.
 - Setiap Actions run yang mengubah atau memvalidasi gerakan Task 1 wajib menghasilkan APK debug installable dari satu committed source SHA yang sama dengan tes dan PNG bila visual dinilai. Workflow M2 memformat dan meng-commit source sebelum analyzer/test/build; gunakan `VALIDATED_SOURCE_SHA` (bukan menganggap selalu sama dengan trigger SHA). Perubahan dokumentasi saja tidak memerlukan Actions.
 - Sebelum Actions, audit seluruh batch, format, import, dependensi, tes, dan workflow. Jalankan satu validasi gabungan yang siap; hindari run kecil/duplikat.
+
+## Checkpoint evaluasi terakhir — Run #58 ditolak pengguna
+
+- Pipeline GitHub Actions Run #58 lulus formatter/analyzer/tes/build pada `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`, tetapi ini hanya keberhasilan CI.
+- Pengguna telah mengunduh APK Run #58 dan menyatakan APK gagal saat dicoba. Tahap/gejala belum dijelaskan; jangan menebak penyebab atau meminta instal ulang artifact yang sama.
+- Pengguna menilai preview PNG Run #58 `ancur`; semua PNG run tersebut ditolak sebagai hasil visual dan tidak boleh dipakai sebagai referensi yang diterima.
+- Chat lanjutan harus membaca `CURRENT_STATE.md` dan `M2_MOTION_DESIGN.md`, memeriksa HEAD aktual branch M2/workflow/source, lalu menerima penjelasan gejala pengguna dan melakukan diagnosis terarah. Jangan mengulang Run #58, audit M1, desain statis Run #53, atau fondasi yang tidak relevan.
 
 ## Catatan kesinambungan
 Perbarui `CURRENT_STATE.md` setelah perubahan source atau hasil validasi yang mengubah status. Tambahkan ke `DECISION_LOG.md` hanya keputusan baru yang benar-benar dikunci atau penolakan penting. Jangan menyalin seluruh checkpoint ke banyak dokumen. Jaga catatan singkat, spesifik, dan bebas pengulangan.
