@@ -320,8 +320,6 @@ Pada tahap keputusan awal, pengguna meminta APK yang dapat dipasang untuk menila
 
 ## O. Konfirmasi wajib dan prompt kesinambungan
 
-## O. Konfirmasi wajib dan prompt kesinambungan
-
 ### DITETAPKAN — wajib bertanya saat chat bingung atau tidak yakin
 
 Setiap chat wajib meminta konfirmasi pengguna bila setelah memeriksa catatan, repository, aset, dan bukti yang tersedia masih bingung, tidak yakin, menemukan dua kemungkinan makna, atau tidak memiliki dasar yang cukup. Jangan menebak, jangan memilih diam-diam, dan jangan memakai nilai sementara untuk keputusan yang memengaruhi tampilan, perilaku, aturan gift/coin, performa, atau arah pekerjaan.

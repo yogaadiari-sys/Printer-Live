@@ -30,8 +30,6 @@ Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada
 - Artifact Run #53 ID `18413843545` masih tersimpan dengan masa retensi 7 hari sejak upload. Periksa status dan ketersediaannya sebelum mengandalkan tautannya di chat mendatang.
 - Tidak ada APK dari Run #53. Belum ada hasil uji HP, pengukuran RAM/CPU/frame drop, uji lifecycle player di HP, atau penerimaan gerakan/audio.
 
-## Riwayat checkpoint setelah Actions #45
-
 ## Riwayat checkpoint setelah Actions #45 — snapshot historis, sudah disupersesi oleh checkpoint terbaru di bagian akhir
 
 - Font teknis selesai tersedia di branch M2: empat TTF variable (Roboto + Roboto Serif, normal + italic), dua lisensi OFL, catatan sumber/pinned revision, deklarasi keluarga font di `app/pubspec.yaml`, dan tes aset.
@@ -197,8 +195,6 @@ Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada
 **Gerakan:** tidak ada lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, atau reveal runtime yang telah disetujui. Semuanya harus dirancang dari nol dan mendapat persetujuan eksplisit sebelum coding. Jangan memakai APK/run/akun lama atau GIF/JSON motion study untuk mengambil parameter runtime.
 
 **Batas milestone:** jangan masuk M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal. `commonMsgIdVerified=false` tetap wajib; tidak ada Gift LIVE produksi atau auto-print. Video pendamping dan efek suara final belum tersedia; bukan blocker untuk pembahasan gerak. Pertahankan satu player/decoder dan satu audio manager.
-
-## Roadmap dan kontrak antar-milestone
 
 ## Roadmap dan kontrak antar-milestone
 
