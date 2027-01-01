@@ -1549,3 +1549,27 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - commonMsgIdVerified=false tetap berlaku.
 - Tidak ada PrintJob Gift LIVE produksi, auto-print, queue/consumer kedua, player kedua, atau audio manager kedua.
 - Perubahan ini hanya dokumentasi pada branch project-notes; tidak ada source aplikasi yang berubah dan tidak perlu GitHub Actions.
+
+
+## BO. Rekomendasi teknis awal untuk video impor — 1 Januari 2027 (menunggu konfirmasi)
+
+### DASAR RESMI
+- Android Developers mencantumkan H.264 AVC Baseline dengan decoder tersedia dan container MPEG-4/MP4; AAC-LC decoder tersedia. Panduan encoding Android memberi rekomendasi HD 720p: 1280×720, 30 fps, 2 Mbps, AAC-LC. Ini rekomendasi platform, bukan jaminan bahwa setiap perangkat/file/codec-level akan lancar.
+- Flutter video_player mendukung file lokal; dokumentasi Flutter menyebut Android memakai ExoPlayer. Ini kandidat implementasi M2, bukan bukti performa perangkat PFP Printer.
+- Android SoundPool mendecode sampel ke PCM 16-bit dan membatasi hasil decode tiap sampel sekitar 1 MB (sekitar 5,6 detik pada 44,1 kHz stereo); ini menguatkan batas pemakaian untuk efek pendek saja.
+
+Referensi:
+- https://developer.android.com/media/platform/supported-formats
+- https://docs.flutter.dev/cookbook/plugins/play-video
+- https://developer.android.com/reference/android/media/SoundPool
+
+### REKOMENDASI YANG DIAJUKAN, BELUM MENJADI KEPUTUSAN FINAL
+- Profil utama: MP4 + H.264 AVC Baseline, rasio 16:9, 1280×720, 30 fps, target bitrate sekitar 2 Mbps; AAC-LC boleh ada atau tidak karena audio video dibisukan.
+- 1080p atau codec/profil lain hanya diterima setelah uji pemutaran halus di HP sasaran bersama animasi dan suara.
+- M4 memeriksa codec/metadata file, tidak hanya ekstensi. File tak kompatibel ditolak dengan pesan mudah dipahami; tidak dikonversi otomatis.
+- File non-16:9 direkomendasikan memakai contain/letterbox untuk menjaga seluruh gambar; jangan meregangkan atau crop otomatis.
+- Pengguna belum mengonfirmasi profil ini atau perilaku contain/letterbox. Jangan mengunci sebagai keputusan produk sampai dikonfirmasi.
+
+### TINDAK LANJUT
+- Konfirmasi rekomendasi format dan perilaku rasio non-16:9.
+- M2 membuktikan decoder dan kualitas pada perangkat; M4 menerapkan validasi impor. Tidak perlu mencari atau membuat video saat ini.
