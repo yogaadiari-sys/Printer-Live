@@ -20,12 +20,12 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - Run #51 dan #52 sebelumnya gagal pada analyzer akibat kesalahan pada tes preview yang belum diaudit dengan teliti. Keduanya adalah kesalahan proses yang sudah diperbaiki sebelum Run #53; jangan mengulang run tersebut atau menganggapnya hasil validasi akhir.
 - `BUILD_APK=false`; langkah build APK dilewati. **Tidak ada APK atau pengujian perangkat dari Run #53.**
 - **Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027.** Penerimaan ini hanya untuk komposisi statis; gerakan, audio, dan performa perangkat belum dinilai.
-- Arahan gerak M2 dibagi menjadi tiga task: Free/Gift Small, Gift Large+, dan Dedication. Posisi standby disetujui; lima scan foto dikonfirmasi sebagai lintasan horizontal kiri-ke-kanan yang turun bertahap. Return printhead harus mengikuti video referensi; feed kertas dan kartu yang tercetak juga bergerak bersama menuju curl. Performa ringan adalah syarat mutlak. Rincian dan fakta kode tersimpan di [M2_MOTION_DESIGN.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/M2_MOTION_DESIGN.md). Rancangan lengkap dan teknik final belum disetujui; jangan coding atau mengunci parameter sebelum persetujuan eksplisit pengguna.
+- Arahan gerak M2 dibagi menjadi tiga task: Free/Gift Small, Gift Large+, dan Dedication. Untuk Task 1, lima scan foto sudah dikonfirmasi sebagai lintasan horizontal kiri-ke-kanan yang turun bertahap; nama ditulis dengan gerak sedikit tersendat; bingkai dicetak terakhir; return printhead ke standby wajib termasuk Task 1. Kertas/kartu bergerak bersama menuju curl, lalu kartu berhenti di kotak oranye muka curl (batas atas sekitar Y=1300) dengan kontur/perspektif realistis. Performa ringan adalah syarat mutlak. Setiap Actions run yang mengerjakan gerakan Task 1 wajib menghasilkan APK debug installable untuk uji HP. Rincian dan fakta kode tersimpan di [M2_MOTION_DESIGN.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/M2_MOTION_DESIGN.md). Rancangan lengkap dan teknik final belum disetujui; jangan coding atau mengunci parameter sebelum persetujuan eksplisit pengguna.
 
 ## Aturan deliverable dan GitHub Actions
 
 - Penilaian visual wajib memiliki PNG preview hasil render aktual pada run yang sama. Preview harus memperlihatkan konteks printer, kertas, dan artwork yang sedang dinilai.
-- Penilaian gerakan atau audio pada perangkat wajib memiliki APK debug yang dapat dipasang dari run yang sama. Jika visual dan gerakan/audio dinilai bersama, run yang sama wajib menghasilkan PNG dan APK.
+- Penilaian gerakan/audio pada perangkat wajib memiliki APK debug installable dari run yang sama. **Khusus Task 1, setiap Actions run yang mengerjakan implementasi, perbaikan, atau validasi geraknya harus menghasilkan APK**, bukan test-only run. Jika visual ikut dinilai, run yang sama juga wajib menghasilkan PNG preview.
 - Tes, formatter, analyzer, dan status CI lulus tidak menggantikan penilaian visual/perangkat dan tidak berarti desain diterima.
 - Workflow M2 sudah memiliki langkah ekspor/unggah preview PNG. Sakelar APK tetap `BUILD_APK: 'false'`; aktifkan hanya saat tahap benar-benar membutuhkan APK uji perangkat, lalu kembalikan ke false setelahnya.
 - Audit seluruh source, tes, import, dependency, workflow, dan output sebelum push. Gabungkan perubahan yang saling bergantung menjadi satu batch dan satu run yang memang diperlukan. Jangan gunakan Actions sebagai alat coba-coba atau formatter interaktif.
@@ -46,7 +46,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 
 ## Keputusan visual dan mekanik yang tetap dijaga
 
-- Free/Small T1–T6 V3, Large+ V2, Dedication V2, latar statis resmi, dan mekanisme v4 telah disetujui. Jangan mengubah geometri tanpa instruksi.
+- Free/Small T1–T6 V3, Large+ V2, Dedication V2, gambar latar resmi sebagai posisi awal, serta mekanisme v4 telah disetujui. Jangan mengubah geometri tanpa instruksi.
 - Lingkungan printer, meja, dan rel tetap statis. Saat fase feed, kertas serta artwork yang sudah tercetak bergerak bersama menuju curl; empat komponen mekanik dinamis tetap crossbar, slider kiri, slider kanan, dan printhead.
 - Peta mekanik yang berlaku: `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`; jangan menggunakan peta v1.
 - Geometri, anchor, dan sambungan mekanik yang sudah disetujui tetap dipertahankan. Itu tidak menetapkan gerakan runtime.
@@ -56,9 +56,9 @@ Repository resmi pembangunan ulang PFP Printer Android.
 
 ## Fokus pekerjaan berikutnya
 
-1. Lanjutkan rancangan lengkap tiga task sesuai `M2_MOTION_DESIGN.md`; arah lima scan foto sudah dikonfirmasi.
-2. Rancang return printhead, feed kertas/kartu sampai curl, sinkronisasi reveal/lampu/suara, dan metode yang memenuhi syarat performa. Jangan coding atau mengunci parameter sebelum pengguna menyetujui rancangan lengkap.
-3. Kerjakan pada fondasi M2 yang sudah ada. Saat gerakan/audio perlu dinilai di HP, satu run yang sama wajib menghasilkan APK debug installable; sertakan preview PNG juga bila aspek visual ikut dinilai.
+1. Buka sesi khusus untuk rancangan Task 1 saja; jangan ulangi klarifikasi lima scan yang sudah dikonfirmasi.
+2. Rancang gerakan foto, nama, bingkai, return printhead, feed kertas/kartu, dan posisi akhir curl sampai detailnya disetujui. Jangan mulai coding sebelum approval eksplisit Task 1.
+3. Setiap run yang mengerjakan gerakan Task 1 wajib menghasilkan APK debug installable; sertakan PNG pada run yang sama bila visual turut dinilai. Task 2/3 tetap menunggu giliran dan tidak perlu dibuka pada sesi Task 1.
 
 Jangan mengulang audit M1, pengadaan aset/font, fondasi engine M2, perbaikan Run #50, atau generator preview yang sudah terbukti pada Run #53 tanpa bukti perubahan yang memerlukannya. M2 tetap menggunakan satu jalur renderer/controller/Ticker/player/audio manager dan satu SyntheticPrintJob untuk pengujian; jangan masuk ke M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal.
 
