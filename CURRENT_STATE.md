@@ -4,11 +4,11 @@
 
 ## Status utama
 
-**Milestone aktif: M1 — IN PROGRESS. M2 belum dimulai.**
+**Milestone aktif berikutnya: M2 — SIAP DIMULAI. M1 SELESAI pada 1 Januari 2027.**
 
-Fondasi Flutter/Android dan integrasi core M1 sudah melewati validasi gabungan. Fokus M1 yang sengaja ditinggalkan untuk chat berikutnya adalah pemeriksaan aset video/audio dan penguncian keputusan media. Jangan mengulang pekerjaan Flutter/Android atau pekerjaan core yang sudah lulus.
+Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. Pemeriksaan aset media selesai; tidak ada video pendamping atau efek suara printer yang tersedia, dan pengguna telah menyetujui standar impor video serta pembagian kerja player M2/importer M4. Jangan mengulang pekerjaan core atau Flutter/Android yang sudah lulus.
 
-M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat memengaruhi M2 ditutup atau secara eksplisit disetujui untuk ditunda. M2 belum dimulai: belum ada renderer Canvas 2D, animasi mekanisme runtime, pemutar video pendamping, atau mesin suara printer.
+M2 belum dimulai dan harus diawali dengan audit source/aset aktual berdasarkan HEAD terbaru. Belum ada renderer Canvas 2D, animasi mekanisme runtime, player video, atau audio manager. Kekosongan file media final bukan blocker: player diuji dengan fixture sementara yang tidak masuk APK rilis, sedangkan suara natural dipilih setelah timeline gerak tersedia.
 
 ## Repository dan checkpoint terverifikasi
 
@@ -95,36 +95,34 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 - Audit GiftTierOverrides lama sudah dilakukan sampai batas bukti. Simbol ditemukan, tetapi nilai/daftar override dan pemetaan konfigurasi lama tidak dapat dipulihkan. Jangan mengarang override.
 - Area visual printer adalah 50% tinggi area konten APK; lebarnya hampir penuh. Bukan 50% lebar panel.
 
-## Media — keputusan dan pembagian implementasi M1–M4
+## Media — keputusan final M1 dan tanggung jawab M2/M4
 
 **Hasil inventaris aktual:**
-- Tidak ada video pendamping aplikasi.
-- Tidak ada file audio/efek suara printer yang disediakan atau disetujui.
-- Satu file Library root Screenrecorder-2026-12-10-05-44-04-957.mp4 adalah screen recording TikTok LIVE portrait sekitar 266 detik, 720×1600, dengan UI/chat overlay. Track AAC mono adalah audio insidental rekaman, bukan efek printer.
-- Folder /PFP Printer - Aset APK Baru berisi latar statis, empat PNG komponen mekanik, layout Free/Small/Large+/Dedication, JSON, GIF, dan ZIP. Tidak ada koleksi video/audio pendamping.
+- Tidak ada video pendamping atau file audio/efek suara printer yang disediakan pengguna.
+- Screen recording TikTok LIVE di Library adalah referensi visual mekanisme portrait 720×1600 dengan overlay/chat; track AAC-nya audio insidental, bukan efek printer.
+- Folder /PFP Printer - Aset APK Baru berisi artwork statis, empat PNG komponen mekanik, layout, JSON, GIF dan ZIP; tidak ada media pendamping.
 
-**Keputusan pengguna yang disetujui:**
-- Video bukan konten permanen yang ditentukan developer. Pengguna akan memasukkan dan mengelola video sendiri melalui Pengaturan M4; file disimpan lokal di HP.
-- Ada video default dan empat slot tier: Small, Large, Very Large, Super.
-- Video default berulang ketika idle. Video tier berubah ketika Gift PrintJob benar-benar mulai aktif/dicetak, bukan ketika diterima atau masuk antrean. Job menunggu tidak boleh mengubah video. Bila gift berikutnya langsung mulai, player beralih langsung ke tier berikutnya; default kembali ketika tidak ada Gift PrintJob aktif. Free job memakai video default.
-- Audio bawaan video dibisukan secara default supaya tidak bertabrakan dengan suara printer.
-- M2 membuat satu pemutar video 16:9 dan kontrak katalog; uji menggunakan katalog/klip sementara yang bukan konten produk dan tidak masuk APK rilis. M4 membuat UI impor/pengelolaan dan katalog persisten sesuai kontrak yang sama.
-- Suara printer harus natural, berkualitas, dan sinkron dengan gerakan. Semua fase mengikuti satu timeline. Suara kertas bukan keharusan karena kertas/curl statis.
-- SoundPool Android adalah kandidat untuk efek pendek yang cocok (batas sekitar 1 MB per sampel hasil decode); tidak dipaksakan untuk efek panjang/kontinu. Backend final dipilih pada M2 setelah durasi, ukuran, dan kebutuhan loop diketahui, tetap di bawah satu audio manager.
-- Rekomendasi awal video impor (menunggu konfirmasi): MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional dan dibisukan. Android mendokumentasikan dukungan H.264 Baseline/MP4 serta rekomendasi 720p30; codec lain hanya diterima setelah uji perangkat. File non-16:9 direkomendasikan memakai contain/letterbox, bukan dipotong/diregangkan. File tidak kompatibel ditolak dengan pesan jelas; tanpa transcode otomatis.
+**Keputusan pengguna yang disetujui pada 1 Januari 2027:**
+**Standar impor video — DISETUJUI pengguna pada 1 Januari 2027:**
+- Container MP4, video H.264/AVC Baseline, rasio 16:9, 1280×720, 30 fps, target bitrate sekitar 2 Mbps.
+- Audio AAC-LC boleh ada atau tidak; audio bawaan video dibisukan.
+- File non-16:9 ditampilkan dengan contain/letterbox agar seluruh gambar tetap terlihat; jangan meregangkan atau memotong otomatis.
+- File yang codec-nya tidak didukung ditolak dengan pesan jelas. Tidak ada transcode/konversi otomatis.
+- 1080p dan codec/profil lain hanya dapat diterima setelah uji kompatibilitas dan performa pada HP sasaran di M2/M5.
+- Ini profil target yang disetujui, bukan jaminan universal semua file MP4/codec-level bisa diputar. Android reference: https://developer.android.com/media/platform/supported-formats.
+- Video pengguna dimasukkan dan dikelola sendiri melalui Pengaturan M4, disalin ke penyimpanan lokal aplikasi. Video pengguna/fixture tidak dibundel permanen sebagai konten produk.
+- Ada satu slot default dan empat slot gift: Small, Large, Very Large, Super.
+- Default berulang saat idle atau Free job aktif. Video tier berganti ketika Gift PrintJob benar-benar mulai aktif/dicetak, bukan saat diterima atau menunggu. Gift berikutnya dapat langsung mengganti tier tanpa flash default. Default kembali saat tidak ada Gift PrintJob aktif.
+- Audio bawaan video dibisukan secara default.
 
-**Urutan kerja untuk mencegah blocker:**
-- M1 menutup kontrak kebutuhan media dan batas kompatibilitas; tidak perlu menyediakan file final.
-- M2 membangun gerakan/timeline, satu video player, satu audio manager, dan uji satu PrintJob contoh. M2 tidak menunggu M3 queue atau M4 import UI.
-- M3 membangun queue/consumer tunggal di atas mesin M2 dan menerbitkan lifecycle status stabil (queued, started/active, completed, failed) untuk M4; status cancelled hanya bila kebijakan pembatalan disetujui.
-- M4 mengimpor file video dari HP, menyimpan lokal, mengelola slot default/tier, lalu menghubungkan lifecycle M3 ke player M2. Tidak membuat player kedua.
-- M5 menguji file pengguna dan performa media bersama gerakan di HP.
-- Klip uji M2 tidak boleh dipakai sebagai konten permanen di APK rilis. Jangan transcode file pengguna otomatis; kompatibilitas diperiksa dan file yang tidak didukung ditolak dengan pesan jelas kecuali pengguna menyetujui solusi lain.
+**Pembagian implementasi:**
+- M2 membangun satu player 16:9 dan kontrak katalog, diuji dengan klip fixture sementara yang dikecualikan dari APK rilis. Tidak membutuhkan video final pengguna atau UI impor.
+- M2 membangun gerakan dan satu timeline; sumber suara natural dipilih setelah durasi/fase nyata diketahui, lalu diintegrasikan melalui satu audio manager. SoundPool hanya untuk efek pendek yang sesuai.
+- M3 membangun satu queue/consumer dan menyediakan lifecycle job stabil (queued, started/active, completed, failed); status cancelled hanya bila kebijakan pembatalan disetujui.
+- M4 membuat UI impor/pengelolaan file dan katalog lokal pada kontrak M2, lalu menghubungkan lifecycle M3 ke player M2. Tidak membuat player kedua.
+- M5 menguji file pengguna, suara, gerakan dan performa bersama pada HP sasaran.
 
-**Langkah M1 berikutnya:**
-- Minta konfirmasi pengguna untuk profil video rekomendasi: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional dan dibisukan.
-- Minta konfirmasi perilaku file di luar rasio 16:9: rekomendasi contain/letterbox agar seluruh gambar terlihat tanpa distorsi/crop. File yang codec-nya tidak didukung ditolak dengan pesan jelas; tidak ada transcode otomatis.
-- Setelah keputusan tersebut dikunci, M1 dapat ditutup tanpa menunggu video/audio final. Sumber efek suara final dipilih pada M2 setelah timeline gerak terukur; hal itu tidak menghalangi dimulainya M2. Jangan mulai M2 sebelum pengguna mengonfirmasi standar impor dan M1 dinyatakan selesai.
+**Status:** keputusan media M1 selesai. Tidak ada file final yang perlu disediakan sebelum M2; ketiadaan media final merupakan penundaan yang disetujui, bukan blocker.
 
 ## Status gerbang identitas dan produksi
 
@@ -132,6 +130,19 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 - Keputusan pengguna: tunda observasi LIVE mandiri tambahan sampai tersedia APK untuk uji integrasi/perangkat. Ini bukan izin membuka gate lebih awal.
 - Tidak ada Gift PrintJob produksi dari event LIVE, tidak ada auto-print, dan tidak ada consumer/dispatcher produksi.
 - Pengujian/observasi sebelumnya tidak boleh diulang tanpa alasan baru. Bukti lama dan batasnya tercatat di DECISION_LOG.md.
+
+## Langkah berikutnya
+
+**Mulai M2 dengan audit awal, belum mengubah source sebelum inventaris dan prasyarat diperiksa.**
+1. Periksa HEAD terbaru branch main dan project-notes.
+2. Audit source aktual, dependencies, tests dan seluruh aset M2 yang disetujui; periksa dimensi, alpha, geometri, layer order, lisensi dan status integrasi.
+3. Baca MECHANISM_MAPPING.md serta MECHANISM_MAPPING_v2.json; jangan gunakan mapping v1.
+4. Cocokkan kebutuhan M2 dengan source yang benar-benar ada. Jangan mengulang core/Flutter tests yang sudah lulus jika source tidak berubah.
+5. Susun satu batch implementasi M2 yang utuh: satu Canvas renderer, satu controller/timebase, satu ticker, satu player video, satu audio manager, dan satu PrintJob contoh. Pisahkan hanya jika ada gerbang visual/perangkat nyata.
+6. Lakukan audit statis dan tes lokal yang tersedia sebelum satu workflow gabungan; jangan menjalankan Actions per perubahan kecil.
+7. Jangan membangun queue/consumer produksi (M3), UI import/pengelolaan video (M4), auto-print, atau membuka commonMsgIdVerified.
+
+M1 sudah ditutup. Tidak perlu meminta keputusan media yang sudah disetujui lagi.
 
 ## Roadmap dan kontrak antar-milestone
 
