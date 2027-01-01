@@ -232,57 +232,45 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 
 ## Template prompt untuk chat baru atau chat yang terputus
 
-Salin prompt berikut untuk memulai **konsultasi desain video pendamping dan audio printer**. Chat baru harus berdiskusi dulu; jangan langsung mencari atau membuat file media.
+Salin prompt berikut untuk melanjutkan ke M2. Chat baru harus memverifikasi repository dan memulai dengan audit aktual, bukan mengulang M1.
 
 ~~~text
-Lanjutkan proyek PFP Printer Android dari repository terbaru. Saya ingin KONSULTASI untuk merancang video pendamping dan audio/efek suara printer. Saat ini belum ada video pendamping dan belum ada aset audio printer. Jangan anggap saya sudah punya file media.
+Lanjutkan proyek PFP Printer Android dari repository terbaru.
 
 Repository: https://github.com/yogaadiari-sys/Printer-Live
 Branch aplikasi: main
 Branch dokumentasi: project-notes
 
-Sebelum menjawab:
+M1 SUDAH SELESAI pada 1 Januari 2027. Milestone berikutnya M2 — Bangun satu mesin cetak, gerakan, dan runtime media. Jangan mengulang core PrintJob/Free/Like, Flutter/Android foundation, observer LIVE #1/#2/#4, audit decoder, atau probe Coins tanpa bukti baru.
+
+WAJIB:
 1. Periksa HEAD aktual main dan project-notes.
-2. Baca START_HERE.md, CURRENT_STATE.md, SPEC.md bagian 2.3 dan 2.4, serta keputusan terbaru di DECISION_LOG.md.
-3. Jangan mengulang pekerjaan core/Flutter yang sudah lulus.
+2. Baca START_HERE.md, CURRENT_STATE.md, SPEC.md bagian 2.3, 2.4, 8.1, 9, 14, dan bagian terbaru DECISION_LOG.md.
+3. Baca MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json; jangan gunakan mapping v1.
+4. Audit source, tests, dependencies, workflow dan aset M2 yang benar-benar tersedia sebelum mengubah source. Periksa isi/dimensi/alpha/layer/geometri aset, bukan nama saja.
+5. Cocokkan hasil audit dengan satu batch M2 yang utuh. Hindari micro-task dan gunakan GitHub Actions secara hemat.
 
-KONDISI MEDIA SAAT INI
-- Belum ada video pendamping aplikasi.
-- Belum ada audio/efek suara printer yang disediakan atau disetujui.
-- File Screenrecorder-2026-12-10-05-44-04-957.mp4 yang pernah diperiksa adalah rekaman layar TikTok LIVE portrait dengan UI/chat. Itu hanya referensi visual mekanisme, bukan video pendamping.
-- Rekaman itu memiliki audio AAC mono, tetapi audio tersebut hanyalah audio insidental dari screen recording. Bukan efek printer dan bukan aset audio aplikasi yang disetujui.
+KEPUTUSAN MEDIA YANG SUDAH DISETUJUI:
+- Video bukan konten permanen/bawaan developer. Pengguna akan mengimpor dan mengelola file sendiri melalui Pengaturan pada M4.
+- Slot: default + Small + Large + Very Large + Super.
+- Video default loop saat idle atau Free job aktif. Video Gift berubah hanya ketika Gift PrintJob benar-benar mulai aktif; job yang menunggu tidak boleh mengubah video. Jika Gift berikutnya langsung aktif, ganti slot tanpa flash default.
+- Standar impor: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, target sekitar 2 Mbps; AAC-LC opsional dan dibisukan; file non-16:9 tampil contain/letterbox; file tak kompatibel ditolak tanpa transcode otomatis. 1080p/codec lain hanya setelah uji perangkat.
+- M2 membangun satu player dan kontrak katalog dengan fixture sementara yang dikecualikan dari APK rilis. M4 membangun UI importer dan katalog file lokal; jangan membuat player kedua.
+- Suara printer harus natural, berkualitas dan sinkron dari satu timeline animasi. Implementasi suara dibuat bersama gerakan pada M2 setelah fase nyata diketahui. SoundPool kandidat untuk efek pendek saja; pilih jalur lain untuk suara panjang/kontinu dalam satu audio manager. Tidak ada audio printer final saat ini.
 
-KEPUTUSAN YANG SUDAH DISETUJUI
-- Video utama dipetakan berdasarkan tier gift: Small, Large, Very Large, dan Super. Jangan bertanya ulang dasar pemetaan tier ini.
-- Video pendamping berada di area 16:9 di bawah printer.
-- Saat idle, video default diputar berulang.
-- Saat sebuah gift benar-benar diproses, video berganti mengikuti tier gift tersebut; setelah selesai kembali ke video default.
-- Audio printer yang diinginkan harus natural dan sinkron dengan fase gerak printhead, proses cetak/tinta, serta slider/rel. Suara kertas hanya bila ada sumber yang cocok.
+BATAS MILESTONE:
+- M2: satu Canvas renderer, satu controller/timebase, satu ticker, satu player video, satu audio manager. Uji dengan satu PrintJob contoh, tanpa LIVE atau queue M3.
+- M3: satu queue dan satu consumer; wajib menerbitkan lifecycle status job queued, started/active, completed, failed untuk M4. Jangan menambah cancelled kecuali kebijakannya disetujui.
+- M4: integrasi status M3 dengan player M2, UI impor/pengelolaan video dan penyimpanan lokal. Tidak mengulang engine.
+- M5: uji APK/perangkat dan pengukuran kualitas/performa.
 
-TUJUAN KONSULTASI
-Bantu saya menentukan solusi yang masuk akal sebelum menyediakan aset apa pun. Bahas:
-1. Konsep/karakter video default dan video untuk empat tier gift. Pertimbangkan apakah perlu empat video berbeda, beberapa video yang dipakai ulang, atau pendekatan lebih sederhana.
-2. Cara paling realistis untuk mendapatkan video: merekam mekanisme printer, membuat animasi/visual sendiri, atau sumber lain. Jelaskan kualitas, usaha, hak penggunaan, konsistensi visual, dan dampak ukuran file.
-3. Perilaku video saat antrean gift: kapan berganti agar tetap sesuai dengan gift yang sedang benar-benar diproses, bukan sekadar gift yang baru datang.
-4. Apakah suara asli video pendamping sebaiknya diputar atau dibisukan, dan alasannya.
-5. Strategi efek suara printer: suara terpisah untuk printhead, tinta/cetak, slider/rel, serta apakah suara boleh tumpang tindih.
-6. Apakah perlu tombol mute dan pengaturan volume, dan bagaimana menjaga audio tetap ringan serta tersinkron.
+PENGAMAN:
+- commonMsgIdVerified=false tetap wajib.
+- Jangan membuat PrintJob Gift dari event LIVE produksi dan jangan mengaktifkan auto-print.
+- Jangan menggunakan groupId, orderId, timestamp, sender, username atau harga sebagai fallback ID pesan.
+- Uji replay/reconnect/reuse identitas ditunda sampai pengujian APK/perangkat dan tidak membuka gate otomatis.
 
-ATURAN KONSULTASI
-- Pisahkan fakta teknis, rekomendasi, dan keputusan yang masih milik saya.
-- Berikan argumen yang mendukung dan menentang tiap opsi penting. Jangan sekadar mengiyakan.
-- Jangan membuat, mencari, mengunduh, atau memilih file video/audio sebelum arah dan sumbernya saya setujui.
-- Jangan mengunci keputusan yang belum saya setujui. Ajukan satu pertanyaan penting pada satu waktu, bukan daftar kuesioner panjang.
-- Jangan mulai implementasi player, audio engine, renderer, atau APK visual sekarang.
-- Setelah konsultasi menghasilkan keputusan, barulah sinkronkan SPEC.md, CURRENT_STATE.md, dan DECISION_LOG.md di project-notes. Pertahankan geometri artwork yang telah disetujui.
-
-STATUS TEKNIS PROYEK
-- Actions #41 sukses: 96 tes root, 8 tes PirateTok, 4 tes Flutter; format/analyzer lulus; build APK debug sukses. Tidak ada APK artifact diunggah dan belum diuji pada HP.
-- Satu model PrintJob mendukung Gift dan Free pada SQLite schema v4; lima toggle Free independen; antrean default 1.000 total, 800 Free, cadangan Gift 200.
-- PrintJobSheetSegmenter menangani Free/Small T1–T6 dan Large+ standalone secara logis, tetapi belum ada dispatcher/consumer produksi.
-- commonMsgIdVerified tetap false. Jangan mengaktifkan PrintJob Gift LIVE produksi atau auto-print. Jangan mengulang observer LIVE #1/#2/#4, audit decoder, atau probe Coins tanpa alasan baru.
-
-Mulai konsultasi dari kerangka solusi yang paling sederhana dan realistis, beserta pro-kontranya. Jangan mulai produksi aset atau coding sampai saya menyetujuinya.
+Mulai sekarang dengan audit M2. Jangan mengubah source sampai audit sumber, aset, ketergantungan dan tes yang sudah lulus/fail/tertunda selesai. Bila ditemukan keputusan visual yang tidak tercatat, tanyakan satu hal yang paling penting.
 ~~~
 
 ## Prosedur kesinambungan dan handoff antarchat
