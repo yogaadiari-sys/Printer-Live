@@ -184,7 +184,7 @@ Branch M2 tetap memakai bundle 32 aset, PrinterStage, PrintTimeline, satu Ticker
 **M2 tetap aktif. Jangan mengulang fondasi engine atau audit aset.**
 
 1. **Tutup validasi komposer pada Run #50** untuk SHA ccf5c3f6137c189b0d9a7c51916e37564ef6b243. Saat snapshot dibuat, formatter dan Flutter analyzer sukses, tes Flutter masih berjalan. Baca hasil akhirnya; bila gagal, gunakan log error spesifik sebelum memperbaiki source. Build APK/upload harus tetap dilewati karena BUILD_APK=false.
-2. Setelah tes lulus, tinjau hasil komposisi untuk seluruh pola T1–T6, profil Large+ 04–09, dan Dedication 10–12. Tes otomatis bukan penerimaan visual; bila penilaian pengguna memerlukan APK, aktifkan mekanisme APK sesuai SPEC pada satu batch uji yang memang siap dinilai.
+2. Komposisi artwork M2 wajib melewati penilaian visual pengguna. Siapkan satu batch/run validasi yang sekaligus menghasilkan PNG preview adegan printer/kertas dengan variasi Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12 yang relevan. Run #50 tidak menghasilkan preview, jadi tesnya bukan penerimaan visual. Jangan memecah render preview ke run terpisah bila dapat disiapkan dalam run penilaian yang sama.
 3. Setelah komposisi statis terbukti, siapkan rancangan gerakan lengkap dari nol dan konsultasikan kepada pengguna. Jangan implementasikan resolver/profil gerak, lintasan, fase, kecepatan, akselerasi, durasi, jeda, travel, batas, atau sinkronisasi reveal sebelum persetujuan eksplisit.
 4. Setelah gerak disetujui dan diwujudkan, lanjutkan event timeline, player tunggal, audio manager tunggal, lalu satu SyntheticPrintJob end-to-end sesuai urutan M2.
 
@@ -285,3 +285,13 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Setelah validasi lulus, lakukan peninjauan komposisi statis melalui APK hanya bila diperlukan untuk penilaian visual pengguna.
 - Setelah komposisi statis siap, konsultasikan rancangan gerakan lengkap dari nol dan tunggu persetujuan eksplisit sebelum implementasi.
 - Pertahankan satu PrinterEngineCanvas, satu controller/timebase, satu ticker, satu renderer, satu player, satu audio manager. Jangan masuk M3/M4, jangan aktifkan Gift LIVE produksi atau auto-print; commonMsgIdVerified=false tetap wajib.
+
+
+## Aturan wajib deliverable penilaian — keputusan pengguna 1 Januari 2027
+- Berlaku untuk semua chat, sesi, branch, dan milestone proyek PFP Printer Android.
+- Setiap run yang membutuhkan penilaian visual wajib menghasilkan preview PNG aktual yang dapat dibuka/diunduh. Untuk penempatan artwork, preview menunjukkan adegan printer dan kertas lengkap dengan artwork pada posisi sebenarnya; bukan hanya raster transparan atau hasil tes koordinat. Sertakan semua variasi relevan dari batch dan tandai data fixture.
+- Setiap run yang membutuhkan penilaian gerakan atau audio pada perangkat wajib menghasilkan APK debug installable dari run yang sama. APK harus memiliki jalur uji untuk gerakan/audio yang dimaksud tanpa bergantung pada Gift LIVE produksi. Video/GIF capture gerak boleh menjadi bukti tambahan, bukan pengganti APK.
+- Jika visual serta gerakan/audio sama-sama dinilai, run yang sama wajib mengeluarkan preview dan APK. Semua artifact harus berasal dari SHA source yang sama, diunggah, diperiksa, lalu diberikan sebagai tautan unduhan langsung.
+- Formatter/analyzer/tes otomatis lulus tidak menggantikan preview atau APK yang diwajibkan dan tidak berarti hasil visual/audio/gerakan telah diterima.
+- Jenis deliverable ditentukan pada preflight; workflow harus disiapkan sebelum run. Bila belum mampu, perbaiki workflow dahulu. Satu batch koheren tetap harus hemat Actions; aturan ini bukan izin run/build berulang untuk tiap edit kecil.
+- **Status pekerjaan aktif:** komposisi artwork M2 belum diterima secara visual. Run #50 tidak menghasilkan PNG preview dan tidak membuat APK. Run itu hanya boleh dinilai berdasarkan validasi otomatis yang benar-benar selesai; jangan menyebut komposisi visual diterima.

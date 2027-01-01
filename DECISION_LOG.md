@@ -1774,3 +1774,25 @@ Referensi:
 - BUILD_APK=false; build APK dan upload artifact dilewati. Belum ada APK, penilaian visual atau uji perangkat.
 - Bobot/axis font final tetap belum terkunci. Implementasi ini tidak menetapkan ulang pilihan tipografi secara final.
 
+
+## BX. Deliverable wajib untuk setiap jenis penilaian — keputusan pengguna 1 Januari 2027
+
+### DITETAPKAN — preview visual dan APK perangkat tidak boleh dihilangkan
+Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer Android, setiap run yang membutuhkan penilaian visual harus menghasilkan preview yang dapat dinilai pengguna; setiap run yang membutuhkan penilaian gerakan atau audio harus menghasilkan APK yang dapat dipasang untuk diuji pengguna. Ini adalah aturan repository lintas-sesi, bukan preferensi sementara.
+
+1. **Penilaian visual → preview wajib pada run yang sama.** Preview minimal PNG hasil render aktual dari source, aset, layout, dan geometri yang sedang diuji. Bila yang dinilai penempatan artwork di kertas printer, PNG harus memperlihatkan adegan printer/kertas lengkap dengan artwork pada posisi nyata. Raster transparan, screenshot kode/log, tabel koordinat, atau placeholder saja tidak memenuhi aturan.
+2. Preview menggunakan aset resmi dan geometri yang telah disetujui. Data contoh/fixture boleh digunakan bila input produksi belum tersedia, tetapi harus ditandai dan tetap realistis. Sertakan semua variasi relevan dari batch; jangan mengambil satu template sebagai bukti untuk semua template yang berubah.
+3. **Penilaian gerakan atau audio perangkat → APK wajib pada run yang sama.** APK debug harus benar-benar dapat dipasang, memuat jalur uji untuk gerakan/audio yang dinilai, dan tidak mengandalkan Gift LIVE produksi atau auto-print. GIF/MP4 rekaman gerakan boleh menjadi bukti tambahan, bukan pengganti APK.
+4. Bila visual dan gerakan/audio sama-sama membutuhkan penilaian, run yang sama wajib menghasilkan **preview PNG dan APK**. Tidak boleh memilih salah satunya.
+5. Semua deliverable wajib berasal dari SHA source yang divalidasi run itu, benar-benar dihasilkan, diunggah sebagai artifact, diperiksa keberadaan/jenis/kelayakan unduhnya, dan dibagikan langsung kepada pengguna. Tautan halaman Actions saja tidak cukup.
+6. Formatter/analyzer/tes otomatis lulus hanya membuktikan pengujian otomatis. Hasil tersebut tidak menggantikan preview/APK dan tidak berarti pengguna sudah menerima kualitas visual, gerakan, atau audio.
+7. Jenis output harus diputuskan sebelum run melalui preflight. Workflow harus sudah mampu menghasilkan preview dan/atau APK yang dibutuhkan. Jika belum, perbaiki serta audit workflow sebelum run; jangan memulai run test-only lalu menunda deliverable yang sudah diketahui diperlukan.
+8. Efisiensi Actions tetap wajib: gabungkan perubahan dan evaluasi terkait dalam satu batch. Ketentuan ini bukan alasan untuk membangun APK pada setiap edit kecil atau menjalankan run duplikat yang tidak perlu.
+9. Status pekerjaan tidak boleh disebut siap dinilai bila preview/APK yang wajib tidak dihasilkan atau tidak dapat diunduh. Jangan mengganti bukti yang hilang dengan klaim bahwa tes otomatis lulus.
+
+### PENERAPAN LANGSUNG PADA M2
+- Komposer artwork yang baru dibuat memerlukan penilaian visual. Run #50 (ID 53167372074) dibuat sebelum keputusan ini dicatat, memakai BUILD_APK=false, dan tidak menghasilkan preview maupun APK. Run #50 tidak memenuhi gate penerimaan visual; status tersebut tidak boleh diubah menjadi "diterima" hanya karena formatter/analyzer/tes otomatis sukses.
+- Validasi/penilaian visual komposer berikutnya harus dalam satu run yang menghasilkan PNG adegan printer lengkap dengan kertas serta variasi layout Free/Small T1–T6, Large+ 04–09, dan Dedication 10–12 yang relevan.
+- Saat gerakan atau audio M2 perlu dinilai pada perangkat, run yang sama harus menghasilkan APK debug installable dengan jalur uji gerak/audio tersebut. Bila visual dan gerak/audio dinilai bersama, hasilkan PNG preview dan APK dari SHA yang sama.
+- Aturan ini tidak mengubah batas keamanan proyek: tidak ada Gift LIVE produksi/auto-print; commonMsgIdVerified=false tetap berlaku.
+

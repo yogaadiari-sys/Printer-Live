@@ -451,18 +451,39 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 
 Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. Verifikasi kembali bila perangkat uji berubah.
 
-## 10. Pengujian dan bukti hasil
+## 10. Pengujian, penilaian pengguna, dan deliverable wajib
 
+### 10.1 Gate otomatis
 - Tes logika queue, timeline, pemetaan profil, dan geometri yang deterministik.
 - Gunakan tes Dart biasa (`test()`) untuk logika async non-widget; jangan memaksa pekerjaan engine non-widget ke pola `testWidgets/tester.runAsync` tanpa kebutuhan.
-- Jalankan formatter, analyzer, dan tes yang relevan sebelum CI.
-- Setiap penilaian visual yang membutuhkan keputusan pengguna harus dilakukan melalui APK yang bisa dipasang dan diuji langsung di HP.
-- Pada M2, siapkan APK uji untuk seluruh bagian visual yang perlu dinilai pengguna. Setelah satu batch perbaikan visual yang bermakna, berikan APK uji yang baru.
-- Jangan membuat APK untuk setiap perubahan kecil. Gabungkan perubahan yang saling berkaitan dan buat APK pada titik penilaian yang jelas setelah pemeriksaan lokal.
-- Review Free/Small memakai beberapa template nyata (target 4–6 variasi bila aset tersedia), bukan satu kartu saja.
-- Untuk perubahan yang memengaruhi penempatan kartu pada kertas/curl statis, pengguna harus dapat menguji hasilnya langsung melalui APK, terutama ketika artwork melintasi bidang lengkung.
-- APK harus diberikan sebagai file yang bisa diunduh langsung dan dipasang; tautan Actions atau repository saja tidak cukup.
-- Catat batasan yang belum diuji. Jangan menyamakan tes lulus dengan kualitas visual yang sudah diterima pengguna.
+- Jalankan formatter, analyzer, dan tes yang relevan sebelum CI. Hasil ini membuktikan aspek teknis yang diuji saja; bukan penerimaan visual, gerakan, atau audio.
+
+### 10.2 Penilaian visual — preview WAJIB
+- Jika suatu perubahan/run memerlukan penilaian visual pengguna, run tersebut wajib menghasilkan dan mengunggah preview yang dapat dibuka/diunduh, minimal PNG hasil render aktual.
+- Preview harus menunjukkan konteks hasil yang perlu dinilai. Untuk komposisi artwork di printer, tampilkan adegan utuh dengan latar printer dan kertas resmi serta artwork yang benar-benar ditempatkan pada kertas. Jangan hanya menyerahkan raster transparan, screenshot kode, log, tabel koordinat, atau gambar placeholder.
+- Gunakan aset/layout/geometri repository yang disetujui. Data uji boleh berupa fixture, tetapi harus jelas ditandai sebagai data contoh. Sertakan variasi/template relevan dalam satu paket preview; jangan menyimpulkan semua template dari satu gambar bila batch mengubah banyak template.
+- GIF/MP4 hanya wajib sebagai bukti bila yang dinilai adalah animasi aktual. GIF slideshow perbandingan layout statis tidak boleh disebut animasi mekanisme printer. Preview statis tetap PNG.
+- Jika yang sedang dinilai mencakup tampilan sekaligus gerakan/audio, preview tetap wajib dan tidak boleh diganti hanya dengan APK.
+
+### 10.3 Penilaian gerakan atau audio — APK WAJIB
+- Jika perubahan/run memerlukan pengguna menilai gerakan atau audio pada perangkat, run yang sama wajib membangun, mengunggah, dan menghasilkan APK debug yang benar-benar dapat dipasang.
+- APK harus memuat jalur uji untuk menjalankan gerakan/audio terkait dengan PrintJob sintetis atau kontrol uji yang sudah ditentukan; tidak boleh mensyaratkan Gift LIVE produksi, auto-print, atau aset eksternal yang belum tersedia.
+- Untuk audio, verifikasi bahwa file suara benar-benar masuk ke APK, dapat dipicu, terdengar pada perangkat, dan sinkron dengan gerakan/timeline yang dimaksud. Lulus compile/analyzer tidak membuktikan audionya terdengar benar.
+- GIF/MP4 rekaman implementasi aktual boleh menjadi bukti tambahan untuk gerakan, tetapi tidak menggantikan APK. Penilaian kualitas gerak/audio pada HP tetap dilakukan melalui APK.
+- Jika visual dan gerakan/audio sama-sama perlu dinilai, satu run yang sama wajib menghasilkan preview visual DAN APK.
+
+### 10.4 Persyaratan pipeline dan penyerahan
+- Tentukan sejak preflight apakah batch memerlukan tes otomatis saja, preview visual, APK, atau keduanya. Semua deliverable yang diwajibkan harus menjadi langkah dalam workflow/run gabungan yang memvalidasi SHA source yang sama.
+- Jika workflow belum menghasilkan preview atau APK yang diwajibkan, siapkan/perbaiki workflow dan audit sebelum memicu run. Jangan menjalankan test-only run terlebih dahulu lalu memisahkan deliverable yang sebenarnya sudah diketahui perlu dibuat.
+- Hemat Actions dengan menggabungkan perubahan saling terkait dan variasi yang relevan ke satu batch/run. Ini bukan izin build APK untuk perubahan kecil yang tidak perlu penilaian perangkat.
+- Sebelum membagikan, periksa artifact benar-benar ada, dapat diunduh, berisi jenis file yang benar, dan berasal dari SHA yang diuji. Berikan tautan unduhan langsung; tautan halaman Actions/repository saja tidak cukup.
+- Bila deliverable gagal dibuat/diunggah, penilaian belum siap dilakukan. Jelaskan blocker; jangan menggantinya dengan klaim tes otomatis lulus.
+- Catat batasan yang belum diuji. Jangan menyamakan tes lulus dengan hasil yang sudah diterima pengguna.
+
+### 10.5 Cakupan preview artwork M2
+- Review Free/Small memakai pola T1–T6 dan beberapa template nyata (target 4–6 variasi bila aset tersedia), bukan satu kartu saja.
+- Komposisi Gift Large+ dan Dedication harus ditinjau untuk profil relevan yang diubah. Untuk penempatan kartu pada kertas/curl statis, preview harus memperlihatkan artwork pada bidang kertas sebenarnya.
+- Komposisi artwork M2 saat ini memerlukan penilaian visual. Karena itu, run validasi komposer berikutnya yang dipersiapkan untuk tinjauan pengguna wajib menghasilkan PNG preview adegan printer/kertas serta paket variasi template. Run #50 dibuat sebelum keputusan ini dan tidak menghasilkan preview; tes otomatis pada run itu bukan persetujuan visual.
 
 ## 11. Kesederhanaan implementasi
 
