@@ -28,7 +28,7 @@ Future<Uint8List> _avatarFixture() async {
   canvas.drawRect(
     const ui.Rect.fromLTWH(0, 0, 512, 512),
     ui.Paint()
-      ..shader = const ui.Gradient.linear(
+      ..shader = ui.Gradient.linear(
         ui.Offset(0, 0),
         ui.Offset(512, 512),
         [ui.Color(0xFFDDEBF3), ui.Color(0xFF8BAFC5)],
@@ -39,7 +39,7 @@ Future<Uint8List> _avatarFixture() async {
     ui.Paint()..color = const ui.Color(0xFF244F69),
   );
   canvas.drawRRect(
-    RRect.fromRectAndRadius(
+    ui.RRect.fromRectAndRadius(
       const ui.Rect.fromLTWH(224, 258, 64, 92),
       const ui.Radius.circular(20),
     ),
@@ -296,7 +296,7 @@ void main() {
     final exportedPngs = <Uint8List>[];
     final exportedNames = <String>[];
 
-    Future<void> export({
+    Future<void> writePreview({
       required String fileName,
       required String title,
       required Future<ui.Image> Function() prepareArtwork,
@@ -340,7 +340,7 @@ void main() {
     for (final entry in sheetCapacities.entries) {
       final sheetId = entry.key;
       final capacity = entry.value;
-      await export(
+      await writePreview(
         fileName: 'free-small-' + sheetId + '.png',
         title: 'FREE / SMALL — ' +
             sheetId +
@@ -370,7 +370,7 @@ void main() {
       '09_super_ruby_flourish',
     ];
     for (final templateId in giftTemplates) {
-      await export(
+      await writePreview(
         fileName: 'large-plus-' + templateId + '.png',
         title: 'LARGE+ — ' + templateId,
         prepareArtwork: () => composer.prepareStandaloneGift(
@@ -391,11 +391,11 @@ void main() {
       '12_dedication_super',
     ];
     for (final templateId in dedicationTemplates) {
-      await export(
+      await writePreview(
         fileName: 'dedication-' + templateId + '.png',
         title: 'DEDICATION — ' + templateId,
         prepareArtwork: () => composer.prepareDedication(
-          const PrinterDedicationArtworkInput(
+          PrinterDedicationArtworkInput(
             templateId: templateId,
             headline: 'APRESIASI',
             message: 'Terima kasih atas dukunganmu.',
