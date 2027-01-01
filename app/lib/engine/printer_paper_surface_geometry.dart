@@ -17,10 +17,7 @@ class PrinterPaperSurfaceStation {
 /// Coordinates of one point attached to the paper, independent of its current
 /// screen position. Artwork and paper use this same material coordinate.
 class PrinterPaperMaterialPoint {
-  const PrinterPaperMaterialPoint({
-    required this.u,
-    required this.y,
-  });
+  const PrinterPaperMaterialPoint({required this.u, required this.y});
 
   /// Horizontal material coordinate: 0 is the left edge, 1 is the right edge.
   final double u;
@@ -29,11 +26,7 @@ class PrinterPaperMaterialPoint {
   final double y;
 }
 
-enum PrinterPaperSurfaceZone {
-  flat,
-  transition,
-  curlFace,
-}
+enum PrinterPaperSurfaceZone { flat, transition, curlFace }
 
 /// Calibrated 2D surface envelope for the user's 1536 x 1536 paper map.
 ///
@@ -86,10 +79,7 @@ class PrinterPaperSurfaceGeometry {
   /// Maps normalized horizontal position and a surface Y coordinate to the
   /// measured paper envelope. Interpolation is confined to adjacent measured
   /// stations, so all control rows remain exact.
-  static ui.Offset pointAt({
-    required double u,
-    required double y,
-  }) {
+  static ui.Offset pointAt({required double u, required double y}) {
     if (!u.isFinite || u < 0 || u > 1) {
       throw RangeError.range(u, 0, 1, 'u');
     }
@@ -129,10 +119,7 @@ class PrinterPaperSurfaceGeometry {
     if (!feedDistance.isFinite) {
       throw ArgumentError.value(feedDistance, 'feedDistance');
     }
-    return pointAt(
-      u: materialPoint.u,
-      y: materialPoint.y + feedDistance,
-    );
+    return pointAt(u: materialPoint.u, y: materialPoint.y + feedDistance);
   }
 
   /// Builds row-major control vertices for the measured surface stations.
@@ -146,10 +133,7 @@ class PrinterPaperSurfaceGeometry {
     return List<ui.Offset>.unmodifiable([
       for (final station in stations)
         for (var column = 0; column <= columns; column++)
-          pointAt(
-            u: column / columns,
-            y: station.y,
-          ),
+          pointAt(u: column / columns, y: station.y),
     ]);
   }
 
@@ -179,8 +163,7 @@ class PrinterPaperSurfaceGeometry {
       ..style = ui.PaintingStyle.fill
       ..isAntiAlias = true;
 
-    final flatLeft = ui.Path()
-      ..moveTo(stations.first.leftX, stations.first.y);
+    final flatLeft = ui.Path()..moveTo(stations.first.leftX, stations.first.y);
     final flatRight = ui.Path()
       ..moveTo(stations.first.rightX, stations.first.y);
     for (var index = 1; index < flatStationCount; index++) {
@@ -207,16 +190,8 @@ class PrinterPaperSurfaceGeometry {
         flatPaint,
       );
       canvas
-        ..drawCircle(
-          ui.Offset(station.leftX, station.y),
-          5,
-          markerPaint,
-        )
-        ..drawCircle(
-          ui.Offset(station.rightX, station.y),
-          5,
-          markerPaint,
-        );
+        ..drawCircle(ui.Offset(station.leftX, station.y), 5, markerPaint)
+        ..drawCircle(ui.Offset(station.rightX, station.y), 5, markerPaint);
     }
 
     final flatBottom = stations[flatStationCount - 1];
@@ -226,10 +201,8 @@ class PrinterPaperSurfaceGeometry {
       topPaint,
     );
 
-    final curlLeft = ui.Path()
-      ..moveTo(flatBottom.leftX, flatBottom.y);
-    final curlRight = ui.Path()
-      ..moveTo(flatBottom.rightX, flatBottom.y);
+    final curlLeft = ui.Path()..moveTo(flatBottom.leftX, flatBottom.y);
+    final curlRight = ui.Path()..moveTo(flatBottom.rightX, flatBottom.y);
     for (var index = flatStationCount; index < stations.length; index++) {
       final station = stations[index];
       curlLeft.lineTo(station.leftX, station.y);
@@ -272,15 +245,8 @@ class PrinterPaperSurfaceGeometry {
   }
 
   static void _checkY(double y) {
-    if (!y.isFinite ||
-        y < stations.first.y ||
-        y > stations.last.y) {
-      throw RangeError.range(
-        y,
-        stations.first.y,
-        stations.last.y,
-        'y',
-      );
+    if (!y.isFinite || y < stations.first.y || y > stations.last.y) {
+      throw RangeError.range(y, stations.first.y, stations.last.y, 'y');
     }
   }
 }

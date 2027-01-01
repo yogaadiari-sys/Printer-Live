@@ -16,10 +16,7 @@ void main() {
             .toList(),
         [220, 500, 700, 900, 1100, 1220, 1300, 1436],
       );
-      expect(
-        PrinterPaperSurfaceGeometry.flatStationCount,
-        6,
-      );
+      expect(PrinterPaperSurfaceGeometry.flatStationCount, 6);
     });
 
     test('interpolates between adjacent measured paper edges', () {
@@ -39,8 +36,9 @@ void main() {
 
     test('uses one stable material coordinate for paper and artwork', () {
       const source = ui.Offset(471.75, 700);
-      final material =
-          PrinterPaperSurfaceGeometry.materialCoordinatesOf(source);
+      final material = PrinterPaperSurfaceGeometry.materialCoordinatesOf(
+        source,
+      );
       final paper = PrinterPaperSurfaceGeometry.mapMaterialPoint(
         material,
         feedDistance: 200,
@@ -81,15 +79,17 @@ void main() {
     test(
       'builds a mesh from exact stations without replacing control rows',
       () {
-      final vertices =
-          PrinterPaperSurfaceGeometry.buildStationGrid(columns: 4);
+        final vertices = PrinterPaperSurfaceGeometry.buildStationGrid(
+          columns: 4,
+        );
 
-      expect(vertices.length, 8 * 5);
-      expect(vertices.first, const ui.Offset(290, 220));
-      expect(vertices[4], const ui.Offset(1246, 220));
-      expect(vertices[5], const ui.Offset(221, 500));
-      expect(vertices.last, const ui.Offset(1463, 1436));
-    });
+        expect(vertices.length, 8 * 5);
+        expect(vertices.first, const ui.Offset(290, 220));
+        expect(vertices[4], const ui.Offset(1246, 220));
+        expect(vertices[5], const ui.Offset(221, 500));
+        expect(vertices.last, const ui.Offset(1463, 1436));
+      },
+    );
 
     test('rejects coordinates outside the measured geometry', () {
       expect(
@@ -130,23 +130,19 @@ void main() {
           try {
             expect(image.width, 1536);
             expect(image.height, 1536);
-            final data = await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            );
+            final data = await image.toByteData(format: ui.ImageByteFormat.png);
             expect(data, isNotNull);
 
-            final outputDirectory =
-                Directory('build/visual-previews/task1-geometry');
+            final outputDirectory = Directory(
+              'build/visual-previews/task1-geometry',
+            );
             outputDirectory.createSync(recursive: true);
             final outputFile = File(
               'build/visual-previews/task1-geometry/'
               'task1-paper-surface-grid.png',
             );
             await outputFile.writeAsBytes(
-              data!.buffer.asUint8List(
-                data.offsetInBytes,
-                data.lengthInBytes,
-              ),
+              data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
               flush: true,
             );
 
