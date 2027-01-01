@@ -108,7 +108,7 @@ class PrinterStageImages {
 /// reused during frames. [revealClip] is expressed in the same artboard
 /// coordinates. The caller owns the lifetime of all supplied images and paths.
 class PrinterStageFrame {
-  const PrinterStageFrame({
+  PrinterStageFrame({
     required this.crossbarRect,
     required this.leftSliderRect,
     required this.rightSliderRect,
