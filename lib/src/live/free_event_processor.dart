@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import 'normalized_live_activity_event.dart';
+import 'print_job.dart';
 
 enum FreeActivityCommitStatus {
   requestCreated,
@@ -11,10 +12,75 @@ enum FreeActivityCommitStatus {
   viewerIdentityMissing,
   likeTotalMissing,
   disabled,
+  queueCapacityExceeded,
 }
 
-/// A normalized free-print intent. It is not a queued PrintJob and cannot
-/// start printing by itself; M3 will place it into the single print queue.
+
+/// Independent persisted switches for each Free activity category.
+class FreeActivitySettings {
+  const FreeActivitySettings({
+    this.joinEnabled = false,
+    this.followEnabled = false,
+    this.shareEnabled = false,
+    this.commentEnabled = false,
+    this.likeEnabled = false,
+  });
+
+  final bool joinEnabled;
+  final bool followEnabled;
+  final bool shareEnabled;
+  final bool commentEnabled;
+  final bool likeEnabled;
+
+  bool get allEnabled =>
+      joinEnabled && followEnabled && shareEnabled && commentEnabled && likeEnabled;
+
+  bool isEnabled(LiveActivityKind kind) {
+    switch (kind) {
+      case LiveActivityKind.join:
+        return joinEnabled;
+      case LiveActivityKind.follow:
+        return followEnabled;
+      case LiveActivityKind.share:
+        return shareEnabled;
+      case LiveActivityKind.comment:
+        return commentEnabled;
+      case LiveActivityKind.like:
+        return likeEnabled;
+    }
+  }
+
+  FreeActivitySettings withCategory(LiveActivityKind kind, bool enabled) {
+    return FreeActivitySettings(
+      joinEnabled: kind == LiveActivityKind.join ? enabled : joinEnabled,
+      followEnabled: kind == LiveActivityKind.follow ? enabled : followEnabled,
+      shareEnabled: kind == LiveActivityKind.share ? enabled : shareEnabled,
+      commentEnabled: kind == LiveActivityKind.comment ? enabled : commentEnabled,
+      likeEnabled: kind == LiveActivityKind.like ? enabled : likeEnabled,
+    );
+  }
+
+  Map<String, Object> toDatabaseValues() => {
+        'join_enabled': joinEnabled ? 1 : 0,
+        'follow_enabled': followEnabled ? 1 : 0,
+        'share_enabled': shareEnabled ? 1 : 0,
+        'comment_enabled': commentEnabled ? 1 : 0,
+        'like_enabled': likeEnabled ? 1 : 0,
+      };
+
+  factory FreeActivitySettings.fromDatabaseRow(Map<String, Object?> row) {
+    return FreeActivitySettings(
+      joinEnabled: (row['join_enabled'] as int? ?? 0) == 1,
+      followEnabled: (row['follow_enabled'] as int? ?? 0) == 1,
+      shareEnabled: (row['share_enabled'] as int? ?? 0) == 1,
+      commentEnabled: (row['comment_enabled'] as int? ?? 0) == 1,
+      likeEnabled: (row['like_enabled'] as int? ?? 0) == 1,
+    );
+  }
+}
+
+/// A normalized Free-print intent. The store converts it into a persistent
+/// PrintJob in the same transaction as its claim or Like progress update.
 class FreePrintRequest {
   const FreePrintRequest._({
     required this.id,
@@ -83,6 +149,7 @@ class FreeActivityCommitResult {
     required this.status,
     required this.printingEnabled,
     this.requests = const [],
+    this.createdJobs = const [],
     this.previousLikeTotal,
     this.currentLikeTotal,
   });
@@ -90,10 +157,11 @@ class FreeActivityCommitResult {
   final FreeActivityCommitStatus status;
   final bool printingEnabled;
   final List<FreePrintRequest> requests;
+  final List<PrintJob> createdJobs;
   final int? previousLikeTotal;
   final int? currentLikeTotal;
 
-  bool get createdRequests => requests.isNotEmpty;
+  bool get createdRequests => createdJobs.isNotEmpty;
 }
 
 String _stableFreeRequestId(String sourceKey) {

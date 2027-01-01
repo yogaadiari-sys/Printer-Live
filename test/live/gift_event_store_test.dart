@@ -488,4 +488,43 @@ void main() {
     expect(await migrated.readTikTokGiftCatalogCache('ID'), isNotNull);
     await migrated.close();
   });
+  test('rejects an entire Gift combo delta when remaining capacity is short',
+      () async {
+    await store.setPrintQueueSettings(
+      const PrintQueueSettings(
+        maxWaitingJobs: 2,
+        maxFreeWaitingJobs: 1,
+        reservedPaidGiftJobs: 1,
+      ),
+    );
+    final coordinator = await GiftEventCoordinator.open(
+      store: store,
+      commonMsgIdVerified: true,
+      jobFactory: PrintJobFactory(random: Random(2)),
+    );
+
+    final first = await coordinator.accept(
+      comboEvent(messageId: 'capacity-first', repeatCount: 1),
+    );
+    expect(first.createdJobs, hasLength(1));
+
+    final rejected = await coordinator.accept(
+      comboEvent(messageId: 'capacity-delta', repeatCount: 3),
+    );
+    expect(rejected.status, GiftProcessStatus.queueCapacityExceeded);
+    expect(rejected.persisted, isTrue);
+    expect(rejected.giftUnits, 2);
+    expect(rejected.createdJobs, isEmpty);
+    expect(
+      coordinator.snapshot.comboProgress.values.single.lastRepeatCount,
+      3,
+    );
+    expect(
+      await store.hasProcessedMessage('room-transaction', 'capacity-delta'),
+      isTrue,
+    );
+    expect(await store.getPrintJobs(), hasLength(1));
+  });
+
+
 }

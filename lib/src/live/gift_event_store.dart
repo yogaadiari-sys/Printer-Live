@@ -10,6 +10,38 @@ import 'normalized_live_activity_event.dart';
 import 'print_job.dart';
 import 'tiktok_gift_coin_price_catalog.dart';
 
+class PrintQueueSettings {
+  const PrintQueueSettings({
+    this.maxWaitingJobs = 1000,
+    this.maxFreeWaitingJobs = 800,
+    this.reservedPaidGiftJobs = 200,
+  });
+
+  final int maxWaitingJobs;
+  final int maxFreeWaitingJobs;
+  final int reservedPaidGiftJobs;
+
+  void validate() {
+    if (maxWaitingJobs < 1 ||
+        maxFreeWaitingJobs < 0 ||
+        reservedPaidGiftJobs < 0 ||
+        maxFreeWaitingJobs + reservedPaidGiftJobs > maxWaitingJobs) {
+      throw ArgumentError(
+        'Queue limits must be non-negative and Free plus Gift reserve '
+        'must not exceed the total waiting-job limit.',
+      );
+    }
+  }
+
+  factory PrintQueueSettings.fromDatabaseRow(Map<String, Object?> row) {
+    return PrintQueueSettings(
+      maxWaitingJobs: row['max_waiting_jobs']! as int,
+      maxFreeWaitingJobs: row['max_free_waiting_jobs']! as int,
+      reservedPaidGiftJobs: row['reserved_paid_gift_jobs']! as int,
+    );
+  }
+}
+
 class GiftEventCommitResult {
   const GiftEventCommitResult({
     required this.status,
@@ -49,7 +81,7 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
     final database = await databaseFactory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 3,
+        version: 4,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
           await db.execute('PRAGMA busy_timeout = 5000');
@@ -91,6 +123,7 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
               source_message_key TEXT NOT NULL,
               unit_ordinal INTEGER NOT NULL CHECK(unit_ordinal > 0),
               status TEXT NOT NULL,
+              job_kind TEXT NOT NULL DEFAULT 'gift',
               individual_coin_price INTEGER,
               payload_json TEXT NOT NULL,
               created_at_ms INTEGER NOT NULL,
@@ -112,7 +145,12 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
           await db.execute('''
             CREATE TABLE free_event_settings (
               setting_id INTEGER PRIMARY KEY CHECK(setting_id = 1),
-              enabled INTEGER NOT NULL CHECK(enabled IN (0, 1))
+              enabled INTEGER NOT NULL CHECK(enabled IN (0, 1)),
+              join_enabled INTEGER NOT NULL DEFAULT 0 CHECK(join_enabled IN (0, 1)),
+              follow_enabled INTEGER NOT NULL DEFAULT 0 CHECK(follow_enabled IN (0, 1)),
+              share_enabled INTEGER NOT NULL DEFAULT 0 CHECK(share_enabled IN (0, 1)),
+              comment_enabled INTEGER NOT NULL DEFAULT 0 CHECK(comment_enabled IN (0, 1)),
+              like_enabled INTEGER NOT NULL DEFAULT 0 CHECK(like_enabled IN (0, 1))
             )
           ''');
           await db.insert('free_event_settings', {
@@ -139,6 +177,20 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
               updated_at_ms INTEGER NOT NULL
             )
           ''');
+          await db.execute('''
+            CREATE TABLE print_queue_settings (
+              setting_id INTEGER PRIMARY KEY CHECK(setting_id = 1),
+              max_waiting_jobs INTEGER NOT NULL CHECK(max_waiting_jobs > 0),
+              max_free_waiting_jobs INTEGER NOT NULL CHECK(max_free_waiting_jobs >= 0),
+              reserved_paid_gift_jobs INTEGER NOT NULL CHECK(reserved_paid_gift_jobs >= 0)
+            )
+          ''');
+          await db.insert('print_queue_settings', {
+            'setting_id': 1,
+            'max_waiting_jobs': 1000,
+            'max_free_waiting_jobs': 800,
+            'reserved_paid_gift_jobs': 200,
+          });
         },
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) {
@@ -181,6 +233,50 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
                 updated_at_ms INTEGER NOT NULL
               )
             ''');
+          }
+          if (oldVersion < 4) {
+            for (final column in [
+              'join_enabled',
+              'follow_enabled',
+              'share_enabled',
+              'comment_enabled',
+              'like_enabled',
+            ]) {
+              await db.execute(
+                'ALTER TABLE free_event_settings ADD COLUMN ' +
+                    column +
+                    ' INTEGER NOT NULL DEFAULT 0 CHECK(' +
+                    column +
+                    ' IN (0, 1))',
+              );
+            }
+            // Preserve the old master setting when migrating existing data.
+            await db.execute('''
+              UPDATE free_event_settings
+              SET join_enabled = enabled,
+                  follow_enabled = enabled,
+                  share_enabled = enabled,
+                  comment_enabled = enabled,
+                  like_enabled = enabled
+              WHERE setting_id = 1
+            ''');
+            await db.execute(
+              "ALTER TABLE print_jobs ADD COLUMN job_kind TEXT NOT NULL DEFAULT 'gift'",
+            );
+            await db.execute('''
+              CREATE TABLE print_queue_settings (
+                setting_id INTEGER PRIMARY KEY CHECK(setting_id = 1),
+                max_waiting_jobs INTEGER NOT NULL CHECK(max_waiting_jobs > 0),
+                max_free_waiting_jobs INTEGER NOT NULL CHECK(max_free_waiting_jobs >= 0),
+                reserved_paid_gift_jobs INTEGER NOT NULL CHECK(reserved_paid_gift_jobs >= 0)
+              )
+            ''');
+            await db.insert('print_queue_settings', {
+              'setting_id': 1,
+              'max_waiting_jobs': 1000,
+              'max_free_waiting_jobs': 800,
+              'reserved_paid_gift_jobs': 200,
+            });
           }
         },
       ),
@@ -241,13 +337,28 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
         );
       }
 
-      // These writes deliberately happen before job insertion. If any later
-      // operation fails, SQLite rolls all writes in this transaction back.
+      final jobs = jobFactory.createJobs(
+        event,
+        plan,
+        createdAtMs: timestamp,
+      );
+      final queueAvailable = jobs.isEmpty ||
+          await _hasQueueCapacity(
+            txn,
+            jobs.length,
+            kind: PrintJobKind.gift,
+          );
+      final commitStatus = queueAvailable
+          ? plan.status
+          : GiftProcessStatus.queueCapacityExceeded;
+
+      // Consume the complete event delta even when capacity rejects it.
+      // Never partially insert a multi-unit Gift combo.
       await txn.insert('processed_messages', {
         'message_key': messageKey,
         'room_id': event.roomId.trim(),
         'common_msg_id': event.commonMsgId!.trim(),
-        'disposition': plan.status.name,
+        'disposition': commitStatus.name,
         'processed_at_ms': timestamp,
       });
 
@@ -269,34 +380,32 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
         );
       }
 
-      final jobs = jobFactory.createJobs(
-        event,
-        plan,
-        createdAtMs: timestamp,
-      );
       final persistedJobs = <PrintJob>[];
-      for (final job in jobs) {
-        final sequence = await txn.insert('print_jobs', {
-          'job_id': job.id,
-          'source_message_key': job.sourceMessageKey,
-          'unit_ordinal': job.unitOrdinal,
-          'status': job.status.name,
-          'individual_coin_price': job.individualCoinPrice,
-          'payload_json': jsonEncode(job.toJson()),
-          'created_at_ms': job.createdAtMs,
-        });
-        final persistedJob = job.withQueueSequence(sequence);
-        await txn.update(
-          'print_jobs',
-          {'payload_json': jsonEncode(persistedJob.toJson())},
-          where: 'job_id = ?',
-          whereArgs: [job.id],
-        );
-        persistedJobs.add(persistedJob);
+      if (queueAvailable) {
+        for (final job in jobs) {
+          final sequence = await txn.insert('print_jobs', {
+            'job_id': job.id,
+            'source_message_key': job.sourceMessageKey,
+            'unit_ordinal': job.unitOrdinal,
+            'status': job.status.name,
+            'job_kind': PrintJobKind.gift.name,
+            'individual_coin_price': job.individualCoinPrice,
+            'payload_json': jsonEncode(job.toJson()),
+            'created_at_ms': job.createdAtMs,
+          });
+          final persistedJob = job.withQueueSequence(sequence);
+          await txn.update(
+            'print_jobs',
+            {'payload_json': jsonEncode(persistedJob.toJson())},
+            where: 'job_id = ?',
+            whereArgs: [job.id],
+          );
+          persistedJobs.add(persistedJob);
+        }
       }
 
       return GiftEventCommitResult(
-        status: plan.status,
+        status: commitStatus,
         persisted: true,
         snapshot: plan.nextSnapshot,
         giftUnits: plan.giftUnits,
@@ -345,22 +454,70 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
     );
   }
 
-  Future<bool> getFreeEventsEnabled() async {
+  Future<FreeActivitySettings> getFreeEventSettings() async {
     _ensureOpen();
-    final rows = await _database.query(
-      'free_event_settings',
-      columns: ['enabled'],
-      where: 'setting_id = 1',
-      limit: 1,
-    );
-    return rows.isNotEmpty && rows.single['enabled']! as int == 1;
+    return _readFreeActivitySettings(_database);
+  }
+
+  Future<void> setFreeEventEnabled(
+    LiveActivityKind kind,
+    bool enabled,
+  ) async {
+    _ensureOpen();
+    await _database.transaction((txn) async {
+      final current = await _readFreeActivitySettings(txn);
+      final next = current.withCategory(kind, enabled);
+      await txn.update(
+        'free_event_settings',
+        {
+          ...next.toDatabaseValues(),
+          'enabled': next.allEnabled ? 1 : 0,
+        },
+        where: 'setting_id = 1',
+      );
+    });
+  }
+
+  /// Compatibility convenience for callers intentionally toggling all
+  /// categories together. Event processing reads individual category flags.
+  Future<bool> getFreeEventsEnabled() async {
+    final settings = await getFreeEventSettings();
+    return settings.allEnabled;
   }
 
   Future<void> setFreeEventsEnabled(bool enabled) async {
     _ensureOpen();
-    await _database.insert(
+    final value = enabled ? 1 : 0;
+    await _database.update(
       'free_event_settings',
-      {'setting_id': 1, 'enabled': enabled ? 1 : 0},
+      {
+        'enabled': value,
+        'join_enabled': value,
+        'follow_enabled': value,
+        'share_enabled': value,
+        'comment_enabled': value,
+        'like_enabled': value,
+      },
+      where: 'setting_id = 1',
+    );
+  }
+
+  Future<PrintQueueSettings> getPrintQueueSettings() async {
+    _ensureOpen();
+    return _readPrintQueueSettings(_database);
+  }
+
+  Future<void> setPrintQueueSettings(PrintQueueSettings settings) async {
+    _ensureOpen();
+    settings.validate();
+    await _database.insert(
+      'print_queue_settings',
+      {
+        'setting_id': 1,
+        'max_waiting_jobs': settings.maxWaitingJobs,
+        'max_free_waiting_jobs': settings.maxFreeWaitingJobs,
+        'reserved_paid_gift_jobs': settings.reservedPaidGiftJobs,
+      },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
@@ -370,8 +527,9 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
   /// Viewer-based claims store only a room-scoped hash, never the raw user ID.
   /// Like progress stores the maximum aggregate total so duplicate or
   /// out-of-order Like updates cannot create the same milestone twice.
-  /// Events observed while the master setting is off are consumed without
-  /// creating print requests, preventing retroactive printing when re-enabled.
+  /// An event observed while its own category is disabled is consumed without
+  /// creating a job, preventing retroactive printing when that category is
+  /// re-enabled.
   Future<FreeActivityCommitResult> commitFreeActivity(
     NormalizedLiveActivityEvent event, {
     int? nowMs,
@@ -385,14 +543,8 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
     final timestamp = nowMs ?? DateTime.now().millisecondsSinceEpoch;
 
     return _database.transaction((txn) async {
-      final settingRows = await txn.query(
-        'free_event_settings',
-        columns: ['enabled'],
-        where: 'setting_id = 1',
-        limit: 1,
-      );
-      final enabled =
-          settingRows.isNotEmpty && settingRows.single['enabled']! as int == 1;
+      final settings = await _readFreeActivitySettings(txn);
+      final enabled = settings.isEnabled(event.kind);
 
       if (event.kind == LiveActivityKind.like) {
         final total = event.likeTotal;
@@ -461,10 +613,20 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
               createdAtMs: timestamp,
             ),
         ];
+        final persistedJobs = await _persistFreeRequests(txn, requests);
+        if (persistedJobs == null) {
+          return FreeActivityCommitResult(
+            status: FreeActivityCommitStatus.queueCapacityExceeded,
+            printingEnabled: true,
+            previousLikeTotal: previousTotal,
+            currentLikeTotal: total,
+          );
+        }
         return FreeActivityCommitResult(
           status: FreeActivityCommitStatus.requestCreated,
           printingEnabled: true,
           requests: List.unmodifiable(requests),
+          createdJobs: List.unmodifiable(persistedJobs),
           previousLikeTotal: previousTotal,
           currentLikeTotal: total,
         );
@@ -505,19 +667,147 @@ class SqliteGiftEventStore implements TikTokGiftCatalogCacheStore {
         );
       }
 
+      final requests = [
+        FreePrintRequest.forViewer(
+          roomId: roomId,
+          kind: event.kind,
+          viewerSessionHash: viewerHash,
+          createdAtMs: timestamp,
+        ),
+      ];
+      final persistedJobs = await _persistFreeRequests(txn, requests);
+      if (persistedJobs == null) {
+        return FreeActivityCommitResult(
+          status: FreeActivityCommitStatus.queueCapacityExceeded,
+          printingEnabled: true,
+        );
+      }
       return FreeActivityCommitResult(
         status: FreeActivityCommitStatus.requestCreated,
         printingEnabled: true,
-        requests: [
-          FreePrintRequest.forViewer(
-            roomId: roomId,
-            kind: event.kind,
-            viewerSessionHash: viewerHash,
-            createdAtMs: timestamp,
-          ),
-        ],
+        requests: List.unmodifiable(requests),
+        createdJobs: List.unmodifiable(persistedJobs),
       );
     });
+  }
+
+  Future<FreeActivitySettings> _readFreeActivitySettings(
+    DatabaseExecutor executor,
+  ) async {
+    final rows = await executor.query(
+      'free_event_settings',
+      columns: [
+        'join_enabled',
+        'follow_enabled',
+        'share_enabled',
+        'comment_enabled',
+        'like_enabled',
+      ],
+      where: 'setting_id = 1',
+      limit: 1,
+    );
+    if (rows.isEmpty) return const FreeActivitySettings();
+    return FreeActivitySettings.fromDatabaseRow(rows.single);
+  }
+
+  Future<PrintQueueSettings> _readPrintQueueSettings(
+    DatabaseExecutor executor,
+  ) async {
+    final rows = await executor.query(
+      'print_queue_settings',
+      columns: [
+        'max_waiting_jobs',
+        'max_free_waiting_jobs',
+        'reserved_paid_gift_jobs',
+      ],
+      where: 'setting_id = 1',
+      limit: 1,
+    );
+    if (rows.isEmpty) return const PrintQueueSettings();
+    return PrintQueueSettings.fromDatabaseRow(rows.single);
+  }
+
+  Future<bool> _hasQueueCapacity(
+    DatabaseExecutor executor,
+    int incomingJobs, {
+    required PrintJobKind kind,
+  }) async {
+    if (incomingJobs <= 0) return true;
+    final settings = await _readPrintQueueSettings(executor);
+    final usageRows = await executor.rawQuery('''
+      SELECT
+        COUNT(*) AS total_waiting,
+        SUM(CASE WHEN job_kind = ? THEN 1 ELSE 0 END) AS free_waiting
+      FROM print_jobs
+      WHERE status IN (?, ?, ?)
+    ''', [
+      PrintJobKind.freeActivity.name,
+      PrintJobStatus.awaitingCoinPrice.name,
+      PrintJobStatus.ready.name,
+      PrintJobStatus.waiting.name,
+    ]);
+    final totalWaiting = (usageRows.single['total_waiting'] as num).toInt();
+    final freeWaiting =
+        ((usageRows.single['free_waiting'] as num?) ?? 0).toInt();
+
+    if (totalWaiting + incomingJobs > settings.maxWaitingJobs) return false;
+    if (kind == PrintJobKind.freeActivity &&
+        freeWaiting + incomingJobs > settings.maxFreeWaitingJobs) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<List<PrintJob>?> _persistFreeRequests(
+    DatabaseExecutor executor,
+    List<FreePrintRequest> requests,
+  ) async {
+    if (requests.isEmpty) return const [];
+    if (!await _hasQueueCapacity(
+      executor,
+      requests.length,
+      kind: PrintJobKind.freeActivity,
+    )) {
+      return null;
+    }
+
+    final persistedJobs = <PrintJob>[];
+    for (final request in requests) {
+      final job = PrintJob(
+        kind: PrintJobKind.freeActivity,
+        id: request.id,
+        sourceMessageKey: request.id,
+        roomId: request.roomId,
+        freeActivityKind: request.kind.name,
+        viewerSessionHash: request.viewerSessionHash,
+        likeMilestone: request.likeMilestone,
+        unitOrdinal: 1,
+        profile: PrintCardProfile(
+          primaryTemplateId: request.profileTemplateId,
+        ),
+        status: PrintJobStatus.ready,
+        createdAtMs: request.createdAtMs,
+      );
+      final sequence = await executor.insert('print_jobs', {
+        'job_id': job.id,
+        'source_message_key': job.sourceMessageKey,
+        'unit_ordinal': job.unitOrdinal,
+        'status': job.status.name,
+        'job_kind': PrintJobKind.freeActivity.name,
+        'individual_coin_price': null,
+        'payload_json': jsonEncode(job.toJson()),
+        'created_at_ms': job.createdAtMs,
+      });
+      final persistedJob = job.withQueueSequence(sequence);
+      await executor.update(
+        'print_jobs',
+        {'payload_json': jsonEncode(persistedJob.toJson())},
+        where: 'job_id = ?',
+        whereArgs: [job.id],
+      );
+      persistedJobs.add(persistedJob);
+    }
+    return persistedJobs;
   }
 
   Future<void> clearFreeEventState(String roomId) async {

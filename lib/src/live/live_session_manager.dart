@@ -103,10 +103,27 @@ final class LiveSessionManager {
   Stream<FreeActivityCommitResult> get freeActivityResults =>
       _freeActivityResults.stream;
 
+  Future<FreeActivitySettings> getFreeEventSettings() =>
+      _store.getFreeEventSettings();
+
+  Future<void> setFreeEventEnabled(
+    LiveActivityKind kind,
+    bool enabled,
+  ) =>
+      _store.setFreeEventEnabled(kind, enabled);
+
+  /// Compatibility helpers for callers that intentionally change every
+  /// Free category at once. Normal settings use the individual category API.
   Future<bool> getFreeEventsEnabled() => _store.getFreeEventsEnabled();
 
   Future<void> setFreeEventsEnabled(bool enabled) =>
       _store.setFreeEventsEnabled(enabled);
+
+  Future<PrintQueueSettings> getPrintQueueSettings() =>
+      _store.getPrintQueueSettings();
+
+  Future<void> setPrintQueueSettings(PrintQueueSettings settings) =>
+      _store.setPrintQueueSettings(settings);
 
   /// Emitted only after an explicit LIVE-ended signal has cleared that room.
   Stream<String> get sessionEnded => _sessionEnded.stream;

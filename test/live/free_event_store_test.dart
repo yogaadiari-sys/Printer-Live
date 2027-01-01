@@ -259,4 +259,145 @@ void main() {
     expect(likesReset.requests.single.likeMilestone, 100);
     expect(await store.getFreeEventsEnabled(), isTrue);
   });
+  test('category switches are independent and Free jobs survive restart',
+      () async {
+    await store.setFreeEventEnabled(LiveActivityKind.follow, true);
+    final follow = await store.commitFreeActivity(
+      _activity(
+        roomId: 'room-a',
+        kind: LiveActivityKind.follow,
+        viewerHash: 'viewer-hash-a',
+      ),
+    );
+    expect(follow.status, FreeActivityCommitStatus.requestCreated);
+    expect(follow.createdJobs, hasLength(1));
+    expect(follow.createdJobs.single.kind, PrintJobKind.freeActivity);
+    expect(follow.createdJobs.single.freeActivityKind, 'follow');
+    expect(follow.createdJobs.single.giftId, isNull);
+
+    final likeDisabled = await store.commitFreeActivity(
+      _activity(
+        roomId: 'room-a',
+        kind: LiveActivityKind.like,
+        likeTotal: 100,
+      ),
+    );
+    expect(likeDisabled.status, FreeActivityCommitStatus.disabled);
+    expect(likeDisabled.createdJobs, isEmpty);
+
+    final settings = await store.getFreeEventSettings();
+    expect(settings.followEnabled, isTrue);
+    expect(settings.likeEnabled, isFalse);
+    expect(await store.getPrintJobs(), hasLength(1));
+
+    await store.close();
+    store = await SqliteGiftEventStore.open(
+      databaseFactory: databaseFactoryFfi,
+      path: databasePath,
+    );
+    final restored = await store.getPrintJobs();
+    expect(restored, hasLength(1));
+    expect(restored.single.kind, PrintJobKind.freeActivity);
+    expect(restored.single.freeActivityKind, 'follow');
+    expect((await store.getFreeEventSettings()).followEnabled, isTrue);
+  });
+
+  test('Free queue cap rejects job but consumes the viewer claim', () async {
+    await store.setFreeEventEnabled(LiveActivityKind.follow, true);
+    await store.setPrintQueueSettings(
+      const PrintQueueSettings(
+        maxWaitingJobs: 2,
+        maxFreeWaitingJobs: 1,
+        reservedPaidGiftJobs: 1,
+      ),
+    );
+
+    final accepted = await store.commitFreeActivity(
+      _activity(
+        roomId: 'room-a',
+        kind: LiveActivityKind.follow,
+        viewerHash: 'viewer-hash-a',
+      ),
+    );
+    expect(accepted.createdJobs, hasLength(1));
+
+    final rejected = await store.commitFreeActivity(
+      _activity(
+        roomId: 'room-a',
+        kind: LiveActivityKind.follow,
+        viewerHash: 'viewer-hash-b',
+      ),
+    );
+    expect(rejected.status, FreeActivityCommitStatus.queueCapacityExceeded);
+    expect(rejected.requests, isEmpty);
+    expect(rejected.createdJobs, isEmpty);
+
+    final replay = await store.commitFreeActivity(
+      _activity(
+        roomId: 'room-a',
+        kind: LiveActivityKind.follow,
+        viewerHash: 'viewer-hash-b',
+      ),
+    );
+    expect(replay.status, FreeActivityCommitStatus.duplicateViewerClaim);
+
+    await store.setFreeEventEnabled(LiveActivityKind.like, true);
+    final likeCapacityRejected = await store.commitFreeActivity(
+      _activity(
+        roomId: 'room-a',
+        kind: LiveActivityKind.like,
+        likeTotal: 300,
+      ),
+    );
+    expect(
+      likeCapacityRejected.status,
+      FreeActivityCommitStatus.queueCapacityExceeded,
+    );
+    expect(likeCapacityRejected.createdJobs, isEmpty);
+
+    final likeReplay = await store.commitFreeActivity(
+      _activity(
+        roomId: 'room-a',
+        kind: LiveActivityKind.like,
+        likeTotal: 300,
+      ),
+    );
+    expect(likeReplay.status, FreeActivityCommitStatus.noNewLikeMilestone);
+    expect(await store.getPrintJobs(), hasLength(1));
+  });
+
+  test('queue defaults are persisted and invalid limits are rejected',
+      () async {
+    final defaults = await store.getPrintQueueSettings();
+    expect(defaults.maxWaitingJobs, 1000);
+    expect(defaults.maxFreeWaitingJobs, 800);
+    expect(defaults.reservedPaidGiftJobs, 200);
+    await expectLater(
+      store.setPrintQueueSettings(
+        const PrintQueueSettings(
+          maxWaitingJobs: 100,
+          maxFreeWaitingJobs: 90,
+          reservedPaidGiftJobs: 20,
+        ),
+      ),
+      throwsArgumentError,
+    );
+    await store.setPrintQueueSettings(
+      const PrintQueueSettings(
+        maxWaitingJobs: 150,
+        maxFreeWaitingJobs: 100,
+        reservedPaidGiftJobs: 50,
+      ),
+    );
+    await store.close();
+    store = await SqliteGiftEventStore.open(
+      databaseFactory: databaseFactoryFfi,
+      path: databasePath,
+    );
+    final restoredSettings = await store.getPrintQueueSettings();
+    expect(restoredSettings.maxWaitingJobs, 150);
+    expect(restoredSettings.maxFreeWaitingJobs, 100);
+    expect(restoredSettings.reservedPaidGiftJobs, 50);
+  });
+
 }

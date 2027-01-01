@@ -100,7 +100,7 @@ void main() {
     }
   });
 
-  test('LiveSessionManager forwards Free intents but does not auto-print',
+  test('LiveSessionManager persists Free jobs but does not auto-print',
       () async {
     final connector = _FakeConnector();
     final manager = await LiveSessionManager.open(
@@ -172,7 +172,12 @@ void main() {
       path: databasePath,
     );
     expect(await store.getFreeEventsEnabled(), isTrue);
-    expect(await store.getPrintJobs(), isEmpty);
+    final persistedJobs = await store.getPrintJobs();
+    expect(persistedJobs, hasLength(4));
+    expect(
+      persistedJobs.where((job) => job.kind == PrintJobKind.freeActivity),
+      hasLength(4),
+    );
     final newSessionClaim =
         await store.commitFreeActivity(_follow('hash-viewer-b'));
     expect(newSessionClaim.status, FreeActivityCommitStatus.requestCreated);

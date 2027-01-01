@@ -13,6 +13,7 @@ enum GiftProcessStatus {
   invalidComboPayload,
   comboAlreadyFinalized,
   comboCountRegressed,
+  queueCapacityExceeded,
 }
 
 class GiftComboProgress {

@@ -11,6 +11,8 @@ enum GiftTier {
   superGift,
 }
 
+enum PrintJobKind { gift, freeActivity }
+
 enum PrintJobStatus {
   awaitingCoinPrice,
   ready,
@@ -145,14 +147,18 @@ class MapGiftCoinPriceCatalog implements GiftCoinPriceCatalog {
 /// Large+ dedication remains part of the same gift job as a second fixed page.
 class PrintJob {
   const PrintJob({
+    this.kind = PrintJobKind.gift,
     required this.id,
     required this.sourceMessageKey,
     required this.roomId,
-    required this.commonMsgId,
-    required this.giftId,
-    required this.giftName,
-    required this.unitOrdinal,
-    required this.sourceDiamondCountPerUnit,
+    this.commonMsgId,
+    this.giftId,
+    this.giftName,
+    this.unitOrdinal = 1,
+    this.sourceDiamondCountPerUnit,
+    this.freeActivityKind,
+    this.viewerSessionHash,
+    this.likeMilestone,
     required this.createdAtMs,
     required this.status,
     this.commonLogId,
@@ -169,18 +175,19 @@ class PrintJob {
     this.profile,
   });
 
+  final PrintJobKind kind;
   final String id;
   final String sourceMessageKey;
   final String roomId;
-  final String commonMsgId;
+  final String? commonMsgId;
   final String? commonLogId;
   final String? giftLogId;
   final String? orderId;
   final String? responseMessageMsgId;
   final String? pushFrameLogId;
   final int? queueSequence;
-  final int giftId;
-  final String giftName;
+  final int? giftId;
+  final String? giftName;
   final String? senderUserId;
   final String? senderUsername;
   final String? senderDisplayName;
@@ -191,6 +198,11 @@ class PrintJob {
   /// Raw payload metadata only. Never use this field for queue priority/tier.
   final int? sourceDiamondCountPerUnit;
 
+  /// Present only for Free activity jobs and contains no raw viewer identity.
+  final String? freeActivityKind;
+  final String? viewerSessionHash;
+  final int? likeMilestone;
+
   /// Null until giftId and per-unit source value have a verified Coins match.
   final int? individualCoinPrice;
   final GiftTier? tier;
@@ -199,6 +211,7 @@ class PrintJob {
   final int createdAtMs;
 
   Map<String, Object?> toJson() => {
+        'kind': kind.name,
         'id': id,
         'sourceMessageKey': sourceMessageKey,
         'roomId': roomId,
@@ -211,6 +224,9 @@ class PrintJob {
         'queueSequence': queueSequence,
         'giftId': giftId,
         'giftName': giftName,
+        'freeActivityKind': freeActivityKind,
+        'viewerSessionHash': viewerSessionHash,
+        'likeMilestone': likeMilestone,
         'senderUserId': senderUserId,
         'senderUsername': senderUsername,
         'senderDisplayName': senderDisplayName,
@@ -224,6 +240,7 @@ class PrintJob {
       };
 
   PrintJob withQueueSequence(int sequence) => PrintJob(
+        kind: kind,
         id: id,
         sourceMessageKey: sourceMessageKey,
         roomId: roomId,
@@ -236,6 +253,9 @@ class PrintJob {
         queueSequence: sequence,
         giftId: giftId,
         giftName: giftName,
+        freeActivityKind: freeActivityKind,
+        viewerSessionHash: viewerSessionHash,
+        likeMilestone: likeMilestone,
         senderUserId: senderUserId,
         senderUsername: senderUsername,
         senderDisplayName: senderDisplayName,
@@ -254,18 +274,22 @@ class PrintJob {
         ? PrintCardProfile.fromJson(Map<String, dynamic>.from(rawProfile))
         : null;
     return PrintJob(
+      kind: _parsePrintJobKind(json['kind']),
       id: json['id'] as String,
       sourceMessageKey: json['sourceMessageKey'] as String,
       roomId: json['roomId'] as String,
-      commonMsgId: json['commonMsgId'] as String,
+      commonMsgId: json['commonMsgId'] as String?,
       commonLogId: json['commonLogId'] as String?,
       giftLogId: json['giftLogId'] as String?,
       orderId: json['orderId'] as String?,
       responseMessageMsgId: json['responseMessageMsgId'] as String?,
       pushFrameLogId: json['pushFrameLogId'] as String?,
       queueSequence: json['queueSequence'] as int?,
-      giftId: json['giftId'] as int,
-      giftName: json['giftName'] as String,
+      giftId: json['giftId'] as int?,
+      giftName: json['giftName'] as String?,
+      freeActivityKind: json['freeActivityKind'] as String?,
+      viewerSessionHash: json['viewerSessionHash'] as String?,
+      likeMilestone: json['likeMilestone'] as int?,
       senderUserId: json['senderUserId'] as String?,
       senderUsername: json['senderUsername'] as String?,
       senderDisplayName: json['senderDisplayName'] as String?,
@@ -402,6 +426,19 @@ class PrintJobFactory {
     );
     return 'gift-' + encoded.replaceAll('=', '');
   }
+}
+
+PrintJobKind _parsePrintJobKind(Object? value) {
+  if (value == null) {
+    // Older persisted payloads are Gift jobs without an explicit discriminator.
+    return PrintJobKind.gift;
+  }
+  if (value is String) {
+    for (final kind in PrintJobKind.values) {
+      if (kind.name == value) return kind;
+    }
+  }
+  throw FormatException('Unknown PrintJob kind: ' + value.toString());
 }
 
 GiftTier? _parseGiftTier(Object? value) {
