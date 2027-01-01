@@ -30,6 +30,7 @@ Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang 
 4. Baca bagian SPEC yang berkaitan dengan pekerjaan.
 5. Buka bagian relevan di `DECISION_LOG.md` sebelum mengubah hal yang pernah diuji atau diputuskan.
 6. Untuk pekerjaan mekanisme printer, baca `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`. Jangan gunakan `MECHANISM_MAPPING_v1.json`; file itu sudah ditandai usang karena titik sambung crossbar pada slider keliru.
+7. Untuk setiap diskusi atau implementasi gerak M2, baca `M2_MOTION_DESIGN.md` pada branch `project-notes`. Dokumen tersebut menyimpan tiga task gerak, keputusan standby, arahan sinkronisasi reveal, acuan video Dedication, dan hal yang masih menunggu klarifikasi/persetujuan.
 7. Periksa source code dan aset aktual yang menjadi dasar perubahan. Catatan tidak menggantikan pemeriksaan implementasi.
 
 Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak kondisi proyek dan jangan membuat perubahan berisiko. Jelaskan hambatan yang benar-benar ditemukan. Jangan meminta pengguna mengulang informasi yang sudah ada di catatan.
@@ -49,7 +50,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Artifact visual Run #53: `pfp-m2-visual-previews-53`, ID `18413843545`, 18.637.772 byte. Isinya 15 PNG adegan penuh 1536×1624 (T1–T6, Large+ 04–09, Dedication 10–12), satu contact sheet 1536×2707, dan README. [Buka Run #53 dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 - `BUILD_APK=false`; langkah build APK dilewati. Run #53 tidak menghasilkan APK dan tidak menguji gerakan, audio, atau performa pada HP.
 - **Status visual: DITERIMA pengguna pada 2 Januari 2027.** Pengguna secara eksplisit menyatakan komposisi statis Run #53 telah diterima dan disetujui. Jangan meminta penilaian ulang atau menampilkan ulang artifact hanya untuk approval. Penerimaan ini berlaku untuk komposisi statis yang ditampilkan; bukan penerimaan gerakan, audio, performa HP, atau hasil APK.
-- **Langkah selanjutnya:** konsultasikan rancangan gerakan runtime lengkap dari nol untuk Free/Small, Large+, dan Dedication. Jangan menulis resolver/profil gerak atau menetapkan lintasan, urutan fase, kecepatan, akselerasi, durasi, jeda, batas gerak, atau reveal sebelum rancangan disetujui secara eksplisit.
+- **Status gerak:** pengguna telah menentukan pembagian tiga task dan karakter gerak dasar; posisi standby disetujui. Baca `M2_MOTION_DESIGN.md`. Satu klarifikasi pertama yang harus dijawab adalah makna lima sapuan foto profil. Setelah itu bahas rancangan lengkap; jangan menulis resolver/profil atau mengunci parameter sebelum persetujuan eksplisit.
 - Geometri, anchor, sambungan mekanik, standby, dan layout yang sudah disetujui tetap berlaku. Persetujuan geometri tidak sama dengan persetujuan lintasan/timing runtime.
 - Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, dan reveal runtime dibuat dari nol. Jangan memakai APK/run eksperimen lama, run/akun GitHub yang pernah ditangguhkan, atau GIF studi sebagai sumber parameter. `motion_study_only` pada JSON mapping hanya catatan studi hubungan mekanik, bukan profil gerak aplikasi.
 - Video pendamping dan suara printer final belum tersedia; bukan blocker untuk menyusun desain gerak. Pertahankan satu player/decoder dan satu audio manager. Jangan masuk M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal; `commonMsgIdVerified=false` tetap wajib.
@@ -271,10 +272,10 @@ CHECKPOINT TERAKHIR YANG SUDAH DIVERIFIKASI (2 JANUARI 2027)
 - Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027. Penerimaan ini tidak mencakup gerakan, audio, performa, atau uji perangkat.
 
 LANGKAH PERTAMA CHAT INI
-1. Catat bahwa komposisi statis Run #53 sudah diterima pengguna pada 2 Januari 2027; jangan menampilkan ulang preview atau meminta persetujuan visual kedua kali.
-2. Lanjutkan ke konsultasi rancangan gerakan runtime dari nol. Bahas Free/Small, Large+, Dedication, sinkronisasi satu timebase, reveal, lampu, suara, video pendamping, standby, dan return sebagai satu sistem.
-3. Pisahkan fakta repository dari usulan desain, jelaskan kelebihan dan kelemahan rekomendasi, dan minta persetujuan eksplisit atas rancangan sebelum coding atau menetapkan parameter.
-4. Setelah rancangan disetujui, implementasikan hanya resolver/profil gerak pada fondasi M2 yang sudah ada; jangan membuat ulang engine, renderer, controller, Ticker, player, audio manager, atau komposisi artwork.
+1. Catat bahwa komposisi statis Run #53 sudah diterima; jangan menampilkan ulang preview.
+2. Baca `M2_MOTION_DESIGN.md`; tiga task gerak sudah dicatat dan posisi standby telah diterima. Klarifikasi pertama: apakah lima sapuan foto profil adalah lima scan horizontal kiri-ke-kanan yang turun bertahap.
+3. Bahas rancangan lengkap Task 1, Task 2, dan Task 3, termasuk sinkronisasi satu timebase, reveal, lampu, suara, Dedication, standby, dan return. Pisahkan fakta dari usulan, serta jelaskan kelebihan dan kelemahannya.
+4. Minta persetujuan eksplisit atas rancangan sebelum coding atau menetapkan parameter. Setelah disetujui, implementasikan hanya resolver/profil pada fondasi M2 yang sudah ada.
 
 KEPUTUSAN DAN BATAS YANG SUDAH DISETUJUI
 - Free/Small T1–T6 V3, Large+ 04–09 V2, Dedication 10–12 V2, latar/kertas/curl statis, empat komponen mekanisme PNG v4, mapping mekanik v2 dan geometri standby yang disetujui tetap berlaku. Jangan membuka ulang atau mengubah geometri tanpa instruksi.

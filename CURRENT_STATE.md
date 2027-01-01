@@ -1,8 +1,8 @@
 # CURRENT_STATE — PFP Printer Android
 
-> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — komposisi Run #53 diterima; rancangan gerak menunggu konsultasi`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
+> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — tiga task gerak dicatat; klarifikasi sapuan foto menunggu pengguna`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
 
-> Snapshot 2 Januari 2027. Run #53 berhasil: formatter/analyzer lulus, 23 tes Flutter lulus, dan 15 preview statis full-scene berhasil diunggah. Pengguna menerima dan menyetujui komposisi pada 2 Januari 2027. Build APK dilewati; gerakan runtime belum dirancang/diimplementasikan.
+> Snapshot 2 Januari 2027. Run #53 berhasil: formatter/analyzer lulus, 23 tes Flutter lulus, dan 15 preview statis full-scene berhasil diunggah. Pengguna menerima komposisi pada 2 Januari 2027. Pada pembahasan berikutnya pengguna menetapkan tiga task gerak (Free/Small, Large+, Dedication), menyetujui posisi standby, dan meminta sinkronisasi reveal. Rincian tercatat di `M2_MOTION_DESIGN.md`; belum ada gerak runtime atau parameter numerik yang disetujui.
 
 ## Status utama
 
@@ -330,3 +330,28 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Jika kelak pengguna meminta koreksi visual baru, kerjakan hanya bagian yang diminta dan sediakan preview aktual pada run validasi yang sama. Untuk penilaian gerakan/audio pada perangkat, satu run yang sama wajib menghasilkan APK debug installable; sertakan PNG preview pula bila visual ikut dinilai.
 - M3 queue/consumer produksi dan M4 UI importer video tetap di luar cakupan saat ini. `commonMsgIdVerified=false` wajib dipertahankan.
 
+
+
+## Checkpoint M2 — tiga task gerak dicatat; klarifikasi sapuan foto — 2 Januari 2027
+
+### Status
+- Komposisi statis Run #53 tetap diterima pengguna; jangan meninjau ulang.
+- Pengguna menyetujui posisi standby yang sudah dipetakan pada `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`. Geometri/anchor/sambungan tidak dibuka ulang.
+- Pengguna meminta tiga task gerak: Task 1 Free/Gift Small (foto profil lima sapuan dari atas ke bawah, tulisan nama kiri-ke-kanan sedikit tersendat, bingkai ditelusuri terakhir dengan satu lintasan bersambung tanpa jeda di sudut); Task 2 Gift Large+ (urutan sama, gerakan menulis juga untuk tulisan tambahan di bawah bingkai yang lebih lebar); Task 3 Dedication (profil tulisan tersendiri, mengikuti secara kualitatif halaman text-only pada video referensi).
+- Pengguna menginginkan gerakan cepat seperti video referensi. Semua hasil cetak harus reveal sinkron dengan printhead; foto profil dan ornamen muncul bersama sapuan atas-ke-bawah, tulisan mengikuti gerak menulis, bingkai muncul terakhir.
+- Video Library `/Screenrecorder-2026-12-10-05-44-04-957.mp4` sudah diperiksa. Bagian Dedication yang dimaksud adalah halaman satu lembar yang didominasi tulisan, dengan reveal baris demi baris dari atas menuju bawah. Ini rujukan kualitatif, bukan sumber angka/timing runtime.
+- Catatan khusus lengkap: `M2_MOTION_DESIGN.md`. Status dokumen: arahan pengguna telah dicatat; rancangan gerak lengkap belum disetujui dan belum boleh diimplementasikan.
+
+### Klarifikasi terdekat
+- Perlu memastikan apakah lima sapuan foto profil berarti lima lintasan **horizontal kiri-ke-kanan**, yang masing-masing berpindah semakin ke bawah (rekomendasi awal berdasarkan gerak printhead sepanjang crossbar), atau maksud lain. Jangan memilih salah satu tanpa konfirmasi.
+
+### Batas
+- Belum menetapkan angka kecepatan, akselerasi, durasi, jeda, travel, batas gerak, atau timing. Kata "cepat seperti video" adalah sasaran kualitatif; jangan menyalin angka atau gerakan video.
+- Satu engine, renderer, controller/timebase/Ticker, player/decoder, dan audio manager tetap berlaku. Reveal, lampu, dan suara harus sinkron dengan satu timebase.
+- Return ke standby, detail pergerakan setiap baris Dedication, pola micro-stutter tulisan, dan tikungan/putaran bingkai masih perlu diselesaikan dalam rancangan lengkap.
+- Jangan mengulang M1/fondasi M2. Jangan masuk M3/M4. `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap nonaktif.
+
+### Berikutnya
+1. Konfirmasi arah lima sapuan foto profil.
+2. Bahas dan minta persetujuan eksplisit atas rancangan lengkap ketiga task sebelum coding atau penguncian angka.
+3. Saat gerakan/audio diuji pada HP, satu run gabungan yang sama wajib menghasilkan APK debug installable; PNG juga wajib bila visual ikut dinilai.

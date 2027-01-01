@@ -1846,3 +1846,22 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - Penerimaan ini **tidak** mencakup lintasan/urutan gerakan, kecepatan, akselerasi, durasi, jeda, batas gerak, reveal, lampu, suara, performa, atau perilaku pada perangkat. Semua unsur gerak runtime tetap harus dirancang dari nol dan disetujui eksplisit sebelum coding atau penetapan angka.
 - Langkah berikutnya adalah konsultasi rancangan gerak M2 untuk Free/Small, Large+, dan Dedication dengan satu timebase/renderer/controller/Ticker yang sudah tersedia. Jangan mengulang M1 atau membangun ulang fondasi M2.
 - Run #53 tetap SUCCESS untuk formatter, analyzer, dan 23 tes Flutter; artifact pfp-m2-visual-previews-53 tetap merupakan hasil statis. `BUILD_APK=false`; run tersebut tidak menghasilkan APK atau menguji gerakan/audio di HP.
+
+
+## CC. Arahan awal tiga task gerak M2 dan standby diterima — 2 Januari 2027
+
+### DITERIMA / DICATAT DARI PENGGUNA
+- Pengguna kembali menyetujui posisi standby yang sudah dipetakan pada mekanisme v2. Koordinat/anchor/sambungan standby tidak dibuka ulang.
+- Pekerjaan gerak dibagi menjadi tiga task berdasarkan tipe kartu: (1) Free/Gift Small, (2) Gift Large+, (3) Dedication. Pembagian ini adalah tiga profil perilaku, bukan izin membuat tiga engine atau renderer.
+- Task 1: foto profil dicetak dengan lima sapuan dari atas ke bawah dan reveal foto bersama ornamen harus mengikuti printhead; berikutnya nama/username ditulis kiri-ke-kanan dengan karakter sedikit tersendat; terakhir bingkai ditelusuri dari pojok kiri atas ke kanan atas, turun ke kanan bawah, ke kiri bawah, lalu naik kembali ke titik awal, cepat dan tanpa jeda pada sudut.
+- Task 2: urutan dasar sama dengan Task 1; gerakan menulis nama/username juga diterapkan pada tulisan tambahan di bawah bingkai dan disesuaikan dengan lebar tulisan yang lebih besar; bingkai tetap terakhir.
+- Task 3: Dedication memakai profil tersendiri, kurang lebih mengikuti bagian video referensi yang menampilkan satu lembar didominasi tulisan.
+- Sasaran rasa gerak cepat, mendekati video referensi. Hasil cetak harus tersinkron dengan printhead; foto profil/ornamen reveal searah sapuan dari atas ke bawah, nama mengikuti gerak menulis, dan bingkai muncul terakhir.
+- Video referensi `/Screenrecorder-2026-12-10-05-44-04-957.mp4` di Library root diperiksa. Halaman text-only yang dimaksud memperlihatkan tulisan muncul berurutan dari area atas ke baris lebih bawah sementara printhead/rakitan mengikuti proses tersebut.
+
+### BATAS PERSETUJUAN
+- Ini adalah penerimaan posisi standby dan pencatatan kebutuhan/karakter gerak. Pengguna belum menyetujui rancangan gerak lengkap, angka speed/acceleration/duration/delay/travel, urutan mikro, mask/reveal final, jumlah putaran bingkai, atau parameter runtime. Tidak boleh coding/menetapkan angka sebelum diskusi dan persetujuan eksplisit.
+- Kecepatan video hanya rujukan kualitatif; jangan menyalin timestamp, frame rate, durasi, lintasan, atau angka apa pun dari video/GIF/motion study.
+- Ada satu klarifikasi: lima sapuan foto kemungkinan berarti lima sapuan horizontal kiri-ke-kanan dengan posisi tiap lintasan turun bertahap; wajib dikonfirmasi pengguna sebelum dianggap keputusan.
+- Seluruh tiga task tetap memakai satu engine, satu controller/timebase/Ticker, satu Canvas renderer, satu player/decoder, satu audio manager. Kertas, curl, latar, dan rel statis tetap diam. Lampu mengikuti fase cetak yang sesuai. `commonMsgIdVerified=false`; M3/M4 belum dimulai.
+- Rincian lengkap dan hal yang belum diputuskan dicatat dalam `M2_MOTION_DESIGN.md` pada branch `project-notes`.
