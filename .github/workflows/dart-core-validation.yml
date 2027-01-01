@@ -14,18 +14,10 @@ on:
       - "tool/**"
       - "app/**"
       - "packages/piratetok_live/**"
-  workflow_dispatch:
-    inputs:
-      build_apk:
-        description: Build a debug APK only when preparing a device-level motion evaluation
-        required: true
-        type: boolean
-        default: false
-
-# Push runs are geometry/visual diagnostics and therefore PNG-only.
-# Build an APK only by manually dispatching with build_apk=true.
+# Push runs are PNG-only unless the commit explicitly requests a device evaluation.
+# Add [device-eval] to a Task 1 commit only when the user is ready to test motion on-device.
 env:
-  BUILD_APK: ${{ inputs.build_apk || 'false' }}
+  BUILD_APK: ${{ contains(github.event.head_commit.message, '[device-eval]') && 'true' || 'false' }}
 
 permissions:
   contents: write
