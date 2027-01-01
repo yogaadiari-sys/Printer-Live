@@ -1,6 +1,6 @@
 # PFP Printer — Peta Mekanik Aset v2
 
-Status: **komposisi dan sambungan mekanik v2 DISETUJUI PENGGUNA 31 Desember 2026**. Dokumen ini menggantikan peta v1. Posisi standby, titik sambungan crossbar pada kuping printhead dan lubang slider, serta prinsip pemanjangan batang saat rakitan turun sudah diterima. Kecepatan/percepatan final dan batas gerak runtime tetap dikalibrasi dalam APK.
+Status: **geometri, posisi standby, dan sambungan mekanik v2 DISETUJUI PENGGUNA 31 Desember 2026**. Dokumen ini menggantikan peta v1. Persetujuan ini mencakup anchor, titik sambungan crossbar ke kuping printhead/lubang slider, dan prinsip mekanis pemanjangan batang saat rakitan turun. Persetujuan ini **tidak** mengesahkan lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, atau reveal runtime. Semua parameter tersebut harus dirancang dari nol, dibahas, dan disetujui pengguna sebelum coding.
 
 ## Aset sumber
 - Latar resmi: `PFP_Printer_Static_Background_With_Paper.png`, 1536×1536, tidak diubah.
@@ -41,7 +41,7 @@ Pusat lubang kedua slider berada pada sekitar `(206.3, 235.5)` dan `(1331.7, 235
 - `PFP_Mechanism_Motion_Study_v2.gif`: GIF 65 frame, sekitar 2,13 detik per putaran. Versi pertama 6 detik; GIF v2 sekitar 2,8 kali lebih cepat.
 - `PFP_Mechanism_Motion_Study_v2_Contact_Sheet.jpg`: ringkasan beberapa keadaan gerak.
 
-Durasi GIF dan jarak turun pada studi ini hanya untuk pemeriksaan hubungan mekanik, bukan angka final APK. Ketebalan batang ditahan tetap pada studi 2D ini, sementara panjangnya mengikuti jarak antar-lubang slider.
+GIF, contact sheet, dan nilai dalam `MECHANISM_MAPPING_v2.json` bagian `motion_study_only` hanya merupakan studi ilustratif untuk memahami hubungan mekanik. Nilai 65 frame, durasi 2130 ms, delta turun, clearance, jumlah/laju sapuan, dan nilai lain di sana **bukan** lintasan atau parameter runtime dan tidak boleh disalin ke aplikasi. Seluruh gerakan runtime harus dibuat dari nol dan disetujui pengguna. Ketebalan batang pada studi 2D dipertahankan konstan sementara panjangnya mengikuti jarak antarlubang slider.
 
 ## Batas integrasi
 Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komponen akan masuk ke satu renderer Canvas 2D yang sama. Kecepatan final, percepatan, batas lintasan, dan kelancaran di HP harus dikalibrasi di aplikasi. Jangan membuat renderer atau ticker tambahan.

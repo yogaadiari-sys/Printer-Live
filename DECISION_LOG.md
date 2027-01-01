@@ -33,7 +33,7 @@ Canvas 2D, komposisi raster sebelum animasi, cache terbatas, clipping/transforma
 Jangan menambahkan shader khusus, simulasi fisika penuh, manipulasi pixel per-frame, banyak offscreen layer, package berat, atau sistem paralel kecuali pengukuran menunjukkan metode sederhana tidak memenuhi kebutuhan. Teknik kompleks harus membuktikan manfaatnya dan biaya implementasinya.
 
 ### DITERIMA — kecepatan SCAN sebagai acuan terpisah
-Arahan terdahulu yang menjadikan kecepatan sapuan lama sebagai target dinyatakan tidak berlaku setelah koreksi pengguna pada 31 Desember 2026. Kecepatan sapuan dan gerak SCAN harus dirancang serta dikalibrasi dari awal; APK lama bukan sumber angka kecepatan atau lintasan. Angka final hanya ditetapkan setelah hasil uji visual ditinjau dan disetujui pengguna.
+Arahan terdahulu yang menjadikan kecepatan sapuan lama sebagai target dinyatakan tidak berlaku setelah koreksi pengguna pada 31 Desember 2026. Seluruh gerakan runtime—lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas, dan reveal—harus dirancang dari nol. Run #63/#64 atau run eksperimen lain dari akun/repository GitHub terdahulu, APK lama, maupun GIF/JSON studi tidak boleh dianggap acuan yang diterima atau dipakai untuk mengambil parameter gerak. Video/mapping hanya boleh membantu memahami rupa dan hubungan mekanik secara kualitatif. Angka final dibahas dan disetujui eksplisit pengguna sebelum coding dan diuji pada APK baru.
 
 ### HISTORIS — prinsip sambungan kertas Run #179 (digantikan untuk desain baru)
 Prinsip visual Run #179 pernah diterima sebagai acuan perilaku untuk kertas bergerak yang menyambung ke mulut printer. Setelah pengguna memilih kertas sebagai bagian gambar latar statis pada 31 Desember 2026, gerakan sambungan tersebut tidak lagi menjadi perilaku runtime yang diminta. Jangan mengimplementasikan feed/curl kertas bergerak berdasarkan Run #179 untuk desain baru.
@@ -1814,3 +1814,32 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - README pada main dan M2 diselaraskan dengan komposer artwork, hasil Run #50, dan aturan preview PNG/APK.
 - START_HERE mengganti template chat baru yang usang dengan prompt handoff M2 saat ini. CURRENT_STATE memperjelas langkah berikutnya dan menghapus instruksi lama yang mengarahkan penilaian statis melalui APK sebagai pengganti preview. SPEC menyamakan deliverable hasil M2: preview PNG untuk visual, APK untuk gerakan/audio, atau keduanya pada satu run bila kedua jenis penilaian diperlukan.
 - Run #50 tetap FAILURE: formatter/analyzer PASS, 19 tes PASS dan 3 FAIL, build/APK/preview tidak ada. Sinkronisasi dokumentasi tidak mengubah source aplikasi dan tidak memicu Actions.
+
+
+## CA. Hasil Actions Run #51–#53, preview statis, dan handoff M2 — 2 Januari 2027
+
+### STATUS VALIDASI TERBARU
+- Run #51 (ID `53171047002`, SHA `98ea104de455373ca30f640d7ead643b37e7d00e`) gagal di analyzer karena file tes preview memakai helper/API yang belum benar.
+- Run #52 (ID `53171246494`, SHA `5a80b3b5ac99e0d220541abeab5bce54fdaf50a0`) kembali gagal di analyzer; koreksi sebelumnya belum menyelesaikan seluruh rujukan helper font dan penggunaan `File.listSync`.
+- Run #53 (ID `53171363760`, SHA pemicu `1c76e81c3cde6fbad6103f2888f7cfb4f9922516`) SUCCESS. Formatter PASS; Flutter analyzer PASS (`No issues found`); seluruh 23 tes Flutter PASS.
+- Workflow menjalankan formatter sebelum analyzer/test, kemudian menyimpan hasil format ke commit `2b2c87e4eb12b31543f365f11bbec9661e2f3532` memakai pesan `[skip ci]`. Tidak ada run tambahan dari sinkronisasi itu.
+- `BUILD_APK=false`; build APK dilewati. Tidak ada APK, pengujian perangkat, atau pengukuran performa dari Run #53.
+
+### ARTIFACT VISUAL
+- Artifact `pfp-m2-visual-previews-53`, ID `18413843545`, ukuran 18.637.772 byte.
+- Isi 17 file: 15 PNG full-scene 1536×1624 (T1–T6, 04–09, 10–12), satu contact sheet 1536×2707, dan README. Seluruh preview memakai renderer/stage dan komposer aktual pada latar resmi dengan komponen mekanisme statis; avatar/nama contoh ditandai bukan data LIVE.
+- [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
+- Preview tersedia untuk ditinjau pengguna, tetapi **belum diterima secara visual**. Lulus tes dan unggahan artifact tidak mengesahkan kualitas hasil.
+
+### PELAJARAN PROSES
+- Run #51 dan #52 seharusnya dicegah dengan audit penuh file tes, helper font, API Flutter, dan tipe file sebelum push pertama.
+- Jangan melakukan push/run satu demi satu untuk memperbaiki temuan yang dapat dibaca dari seluruh source terlebih dahulu. Kumpulkan semua masalah, perbaiki dalam satu batch, audit ulang, lalu satu workflow gabungan.
+- Dokumentasi dan README disinkronkan tanpa menjalankan workflow aplikasi; perubahan tersebut tidak mengubah source M1 atau M2.
+
+### LANGKAH DAN BATAS
+- Gerbang terdekat adalah penilaian statis preview Run #53 oleh pengguna. Jangan menjalankan ulang Actions atau generator hanya untuk menyajikan file yang sudah tersedia.
+- Bila komposisi diterima, siapkan konsultasi rancangan gerakan runtime dari nol. Jangan mengimplementasikan gerakan, resolver, atau profil sebelum pengguna menyetujui rancangan.
+- Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas, dan reveal runtime harus dibuat dari nol. Run #63/#64 dan eksperimen lama lainnya, APK lama, serta angka pada `motion_study_only` tidak boleh digunakan sebagai acuan parameter.
+- Geometri/anchor/sambungan mekanik yang sudah disetujui tetap dipertahankan. Jangan mengubahnya ketika merancang gerakan.
+- Untuk gerakan/audio yang perlu dinilai pada perangkat kelak, workflow yang sama harus menghasilkan APK debug installable; sertakan PNG preview juga bila visual ikut dinilai. M3/M4 belum dimulai; `commonMsgIdVerified=false` tetap berlaku.
+

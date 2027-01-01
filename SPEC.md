@@ -227,7 +227,7 @@ Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terp
 
 ### Kecepatan sapuan
 
-Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terpisah. Kecepatan sapuan dan gerak SCAN dirancang serta dikalibrasi dari awal berdasarkan aset dan video referensi yang tersedia; APK lama bukan sumber angka kecepatan atau lintasan. Jangan menetapkan angka final sebelum hasil uji visual tersedia dan disetujui pengguna.
+Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terpisah. Seluruh lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, serta parameter reveal runtime harus dirancang dari nol untuk implementasi baru, lalu diuji dan dikalibrasi melalui APK pada tahap ini. Video referensi boleh membantu memahami rupa mekanisme dan kualitas gerak secara kualitatif; jangan menyalin lintasan, angka, atau timing darinya. APK lama, eksperimen/run lama, dan sumber dari akun/repository terdahulu tidak boleh menjadi acuan parameter. Rancangan harus dibahas bersama pengguna dan memperoleh persetujuan eksplisit sebelum angka atau kode gerak ditetapkan.
 
 Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menyatakan angka kecepatan pasti sebelum perbandingan hasil uji langsung melalui APK mendukungnya.
 
@@ -242,7 +242,7 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 - Crossbar memakai batang berdiameter lebih ramping seperti aset yang disetujui. Jangan mempertebalnya tanpa bukti dan persetujuan.
 - Posisi standby, ukuran tampilan, dan sambungan v2 telah dipetakan serta disetujui pengguna pada 31 Desember 2026. Gunakan `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json` pada branch `project-notes`; jangan gunakan `MECHANISM_MAPPING_v1.json` yang sudah ditandai usang. Posisi standby menempatkan rakitan crossbar-slider di posisi parkir atas, printhead di tengah sepanjang crossbar, dan lampu mati. Ujung crossbar harus masuk ke lubang besar bagian dalam kedua slider serta duduk pada dua kuping hitam printhead.
 - Lampu di bawah printhead mati ketika standby dan menyala hanya pada fase pencetakan yang sesuai.
-- Jangan mengarang geometri mekanis atau mengubah anchor dan ukuran sambungan yang sudah disetujui pada peta v2. Rentang gerak kerja, batas ujung scan, durasi, kecepatan, dan percepatan runtime tetap harus dikalibrasi dari hasil uji APK; GIF studi v2 (65 frame, sekitar 2,13 detik per putaran) adalah acuan visual hubungan mekanik, bukan angka final runtime.
+- Jangan mengarang geometri mekanis atau mengubah anchor dan ukuran sambungan yang sudah disetujui pada peta v2. GIF studi v2 (65 frame) dan bagian `motion_study_only` pada JSON hanya menjelaskan hubungan mekanik secara ilustratif; durasi 2,13 detik, delta turun, jumlah/laju sapuan, jarak, clearance studi, serta seluruh nilai lain tidak boleh dipakai sebagai parameter gerak runtime. Seluruh lintasan dan parameter runtime dibuat dari nol, diuji melalui APK baru, dan disetujui pengguna sebelum implementasi.
 
 ## 7. Kertas statis, lengkungan, dan kartu
 
@@ -483,7 +483,7 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 ### 10.5 Cakupan preview artwork M2
 - Review Free/Small memakai pola T1–T6 dan beberapa template nyata (target 4–6 variasi bila aset tersedia), bukan satu kartu saja.
 - Komposisi Gift Large+ dan Dedication harus ditinjau untuk profil relevan yang diubah. Untuk penempatan kartu pada kertas/curl statis, preview harus memperlihatkan artwork pada bidang kertas sebenarnya.
-- Komposisi artwork M2 saat ini memerlukan penilaian visual. Karena itu, run validasi komposer berikutnya yang dipersiapkan untuk tinjauan pengguna wajib menghasilkan PNG preview adegan printer/kertas serta paket variasi template. Run #50 dibuat sebelum keputusan ini dan tidak menghasilkan preview; tes otomatis pada run itu bukan persetujuan visual.
+- Komposisi artwork M2 sudah menghasilkan preview statis aktual pada Actions Run #53 (ID `53171363760`): 15 PNG full-scene 1536×1624 untuk Free/Small T1–T6, Large+ 04–09, Dedication 10–12, dan satu contact sheet 1536×2707. Artifact `pfp-m2-visual-previews-53` (ID `18413843545`) tersedia melalui https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760. Preview berisi data contoh yang ditandai, bukan data LIVE. **Statusnya tersedia tetapi belum diterima secara visual oleh pengguna**; tes otomatis Run #53 (23 tes lulus) bukan persetujuan desain. Jangan mengulang generator/run ini hanya untuk menampilkan artifact yang sudah tersedia.
 
 ## 11. Kesederhanaan implementasi
 
