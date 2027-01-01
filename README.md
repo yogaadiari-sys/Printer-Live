@@ -20,7 +20,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - Run #51 dan #52 sebelumnya gagal pada analyzer akibat kesalahan pada tes preview yang belum diaudit dengan teliti. Keduanya adalah kesalahan proses yang sudah diperbaiki sebelum Run #53; jangan mengulang run tersebut atau menganggapnya hasil validasi akhir.
 - `BUILD_APK=false`; langkah build APK dilewati. **Tidak ada APK atau pengujian perangkat dari Run #53.**
 - **Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027.** Penerimaan ini hanya untuk komposisi statis; gerakan, audio, dan performa perangkat belum dinilai.
-- Gerakan/reveal runtime belum dibuat. Setelah komposisi statis diterima, langkah berikutnya adalah menyusun dan membahas rancangan gerakan dari nol. Tidak boleh menetapkan atau mengimplementasikan parameter gerakan sebelum persetujuan eksplisit pengguna.
+- Gerakan/reveal runtime belum dibuat. Karena komposisi statis sudah diterima, langkah berikutnya adalah menyusun dan membahas rancangan gerakan dari nol. Tidak boleh menetapkan atau mengimplementasikan parameter gerakan sebelum persetujuan eksplisit pengguna.
 
 ## Aturan deliverable dan GitHub Actions
 
