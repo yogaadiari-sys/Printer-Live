@@ -30,14 +30,14 @@ Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang 
 4. Baca bagian SPEC yang berkaitan dengan pekerjaan.
 5. Buka bagian relevan di `DECISION_LOG.md` sebelum mengubah hal yang pernah diuji atau diputuskan.
 6. Untuk pekerjaan mekanisme printer, baca `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`. Jangan gunakan `MECHANISM_MAPPING_v1.json`; file itu sudah ditandai usang karena titik sambung crossbar pada slider keliru.
-7. Untuk setiap diskusi atau implementasi gerak M2, baca `M2_MOTION_DESIGN.md` pada branch `project-notes`. Dokumen tersebut menyimpan tiga task gerak, keputusan standby, arahan sinkronisasi reveal, acuan video Dedication, dan hal yang masih menunggu klarifikasi/persetujuan.
+7. Untuk setiap diskusi atau implementasi gerak M2, baca `M2_MOTION_DESIGN.md` pada branch `project-notes`. Dokumen tersebut menyimpan tiga task gerak, lima scan foto yang sudah dikonfirmasi, return printhead ke standby, feed kertas/kartu sampai curl, syarat performa mutlak, acuan video, serta hal yang masih menunggu rancangan lengkap/persetujuan.
 7. Periksa source code dan aset aktual yang menjadi dasar perubahan. Catatan tidak menggantikan pemeriksaan implementasi.
 
 Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak kondisi proyek dan jangan membuat perubahan berisiko. Jelaskan hambatan yang benar-benar ditemukan. Jangan meminta pengguna mengulang informasi yang sudah ada di catatan.
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — komposisi diterima; tiga task gerak M2 dicatat (2 Januari 2027)
+## Titik sambung aktif — komposisi diterima; scan foto dan feed/curl dikonfirmasi (2 Januari 2027)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
 - HEAD `main`: `beb1bc88f47dd02b8c4731fa3b08fa2f91716e3d` (pembaruan README untuk merujuk catatan gerak); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
@@ -50,7 +50,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Artifact visual Run #53: `pfp-m2-visual-previews-53`, ID `18413843545`, 18.637.772 byte. Isinya 15 PNG adegan penuh 1536×1624 (T1–T6, Large+ 04–09, Dedication 10–12), satu contact sheet 1536×2707, dan README. [Buka Run #53 dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 - `BUILD_APK=false`; langkah build APK dilewati. Run #53 tidak menghasilkan APK dan tidak menguji gerakan, audio, atau performa pada HP.
 - **Status visual: DITERIMA pengguna pada 2 Januari 2027.** Pengguna secara eksplisit menyatakan komposisi statis Run #53 telah diterima dan disetujui. Jangan meminta penilaian ulang atau menampilkan ulang artifact hanya untuk approval. Penerimaan ini berlaku untuk komposisi statis yang ditampilkan; bukan penerimaan gerakan, audio, performa HP, atau hasil APK.
-- **Status gerak:** pengguna telah menentukan pembagian tiga task dan karakter gerak dasar; posisi standby disetujui. Baca `M2_MOTION_DESIGN.md`. Satu klarifikasi pertama yang harus dijawab adalah makna lima sapuan foto profil. Setelah itu bahas rancangan lengkap; jangan menulis resolver/profil atau mengunci parameter sebelum persetujuan eksplisit.
+- **Status gerak:** pengguna telah menetapkan tiga task; posisi standby disetujui; lima sapuan foto dikonfirmasi sebagai scan horizontal kiri-ke-kanan yang turun bertahap. Pengguna juga meminta return printhead mengikuti video referensi serta feed kertas/kartu bergerak bersama sampai curl. Performa ringan adalah syarat mutlak. Baca `M2_MOTION_DESIGN.md`; rancangan lengkap, parameter, dan teknik final tetap harus dibahas/disetujui sebelum coding.
 - Geometri, anchor, sambungan mekanik, standby, dan layout yang sudah disetujui tetap berlaku. Persetujuan geometri tidak sama dengan persetujuan lintasan/timing runtime.
 - Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, dan reveal runtime dibuat dari nol. Jangan memakai APK/run eksperimen lama, run/akun GitHub yang pernah ditangguhkan, atau GIF studi sebagai sumber parameter. `motion_study_only` pada JSON mapping hanya catatan studi hubungan mekanik, bukan profil gerak aplikasi.
 - Video pendamping dan suara printer final belum tersedia; bukan blocker untuk menyusun desain gerak. Pertahankan satu player/decoder dan satu audio manager. Jangan masuk M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal; `commonMsgIdVerified=false` tetap wajib.
@@ -84,7 +84,7 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 - Jangan memproses ulang artwork, decode gambar, membaca JSON layout, atau membuat bitmap baru pada setiap frame.
 - Batasi cache dan lepaskan resource gambar sementara saat tidak lagi diperlukan.
 - Kehalusan animasi tidak boleh dibeli dengan konsumsi memori yang tidak terkendali.
-- Sasaran performa adalah **pemakaian RAM/CPU serendah mungkin tanpa menurunkan kualitas visual, kejernihan artwork, ketepatan gerakan, atau kelancaran cetak**. Jangan mengecilkan raster, mengurangi detail, memperpendek fase, atau menurunkan kualitas hanya demi angka RAM yang lebih kecil.
+- Sasaran performa adalah **pemakaian RAM/CPU serendah mungkin tanpa menurunkan kualitas visual, kejernihan artwork, ketepatan gerakan, atau kelancaran cetak**. Ini syarat mutlak untuk tiga task, return printhead, serta feed kertas/kartu sampai curl. Semua gerak memakai satu timeline/Ticker/renderer; tidak ada decode atau pembuatan bitmap besar per frame. Klaim performa wajib didukung pengukuran APK di perangkat sasaran. Jangan mengecilkan raster, mengurangi detail, memperpendek fase, atau menurunkan kualitas hanya demi angka RAM yang lebih kecil.
 - Pilih metode yang paling sederhana, ringan, stabil, dan mudah dipelihara selama hasil visualnya tetap maksimal. Hilangkan pekerjaan berulang, gunakan ulang aset yang sudah disiapkan, batasi cache/resource, dan hentikan pekerjaan animasi saat idle sebelum mempertimbangkan teknologi yang lebih rumit.
 - Optimasi harus berdasarkan audit source dan pengukuran. Catat beban yang benar-benar diukur; jangan menyebut aplikasi paling ringan atau menjanjikan performa sebelum APK diuji pada HP sasaran.
 

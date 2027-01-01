@@ -1865,3 +1865,27 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - Ada satu klarifikasi: lima sapuan foto kemungkinan berarti lima sapuan horizontal kiri-ke-kanan dengan posisi tiap lintasan turun bertahap; wajib dikonfirmasi pengguna sebelum dianggap keputusan.
 - Seluruh tiga task tetap memakai satu engine, satu controller/timebase/Ticker, satu Canvas renderer, satu player/decoder, satu audio manager. Kertas, curl, latar, dan rel statis tetap diam. Lampu mengikuti fase cetak yang sesuai. `commonMsgIdVerified=false`; M3/M4 belum dimulai.
 - Rincian lengkap dan hal yang belum diputuskan dicatat dalam `M2_MOTION_DESIGN.md` pada branch `project-notes`.
+
+
+## DD. Lima sapuan foto dikonfirmasi; return printhead dan feed kertas/kartu ke curl — 2 Januari 2027
+
+### ARAHAN/PERSYARATAN PENGGUNA
+- Lima sapuan foto Task 1 adalah lintasan horizontal dari kiri ke kanan, dengan setiap lintasan berikutnya bergeser ke jalur yang lebih bawah.
+- Printhead/rakitan harus kembali ke posisi standby setelah tahap cetak mengikuti video referensi.
+- Kertas bergerak/feed mengikuti video referensi. Kartu yang sudah tercetak tetap menyatu dengan lembar dan bergerak bersama kertas sampai zona curl; jangan membuat kartu berhenti di bidang datar, terlepas, atau menghilang mendadak di batas curl.
+- Metode untuk tiga task, return, dan feed kertas wajib ringan pada APK. Kualitas artwork, detail, kejernihan, perspektif, dan kelancaran gerak tidak boleh dikorbankan untuk menghemat sumber daya.
+
+### KONSEKUENSI TERHADAP KEPUTUSAN LAMA
+- Arahan terbaru mengganti ketentuan SPEC sebelumnya yang menyatakan kertas/curl selalu diam. Bentuk awal tetap bersumber dari gambar latar resmi; lingkungan printer, meja, dan rel tetap diam, sedangkan kertas serta artwork di atasnya bergerak selama fase feed.
+- Tetap satu timeline/controller/Ticker/renderer. Tidak boleh dibuat ticker atau renderer khusus kertas.
+
+### FAKTA KODE DAN RISIKO TEKNIS
+- Pada source M2 saat checkpoint ini, background yang digunakan `PrinterStage` masih satu bitmap gabungan printer dan kertas. `PrinterStageFrame` belum menerima transform feed kertas, transform artwork terkait, atau occlusion curl. `PrinterStageFrameResolver` belum memiliki profil gerak produksi.
+- Fitur feed kertas/kartu menuju curl belum diimplementasikan, tetapi secara teknis dapat dibuat pada Canvas renderer yang sama. Perlu persiapan layer dari background resmi serta geometri/clip agar komposit awal tetap sama dan kartu tampak melekat pada lembar.
+- Metode yang disarankan untuk dievaluasi: raster/mask/geometri disiapkan sebelum animasi, kertas dan artwork memakai transform yang selaras pada timeline tunggal, deformasi dibatasi pada zona curl, dan cache/clip digunakan ulang. Perpindahan datar saja lebih ringan tetapi berisiko terlihat terlepas atau menembus curl; tidak diterima bila hasil visualnya gagal.
+- Tidak ada APK/uji perangkat/pengukuran performa pada checkpoint ini. Tidak ada source aplikasi yang diubah; pembaruan ini hanya dokumentasi.
+
+### STATUS PERSETUJUAN
+- Jumlah dan arah lima scan sudah dikonfirmasi.
+- Perilaku return printhead mengikuti video dan kebutuhan feed kertas/kartu sampai curl diterima sebagai persyaratan.
+- Detail lintasan return/feed, deformasi/occlusion curl, parameter runtime, teknik teknis final, serta bukti performa APK belum disetujui atau diuji. Jangan mulai coding motion sebelum rancangan lengkap disetujui.

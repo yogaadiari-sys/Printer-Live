@@ -1,8 +1,8 @@
 # CURRENT_STATE — PFP Printer Android
 
-> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — tiga task gerak dicatat; klarifikasi sapuan foto menunggu pengguna`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
+> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — lima sapuan dikonfirmasi; return printhead dan feed kertas/kartu ke curl dicatat`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
 
-> Snapshot 2 Januari 2027. Run #53 berhasil: formatter/analyzer lulus, 23 tes Flutter lulus, dan 15 preview statis full-scene berhasil diunggah. Pengguna menerima komposisi pada 2 Januari 2027. Pada pembahasan berikutnya pengguna menetapkan tiga task gerak (Free/Small, Large+, Dedication), menyetujui posisi standby, dan meminta sinkronisasi reveal. Rincian tercatat di `M2_MOTION_DESIGN.md`; belum ada gerak runtime atau parameter numerik yang disetujui.
+> Snapshot 2 Januari 2027. Run #53 berhasil dan komposisi statis diterima pengguna. Tiga task gerak, posisi standby, lima sapuan foto horizontal kiri-ke-kanan yang turun bertahap, return printhead mengikuti video referensi, serta feed kertas/kartu menuju curl sudah dicatat. Performa ringan adalah syarat mutlak. Rincian teknis tercatat di `M2_MOTION_DESIGN.md`; rancangan lengkap, parameter runtime, dan teknik final belum disetujui.
 
 ## Status utama
 
@@ -16,7 +16,7 @@ Artifact Run #53 `pfp-m2-visual-previews-53` (ID `18413843545`, 18.637.772 byte)
 
 Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada file tes preview. Kesalahan tersebut diperbaiki bersama-sama sebelum Run #53; jangan mengulang cara kerja bertahap tersebut. Run #53 adalah validasi berhasil terbaru untuk source/test tree di atas.
 
-**Langkah berikutnya:** tampilkan preview Run #53 kepada pengguna dan minta penilaian komposisi statis. Bila diterima, masuk ke konsultasi rancangan gerakan runtime dari nol; jangan menulis resolver/profil atau menetapkan angka gerakan sebelum persetujuan eksplisit. Bila tidak diterima, kerjakan koreksi visual yang diminta terlebih dahulu.
+**Langkah berikutnya:** lanjutkan konsultasi rancangan gerak runtime dari nol. Komposisi Run #53 sudah diterima; jangan tampilkan ulang atau meminta penilaian visual lagi. Lima sapuan foto telah dikonfirmasi. Selesaikan rancangan ketiga task, return printhead, feed kertas/kartu menuju curl, dan strategi performa sebelum menulis resolver/profil atau menetapkan angka. Tunggu persetujuan eksplisit atas rancangan lengkap.
 
 ## Repository dan checkpoint terverifikasi
 
@@ -355,3 +355,30 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 1. Konfirmasi arah lima sapuan foto profil.
 2. Bahas dan minta persetujuan eksplisit atas rancangan lengkap ketiga task sebelum coding atau penguncian angka.
 3. Saat gerakan/audio diuji pada HP, satu run gabungan yang sama wajib menghasilkan APK debug installable; PNG juga wajib bila visual ikut dinilai.
+
+
+## Checkpoint M2 — lima sapuan dikonfirmasi; return printhead dan feed kertas/kartu menuju curl — 2 Januari 2027
+
+### Arahan pengguna yang diterima
+- Lima sapuan foto Task 1 adalah lima lintasan horizontal kiri-ke-kanan; setiap lintasan berikutnya bergerak ke jalur yang lebih bawah hingga foto profil dan ornamen selesai di-reveal.
+- Setelah mencetak, printhead/rakitan harus kembali ke posisi standby yang telah disetujui mengikuti karakter gerak pada video referensi.
+- Kertas harus bergerak/feed mengikuti video referensi. Kartu yang sudah tercetak tetap menyatu dengan lembar dan bergerak bersamanya hingga mencapai serta mengikuti zona curl. Tidak boleh tampak lepas, diam saat kertas berjalan, atau hilang mendadak di batas datar/curl.
+- Performa APK yang ringan adalah syarat mutlak untuk tiga task, return, dan feed/curl. Kualitas, detail, perspektif, dan kejernihan artwork tidak boleh dikorbankan untuk menghemat sumber daya.
+- Arahan terbaru ini mengganti aturan SPEC lama yang melarang feed kertas. Lingkungan printer, meja, dan rel pemandu tetap diam; kertas beserta kartu bergerak pada fase feed.
+
+### Fakta kode M2 yang diperiksa
+- `PrinterStageImages` memuat `PFP_Printer_Static_Background_With_Paper.png` sebagai satu bitmap latar yang menyatukan printer, kertas, dan curl; `PrinterStage` menggambarnya utuh.
+- `PrinterStageFrame` saat ini memuat rect empat komponen mekanik, raster artwork siap gambar, reveal clip, dan lampu. Belum ada transform feed kertas, transform artwork yang mengikuti kertas, atau geometri/occlusion curl.
+- `PrinterStageFrameResolver` belum memiliki implementasi gerak produksi. Karena itu return printhead dan feed kertas/kartu sampai curl belum tersedia di source/APK sekarang. Fitur ini secara teknis dapat dibuat dalam Canvas renderer yang sama, tanpa engine/ticker tambahan.
+- Video referensi telah ditinjau ulang pada bagian feed/curl dan return. Secara visual lembar/kartu berlanjut ke bagian depan melengkung dan rakitan printhead kembali ke area parkir atas. Rekaman hanya menjadi acuan visual kualitatif; bukan sumber nilai timing/kecepatan runtime.
+
+### Arah teknis untuk dievaluasi — belum disetujui/final
+- Pertahankan gambar latar resmi sebagai sumber visual; pisahkan secara non-destruktif layer lingkungan statis, bidang kertas, dan penutup/occlusion curl supaya komposit posisi awal tetap cocok dengan preview yang sudah diterima.
+- Siapkan artwork dan mask/geometri dasar sebelum animasi. Ketika feed berjalan, gunakan transform yang sama untuk kertas serta artwork kartu yang sudah tercetak, lalu clip sesuai siluet kertas dan occlusion curl. Tambahkan deformasi/mesh/strip hanya pada area tekukan bila diperlukan untuk menjaga perspektif.
+- Pada setiap frame hitung posisi/progres dari satu timeline dan gambar aset/cache yang sudah siap. Jangan decode, parse, menyusun ulang teks/artwork, membuat bitmap besar, atau melakukan manipulasi piksel CPU per frame.
+- Menggeser raster kartu datar saja lebih murah, tetapi berisiko tampak mengambang/menembus curl. Metode itu hanya boleh dipakai jika hasil visual terbukti menyatu dengan permukaan.
+
+### Status dan langkah berikutnya
+- Dokumentasi berubah; source aplikasi tidak berubah. Tidak ada APK, pengukuran RAM/CPU/frame drop, atau uji perangkat untuk gerak feed/return pada checkpoint ini. Tidak menjalankan GitHub Actions untuk pembaruan dokumentasi.
+- Tetap satu `PrinterEngineCanvas`, satu `SingleTickerPrintController`/timebase/Ticker, satu `PrinterStage` Canvas, satu player/decoder, dan satu audio manager. M3/M4 tetap di luar cakupan; `commonMsgIdVerified=false` tetap wajib.
+- Lanjutkan diskusi sampai rancangan lengkap ketiga task mencakup lintasan mekanik, return, feed kertas, gerak kartu/curl, reveal, lampu, suara, serta kriteria uji performa. Jangan coding atau menetapkan angka runtime sebelum persetujuan eksplisit pengguna.
