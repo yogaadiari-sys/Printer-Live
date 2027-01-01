@@ -1,53 +1,56 @@
 # CURRENT_STATE — PFP Printer Android
 
-Tanggal checkpoint: 2 Januari 2027
+Tanggal pembaruan: 2 Januari 2027
 
 ## Status proyek
 - Repository resmi: `yogaadiari-sys/Printer-Live`.
-- M1 selesai pada `main`; M2 aktif pada `m2/engine-player-foundation-20270101`; catatan berada di `project-notes`.
-- M2 belum digabung ke `main`.
-- Periksa HEAD live semua branch sebelum bekerja. SHA di bawah adalah bukti terakhir yang tersimpan, bukan asumsi HEAD saat chat baru.
+- M1 selesai pada `main`; M2 aktif pada `m2/engine-player-foundation-20270101`; dokumentasi di `project-notes`.
+- M2 belum digabung ke `main`. Periksa HEAD live sebelum bekerja.
+- Cakupan aktif: **M2 Task 1 — Free / Gift Small saja**.
 
-## Bukti terakhir
-- Baseline source/test M2 yang diformat dan lulus Actions Run #53: `2b2c87e4eb12b31543f365f11bbec9661e2f3532`.
-- Run #53: formatter PASS, analyzer PASS, 23 tes Flutter PASS.
-- Artifact preview `pfp-m2-visual-previews-53` berisi 15 PNG full-scene untuk T1–T6, Large+ 04–09, Dedication 10–12, serta contact sheet.
-- Pengguna menerima komposisi statis Run #53. Jangan minta penilaian ulang atau mengulang pembuatan preview tanpa perubahan visual yang diminta.
-- Run #53 tidak membuat APK dan tidak menguji gerakan, audio, atau performa pada HP.
-- Tidak ada perubahan source, APK, atau Actions baru dari checkpoint konsultasi Task 1.
+## Hasil validasi dan visual terakhir
+- Source/test M2 pada commit `2b2c87e4eb12b31543f365f11bbec9661e2f3532` lulus Actions Run #53: formatter, analyzer, dan 23 tes Flutter PASS.
+- Preview Run #53 berisi 15 PNG full-scene untuk T1–T6, Large+ 04–09, Dedication 10–12, contact sheet, dan README. Komposisi statis diterima pengguna; jangan minta penilaian ulang.
+- Run #53 tidak membuat APK dan tidak membuktikan gerakan, audio, atau performa pada HP.
+- Dua PDF percakapan pengguna telah dibaca penuh: `Audit Task 1 PFP (1).pdf` (22 halaman) dan `Lanjutkan Proyek M2 (1).pdf` (25 halaman). Keputusan dan koreksi yang diverifikasi dari dua percakapan tersebut sekarang dirangkum di `M2_MOTION_DESIGN.md`. Gunakan dokumen itu sebagai titik sambung, jangan mengulang pertanyaan dasar atau membuat rancangan generik lagi.
 
-## Cakupan aktif
-**M2 Task 1 — Free/Gift Small saja.** Task 2 Large+, Task 3 Dedication, M3, dan M4 tidak dibuka kecuali pengguna meminta.
+## Task 1 — aturan operasional yang dikunci
+1. **Satu event = satu kartu tuntas.** Urutan di dalam kartu: foto profil + ornamen → nama/username → bingkai. Jangan pindah ke kartu lain sebelum seluruh tiga tahap kartu aktif selesai. Jangan menunggu semua event satu lembar terkumpul sebelum mulai; satu event yang masuk langsung dicetak sampai tuntas, lalu menunggu event berikutnya.
+2. **Foto/ornamen lima sapuan zig-zag turun:** kiri→kanan, kanan→kiri, kiri→kanan, kanan→kiri, kiri→kanan. Semua lima lintasan aktif mencetak/reveal; tidak ada sapuan balik kosong. Ini adalah koreksi eksplisit yang lebih baru terhadap interpretasi sebelumnya yang hanya mencetak ke kanan.
+3. **Nama:** kiri→kanan dengan sedikit karakter tersendat seperti menulis; reveal sinkron, tidak bergerak mundur acak.
+4. **Bingkai terakhir:** kiri atas → kanan atas → kanan bawah → kiri bawah → kembali kiri atas; cepat, menyambung, tanpa berhenti pada sudut.
+5. **Slot:** satu urutan acak dibuat sekali per lembar 4/5/6 kartu. Setiap slot dipakai tepat satu kali; posisi fisik layout tidak berubah. Contoh: 4 slot 3→2→1→4; 5 slot 4→1→5→2→3; 6 slot 5→2→6→1→4→3. Jangan optimalkan menjadi slot terdekat.
+6. **Kertas:** tidak bergerak di antara kartu. Setelah semua slot aktif pada lembar terisi, printhead/rakitan kembali ke standby, lalu kertas feed tepat satu kali. Return dan feed berurutan tanpa overlap; feed membawa lembar penuh/kartu ke curl dan menyiapkan lembar kosong berikutnya.
+7. **Curl:** kartu bergerak bersama kertas, mengikuti kontur dan perspektif, lalu berhenti diam di dalam kotak oranye muka curl. Batas atas sekitar Y=1300; zona transisi Y=1220–1300; area muka curl sekitar Y=1300–1436. Tidak boleh tampak datar/tempelan, melayang, menembus, terdistorsi aneh, atau melewati batas.
 
-### Alur Task 1 yang sudah dikunci
-1. Satu event cetak langsung menyelesaikan satu kartu: foto profil + ornamen → nama/username → bingkai. Jangan pindah ke kartu lain di tengah kartu aktif.
-2. Foto/ornamen dicetak dengan lima sapuan zig-zag turun: kiri→kanan, kanan→kiri, kiri→kanan, kanan→kiri, kiri→kanan. Semua sapuan mencetak; tidak ada lintasan balik kosong.
-3. Setelah satu kartu selesai, tunggu event berikutnya. Slot berikutnya mengikuti urutan acak yang dibuat sekali untuk satu lembar; setiap slot aktif dipakai tepat sekali. Contoh kapasitas empat: 3→2→1→4. Jangan mengubahnya menjadi urutan slot terdekat.
-4. Template 4/5/6 kartu dan geometri setiap template tetap. Pemilihan template sheet 50:50 (T1/T2, T3/T4, T5/T6) terpisah dari pengacakan urutan slot.
-5. Kertas tidak bergerak di antara kartu. Sebelum semua slot terisi, tidak ada feed parsial/otomatis.
-6. Setelah lembar penuh: printhead kembali ke standby, kemudian kertas feed tepat satu kali. Return dan feed berurutan serta tidak overlap. Semua kartu tetap melekat pada lembar, mengikuti perspektif/curl, dan berhenti di dalam kotak oranye muka curl; tidak melewati batas atasnya.
+Detail lengkap termasuk kronologi koreksi serta pemisahan keputusan vs usulan teknis ada di `M2_MOTION_DESIGN.md`.
 
-Rincian gerakan nama, bingkai, mekanik, return, feed/curl, serta hal yang masih harus ditetapkan ada di `M2_MOTION_DESIGN.md`. Jangan mengulang pertanyaan yang sudah dijawab di sana.
+## Geometri, artwork, dan fondasi yang tidak boleh dibuka ulang
+- Layout Free/Small T1–T6 V3 dan komposisi statis Run #53 sudah diterima.
+- Geometri mekanik, anchor, sambungan crossbar-slider-printhead, dan posisi standby sudah disetujui. Gunakan hanya `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`.
+- Latar resmi 1536×1536 dan tampilan awal dipertahankan. Lingkungan printer/meja/rel tetap diam; kertas bergerak saat feed.
+- Jangan membangun ulang M1 atau fondasi M2, jangan mengubah layout/artwork/geometri.
 
-## Geometri dan tampilan yang sudah diterima
-- Layout Free/Small T1–T6 V3 dan komposisi statis Run #53 diterima; jangan dibuka ulang.
-- Geometri, anchor, sambungan crossbar-slider-printhead, dan posisi standby disetujui. Satu-satunya sumber koordinat mekanik adalah `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`.
-- Latar resmi 1536×1536 tetap utuh pada posisi awal. Lingkungan printer, meja, dan rel tetap diam.
-- Zona transisi curl kira-kira Y=1220–1300; area akhir muka curl kira-kira Y=1300–1436. Ini batas visual 2D dari peta pengguna, bukan ukuran fisik 3D.
+## Fakta source M2 yang harus diingat saat mulai implementasi
+- Tersedia satu `PrinterEngineCanvas`, satu `SingleTickerPrintController`/timebase/Ticker, satu `PrintTimeline`, satu `PrinterStage` Canvas, `SyntheticPrintJob`, `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, dan satu audio manager.
+- `PrinterStageFrameResolver` belum memiliki gerak produksi.
+- `PrinterArtworkComposer` membuat satu raster gabungan untuk foto/ornamen/nama/bingkai. Agar tiap tahap dapat di-reveal terpisah, persiapkan layer atau mask tahap cetak sebelum animasi; jangan menyusun ulang artwork setiap frame.
+- Komposer sheet mengharapkan kartu dalam urutan slot fisik. Simpan urutan cetak acak sebagai urutan ID slot terpisah; jangan mengubah urutan fisik daftar artwork.
+- Latar runtime masih satu bitmap gabungan printer/kertas/curl. Belum ada transform feed kertas, artwork mengikuti kertas, occlusion, atau deformasi curl.
+- APK uji belum memiliki jalur debug yang menjalankan `SyntheticPrintJob` ke `PrinterEngineCanvas`; perlu disediakan untuk uji manual tanpa LIVE/auto-print.
+- Catatan percakapan sebelumnya menyebut audio manager masih one-shot/stop (belum loop motor) dan sinkronisasi kesiapan sampel native/Dart belum lengkap. Periksa source aktual lagi saat masuk implementasi audio.
 
-## Fakta source M2 terakhir yang diaudit
-- Sudah ada satu `PrinterEngineCanvas`, satu `SingleTickerPrintController`/timebase/Ticker, satu `PrinterStage` Canvas, satu `PrintTimeline`, `SyntheticPrintJob`, `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, dan satu audio manager.
-- Artwork kartu disiapkan sebelum animasi; jangan membangun ulang artwork atau decode aset pada setiap frame.
-- `PrinterStageFrameResolver` belum berisi profil/lintasan gerak produksi.
-- Background saat audit masih satu bitmap gabungan printer/kertas/curl. Jalur feed kertas, transform artwork yang mengikuti kertas, serta occlusion/deformasi curl belum tersedia.
-- Karena itu gerak Task 1, return, dan feed/curl belum terbukti di APK. Jangan menyatakan fitur tersebut sudah diterapkan.
+## Yang sudah disetujui vs yang masih terbuka
+**Disetujui pengguna:** seluruh alur satu kartu tuntas per event; zig-zag lima arah aktif; karakter gerak nama; jalur bingkai; randomisasi slot per lembar; kertas hanya feed setelah lembar penuh; return selesai sebelum feed; feed satu kali; kartu mengikuti curl dan berhenti dalam batas oranye; performa ringan tanpa menurunkan kualitas; APK installable untuk setiap run gerak Task 1.
 
-## Batas keselamatan dan media
-- `commonMsgIdVerified=false` tetap wajib. Gift LIVE produksi dan auto-print tetap nonaktif; jangan membuka gate ini tanpa bukti dan keputusan terpisah.
-- Video pendamping dan efek suara printer final belum tersedia. Rekaman LIVE hanya referensi visual; audionya bukan aset efek printer.
-- Video pendamping adalah file milik pengguna yang kelak diimpor melalui Pengaturan M4, bukan video produk permanen yang dibundel.
+**Belum ditetapkan:** titik/koordinat detail, jarak antar-sapuan, perpindahan antar-slot, pola micro-stutter, detail tikungan bingkai, profil return, transform feed, metode mask/deformasi/occlusion curl, dan nilai timing/kecepatan/akselerasi. Metode Canvas 2D dengan deformasi lokal pernah diusulkan, tetapi tidak boleh dicatat seolah-olah pengguna telah menyetujui algoritme spesifik tersebut.
 
 ## Langkah berikutnya
-Lanjutkan pembahasan teknis Task 1 berdasarkan arahan pengguna yang sudah diberikan, lalu cocokkan dengan batas source M2 di atas. Jangan memulai rancangan generik atau meminta pengguna mengulang penjelasan. Jika rincian dari percakapan sebelumnya tidak tersedia pada konteks kerja, nyatakan batas akses itu dengan jujur; jangan mengarang lintasan atau menganggap pengguna belum pernah menjelaskannya.
+Task 1 **siap dimulai di chat baru**. Chat baru harus membaca `M2_MOTION_DESIGN.md`, melakukan preflight source/assets/workflow, lalu melanjutkan pekerjaan teknis yang tersisa tanpa mengulang penjelasan kebutuhan dasar. Dua PDF secara eksplisit menetapkan bahwa angka/runtime dan coding gerakan baru dilakukan setelah detail teknis yang belum diputuskan diselesaikan dan disetujui. Jangan memperluasnya menjadi rancangan ulang dari nol.
 
-Belum boleh coding atau menetapkan parameter runtime yang belum disetujui. Setelah rancangan yang sesuai arahan pengguna disetujui, gabungkan perubahan yang saling terkait dalam satu batch yang dapat diuji. Setiap Actions run untuk mengimplementasikan/mengubah/memvalidasi gerakan Task 1 wajib menghasilkan APK debug installable dari SHA yang sama; sertakan PNG pada run yang sama bila visual ikut dinilai.
+Setiap GitHub Actions run untuk implementasi/perbaikan/validasi gerakan Task 1 wajib menghasilkan APK debug installable dari SHA yang sama. Jika visual juga dinilai, PNG preview wajib dari run/SHA yang sama. Audit satu batch secara menyeluruh sebelum run; dokumentasi-only tidak memerlukan Actions.
+
+## Batas keselamatan dan media
+- `commonMsgIdVerified=false` tetap wajib. Gift LIVE produksi dan auto-print tetap nonaktif.
+- Video pendamping dan efek printer final belum tersedia. Rekaman LIVE hanya referensi visual; audio insidental bukan aset efek printer.
+- Video pendamping adalah file pengguna yang diimpor melalui Pengaturan M4, bukan video produk permanen.
