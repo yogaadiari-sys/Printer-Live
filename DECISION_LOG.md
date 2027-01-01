@@ -1746,3 +1746,9 @@ Referensi:
 - Setelah itu, rancangan gerak harus dibuat dari nol dan dibawa kepada pengguna untuk persetujuan eksplisit sebelum implementasi resolver/profil gerak.
 - Batas M2 tetap: satu SyntheticPrintJob; tidak ada queue/consumer produksi M3, UI importer video M4, Gift LIVE produksi, atau auto-print. `commonMsgIdVerified=false` tetap wajib.
 
+
+
+### Sinkronisasi README dan branch dokumentasi — 1 Januari 2027
+- README root diperbarui pada `main` commit `953b2aeb3d39ddf4deb386b5b65958fe7594072d` lalu disinkronkan ke branch M2 melalui merge commit `6c3c2f872421dda21eb498ad464b53ae2f5d0321`. Kedua branch menggunakan blob README yang sama.
+- README sekarang memuat hasil Run #47 dan status engine M2 aktual; referensi HEAD statis di README dihapus agar tidak cepat kedaluwarsa. README meminta setiap sesi memeriksa HEAD langsung.
+- `CURRENT_STATE.md`, `SPEC.md`, `START_HERE.md`, dan `DECISION_LOG.md` telah diselaraskan dengan status terbaru. Dokumentasi saja tidak memicu workflow aplikasi.

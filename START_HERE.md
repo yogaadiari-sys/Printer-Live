@@ -39,8 +39,8 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 ## Titik sambung aktif — M2 engine Canvas terhubung, komposisi dan gerak masih berlanjut (1 Januari 2027)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch implementasi M2 `m2/engine-player-foundation-20270101`; branch dokumentasi `project-notes`.
-- HEAD `main`: `08448cdfbe3bdcc7636264b155c75ff66bf8fbf5`.
-- HEAD branch M2 saat checkpoint: `4e194975da19f0121ee57caecc2101a1d86c20e6`; 18 commit di depan `main`, tidak tertinggal. M2 belum digabung ke `main`.
+- HEAD `main`: `953b2aeb3d39ddf4deb386b5b65958fe7594072d`.
+- HEAD branch M2 saat checkpoint: `6c3c2f872421dda21eb498ad464b53ae2f5d0321`; 20 commit di depan `main`, tidak tertinggal. M2 belum digabung ke `main`.
 - HEAD branch dokumentasi harus dibaca ulang saat chat berikutnya; jangan menganggap SHA snapshot selalu paling baru.
 - M1 selesai. Jangan mengulang audit M1, pengadaan font, pemeriksaan aset awal, atau fondasi M2 yang sudah tersimpan.
 - Engine M2 sekarang memiliki satu jalur yang menghubungkan `SingleTickerPrintController` yang sudah ada dengan satu `PrinterStage` Canvas melalui `PrinterEngineCanvas`. Penggantian SyntheticPrintJob memakai kembali controller/Ticker yang sama; tidak membuat engine, renderer, controller, atau ticker kedua.

@@ -17,8 +17,8 @@ Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan po
 ## Repository dan checkpoint terverifikasi
 
 - Repository resmi: `yogaadiari-sys/Printer-Live`; branch utama aplikasi: `main`; branch implementasi M2 yang sedang berjalan: `m2/engine-player-foundation-20270101`; branch dokumentasi: `project-notes`.
-- HEAD `main`: `08448cdfbe3bdcc7636264b155c75ff66bf8fbf5`.
-- HEAD branch M2: `4e194975da19f0121ee57caecc2101a1d86c20e6`; branch berada 18 commit di depan dan 0 commit di belakang `main`. M2 belum digabung ke `main`.
+- HEAD `main`: `953b2aeb3d39ddf4deb386b5b65958fe7594072d`.
+- HEAD branch M2: `6c3c2f872421dda21eb498ad464b53ae2f5d0321`; branch berada 20 commit di depan dan 0 commit di belakang `main`. M2 belum digabung ke `main`.
 - Workflow saat ini sudah memakai sakelar `BUILD_APK: 'false'` di kedua branch. Commit awal workflow-switch: `8340a80ea2d97c31bcc5342314c7f9aed529d583` (main) dan `7807c6854c9d2569f7149b5f052efcdb5f3c0149` (M2); README diselaraskan kemudian dan branch M2 disinkronkan melalui merge. HEAD terbaru ada pada poin di atas.
 - Riwayat source/scaffold M1 tetap menjadi bagian dasar; jangan mengulang perubahan M1 yang sudah lulus.
 - HEAD `project-notes` harus selalu diperiksa ulang ketika chat baru dimulai.
@@ -235,7 +235,7 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 ## Checkpoint M2 — jalur controller/timebase/Ticker ke satu Canvas stage — 1 Januari 2027
 
 ### Source yang tersimpan
-- Branch M2 HEAD: `4e194975da19f0121ee57caecc2101a1d86c20e6`. Perubahan integrasi source ada pada `2d0a6d4`; koreksi analyzer pada `be0ef1d`; commit akhir `4e19497` hanya menyimpan format otomatis oleh workflow.
+- Branch M2 HEAD saat checkpoint: `6c3c2f872421dda21eb498ad464b53ae2f5d0321`. Jalur engine ada pada commit `2d0a6d4`; koreksi analyzer pada `be0ef1d`; formatter otomatis pada `4e19497`; sinkronisasi README berikutnya tidak mengubah source engine.
 - `app/lib/engine/printer_engine_canvas.dart` menempatkan `SingleTickerPrintController` yang sudah ada di belakang satu `PrinterStage` yang sudah ada. Widget memakai satu `SingleTickerProviderStateMixin`; penggantian job/profile menghentikan dan menggunakan kembali controller/Ticker yang sama.
 - `app/lib/engine/print_timeline.dart` mendapat metode `stop()` untuk menghentikan job sintetis aktif dan membersihkan referensinya tanpa membuat Ticker lain.
 - `app/lib/engine/printer_stage.dart` menerima `PrinterStageFrame`: posisi komponen mekanisme, raster komposisi transparan full-artboard 1536×1536, clip reveal opsional, serta glow siap pakai opsional. Decode gambar/layout bukan bagian dari paint setiap frame.
