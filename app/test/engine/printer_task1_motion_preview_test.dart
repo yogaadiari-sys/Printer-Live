@@ -115,9 +115,7 @@ Future<Uint8List> _captureScene(
   );
   await tester.pump();
 
-  final boundary = tester.renderObject<RenderRepaintBoundary>(
-    find.byKey(key),
-  );
+  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
   final bytes = await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);
     try {
@@ -192,14 +190,12 @@ void main() {
           orderedSlots: printOrder,
         );
 
-        final firstProfile = plan.profileFor(
-          orderIndex: 0,
-          isFinalCard: false,
-        );
+        final firstProfile = plan.profileFor(orderIndex: 0, isFinalCard: false);
         final firstSweep = firstProfile.segments.firstWhere(
           (segment) => segment.phase == PrinterMotionPhase.photoSweep,
         );
-        final photoTime = firstSweep.start +
+        final photoTime =
+            firstSweep.start +
             Duration(microseconds: firstSweep.duration.inMicroseconds ~/ 2);
         final photoResolver = PrinterTask1FrameResolver(
           plan: plan,
@@ -218,17 +214,15 @@ void main() {
           PrintTimeline(firstProfile).frameAt(photoTime),
         );
 
-        final finalProfile = plan.profileFor(
-          orderIndex: 3,
-          isFinalCard: true,
-        );
+        final finalProfile = plan.profileFor(orderIndex: 3, isFinalCard: true);
         final feedSegment = finalProfile.segments.lastWhere(
           (segment) => segment.phase == PrinterMotionPhase.paperFeed,
         );
-        final feedTime = feedSegment.start +
+        final feedTime =
+            feedSegment.start +
             Duration(
-              microseconds:
-                  (feedSegment.duration.inMicroseconds * 0.72).round(),
+              microseconds: (feedSegment.duration.inMicroseconds * 0.72)
+                  .round(),
             );
         final curlResolver = PrinterTask1FrameResolver(
           plan: plan,
@@ -246,10 +240,7 @@ void main() {
           isFinalCard: true,
         );
         final finalFeedTimeline = PrintTimeline(finalProfile);
-        curlFrame = curlResolver(
-          curlJob,
-          finalFeedTimeline.frameAt(feedTime),
-        );
+        curlFrame = curlResolver(curlJob, finalFeedTimeline.frameAt(feedTime));
         curlEndFrame = curlResolver(
           curlJob,
           finalFeedTimeline.frameAt(feedSegment.end),

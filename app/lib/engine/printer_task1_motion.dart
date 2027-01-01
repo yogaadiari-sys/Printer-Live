@@ -55,13 +55,11 @@ class PrinterTask1SlotGeometry {
 
   ui.Offset _map(ui.Offset point) => transform.transformPoint(point);
 
-  ui.Offset get photoStart => _map(
-    ui.Offset(photoBands.first.left, photoBands.first.center.dy),
-  );
+  ui.Offset get photoStart =>
+      _map(ui.Offset(photoBands.first.left, photoBands.first.center.dy));
 
-  ui.Offset get photoEnd => _map(
-    ui.Offset(photoBands.first.right, photoBands.first.center.dy),
-  );
+  ui.Offset get photoEnd =>
+      _map(ui.Offset(photoBands.first.right, photoBands.first.center.dy));
 
   ui.Offset photoPoint(int passIndex, double progress) {
     final band = photoBands[passIndex];
@@ -76,25 +74,23 @@ class PrinterTask1SlotGeometry {
   ui.Offset get nameEnd => _map(ui.Offset(nameRect.right, nameBaseline - 8));
 
   ui.Offset namePoint(double progress) => _map(
-    ui.Offset(
-      nameRect.left + nameRect.width * progress,
-      nameBaseline - 8,
-    ),
+    ui.Offset(nameRect.left + nameRect.width * progress, nameBaseline - 8),
   );
 
   ui.Offset get frameStart => frameCorners.first;
 
-  double get frameTop => frameCorners
-      .map((point) => point.dy)
-      .reduce((a, b) => a < b ? a : b);
+  double get frameTop =>
+      frameCorners.map((point) => point.dy).reduce((a, b) => a < b ? a : b);
 
   double get framePathLength => _framePerimeter;
 
   ui.Offset framePoint(double progress) {
     final offset = _framePerimeter * progress.clamp(0.0, 1.0).toDouble();
-    return _frameMetric.getTangentForOffset(
-          offset.clamp(0.0, _frameMetric.length).toDouble(),
-        )?.position ??
+    return _frameMetric
+            .getTangentForOffset(
+              offset.clamp(0.0, _frameMetric.length).toDouble(),
+            )
+            ?.position ??
         frameCorners.first;
   }
 
@@ -139,8 +135,8 @@ class PrinterTask1SlotGeometry {
   ui.Path fullNameMask() => _mapped(ui.Path()..addRect(nameRect));
 
   ui.Path nameMask(double progress) {
-    final right = nameRect.left +
-        nameRect.width * progress.clamp(0.0, 1.0).toDouble();
+    final right =
+        nameRect.left + nameRect.width * progress.clamp(0.0, 1.0).toDouble();
     if (right <= nameRect.left) return ui.Path();
     return _mapped(
       ui.Path()..addRect(
@@ -154,18 +150,8 @@ class PrinterTask1SlotGeometry {
   ui.Path frameMask(double progress) {
     final path = ui.Path();
     final normalized = progress.clamp(0.0, 1.0).toDouble();
-    _addPerimeterMask(
-      path,
-      frameRect,
-      frameStrokeWidth,
-      normalized,
-    );
-    _addPerimeterMask(
-      path,
-      frameInnerRect,
-      innerStrokeWidth,
-      normalized,
-    );
+    _addPerimeterMask(path, frameRect, frameStrokeWidth, normalized);
+    _addPerimeterMask(path, frameInnerRect, innerStrokeWidth, normalized);
     return _mapped(path);
   }
 
@@ -193,8 +179,9 @@ class PrinterTask1SlotGeometry {
     }
     var distanceRemaining = total * progress;
     for (var i = 0; i < 4 && distanceRemaining > 0; i++) {
-      final fraction =
-          (distanceRemaining / lengths[i]).clamp(0.0, 1.0).toDouble();
+      final fraction = (distanceRemaining / lengths[i])
+          .clamp(0.0, 1.0)
+          .toDouble();
       final start = points[i];
       final end = start + (points[i + 1] - start) * fraction;
       _addStrokeSegment(output, start, end, strokeWidth);
@@ -213,15 +200,12 @@ class PrinterTask1SlotGeometry {
     if (length <= 0.001 || width <= 0) return;
     final normal =
         ui.Offset(-delta.dy / length, delta.dx / length) * (width / 2);
-    path.addPolygon(
-      <ui.Offset>[
-        start + normal,
-        end + normal,
-        end - normal,
-        start - normal,
-      ],
-      true,
-    );
+    path.addPolygon(<ui.Offset>[
+      start + normal,
+      end + normal,
+      end - normal,
+      start - normal,
+    ], true);
   }
 
   ui.Path _mapped(ui.Path path) => path.transform(transform.matrix4);
@@ -386,8 +370,7 @@ class PrinterTask1MotionPlan {
     }
 
     final firstPhoto = active.photoStart;
-    final moveStart = previous?.frameEnd ??
-        PrinterStageGeometry.standbyNozzle;
+    final moveStart = previous?.frameEnd ?? PrinterStageGeometry.standbyNozzle;
     add(
       PrinterMotionPhase.moveToPhotoStart,
       _travelDuration(moveStart, firstPhoto, 620),
@@ -431,8 +414,10 @@ class PrinterTask1MotionPlan {
     add(
       PrinterMotionPhase.frameWrite,
       Duration(
-        milliseconds:
-            (frameLength / 1050 * 1000).round().clamp(450, 1600).toInt(),
+        milliseconds: (frameLength / 1050 * 1000)
+            .round()
+            .clamp(450, 1600)
+            .toInt(),
       ),
       curve: Curves.linear,
     );
@@ -454,8 +439,10 @@ class PrinterTask1MotionPlan {
       add(
         PrinterMotionPhase.paperFeed,
         Duration(
-          milliseconds:
-              (feedDistance / 480 * 1000).round().clamp(900, 2200).toInt(),
+          milliseconds: (feedDistance / 480 * 1000)
+              .round()
+              .clamp(900, 2200)
+              .toInt(),
         ),
         curve: Curves.easeInOutCubic,
       );
@@ -579,10 +566,7 @@ class PrinterTask1FrameResolver {
         );
       } else if (phase == PrinterMotionPhase.photoTurnaround) {
         final pass = timelineFrame.passIndex ?? 0;
-        photoMask.addPath(
-          geometry.photoMaskThrough(pass + 1),
-          ui.Offset.zero,
-        );
+        photoMask.addPath(geometry.photoMaskThrough(pass + 1), ui.Offset.zero);
       } else if (phase == PrinterMotionPhase.moveToNameStart) {
         photoMask.addPath(geometry.fullPhotoMask(), ui.Offset.zero);
       } else if (phase == PrinterMotionPhase.nameWrite) {
@@ -670,7 +654,8 @@ class PrinterTask1FrameResolver {
     }
 
     final mechanism = _mechanismRectsForNozzle(nozzlePoint);
-    final printing = phase == PrinterMotionPhase.photoSweep ||
+    final printing =
+        phase == PrinterMotionPhase.photoSweep ||
         phase == PrinterMotionPhase.nameWrite ||
         phase == PrinterMotionPhase.frameWrite;
     final feeding = phase == PrinterMotionPhase.paperFeed;
@@ -800,12 +785,14 @@ List<ui.Offset> _quad(Object? value) {
   if (value is! List || value.length != 4) {
     throw FormatException('Expected four mapping corners.');
   }
-  return value.map((point) {
-    if (point is! List || point.length != 2) {
-      throw FormatException('Invalid mapping corner.');
-    }
-    return ui.Offset(_number(point[0]), _number(point[1]));
-  }).toList(growable: false);
+  return value
+      .map((point) {
+        if (point is! List || point.length != 2) {
+          throw FormatException('Invalid mapping corner.');
+        }
+        return ui.Offset(_number(point[0]), _number(point[1]));
+      })
+      .toList(growable: false);
 }
 
 double _number(Object? value) {

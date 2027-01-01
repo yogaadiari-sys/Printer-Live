@@ -420,119 +420,118 @@ class _PrinterTask1DebugScreenState extends State<PrinterTask1DebugScreen> {
         : _profiles[_currentJobIndex];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('PFP Printer — Task 1 Debug'),
-      ),
+      appBar: AppBar(title: const Text('PFP Printer — Task 1 Debug')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Text(_loadError!),
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(_loadError!),
+              ),
+            )
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _capacityButton(4),
+                      const SizedBox(width: 8),
+                      _capacityButton(5),
+                      const SizedBox(width: 8),
+                      _capacityButton(6),
+                    ],
                   ),
-                )
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _capacityButton(4),
-                          const SizedBox(width: 8),
-                          _capacityButton(5),
-                          const SizedBox(width: 8),
-                          _capacityButton(6),
-                        ],
-                      ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: images == null
+                          ? const SizedBox.shrink()
+                          : _runActive &&
+                                currentJob != null &&
+                                currentProfile != null &&
+                                _resolveFrame != null
+                          ? PrinterEngineCanvas(
+                              images: images,
+                              job: currentJob,
+                              profile: currentProfile,
+                              resolveFrame: _resolveFrame!,
+                              onPhaseStarted: _handlePhaseStarted,
+                              onCompleted: _handleJobCompleted,
+                            )
+                          : PrinterStage(images: images),
                     ),
-                    Expanded(
-                      child: Center(
-                        child: AspectRatio(
-                          aspectRatio: 1,
-                          child: images == null
-                              ? const SizedBox.shrink()
-                              : _runActive &&
-                                      currentJob != null &&
-                                      currentProfile != null &&
-                                      _resolveFrame != null
-                                  ? PrinterEngineCanvas(
-                                      images: images,
-                                      job: currentJob,
-                                      profile: currentProfile,
-                                      resolveFrame: _resolveFrame!,
-                                      onPhaseStarted: _handlePhaseStarted,
-                                      onCompleted: _handleJobCompleted,
-                                    )
-                                  : PrinterStage(images: images),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'DEBUG • data contoh • LIVE off',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _runActive && currentJob != null
+                            ? 'Lembar ' +
+                                  (currentJob.sheetTemplateId ?? '-') +
+                                  ' • kartu ' +
+                                  (_currentJobIndex + 1).toString() +
+                                  '/' +
+                                  _jobs.length.toString() +
+                                  ' • slot ' +
+                                  currentJob.slotNumber.toString()
+                            : _runFinished
+                            ? 'Urutan slot: ' +
+                                  (_plan?.orderedSlots.join(' → ') ?? '-')
+                            : 'Pilih kapasitas, mulai Task 1',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _phaseLabel,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed:
+                              _busy ||
+                                  _loading ||
+                                  (_runActive &&
+                                      !_awaitingNextEvent &&
+                                      !_runFinished)
+                              ? null
+                              : _awaitingNextEvent
+                              ? _dispatchNextEvent
+                              : _startScenario,
+                          child: Text(
+                            _busy
+                                ? 'Menyiapkan...'
+                                : _awaitingNextEvent
+                                ? 'Kirim event berikutnya'
+                                : _runFinished
+                                ? 'Ulangi lembar'
+                                : _runActive
+                                ? 'Sedang mencetak...'
+                                : 'Mulai cetak Task 1',
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'DEBUG • data contoh • LIVE off',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 11),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _runActive && currentJob != null
-                                ? 'Lembar ' +
-                                    (currentJob.sheetTemplateId ?? '-') +
-                                    ' • kartu ' +
-                                    (_currentJobIndex + 1).toString() +
-                                    '/' +
-                                    _jobs.length.toString() +
-                                    ' • slot ' +
-                                    currentJob.slotNumber.toString()
-                                : _runFinished
-                                    ? 'Urutan slot: ' +
-                                        (_plan?.orderedSlots.join(' → ') ?? '-')
-                                    : 'Pilih kapasitas, mulai Task 1',
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _phaseLabel,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: _busy ||
-                                      _loading ||
-                                      (_runActive &&
-                                          !_awaitingNextEvent &&
-                                          !_runFinished)
-                                  ? null
-                                  : _awaitingNextEvent
-                                      ? _dispatchNextEvent
-                                      : _startScenario,
-                              child: Text(
-                                _busy
-                                    ? 'Menyiapkan...'
-                                    : _awaitingNextEvent
-                                        ? 'Kirim event berikutnya'
-                                        : _runFinished
-                                            ? 'Ulangi lembar'
-                                            : _runActive
-                                                ? 'Sedang mencetak...'
-                                                : 'Mulai cetak Task 1',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+              ],
+            ),
     );
   }
 

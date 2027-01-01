@@ -438,11 +438,7 @@ class _PrinterStagePainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _drawClippedArtwork(
-    Canvas canvas,
-    ui.Image artwork,
-    ui.Path? clip,
-  ) {
+  void _drawClippedArtwork(Canvas canvas, ui.Image artwork, ui.Path? clip) {
     if (clip == null || clip.computeMetrics().isEmpty) return;
     canvas.save();
     canvas.clipPath(clip);
@@ -461,9 +457,7 @@ class _PrinterStagePainter extends CustomPainter {
     if (blankPaper != null && shift > 0) {
       canvas.save();
       canvas.clipPath(PrinterPaperSurface.pagePath);
-      canvas.clipRect(
-        Rect.fromLTRB(0, 250, 1536, 250 + shift),
-      );
+      canvas.clipRect(Rect.fromLTRB(0, 250, 1536, 250 + shift));
       _draw(canvas, blankPaper, PrinterPaperSurface.artboard);
       canvas.restore();
     }
@@ -488,8 +482,7 @@ class _PrinterStagePainter extends CustomPainter {
     final indices = _paperMeshIndices;
     var vertex = 0;
 
-    final visibleSourceBottom =
-        (1436 - shift).clamp(250.0, 1436.0).toDouble();
+    final visibleSourceBottom = (1436 - shift).clamp(250.0, 1436.0).toDouble();
     for (var row = 0; row <= rows; row++) {
       final y = 250 + (visibleSourceBottom - 250) * row / rows;
       final leftSource = _paperEdge(y, left: true);
@@ -502,8 +495,9 @@ class _PrinterStagePainter extends CustomPainter {
         if (shiftedY > 1300) {
           // Keep the 1220..1300 transition continuous. Only the front curl
           // compresses the departing sheet as the feed completes.
-          final curlProgress =
-              ((shiftedY - 1300) / 136).clamp(0.0, 1.0).toDouble();
+          final curlProgress = ((shiftedY - 1300) / 136)
+              .clamp(0.0, 1.0)
+              .toDouble();
           final curledY = 1300 + 136 * math.sin(curlProgress * math.pi / 2);
           targetY = shiftedY + (curledY - shiftedY) * progress;
         }
@@ -531,10 +525,22 @@ class _PrinterStagePainter extends CustomPainter {
       ui.TileMode.clamp,
       ui.TileMode.clamp,
       Float64List.fromList(const [
-        1, 0, 0, 0,
-        0, 1, 0, 0,
-        0, 0, 1, 0,
-        0, 0, 0, 1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
       ]),
     );
     try {
@@ -619,11 +625,7 @@ class _PrinterStagePainter extends CustomPainter {
     final shader = ui.Gradient.radial(
       center,
       24,
-      const [
-        ui.Color(0xBFFFF2C9),
-        ui.Color(0x66F6B95F),
-        ui.Color(0x00F6B95F),
-      ],
+      const [ui.Color(0xBFFFF2C9), ui.Color(0x66F6B95F), ui.Color(0x00F6B95F)],
       const [0, 0.48, 1],
     );
     try {

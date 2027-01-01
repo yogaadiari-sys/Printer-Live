@@ -34,18 +34,18 @@ void main() {
         }
       }
 
-      final firstProfile = plan.profileFor(
-        orderIndex: 0,
-        isFinalCard: false,
-      );
+      final firstProfile = plan.profileFor(orderIndex: 0, isFinalCard: false);
       final sweeps = firstProfile.segments
           .where((segment) => segment.phase == PrinterMotionPhase.photoSweep)
           .toList(growable: false);
       expect(sweeps, hasLength(5));
-      expect(
-        sweeps.map((segment) => segment.passIndex).toList(),
-        const [0, 1, 2, 3, 4],
-      );
+      expect(sweeps.map((segment) => segment.passIndex).toList(), const [
+        0,
+        1,
+        2,
+        3,
+        4,
+      ]);
       expect(
         firstProfile.segments.any(
           (segment) =>
@@ -75,32 +75,24 @@ void main() {
         orderedSlots: const [5, 2, 6, 1, 4, 3],
       );
 
-      final finalProfile = plan.profileFor(
-        orderIndex: 5,
-        isFinalCard: true,
-      );
+      final finalProfile = plan.profileFor(orderIndex: 5, isFinalCard: true);
       expect(
         finalProfile.segments
-            .where(
-              (segment) => segment.phase == PrinterMotionPhase.photoSweep,
-            )
+            .where((segment) => segment.phase == PrinterMotionPhase.photoSweep)
             .length,
         5,
       );
       expect(
         finalProfile.segments
             .where(
-              (segment) =>
-                  segment.phase == PrinterMotionPhase.returnToStandby,
+              (segment) => segment.phase == PrinterMotionPhase.returnToStandby,
             )
             .length,
         1,
       );
       expect(
         finalProfile.segments
-            .where(
-              (segment) => segment.phase == PrinterMotionPhase.paperFeed,
-            )
+            .where((segment) => segment.phase == PrinterMotionPhase.paperFeed)
             .length,
         1,
       );
@@ -152,24 +144,21 @@ void main() {
     },
   );
 
-  test(
-    'Task 1 rejects duplicate or missing physical slots',
-    () async {
-      final archive = await RuntimeAssetArchive.load();
-      expect(
-        () => PrinterTask1MotionPlan.fromAssets(
-          archive: archive,
-          sheetTemplateId: 'T1',
-          cardTemplatesByPhysicalSlot: const [
-            '01_free_classic',
-            '02_small_rose',
-            '03_small_ribbon',
-            '01_free_classic',
-          ],
-          orderedSlots: const [1, 2, 2, 4],
-        ),
-        throwsArgumentError,
-      );
-    },
-  );
+  test('Task 1 rejects duplicate or missing physical slots', () async {
+    final archive = await RuntimeAssetArchive.load();
+    expect(
+      () => PrinterTask1MotionPlan.fromAssets(
+        archive: archive,
+        sheetTemplateId: 'T1',
+        cardTemplatesByPhysicalSlot: const [
+          '01_free_classic',
+          '02_small_rose',
+          '03_small_ribbon',
+          '01_free_classic',
+        ],
+        orderedSlots: const [1, 2, 2, 4],
+      ),
+      throwsArgumentError,
+    );
+  });
 }
