@@ -167,6 +167,20 @@ class SingleTickerPrintController {
     _ticker.start();
   }
 
+  /// Stops the current synthetic job while retaining the same Ticker.
+  ///
+  /// This is used when the M2 test harness replaces its active job/profile.
+  /// It does not create a second controller or reset any production queue.
+  void stop() {
+    if (_disposed) return;
+    if (_ticker.isActive) {
+      _ticker.stop(canceled: true);
+    }
+    _timeline = null;
+    _activeJob = null;
+    _lastPhase = null;
+  }
+
   void _handleTick(Duration elapsed) {
     final timeline = _timeline;
     if (timeline == null || _disposed) return;

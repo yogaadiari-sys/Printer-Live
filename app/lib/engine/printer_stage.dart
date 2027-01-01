@@ -101,17 +101,70 @@ class PrinterStageImages {
   }
 }
 
-/// Static standby stage. Paper, curl and rails stay baked into the background.
+/// One immutable set of inputs for the single Canvas painter.
+///
+/// [preparedArtworkLayer], when present, is a fully composed and projected
+/// transparent 1536 x 1536 scene raster. It is prepared before animation and
+/// reused during frames. [revealClip] is expressed in the same artboard
+/// coordinates. The caller owns the lifetime of all supplied images and paths.
+class PrinterStageFrame {
+  const PrinterStageFrame({
+    required this.crossbarRect,
+    required this.leftSliderRect,
+    required this.rightSliderRect,
+    required this.printHeadRect,
+    this.preparedArtworkLayer,
+    this.revealClip,
+    this.lampGlow,
+    this.lampGlowRect,
+  }) : assert(
+         preparedArtworkLayer == null ||
+             (preparedArtworkLayer.width == 1536 &&
+                 preparedArtworkLayer.height == 1536),
+       );
+
+  const PrinterStageFrame.standby()
+    : crossbarRect = PrinterStageGeometry.crossbarRect,
+      leftSliderRect = PrinterStageGeometry.leftSliderRect,
+      rightSliderRect = PrinterStageGeometry.rightSliderRect,
+      printHeadRect = PrinterStageGeometry.printHeadRect,
+      preparedArtworkLayer = null,
+      revealClip = null,
+      lampGlow = null,
+      lampGlowRect = null;
+
+  final Rect crossbarRect;
+  final Rect leftSliderRect;
+  final Rect rightSliderRect;
+  final Rect printHeadRect;
+
+  /// One precomposed full-artboard layer; no artwork decode occurs per frame.
+  final ui.Image? preparedArtworkLayer;
+
+  /// Optional reveal path in 1536 x 1536 artboard coordinates.
+  final ui.Path? revealClip;
+
+  /// Optional preprepared lamp glow; no guessed glow geometry is generated.
+  final ui.Image? lampGlow;
+  final Rect? lampGlowRect;
+}
+
+/// One Canvas renderer for standby and every card profile.
 class PrinterStage extends StatelessWidget {
-  const PrinterStage({super.key, required this.images});
+  const PrinterStage({
+    super.key,
+    required this.images,
+    this.frame = const PrinterStageFrame.standby(),
+  });
 
   final PrinterStageImages images;
+  final PrinterStageFrame frame;
 
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _PrinterStagePainter(images),
+        painter: _PrinterStagePainter(images, frame),
         child: const SizedBox.expand(),
       ),
     );
@@ -119,9 +172,10 @@ class PrinterStage extends StatelessWidget {
 }
 
 class _PrinterStagePainter extends CustomPainter {
-  const _PrinterStagePainter(this.images);
+  const _PrinterStagePainter(this.images, this.frame);
 
   final PrinterStageImages images;
+  final PrinterStageFrame frame;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -143,13 +197,32 @@ class _PrinterStagePainter extends CustomPainter {
       target.height / PrinterStageGeometry.canvasSize.height,
     );
 
-    _draw(canvas, images.background, const Rect.fromLTWH(0, 0, 1536, 1536));
-    // Bar is behind the slider housings; the printhead is the front assembly.
-    _draw(canvas, images.crossbar, PrinterStageGeometry.crossbarRect);
-    _draw(canvas, images.leftSlider, PrinterStageGeometry.leftSliderRect);
-    _draw(canvas, images.rightSlider, PrinterStageGeometry.rightSliderRect);
-    _draw(canvas, images.printHead, PrinterStageGeometry.printHeadRect);
+    const artboardRect = Rect.fromLTWH(0, 0, 1536, 1536);
+    _draw(canvas, images.background, artboardRect);
 
+    final artwork = frame.preparedArtworkLayer;
+    if (artwork != null) {
+      canvas.save();
+      final revealClip = frame.revealClip;
+      if (revealClip != null) {
+        canvas.clipPath(revealClip);
+      }
+      _draw(canvas, artwork, artboardRect);
+      canvas.restore();
+    }
+
+    // The transparent slider-bore openings reveal the crossbar beneath them.
+    _draw(canvas, images.crossbar, frame.crossbarRect);
+    _draw(canvas, images.leftSlider, frame.leftSliderRect);
+    _draw(canvas, images.rightSlider, frame.rightSliderRect);
+
+    final lampGlow = frame.lampGlow;
+    final lampGlowRect = frame.lampGlowRect;
+    if (lampGlow != null && lampGlowRect != null) {
+      _draw(canvas, lampGlow, lampGlowRect);
+    }
+
+    _draw(canvas, images.printHead, frame.printHeadRect);
     canvas.restore();
   }
 
@@ -170,5 +243,6 @@ class _PrinterStagePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PrinterStagePainter oldDelegate) =>
-      !identical(images, oldDelegate.images);
+      !identical(images, oldDelegate.images) ||
+      !identical(frame, oldDelegate.frame);
 }
