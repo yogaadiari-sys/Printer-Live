@@ -14,7 +14,7 @@ M2 belum dimulai dan harus diawali dengan audit source/aset aktual berdasarkan H
 
 - Repository resmi: yogaadiari-sys/Printer-Live; visibilitas tetap public.
 - Branch aplikasi: main.
-- HEAD main terverifikasi pada 1 Januari 2027: 2f1d342db8397de7d67e259d290bdd74c00f0d43 — memperjelas belum adanya video pendamping atau audio printer; source aplikasi tidak berubah.
+- HEAD main terverifikasi setelah penyelarasan README: e1d17b13e83deee8a54da009a41387259de11713 — README kini menandai M1 selesai dan M2 sebagai langkah berikutnya; tidak ada source aplikasi yang berubah.
 - Commit source/aplikasi terakhir sebelum pembaruan README: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f — sinkronisasi otomatis formatting M1 dan scaffold Flutter/Android setelah validasi.
 - Commit PR #2 yang diuji oleh Actions: bbc654a9554a3b81b471c097cf1078c225d26b9.
 - PR #2 telah di-squash-merge ke main; isinya memisahkan UI Pengaturan dari implementasi SQLite melalui AppSettingsRepository.
