@@ -47,8 +47,9 @@ class _PhaseCallbackHost extends StatefulWidget {
 }
 
 class _PhaseCallbackHostState extends State<_PhaseCallbackHost> {
-  late final PrintMotionProfile _profile =
-      _testOnlyProfile(PrinterMotionPhase.horizontalScan);
+  late final PrintMotionProfile _profile = _testOnlyProfile(
+    PrinterMotionPhase.horizontalScan,
+  );
 
   int phaseCallbacks = 0;
 
