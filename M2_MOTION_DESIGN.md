@@ -91,8 +91,8 @@ Pengguna menyetujui urutan: **printhead/rakitan selesai kembali ke posisi standb
 
 - Return adalah bagian wajib Task 1, bukan ditunda ke task lain.
 - Lampu cetak mati saat return.
-- Printhead kembali ke posisi tengah crossbar; crossbar dan slider kiri/kanan kembali naik bersama mengikuti rel tetap, dengan sambungan yang terus mengikuti mapping v2.
-- Perpindahan horizontal printhead dan gerak naik rakitan harus membentuk gerak mekanis yang wajar. Tidak boleh tampak seperti printhead meloncat/teleport ke posisi atas.
+- Hasil akhirnya wajib mengembalikan printhead ke tengah crossbar dan rakitan crossbar-slider ke posisi standby, dengan gerak rakitan mengikuti rel serta sambungan mapping v2.
+- Perpindahan horizontal printhead dan gerak naik rakitan harus membentuk gerak mekanis yang wajar. Tidak boleh tampak seperti printhead meloncat/teleport ke posisi atas. Urutan rinci antara pemusatan horizontal printhead dan gerak naik rakitan belum dipastikan pengguna; cocokkan karakter geraknya dengan video referensi.
 - Posisi akhir sama persis dengan standby yang sudah disetujui; tidak ada perubahan geometri, ukuran, anchor, atau sambungan.
 - Video referensi menjadi acuan karakter visual gerak return. Lintasan detail, percepatan, durasi, dan angka runtime tidak disalin dari video.
 
@@ -126,7 +126,7 @@ Koordinat tersebut adalah batas visual 2D dari peta pengguna, bukan ukuran fisik
 - `PrintTimeline` menghitung progres dari waktu berlalu, bukan jumlah frame; model saat itu memakai segmen berurutan tanpa overlap.
 - `PrinterStageFrame` menyediakan rect mekanisme, satu raster artwork siap gambar, reveal clip, dan lampu; belum ada transform feed kertas, transform artwork yang ikut kertas, atau occlusion/deformasi curl.
 - Latar runtime masih satu bitmap gabungan printer, kertas, dan curl.
-- `PrinterArtworkComposer` menyusun foto/avatar, ornamen, nama, dan bingkai menjadi satu raster kartu. Reveal per tahap perlu dipisahkan melalui layer/mask yang disiapkan sebelum animasi, atau solusi ekuivalen yang benar-benar dapat menahan layer tahap berikutnya agar belum terlihat.
+- `PrinterArtworkComposer` menyusun foto/avatar, ornamen, nama, dan bingkai menjadi satu raster kartu. Reveal per tahap perlu dipisahkan melalui layer/mask yang disiapkan sebelum animasi, atau solusi ekuivalen yang benar-benar dapat menahan layer tahap berikutnya agar belum terlihat. Jalur/mask harus tersedia untuk posisi kartu pada setiap slot fisik T1–T6 sesuai layout yang diproyeksikan; jangan membuat asumsi satu kartu selalu berada di tengah lembar.
 - Komposer lembar saat ini menerima daftar kartu dalam urutan fisik slot dan memetakan indeks daftar ke slot fisik. Urutan acak cetak harus disimpan terpisah sebagai daftar `printOrder` berisi ID slot; jangan menyusun ulang daftar artwork fisik sehingga isi kartu masuk ke lokasi yang salah.
 - APK uji belum mempunyai layar/tombol debug yang menghubungkan `SyntheticPrintJob` ke `PrinterEngineCanvas`; pada audit percakapan `main.dart` masih menampilkan layar Pengaturan. APK Task 1 perlu jalur uji debug/manual, tanpa LIVE, queue produksi, atau auto-print.
 
