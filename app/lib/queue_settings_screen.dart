@@ -2,10 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pfp_printer/pfp_printer.dart';
 
-class QueueSettingsScreen extends StatefulWidget {
-  const QueueSettingsScreen({super.key, required this.store});
+import 'settings_repository.dart';
 
-  final SqliteGiftEventStore store;
+class QueueSettingsScreen extends StatefulWidget {
+  const QueueSettingsScreen({super.key, required this.repository});
+
+  final AppSettingsRepository repository;
 
   @override
   State<QueueSettingsScreen> createState() => _QueueSettingsScreenState();
@@ -53,8 +55,9 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
       _loadError = null;
     });
     try {
-      final queueSettings = await widget.store.getPrintQueueSettings();
-      final freeSettings = await widget.store.getFreeEventSettings();
+      final queueSettings =
+          await widget.repository.getPrintQueueSettings();
+      final freeSettings = await widget.repository.getFreeEventSettings();
       if (!mounted) return;
       setState(() {
         _maxWaitingController.text = queueSettings.maxWaitingJobs.toString();
@@ -95,7 +98,7 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
     });
 
     try {
-      await widget.store.setFreeEventEnabled(kind, enabled);
+      await widget.repository.setFreeEventEnabled(kind, enabled);
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -134,7 +137,7 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
       _formError = null;
     });
     try {
-      await widget.store.setPrintQueueSettings(settings);
+      await widget.repository.setPrintQueueSettings(settings);
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(

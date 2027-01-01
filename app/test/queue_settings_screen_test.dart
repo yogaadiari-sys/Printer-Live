@@ -1,34 +1,50 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pfp_printer/pfp_printer.dart';
 import 'package:pfp_printer_app/queue_settings_screen.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:pfp_printer_app/settings_repository.dart';
 
-Future<void> _pumpUntil(
-  WidgetTester tester,
-  bool Function() condition, {
-  String failureMessage = 'The expected widget state was not reached.',
-}) async {
-  for (var attempt = 0; attempt < 100; attempt++) {
-    await tester.pump(const Duration(milliseconds: 16));
-    if (condition()) return;
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 10)),
-    );
+class _MemorySettingsRepository implements AppSettingsRepository {
+  PrintQueueSettings queueSettings = const PrintQueueSettings();
+  FreeActivitySettings freeSettings = const FreeActivitySettings();
+
+  @override
+  Future<PrintQueueSettings> getPrintQueueSettings() async => queueSettings;
+
+  @override
+  Future<void> setPrintQueueSettings(PrintQueueSettings settings) async {
+    settings.validate();
+    queueSettings = settings;
   }
-  fail(failureMessage);
+
+  @override
+  Future<FreeActivitySettings> getFreeEventSettings() async => freeSettings;
+
+  @override
+  Future<void> setFreeEventEnabled(
+    LiveActivityKind kind,
+    bool enabled,
+  ) async {
+    freeSettings = freeSettings.withCategory(kind, enabled);
+  }
 }
 
-Future<void> _waitForSettingsToLoad(WidgetTester tester) async {
-  await _pumpUntil(
-    tester,
-    () => find.byKey(const ValueKey<String>('saveQueueSettings'))
-        .evaluate()
-        .isNotEmpty,
-    failureMessage: 'The settings screen did not finish loading from SQLite.',
+void _useTallViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Future<void> _pumpScreen(
+  WidgetTester tester,
+  AppSettingsRepository repository,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(home: QueueSettingsScreen(repository: repository)),
   );
+  await tester.pump();
+  await tester.pump();
 }
 
 Future<void> _enterValue(
@@ -41,64 +57,21 @@ Future<void> _enterValue(
   await tester.enterText(target, value);
 }
 
-Future<void> _tapAndWaitForSave(WidgetTester tester, String key) async {
+Future<void> _tapAndPump(WidgetTester tester, String key) async {
   final target = find.byKey(ValueKey<String>(key));
   await tester.ensureVisible(target);
   await tester.tap(target);
-
-  if (key == 'saveQueueSettings') {
-    await _pumpUntil(
-      tester,
-      () => tester.widget<FilledButton>(target).onPressed != null,
-      failureMessage: 'Queue settings did not finish saving.',
-    );
-    return;
-  }
-
-  await _pumpUntil(
-    tester,
-    () => tester.widget<SwitchListTile>(target).onChanged != null,
-    failureMessage: 'The Free activity setting did not finish saving.',
-  );
-}
-
-void _useTallViewport(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pump();
+  await tester.pump();
 }
 
 void main() {
-  late Directory temporaryDirectory;
-  late String databasePath;
-  late SqliteGiftEventStore store;
-
-  setUp(() async {
-    sqfliteFfiInit();
-    temporaryDirectory =
-        await Directory.systemTemp.createTemp('pfp-queue-settings-');
-    databasePath = '${temporaryDirectory.path}/settings.db';
-    store = await SqliteGiftEventStore.open(
-      databaseFactory: databaseFactoryFfi,
-      path: databasePath,
-    );
-  });
-
-  tearDown(() async {
-    await store.close();
-    if (await temporaryDirectory.exists()) {
-      await temporaryDirectory.delete(recursive: true);
-    }
-  });
-
-  testWidgets('loads and persists queue settings through SQLite',
+  testWidgets('loads and saves queue settings using the settings repository',
       (tester) async {
     _useTallViewport(tester);
-    await tester.pumpWidget(
-      MaterialApp(home: QueueSettingsScreen(store: store)),
-    );
-    await _waitForSettingsToLoad(tester);
+    final repository = _MemorySettingsRepository();
+
+    await _pumpScreen(tester, repository);
 
     expect(
       tester.widget<TextFormField>(
@@ -122,83 +95,64 @@ void main() {
     await _enterValue(tester, 'maxWaitingJobs', '150');
     await _enterValue(tester, 'maxFreeWaitingJobs', '100');
     await _enterValue(tester, 'reservedPaidGiftJobs', '50');
-    await _tapAndWaitForSave(tester, 'saveQueueSettings');
+    await _tapAndPump(tester, 'saveQueueSettings');
 
-    final settings = await store.getPrintQueueSettings();
-    expect(settings.maxWaitingJobs, 150);
-    expect(settings.maxFreeWaitingJobs, 100);
-    expect(settings.reservedPaidGiftJobs, 50);
+    expect(repository.queueSettings.maxWaitingJobs, 150);
+    expect(repository.queueSettings.maxFreeWaitingJobs, 100);
+    expect(repository.queueSettings.reservedPaidGiftJobs, 50);
     expect(find.text('Pengaturan antrean berhasil disimpan.'), findsOneWidget);
   });
 
   testWidgets('rejects capacities that exceed the total waiting limit',
       (tester) async {
     _useTallViewport(tester);
-    await tester.pumpWidget(
-      MaterialApp(home: QueueSettingsScreen(store: store)),
-    );
-    await _waitForSettingsToLoad(tester);
+    final repository = _MemorySettingsRepository();
+
+    await _pumpScreen(tester, repository);
 
     await _enterValue(tester, 'maxWaitingJobs', '100');
     await _enterValue(tester, 'maxFreeWaitingJobs', '90');
     await _enterValue(tester, 'reservedPaidGiftJobs', '20');
-    await _tapAndWaitForSave(tester, 'saveQueueSettings');
+    await _tapAndPump(tester, 'saveQueueSettings');
 
     expect(
       find.byKey(const ValueKey<String>('queueSettingsError')),
       findsOneWidget,
     );
-    final settings = await store.getPrintQueueSettings();
-    expect(settings.maxWaitingJobs, 1000);
-    expect(settings.maxFreeWaitingJobs, 800);
-    expect(settings.reservedPaidGiftJobs, 200);
+    expect(repository.queueSettings.maxWaitingJobs, 1000);
+    expect(repository.queueSettings.maxFreeWaitingJobs, 800);
+    expect(repository.queueSettings.reservedPaidGiftJobs, 200);
   });
 
-  testWidgets(
-    'loads and persists all five Free activity switches independently',
-    (tester) async {
-      _useTallViewport(tester);
-      await tester.pumpWidget(
-        MaterialApp(home: QueueSettingsScreen(store: store)),
+  testWidgets('loads and saves all five Free activity switches independently',
+      (tester) async {
+    _useTallViewport(tester);
+    final repository = _MemorySettingsRepository();
+
+    await _pumpScreen(tester, repository);
+
+    const kinds = [
+      LiveActivityKind.join,
+      LiveActivityKind.follow,
+      LiveActivityKind.share,
+      LiveActivityKind.comment,
+      LiveActivityKind.like,
+    ];
+
+    for (final kind in kinds) {
+      final tile = tester.widget<SwitchListTile>(
+        find.byKey(ValueKey<String>('freeSetting-${kind.name}')),
       );
-      await _waitForSettingsToLoad(tester);
+      expect(tile.value, isFalse);
+    }
 
-      const kinds = [
-        LiveActivityKind.join,
-        LiveActivityKind.follow,
-        LiveActivityKind.share,
-        LiveActivityKind.comment,
-        LiveActivityKind.like,
-      ];
+    await _tapAndPump(tester, 'freeSetting-follow');
+    await _tapAndPump(tester, 'freeSetting-like');
 
-      for (final kind in kinds) {
-        final tile = tester.widget<SwitchListTile>(
-          find.byKey(ValueKey<String>('freeSetting-${kind.name}')),
-        );
-        expect(tile.value, isFalse);
-      }
-
-      await _tapAndWaitForSave(tester, 'freeSetting-follow');
-      await _tapAndWaitForSave(tester, 'freeSetting-like');
-
-      final settings = await store.getFreeEventSettings();
-      expect(settings.followEnabled, isTrue);
-      expect(settings.likeEnabled, isTrue);
-      expect(settings.joinEnabled, isFalse);
-      expect(settings.shareEnabled, isFalse);
-      expect(settings.commentEnabled, isFalse);
-
-      await store.close();
-      store = await SqliteGiftEventStore.open(
-        databaseFactory: databaseFactoryFfi,
-        path: databasePath,
-      );
-      final restored = await store.getFreeEventSettings();
-      expect(restored.followEnabled, isTrue);
-      expect(restored.likeEnabled, isTrue);
-      expect(restored.joinEnabled, isFalse);
-      expect(restored.shareEnabled, isFalse);
-      expect(restored.commentEnabled, isFalse);
-    },
-  );
+    expect(repository.freeSettings.followEnabled, isTrue);
+    expect(repository.freeSettings.likeEnabled, isTrue);
+    expect(repository.freeSettings.joinEnabled, isFalse);
+    expect(repository.freeSettings.shareEnabled, isFalse);
+    expect(repository.freeSettings.commentEnabled, isFalse);
+  });
 }
