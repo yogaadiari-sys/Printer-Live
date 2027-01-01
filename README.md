@@ -10,8 +10,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 
 ## Status repository terbaru — 1 Januari 2027
 
-- HEAD saat sinkronisasi: `main` `08448cdfbe3bdcc7636264b155c75ff66bf8fbf5`; M2 `4e194975da19f0121ee57caecc2101a1d86c20e6`; dokumentasi `project-notes` diperiksa terpisah. Selalu periksa ulang HEAD sebelum bekerja.
-- `main` tetap baseline aplikasi M1. Implementasi M2 berada di branch `m2/engine-player-foundation-20270101`, 18 commit di depan dan tidak tertinggal dari `main`; M2 belum digabung.
+- `main` tetap baseline aplikasi M1. Implementasi M2 berada di branch `m2/engine-player-foundation-20270101`; M2 belum digabung ke `main`. Selalu periksa hubungan dan HEAD kedua branch langsung dari GitHub sebelum bekerja.
 - M1 sudah selesai. Core LIVE/PrintJob, aturan kapasitas, segmentasi, pengaturan Free, dan gate produksi tetap di `main`. `commonMsgIdVerified=false` wajib dipertahankan; Gift LIVE produksi dan auto-print belum aktif.
 - Fondasi M2 yang sudah tersimpan mencakup bundle aset runtime 32 file, panggung printer statis, timeline dengan satu Ticker, SyntheticPrintJob, satu bridge Media3 ExoPlayer, satu SoundPool/audio manager, fixture H.264 debug-only, serta Roboto Variable dan Roboto Serif Variable dengan lisensi.
 - **Kemajuan engine terbaru:** `PrinterEngineCanvas` kini menghubungkan `SingleTickerPrintController` yang sudah ada ke satu `PrinterStage` Canvas. Pergantian job/profile menggunakan kembali controller/Ticker yang sama. Tidak dibuat engine, renderer, controller, ticker, player, atau audio manager kedua.
