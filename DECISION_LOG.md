@@ -1721,3 +1721,28 @@ Referensi:
 ### BATAS
 - Perubahan ini hanya memperbaiki cara mengaktifkan build dalam workflow; tidak mengubah source engine, persetujuan visual, atau aturan milestone.
 - Build tetap hanya untuk evaluasi perangkat, permintaan pengguna, atau deliverable yang jelas.
+
+## BV. Sambungan satu controller/timebase/Ticker ke satu Canvas stage — 1 Januari 2027
+
+### DIIMPLEMENTASIKAN — jalur engine M2 tunggal
+- Branch kerja: `m2/engine-player-foundation-20270101`.
+- Source disimpan pada commit `2d0a6d418edc0258127384cc48f3b272b7a47c32`; koreksi analyzer `be0ef1dd9534289fb57f5aac53f45d9a450ef887`; sinkronisasi formatter workflow `4e194975da19f0121ee57caecc2101a1d86c20e6`.
+- `PrinterEngineCanvas` menghubungkan `SingleTickerPrintController` yang sudah ada dengan `PrinterStage` Canvas yang sudah ada. Satu controller/Ticker dipakai kembali saat SyntheticPrintJob/profile diganti. Tidak dibuat engine, renderer, controller, ticker, player atau audio manager kedua.
+- Controller mendapat `stop()` untuk menghentikan job sintetis dan mengosongkan referensi timeline/job sambil mempertahankan Ticker yang sama.
+- `PrinterStageFrame` menjadi kontrak masukan renderer tunggal: pose empat mekanisme, satu raster artwork transparan siap gambar 1536×1536, clip reveal opsional, dan glow yang sudah disiapkan. Pengolahan/decode artwork tidak dilakukan dalam paint setiap frame.
+- `PrinterStageFrameResolver` sengaja disuntikkan dari luar dan belum diberi profil produksi. Tidak ada lintasan, urutan gerak, kecepatan, akselerasi, durasi, jeda, travel, atau batas gerak yang ditebak atau ditetapkan.
+- Tes `printer_engine_canvas_test.dart` menguji satu alur Canvas/Ticker yang sama untuk dua SyntheticPrintJob berurutan (Free dan Gift Large).
+
+### VALIDASI
+- Run #46 (ID `53161069050`) menemukan dua kesalahan analyzer pada assert konstruktor const yang membaca dimensi gambar runtime. Kesalahan diperbaiki dengan menjadikan konstruktor umum non-const sambil mempertahankan konstruktor standby const.
+- Run #47 (ID `53161288988`) **SUCCESS** pada SHA pemicu `be0ef1dd9534289fb57f5aac53f45d9a450ef887`: formatter, Flutter analyzer, dan Flutter tests lulus. Root/PirateTok dilewati karena source M1 tersebut tidak berubah pada branch M2.
+- Workflow menyinkronkan formatting ke commit `4e194975da19f0121ee57caecc2101a1d86c20e6`; hanya format file `printer_engine_canvas.dart` yang berubah pada commit sinkronisasi.
+- `BUILD_APK=false`; langkah build dan upload APK dilewati. Run #47 melaporkan 0 artifact. Tidak ada APK atau uji perangkat/visual pada HP.
+
+### BATAS DAN LANGKAH BERIKUTNYA
+- Integrasi jalur waktu ke Canvas sudah ada dan lolos tes otomatis, tetapi komposisi artwork/avatar/frame/teks, reveal yang terhubung pada job nyata, mapping pose, profil gerak, player/audio terhubung ke fase, layar cetak, serta uji perangkat belum selesai.
+- Gunakan aset dan layout yang sudah disetujui; pertahankan mapping mekanisme v2. Jangan menetapkan bobot/axis font final tanpa keputusan. Jangan menggunakan mapping v1, Noto, aset lama yang sudah digantikan, atau GIF studi sebagai sumber parameter gerak.
+- Langkah source berikutnya adalah komposisi raster kartu per job sebelum animasi, tanpa membuat renderer kedua dan tanpa parsing/decode setiap frame.
+- Setelah itu, rancangan gerak harus dibuat dari nol dan dibawa kepada pengguna untuk persetujuan eksplisit sebelum implementasi resolver/profil gerak.
+- Batas M2 tetap: satu SyntheticPrintJob; tidak ada queue/consumer produksi M3, UI importer video M4, Gift LIVE produksi, atau auto-print. `commonMsgIdVerified=false` tetap wajib.
+

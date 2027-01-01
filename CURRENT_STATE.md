@@ -1,12 +1,12 @@
 # CURRENT_STATE — PFP Printer Android
 
-> Snapshot kesinambungan diselaraskan 1 Januari 2027 setelah workflow APK diperbaiki di `main` dan M2, README diselaraskan, serta branch M2 disinkronkan dengan `main`. Selalu periksa ulang HEAD GitHub sebelum bekerja.
+> Snapshot kesinambungan diperbarui 1 Januari 2027 setelah jalur tunggal timeline/Ticker ke Canvas M2 tersambung dan Run #47 lulus. Selalu periksa ulang HEAD GitHub sebelum bekerja.
 
 ## Status utama
 
-**Milestone aktif: M2 — IMPLEMENTASI FONDASI SUDAH ADA DI BRANCH KERJA; ENGINE CETAK TERPADU DAN ALUR CETAK BELUM SELESAI. M1 SELESAI pada 1 Januari 2027.**
+**Milestone aktif: M2 — jalur satu controller/timebase/Ticker ke satu Canvas stage sudah tersambung dan lolos tes Flutter; komposisi kartu, reveal, rancangan gerak, integrasi media dan alur PrintJob visual masih berlanjut. M1 SELESAI pada 1 Januari 2027.**
 
-Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. Implementasi awal M2 sudah dikomit pada branch `m2/engine-player-foundation-20270101`: bundle aset, panggung printer statis, kerangka timeline/ticker, PrintJob sintetis, bridge native satu Media3 ExoPlayer, dan pengelola audio. Implementasi ini belum terhubung menjadi alur cetak visual end-to-end. Jangan mengulang M1 atau fondasi M2 yang sudah ada; lanjutkan dari HEAD branch M2.
+Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. Implementasi awal M2 sudah dikomit pada branch `m2/engine-player-foundation-20270101`: bundle aset, panggung printer Canvas, kerangka timeline/Ticker, PrintJob sintetis, bridge native satu Media3 ExoPlayer, dan pengelola audio. Commit terbaru menyambungkan timeline/controller yang sudah ada ke satu Canvas stage melalui `PrinterEngineCanvas`; ini belum menjadi alur cetak visual end-to-end karena resolver gerak dan komposisi kartu belum dibuat. Jangan mengulang M1 atau fondasi M2 yang sudah ada; lanjutkan dari HEAD branch M2.
 
 Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan posisi standby, `PrintTimeline` serta satu `Ticker`, loader arsip 32 aset, `SyntheticPrintJob`, controller video Flutter, pengelola audio Flutter, dan bridge Android Media3/SoundPool. Fixture MP4 H.264 sudah ada di `app/android/app/src/debug/assets/pfp_m2_fixture.mp4` dan hanya untuk build debug. Belum ada gerakan runtime yang dikalibrasi, renderer kartu yang mengomposisikan artwork dan reveal, layar printer yang memakai engine, atau alur satu PrintJob dari awal sampai selesai. Tidak ada aset video/audio produk final; ini bukan blocker. Semua gerakan runtime harus dirancang dari nol.
 
@@ -16,7 +16,7 @@ Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan po
 
 - Repository resmi: `yogaadiari-sys/Printer-Live`; branch utama aplikasi: `main`; branch implementasi M2 yang sedang berjalan: `m2/engine-player-foundation-20270101`; branch dokumentasi: `project-notes`.
 - HEAD `main`: `08448cdfbe3bdcc7636264b155c75ff66bf8fbf5`.
-- HEAD branch M2: `106e79796ea267ccd3dd7877b30cc379bff8b9af`; branch berada 15 commit di depan dan 0 commit di belakang `main`. M2 belum digabung ke `main`.
+- HEAD branch M2: `4e194975da19f0121ee57caecc2101a1d86c20e6`; branch berada 18 commit di depan dan 0 commit di belakang `main`. M2 belum digabung ke `main`.
 - Workflow saat ini sudah memakai sakelar `BUILD_APK: 'false'` di kedua branch. Commit awal workflow-switch: `8340a80ea2d97c31bcc5342314c7f9aed529d583` (main) dan `7807c6854c9d2569f7149b5f052efcdb5f3c0149` (M2); README diselaraskan kemudian dan branch M2 disinkronkan melalui merge. HEAD terbaru ada pada poin di atas.
 - Riwayat source/scaffold M1 tetap menjadi bagian dasar; jangan mengulang perubahan M1 yang sudah lulus.
 - HEAD `project-notes` harus selalu diperiksa ulang ketika chat baru dimulai.
@@ -228,6 +228,30 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Tes baru mencakup validasi timeline generik, alignment geometri standby, pembacaan bundle/decode gambar, pergantian slot video melalui mock channel, routing audio melalui mock channel, dan pemeriksaan file font/lisensi. Semuanya lulus dalam Actions #45.
 - Durasi yang dipakai sebagai contoh pada unit test timeline adalah data uji deterministik, bukan timing produksi. Tidak ada lintasan, kecepatan, akselerasi, durasi, jeda, atau batas gerak runtime yang disetujui; semuanya dibuat dari nol.
 - Source Flutter belum menghubungkan stage, timeline/ticker, renderer kartu, media, dan satu PrintJob menjadi layar/alur cetak utuh. `app/lib/main.dart` masih membuka `QueueSettingsScreen`. Native player/sound bridge dan controller Flutter juga belum dibuktikan pada perangkat.
-- **Langkah berikutnya menurut SPEC M2:** tuntaskan butir 1 dengan menyatukan satu engine Canvas 2D, satu controller/timebase, satu ticker, dan satu renderer untuk seluruh profil kartu. Setelah fondasi terpadu berjalan, lanjutkan butir 2: gerakan standby, crossbar-slider, printhead, lampu, scan, jeda, return, dan reveal kartu/dedication; semua parameter gerak dirancang dari nol.
+- **Butir 1 integrasi jalur engine sudah tersambung:** `PrinterEngineCanvas` menghubungkan satu `SingleTickerPrintController` yang sudah ada dan satu `PrinterStage` Canvas. `PrinterStageFrameResolver` masih menjadi masukan wajib yang belum memiliki implementasi profil gerak. Lanjutkan komposisi raster artwork, avatar, frame/ring dan teks sesuai layout yang disetujui; setelah itu rancang gerakan dari nol dan minta persetujuan eksplisit sebelum menetapkan parameter.
 - Setelah gerak nyata tersedia, tetapkan fase/event timeline untuk audio (butir 3), verifikasi katalog uji dan satu player 16:9 (butir 4), pilih serta integrasikan suara natural berlisensi (butir 5), lalu uji satu PrintJob sintetis dari awal sampai selesai dan siapkan APK uji (butir 6).
-- Actions #45 tidak mengunggah APK artifact dan belum ada pengujian HP. Jangan menyatakan M2 selesai atau performa diterima sebelum uji visual/perangkat yang dipersyaratkan SPEC.
+- Actions #45 tidak mengunggah APK artifact dan belum ada pengujian HP. Run #47 (ID `53161288988`) pada 1 Januari 2027 berhasil menjalankan formatter, Flutter analyzer dan Flutter tests setelah koreksi analyzer; build APK serta upload artifact dilewati karena `BUILD_APK=false`, dan daftar artifact kosong. Tidak ada APK atau pengujian HP. Jangan menyatakan M2 selesai atau performa diterima sebelum uji visual/perangkat yang dipersyaratkan SPEC.
+
+
+## Checkpoint M2 — jalur controller/timebase/Ticker ke satu Canvas stage — 1 Januari 2027
+
+### Source yang tersimpan
+- Branch M2 HEAD: `4e194975da19f0121ee57caecc2101a1d86c20e6`. Perubahan integrasi source ada pada `2d0a6d4`; koreksi analyzer pada `be0ef1d`; commit akhir `4e19497` hanya menyimpan format otomatis oleh workflow.
+- `app/lib/engine/printer_engine_canvas.dart` menempatkan `SingleTickerPrintController` yang sudah ada di belakang satu `PrinterStage` yang sudah ada. Widget memakai satu `SingleTickerProviderStateMixin`; penggantian job/profile menghentikan dan menggunakan kembali controller/Ticker yang sama.
+- `app/lib/engine/print_timeline.dart` mendapat metode `stop()` untuk menghentikan job sintetis aktif dan membersihkan referensinya tanpa membuat Ticker lain.
+- `app/lib/engine/printer_stage.dart` menerima `PrinterStageFrame`: posisi komponen mekanisme, raster komposisi transparan full-artboard 1536×1536, clip reveal opsional, serta glow siap pakai opsional. Decode gambar/layout bukan bagian dari paint setiap frame.
+- `PrinterStageFrameResolver` belum disediakan karena harus menerjemahkan rancangan gerak yang disetujui menjadi pose render. Tidak ada lintasan, urutan gerak, angka kecepatan, akselerasi, durasi, jeda, travel atau batas gerak runtime yang dibuat pada batch ini.
+- Tes baru menguji pergantian satu SyntheticPrintJob Free ke satu SyntheticPrintJob Gift Large pada Canvas dan controller/Ticker yang sama. Fixture 100 ms hanya data tes dan bukan nilai runtime.
+
+### Validasi dan batas
+- Run #46 (ID `53161069050`) gagal pada Flutter analyzer: konstruktor `const PrinterStageFrame` melakukan pemeriksaan atas lebar/tinggi `ui.Image` yang bukan nilai konstan. Perbaikan mengubah konstruktor umum menjadi konstruktor biasa sehingga assert berjalan saat runtime; konstruktor standby tetap const.
+- Run #47 (ID `53161288988`) pada SHA pemicu `be0ef1dd9534289fb57f5aac53f45d9a450ef887` berstatus **success**. Formatter, Flutter analyzer, dan Flutter tests lulus. Root/PirateTok dilewati karena source tersebut tidak berubah di branch M2.
+- Sinkronisasi formatter otomatis membuat commit `4e194975da19f0121ee57caecc2101a1d86c20e6`, hanya memformat `printer_engine_canvas.dart`; tidak menjalankan workflow kedua.
+- Build APK dan upload artifact dilewati. Run #47 memiliki 0 artifact. Tidak ada APK, uji visual atau uji perangkat Android yang dihasilkan.
+- Komposisi artwork, frame/ring vector, avatar dinamis, teks, mapping slot final ke stage, motion resolver, profil gerak, integrasi audio berbasis fase nyata dan layar printer belum selesai.
+- `main.dart` tetap membuka `QueueSettingsScreen`. M2 belum menjadi alur cetak end-to-end. `commonMsgIdVerified=false` dan batas M3/M4 tetap berlaku.
+
+### Langkah berikutnya
+- Siapkan satu komposisi kartu per job sebelum animasi: gunakan WebP ornament, JSON layout, koordinat/quad V3 atau V2 yang telah disetujui, avatar dinamis, frame/ring, serta teks dinamis. Jangan menggunakan font Noto yang tertulis pada metadata lama; keluarga Roboto dan Roboto Serif tersedia, tetapi bobot/axis final masih belum dikunci.
+- Setelah jalur komposisi siap, konsultasikan rancangan gerak runtime dari nol. Jangan implementasikan `PrinterStageFrameResolver` dengan parameter gerak sebelum rancangan gerak disetujui secara eksplisit.
+- Pertahankan satu renderer, satu controller/timebase, satu ticker, satu player, dan satu audio manager. Jangan membuat queue/consumer M3 atau importer video M4.
