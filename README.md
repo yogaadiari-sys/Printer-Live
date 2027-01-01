@@ -6,32 +6,32 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - Branch aplikasi utama: `main`
 - Branch implementasi M2: `m2/engine-player-foundation-20270101`
 - Branch dokumentasi: `project-notes`
-- Status: **M1 SELESAI; M2 AKTIF pada branch kerja terpisah dan belum digabung ke main.**
+- Status: **M1 SELESAI; M2 AKTIF di branch terpisah dan belum digabung ke main.**
 
-## Status repository terbaru — 1 Januari 2027
+## Status repository — 2 Januari 2027
 
-- `main` tetap baseline aplikasi M1 pada snapshot `953b2aeb3d39ddf4deb386b5b65958fe7594072d`. Implementasi M2 berada di branch `m2/engine-player-foundation-20270101` pada snapshot `ccf5c3f6137c189b0d9a7c51916e37564ef6b243`; M2 belum digabung ke `main`. Periksa ulang seluruh HEAD dan hubungan branch sebelum bekerja.
-- Branch dokumentasi `project-notes` adalah sumber status dan keputusan proyek. Baca `START_HERE.md`, `CURRENT_STATE.md`, `SPEC.md`, dan `DECISION_LOG.md` dari branch itu di awal setiap chat.
-- M1 selesai. Core LIVE/PrintJob, aturan kapasitas, segmentasi, pengaturan Free, dan gate produksi tetap di `main`. `commonMsgIdVerified=false` wajib dipertahankan; Gift LIVE produksi dan auto-print belum aktif.
-- Fondasi M2 mencakup bundle aset runtime 32 file, panggung printer, timeline dan satu Ticker, SyntheticPrintJob, satu bridge Media3 ExoPlayer, satu pengelola audio, fixture H.264 debug-only, serta Roboto Variable dan Roboto Serif Variable berlisensi.
-- `PrinterEngineCanvas` menghubungkan satu `SingleTickerPrintController`/timebase/Ticker dengan satu `PrinterStage` Canvas. Komposer `PrinterArtworkComposer` sudah ada dan menyiapkan raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Ini komposisi statis yang disiapkan sebelum animasi; reveal dan gerak runtime produksi belum dibuat.
-- **Run #50 (ID `53167372074`, SHA `ccf5c3f6137c189b0d9a7c51916e37564ef6b243`) FAILURE:** formatter PASS, Flutter analyzer PASS, tes 19 PASS / 3 FAIL. Dua fixture nama contoh tidak muat dalam dua baris pada minimum layout 66 px (Free/Small) dan 68 px (Large+), sehingga komposer menolak dengan benar. Satu tes integrasi Canvas timeout setelah 10 menit; penyebab belum diketahui. Build/upload dilewati, 0 artifact; tidak ada PNG preview atau APK.
-- Karena Run #50 tidak menghasilkan preview, komposisi belum diterima secara visual. Bobot/axis font final juga belum dikunci.
-- Semua lintasan, fase, speed, acceleration, durasi, jeda, travel, dan batas gerak harus dirancang dari nol dan memperoleh persetujuan eksplisit pengguna sebelum implementasi.
+- `main` tetap berisi baseline source aplikasi M1; source M1 tidak diubah oleh pekerjaan M2.
+- Pekerjaan M2 aktif berada di `m2/engine-player-foundation-20270101`. Source/test tree yang divalidasi Run #53 tersimpan pada `2b2c87e4eb12b31543f365f11bbec9661e2f3532`; commit berikutnya hanya menyinkronkan README dan tidak mengubah source aplikasi.
+- `project-notes` adalah sumber status dan keputusan proyek. Setiap chat wajib membaca `START_HERE.md`, `CURRENT_STATE.md`, bagian relevan `SPEC.md`, dan `DECISION_LOG.md` dari branch tersebut, lalu memeriksa HEAD aktual.
+- Fondasi M2 yang sudah ada: bundle 32 aset runtime, `PrinterStage` Canvas, satu `PrintTimeline`/Ticker, `SyntheticPrintJob`, `PrinterEngineCanvas` dengan satu controller/timebase/Ticker, komposer `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, satu audio manager, font Roboto Variable dan Roboto Serif Variable, beserta tes terkait.
+- Komposer menyiapkan raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Run #53 juga merender 15 preview adegan printer+kertas berukuran 1536×1624 dan satu contact sheet 1536×2707. Preview berisi data contoh yang ditandai, bukan data LIVE.
+- **Actions Run #53** (ID `53171363760`, SHA pemicu `1c76e81c3cde6fbad6103f2888f7cfb4f9922516`) selesai SUCCESS: formatter, Flutter analyzer, dan seluruh **23 tes Flutter lulus**. Workflow menyimpan hasil format pada source/test tree `2b2c87e4eb12b31543f365f11bbec9661e2f3532`.
+- Artifact visual Run #53: `pfp-m2-visual-previews-53`, artifact ID `18413843545`, ukuran 18.637.772 byte, berisi 15 PNG full-resolution, contact sheet, dan README. [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
+- Run #51 dan #52 sebelumnya gagal pada analyzer akibat kesalahan pada tes preview yang belum diaudit dengan teliti. Keduanya adalah kesalahan proses yang sudah diperbaiki sebelum Run #53; jangan mengulang run tersebut atau menganggapnya hasil validasi akhir.
+- `BUILD_APK=false`; langkah build APK dilewati. **Tidak ada APK atau pengujian perangkat dari Run #53.**
+- **Komposisi statis belum diterima secara visual.** Preview berhasil dibuat dan diunggah, tetapi masih menunggu penilaian pengguna. Jangan mengubah status "preview tersedia" menjadi "desain diterima" sebelum pengguna meninjaunya.
+- Gerakan/reveal runtime belum dibuat. Setelah komposisi statis diterima, langkah berikutnya adalah menyusun dan membahas rancangan gerakan dari nol. Tidak boleh menetapkan atau mengimplementasikan parameter gerakan sebelum persetujuan eksplisit pengguna.
 
-## Aturan deliverable penilaian dan GitHub Actions
+## Aturan deliverable dan GitHub Actions
 
-- **Penilaian visual → preview PNG wajib dari run yang sama.** Preview harus merupakan render aktual dari source/aset/layout yang diuji. Untuk penempatan artwork, tampilkan printer utuh beserta kertas dan artwork di posisi sebenarnya; raster transparan saja bukan preview memadai. Sertakan variasi relevan dari batch.
-- **Penilaian gerakan atau audio pada perangkat → APK debug wajib dari run yang sama.** APK harus installable dan memiliki jalur uji untuk gerak/audio yang dinilai. GIF/MP4 rekaman gerak aktual hanya bukti tambahan, bukan pengganti APK.
-- Bila visual dan gerakan/audio sama-sama dinilai, run yang sama wajib menghasilkan PNG preview dan APK. Semua artifact berasal dari SHA source yang sama, diunggah, diperiksa, dan diberikan melalui tautan unduhan langsung.
-- Tes, formatter, analyzer, atau status CI sukses tidak menggantikan preview/APK dan tidak berarti pengguna telah menerima kualitas visual/gerakan/audio.
-- Workflow M2 saat snapshot ini memakai `BUILD_APK: 'false'` dan belum mempunyai langkah ekspor PNG preview. Siapkan serta audit generator preview di workflow sebelum run penilaian visual berikutnya. Jangan menjalankan test-only run bila batch itu memang memerlukan preview.
-- Bila APK dibutuhkan, ubah `BUILD_APK` menjadi `'true'` pada branch kerja lalu push agar validasi dan build/upload terjadi pada workflow yang sama. Setelah selesai, kembalikan ke `'false'`. Artifact APK retensi 7 hari.
-- Hemat Actions: gabungkan perubahan saling terkait dalam satu batch/run; jangan build APK untuk setiap edit kecil. Dokumentasi saja tidak memerlukan workflow aplikasi.
+- Penilaian visual wajib memiliki PNG preview hasil render aktual pada run yang sama. Preview harus memperlihatkan konteks printer, kertas, dan artwork yang sedang dinilai.
+- Penilaian gerakan atau audio pada perangkat wajib memiliki APK debug yang dapat dipasang dari run yang sama. Jika visual dan gerakan/audio dinilai bersama, run yang sama wajib menghasilkan PNG dan APK.
+- Tes, formatter, analyzer, dan status CI lulus tidak menggantikan penilaian visual/perangkat dan tidak berarti desain diterima.
+- Workflow M2 sudah memiliki langkah ekspor/unggah preview PNG. Sakelar APK tetap `BUILD_APK: 'false'`; aktifkan hanya saat tahap benar-benar membutuhkan APK uji perangkat, lalu kembalikan ke false setelahnya.
+- Audit seluruh source, tes, import, dependency, workflow, dan output sebelum push. Gabungkan perubahan yang saling bergantung menjadi satu batch dan satu run yang memang diperlukan. Jangan gunakan Actions sebagai alat coba-coba atau formatter interaktif.
+- Perubahan README saja dan perubahan pada branch `project-notes` tidak memerlukan workflow aplikasi.
 
-## Core yang sudah tersedia
-
-
+## Core M1 yang sudah tersedia
 
 - Satu konektor TikTok LIVE PirateTok 0.2.1 melalui adapter internal.
 - Normalisasi Gift, Follow, Share, Like, Comment, dan Join.
@@ -39,37 +39,32 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - SQLite schema version 4 dengan satu model `PrintJob` untuk Gift dan Free Activity.
 - Free Join/Follow/Share/Comment memiliki klaim per penonton/per kategori/per sesi; Like memakai milestone setiap 100 total Like.
 - Lima sakelar Free terpisah di UI Pengaturan, semuanya default OFF.
-- Kapasitas antrean tersimpan: maksimum total 1.000 job, maksimum Free 800 job, dan cadangan Gift 200 job. Validasi memastikan Free + cadangan Gift tidak melebihi batas total.
-- Klaim/progress Free dan penyimpanan PrintJob Free dilakukan dalam transaksi SQLite yang sama. Job yang ditolak karena kapasitas tidak dibuat; klaim/progress yang sudah diterima tetap dikonsumsi.
-- Logika segmentasi PrintJob Free/Small ke T1–T6 serta Large+ standalone sudah tersedia. Pemilihan pasangan layout 50:50 dilakukan sekali ketika lembar baru dibuka dan dikunci selama lembar itu aktif.
+- Kapasitas antrean tersimpan: maksimum total 1.000 job, maksimum Free 800 job, dan cadangan Gift 200 job.
+- Segmentasi logis PrintJob Free/Small ke T1–T6 dan Large+ standalone tersedia. Pemilihan layout sheet 50:50 dilakukan sekali saat lembar baru dibuka dan dikunci selama lembar itu aktif.
 
-**Batas penting:** segmenter belum dijalankan oleh consumer produksi. Belum ada scheduler/dispatcher atau kontrol printer. `commonMsgIdVerified=false` tetap dipertahankan, sehingga event Gift LIVE masih fail-closed dan tidak boleh membuat PrintJob produksi. Tidak ada auto-print.
+**Batas penting:** segmenter belum dijalankan oleh consumer produksi. Belum ada scheduler/dispatcher atau kontrol printer. `commonMsgIdVerified=false` wajib dipertahankan; Gift LIVE produksi tetap fail-closed dan auto-print tidak aktif.
 
-## Keputusan visual yang tetap dijaga
+## Keputusan visual dan mekanik yang tetap dijaga
 
-- Free/Small T1–T6 revisi v3, Large+/Dedication v2, latar statis resmi, dan mekanisme v4 telah disetujui. Jangan mengubah geometri tanpa instruksi.
-- Latar/kertas/curl statis. Empat komponen mekanik dinamis adalah crossbar, slider kiri, slider kanan, dan printhead.
+- Free/Small T1–T6 V3, Large+ V2, Dedication V2, latar statis resmi, dan mekanisme v4 telah disetujui. Jangan mengubah geometri tanpa instruksi.
+- Latar/kertas/curl/rel statis. Empat komponen mekanik dinamis adalah crossbar, slider kiri, slider kanan, dan printhead.
 - Peta mekanik yang berlaku: `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`; jangan menggunakan peta v1.
-- Video pendamping akan diimpor dan dikelola pengguna melalui Pengaturan M4, bukan dibundel permanen. Slot: default + Small/Large/Very Large/Super. Video tier berubah saat Gift PrintJob benar-benar aktif, bukan saat event diterima/masuk antrean. Default loop saat idle/Free; audio video dibisukan.
-- Standar impor yang disetujui: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 FPS, target sekitar 2 Mbps; AAC-LC opsional; video non-16:9 ditampilkan dengan contain; file tidak kompatibel ditolak tanpa transcode otomatis.
-- Suara printer harus natural dan sinkron dengan timeline gerakan. Dikerjakan bersama animasi M2; SoundPool hanya kandidat untuk efek pendek. Belum ada aset video/audio final.
+- Geometri, anchor, dan sambungan mekanik yang sudah disetujui tetap dipertahankan. Itu tidak menetapkan gerakan runtime.
+- Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, dan reveal runtime harus dirancang dari nol, dibahas, lalu disetujui pengguna sebelum coding. Jangan memakai angka atau lintasan dari APK/run/akun lama atau GIF studi sebagai parameter runtime.
+- Video pendamping akan diimpor/dikelola pengguna melalui Pengaturan M4, bukan dibundel permanen. Saat M2, gunakan fixture sementara hanya untuk pengujian player dan keluarkan dari APK rilis.
+- Suara printer harus natural dan sinkron dengan timeline gerakan. Sumber audio final belum tersedia; pemilihannya dilakukan bersama pekerjaan gerakan setelah fase nyata dirancang.
 
 ## Fokus pekerjaan berikutnya
 
-1. Audit penyebab tiga kegagalan Run #50. Ganti fixture displayName yang tidak realistis dengan isi yang muat pada dua baris tanpa menurunkan ukuran minimum font; pertahankan tes negatif yang memastikan teks yang mustahil muat ditolak tanpa overlap.
-2. Diagnosis timeout tes integrasi Canvas melalui lifecycle widget/Ticker, operasi async komposer, dan test harness. Jangan menambah timeout atau mengubah pump secara spekulatif.
-3. Siapkan ekspor preview PNG aktual ke workflow/run gabungan: latar printer/kertas resmi + PrinterStage + artwork komposisi aktual. Sertakan variasi Free/Small T1–T6, Large+ 04–09, dan Dedication 10–12 yang relevan, dengan data fixture yang ditandai. Ini preview statis, bukan animasi mekanisme.
-4. Satukan perbaikan test dan generator/ekspor preview dalam satu batch, audit penuh, lalu satu run. Run penilaian komposisi harus mengunggah preview PNG yang bisa diunduh. APK tidak dibutuhkan untuk penilaian komposisi statis saja.
-5. Setelah komposisi diterima secara visual, rancang gerak runtime dari nol dan konsultasikan untuk persetujuan eksplisit sebelum implementasi. Bila gerakan/audio perlu dinilai di HP, run yang sama wajib menghasilkan APK debug installable; sertakan PNG preview pula bila visual turut dinilai.
+1. Tampilkan contact sheet dan preview individual Run #53 kepada pengguna untuk menilai komposisi statis. Jangan re-run workflow hanya untuk menampilkan artifact yang sudah tersedia.
+2. Bila komposisi diterima, konsultasikan rancangan gerakan lengkap dari nol dan minta persetujuan eksplisit sebelum mengimplementasikan resolver/profil gerak.
+3. Saat gerakan/audio perlu dinilai pada HP, siapkan satu batch terintegrasi yang menghasilkan APK debug installable; sertakan preview PNG juga bila aspek visual ikut dinilai.
 
-Lihat `CURRENT_STATE.md` dan bagian terbaru `DECISION_LOG.md` pada branch `project-notes` untuk checkpoint, hasil validasi, dan langkah lanjutan. Jangan mengulang audit M1, pengadaan font, atau fondasi M2 yang sudah tersimpan. Tidak perlu menunggu video/audio final, queue M3, atau UI importer M4. Satu SyntheticPrintJob tetap menjadi alat uji M2.
+Jangan mengulang audit M1, pengadaan aset/font, fondasi engine M2, perbaikan Run #50, atau generator preview yang sudah terbukti pada Run #53 tanpa bukti perubahan yang memerlukannya. M2 tetap menggunakan satu jalur renderer/controller/Ticker/player/audio manager dan satu SyntheticPrintJob untuk pengujian; jangan masuk ke M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal.
 
 ## Aturan kesinambungan
-
-- Template prompt lengkap untuk chat baru/terputus tersedia di `START_HERE.md`; gunakan aturan dan prompt terbaru dari branch `project-notes`, bukan status lama yang tersimpan di chat.
 
 - `CURRENT_STATE.md` di branch `project-notes` adalah snapshot status aktif.
 - Sebelum bekerja, baca `START_HERE.md`, `CURRENT_STATE.md`, bagian relevan `SPEC.md`, dan `DECISION_LOG.md` dari branch `project-notes`.
 - Repository dan branch aktif adalah sumber kebenaran; periksa HEAD terbaru.
-- Efisiensi GitHub Actions adalah syarat mutlak. Audit dan gabungkan tes sebelum satu workflow; dokumentasi saja tidak boleh memicu Actions.
 - Jangan mengulang tes yang sudah lulus pada source yang tidak berubah.
