@@ -10,6 +10,8 @@ Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. 
 
 Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan posisi standby, `PrintTimeline` serta satu `Ticker`, loader arsip 32 aset, `SyntheticPrintJob`, controller video Flutter, pengelola audio Flutter, dan bridge Android Media3/SoundPool. Fixture MP4 H.264 sudah ada di `app/android/app/src/debug/assets/pfp_m2_fixture.mp4` dan hanya untuk build debug. Belum ada gerakan runtime yang dikalibrasi, renderer kartu yang mengomposisikan artwork dan reveal, layar printer yang memakai engine, atau alur satu PrintJob dari awal sampai selesai. Tidak ada aset video/audio produk final; ini bukan blocker. Semua gerakan runtime harus dirancang dari nol.
 
+**Audit aset renderer (1 Januari 2027):** bundle runtime M2 berisi 32 entri: 12 lapisan ornament WebP, 12 layout JSON, mapping V3, latar resmi, empat komponen mekanisme v4, README, dan checksum. Tidak ada file font di bundle runtime atau di Library yang diperiksa. Layout master masih menulis metadata font Noto, tetapi keputusan proyek menetapkan Roboto Serif Variable dan Roboto Variable dari sumber resmi beserta lisensi. Jangan gunakan Noto atau font perangkat sebagai fallback diam-diam; siapkan font dan lisensinya sebelum komposisi teks dinamis diimplementasikan.
+
 ## Repository dan checkpoint terverifikasi
 
 - Repository resmi: `yogaadiari-sys/Printer-Live`; branch utama aplikasi: `main`; branch implementasi M2 yang sedang berjalan: `m2/engine-player-foundation-20270101`; branch dokumentasi: `project-notes`.

@@ -1653,3 +1653,39 @@ Referensi:
 - Gunakan aset Library yang sudah tersedia; pertahankan geometri/layout yang telah disetujui; jangan mengulang audit M1 atau meminta persetujuan yang sudah diberikan.
 - Sebelum satu workflow, audit seluruh batch dan selaraskan trigger/target push workflow agar tidak memicu run ganda atau mendorong hasil ke branch yang salah.
 - Tidak ada perubahan pada `commonMsgIdVerified=false`, gate Gift LIVE, batas M3/M4, atau keputusan visual/media yang telah diterima.
+
+
+---
+
+## BS. Verifikasi aktual branch M2, Actions #44, dan prasyarat artwork renderer — 1 Januari 2027
+
+### KONDISI GITHUB YANG DIVERIFIKASI
+- Repository dan akun yang terhubung benar: `yogaadiari-sys/Printer-Live`, akun `yogaadiari-sys`, akses admin.
+- Branch aplikasi: `main` pada `256440f724df4758ddd3da17d5566ea7cc86427a`; branch kerja M2: `m2/engine-player-foundation-20270101` pada `2103b0eda844b32bba4566479717205686d5ebd9`; branch dokumentasi: `project-notes`.
+- Branch M2 benar-benar enam commit di depan `main` dan tidak tertinggal. Perbandingan tree menunjukkan source M2 tersimpan, bukan draft. Jangan membuat branch duplikat atau mengulang implementasi fondasi.
+- Branch lain yang diperiksa: branch diagnostik Coins tetap terpisah; `fix/flutter-widget-tests-20270101` dan `work/m1-sheet-capacity-policy` sudah memiliki PR merge; `work/m1-unified-free-jobs` tertinggal dari main.
+- Pull request #1 dan #2 telah ditutup dengan status merged. Belum ada PR M2; M2 memang belum digabung ke main.
+
+### SOURCE DAN BATAS IMPLEMENTASI M2
+- Source yang sudah ada di branch M2: `printer_stage.dart`, `print_timeline.dart`, `runtime_asset_archive.dart`, `synthetic_print_job.dart`, `printer_companion_video.dart`, `printer_video_surface.dart`, `printer_audio_manager.dart`, dan bridge Kotlin `PfpPrinterMediaBridge.kt`.
+- Stage Canvas saat ini baru menggambar latar dan komponen mekanisme pada posisi standby. Timeline dan satu Ticker sudah ada, tetapi belum menggerakkan pose renderer yang sama. Tidak ada compositor kartu dinamis/reveal, layar printer terhubung, atau alur satu SyntheticPrintJob end-to-end. `main.dart` masih membuka `QueueSettingsScreen`.
+- Bridge Android memiliki satu ExoPlayer dan satu SoundPool. Tes Flutter membuktikan kontrak MethodChannel melalui mock; itu belum membuktikan lifecycle decoder/surface/pergantian file pada perangkat.
+- Profil timing pada test timeline adalah fixture pengujian, bukan parameter gerakan produk. Belum ada lintasan, urutan, kecepatan, akselerasi, durasi, jeda, atau batas gerak runtime yang disetujui.
+
+### VALIDASI TERBARU
+- Actions #42 dan #43 gagal saat perbaikan workflow/analyzer; Actions #44 (ID `53148382064`) berhasil pada commit pemicu `e425293f33db0d4b51f88174e750466ab15a47ee`.
+- Run #44 menjalankan formatter, Flutter analyzer, Flutter tests, dan build APK debug sampai sukses. Tes root dan PirateTok dilewati karena tidak ada perubahan source terkait pada branch M2.
+- Workflow menjalankan format sebelum analyzer/tes/build, membuat fixture H.264 hanya di jalur debug, kemudian menyinkronkan hasil format/build input ke HEAD `2103b0e`. Commit sinkronisasi berisi format source Flutter, lockfile hasil dependency resolution, dan fixture debug; tidak ada workflow kedua karena commit memakai `[skip ci]`.
+- Actions #44 tidak mengunggah artifact. Tidak ada APK yang bisa diunduh dari run tersebut. Belum ada uji HP, pengukuran frame drop/CPU/RAM, atau penerimaan visual.
+
+### AUDIT BUNDLE ARTWORK DAN FONT
+- Bundle `app/assets/pfp_m2_runtime_assets_bundle.zip` memiliki 32 entri: 12 WebP ornament, 12 layout JSON, mapping Free/Small V3, latar resmi 1536×1536, empat PNG mekanisme v4, README, dan checksum.
+- Paket sumber Library mengonfirmasi 12 master artwork dan layout; paket runtime lama yang membawa background 720×800, komponen mekanisme lama, dan tracking lama tidak boleh dipakai untuk menggantikan aset resmi M2.
+- Tidak ditemukan file font pada bundle runtime M2 atau Library yang diperiksa. Metadata layout masih mencantumkan Noto, tetapi keputusan proyek mewajibkan Roboto Serif Variable dan Roboto Variable dari sumber resmi dengan lisensi. Tambahkan aset font dan lisensinya sebelum implementasi komposisi teks; jangan memakai Noto atau font sistem sebagai fallback diam-diam.
+
+### TITIK LANJUT DAN ATURAN PERSETUJUAN
+- M1 tetap selesai. M2 tetap aktif dan fondasi awalnya sudah tersimpan; statusnya belum menjadi engine cetak terpadu.
+- Langkah berikutnya adalah menuntaskan satu engine Canvas 2D yang menghubungkan controller/timebase, satu Ticker, dan satu renderer yang sama. Pertahankan komponen/ticker/player/audio manager yang ada; jangan membuat implementasi paralel.
+- Langkah desain gerakan setelah fondasi terhubung tetap memerlukan koordinasi dan persetujuan eksplisit pengguna sebelum menentukan lintasan, urutan, kecepatan, akselerasi, durasi, jeda, travel, atau batas gerak. Jangan menurunkan parameter itu dari GIF mapping, run eksperimen lama, atau hasil akun lain.
+- Jangan masuk M3 (queue/consumer produksi), M4 (UI importer/katalog video), Gift LIVE produksi, atau auto-print. `commonMsgIdVerified=false` tetap wajib.
+- Bagian BR di atas adalah snapshot historis sebelum enam commit M2. Fakta di bagian BS ini menggantikannya untuk status terkini; jangan menggunakan klaim BR bahwa M2 belum dimulai sebagai dasar kelanjutan.
