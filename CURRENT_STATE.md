@@ -1,151 +1,143 @@
 # CURRENT_STATE — PFP Printer Android
 
-> Snapshot kesinambungan per 1 Januari 2027. Periksa ulang branch dan HEAD langsung di GitHub sebelum bekerja. Dokumen ini adalah status aktif; riwayat keputusan penting berada di DECISION_LOG.md.
+> Snapshot kesinambungan per 1 Januari 2027 setelah GitHub Actions run #41. Periksa ulang branch dan HEAD di GitHub sebelum bekerja. Dokumen ini adalah status aktif; riwayat keputusan penting tetap berada di DECISION_LOG.md.
 
 ## Status utama
 
-**Milestone aktif: M1 — kunci kebutuhan dan siapkan fondasi aplikasi. M1 masih IN PROGRESS. M2 belum dimulai.**
+**Milestone aktif: M1 — IN PROGRESS. M2 belum dimulai.**
 
-Batch terakhir menambahkan fondasi pemrosesan Free/Like dan logika segmentasi lembar Free/Small. Source dan tes lulus GitHub Actions run #35. Namun, keduanya belum terhubung ke satu PrintJob yang persisten, antrean produksi, consumer, renderer, atau mekanisme printer. Jangan menyebut Free/Like sudah mencetak otomatis atau integrasi produksi telah selesai.
+Fondasi Flutter/Android dan integrasi core M1 sudah melewati validasi gabungan. Fokus M1 yang sengaja ditinggalkan untuk chat berikutnya adalah pemeriksaan aset video/audio dan penguncian keputusan media. Jangan mengulang pekerjaan Flutter/Android atau pekerjaan core yang sudah lulus.
+
+M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat memengaruhi M2 ditutup atau secara eksplisit disetujui untuk ditunda. M2 belum dimulai: belum ada renderer Canvas 2D, animasi mekanisme runtime, pemutar video pendamping, atau mesin suara printer.
 
 ## Repository dan checkpoint terverifikasi
 
-- Repository resmi: yogaadiari-sys/Printer-Live; tetap public.
+- Repository resmi: yogaadiari-sys/Printer-Live; visibilitas tetap public.
 - Branch aplikasi: main.
-- HEAD main saat snapshot ini ditulis: 5e508007408da4aeda2b1dfc5a72365738b346fc. Commit ini hanya memperbarui README dokumentasi; tidak mengubah source, tes, dependency, atau workflow.
-- Source/test terakhir yang tervalidasi berada pada tree setelah sinkronisasi formatter commit af13b0462e5562a84228e46080f43799e838bbc9. Commit tersebut adalah sinkronisasi formatter otomatis pada empat file dengan parent c2a7e38cdc5ad3aa17c5e54f62239a03502c47e0.
-- Commit kode/tes yang diuji pada Actions run #35: c2a7e38cdc5ad3aa17c5e54f62239a03502c47e0. Run #35 menguji kode/tes tersebut, lalu step formatter otomatis menghasilkan af13b04.
-- Branch catatan: project-notes. Periksa HEAD aktual lagi saat chat baru dimulai.
-- Workflow validasi: .github/workflows/dart-core-validation.yml.
-- Actions run #35: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53056876702 — SUCCESS, 86 tes root + 8 tes paket PirateTok = 94 tes.
-- Format, verifikasi format, analyzer root, tes root, analyzer vendor, tes vendor, dan sinkronisasi formatter semuanya lulus.
-- Run #31–#34 merupakan percobaan validasi selama perbaikan bertahap dan gagal pada analyzer/tes. Akar masalah yang ditemukan sudah diperbaiki dan run #35 lulus. Jangan mengulang percobaan lama atau tes yang sama tanpa perubahan source yang relevan.
-- Tidak ada APK atau artifact aplikasi yang dihasilkan.
+- HEAD main saat snapshot ini disusun: b1c22f7bf69519aee25e46bbf02f2e6a70c47692 — hanya memperbarui README agar sesuai dengan status M1 terbaru.
+- Commit source/aplikasi terakhir sebelum pembaruan README: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f — sinkronisasi otomatis formatting M1 dan scaffold Flutter/Android setelah validasi.
+- Commit PR #2 yang diuji oleh Actions: bbc654a9554a3b81b471c097cf1078c225d26b9.
+- PR #2 telah di-squash-merge ke main; isinya memisahkan UI Pengaturan dari implementasi SQLite melalui AppSettingsRepository.
+- Branch dokumentasi: project-notes; periksa HEAD aktual lagi saat chat baru dimulai.
+- Workflow validasi gabungan: .github/workflows/dart-core-validation.yml. Workflow berjalan pada push main dengan path filter untuk kode/config aplikasi; perubahan dokumentasi saja tidak menjadi pemicu.
+- GitHub Actions run #41 (ID 53125584286): SUCCESS.
+  - Formatter dan verifikasi format: lulus.
+  - Analyzer Dart utama: lulus.
+  - Tes package utama: 96 lulus.
+  - Analyzer dan tes package PirateTok: lulus, 8 tes lulus.
+  - Flutter analyzer: lulus.
+  - Tes Flutter: 4 lulus.
+  - Build flutter build apk --debug: sukses; log menyatakan Built build/app/outputs/flutter-apk/app-debug.apk.
+  - Tahap sinkronisasi scaffold/formatting: sukses; commit otomatis 9a0324e masuk ke main.
+- Run #40 sebelumnya berakhir cancelled karena tes widget macet saat mencoba menunggu SQLite di dalam widget test. Akar masalah telah diperbaiki pada PR #2; jangan mengulang solusi lama yang menggunakan tester.runAsync untuk menunggu plugin database pada widget test.
+- Run #41 tidak mengunggah artifact APK. File APK hasil build tidak tersedia sebagai unduhan dari run tersebut. Build adalah bukti kompilasi, bukan bukti aplikasi berjalan di HP.
+- Tidak ada hasil uji perangkat Android, pengukuran RAM/CPU/frame drop, atau pengujian force-stop pada HP sasaran.
 
 ## Implementasi yang sekarang ada di main
 
 ### Konektor LIVE dan gift
-- Satu TikTokLiveConnector memakai PirateTok 0.2.1 melalui adapter internal.
+
+- Satu TikTokLiveConnector memakai PirateTok lokal piratetok_live 0.2.1 melalui adapter internal.
 - Satu LiveSessionManager memiliki satu konektor, satu SqliteGiftEventStore, dan satu GiftEventCoordinator.
-- Event gift memakai model internal NormalizedGiftEvent. Follow, Share, Like, Comment, dan Join memakai NormalizedLiveActivityEvent.
+- Event gift dinormalkan menjadi NormalizedGiftEvent; Join/Follow/Share/Comment/Like dinormalkan menjadi NormalizedLiveActivityEvent.
 - Enam ID transport gift tetap terpisah: commonMsgId, commonLogId, giftLogId, orderId, responseMessageMsgId, dan pushFrameLogId.
-- Sinyal liveEnded dipisahkan dari disconnect/reconnect biasa. State room hanya dibersihkan setelah sinyal LIVE berakhir yang eksplisit; disconnect biasa tidak membersihkan state.
-- GiftEventCoordinator memproses gift berurutan. commitEvent menyimpan identitas pesan, progress combo, dan PrintJob gift secara atomik bila event lolos gerbang identitas.
-- Harga Coins Indonesia sudah memakai katalog global TikTok, profil request yang diuji, parser fail-safe, batas streaming, timeout, dan cache 24 jam. Semantik diamond_count sebagai harga viewer Coins didukung bukti regional; kecocokan giftId dan nilai event per-unit tetap diwajibkan. Jangan menganggap harga region lain terverifikasi.
-- commonMsgIdVerified tetap false. Event gift LIVE belum boleh membuat PrintJob produksi, dan auto-print dilarang sampai gerbang ini benar-benar dibuktikan. Jangan memakai groupId, orderId, waktu, pengirim, username, atau harga sebagai fallback ID pesan.
+- Disconnect/reconnect transport dibedakan dari sinyal liveEnded; state room tidak dibersihkan saat disconnect biasa.
+- Katalog viewer Coins Indonesia sudah terintegrasi pada factory default dengan parser fail-safe, timeout, batas respons, dan cache 24 jam. Harga hanya diterima bila giftId, harga katalog positif, dan nilai sumber per-unit cocok. panelPriceVerified=false; ini bukan bukti tangkapan harga langsung panel akun pengguna. Region selain Indonesia tetap fail-closed.
+- Pengaman wajib: commonMsgIdVerified=false. Gift LIVE masih ditahan sebelum transaksi: tidak membuat PrintJob Gift produksi, tidak menulis processed-message/combo/job dari event LIVE, dan tidak boleh auto-print.
+- Jangan gunakan groupId, orderId, timestamp, pengirim, username, atau harga sebagai fallback ID pesan.
+- Pengguna telah memilih menunda observasi LIVE mandiri tambahan untuk mencari replay/retransmisi/reuse/reconnect sampai APK siap pada tahap integrasi/perangkat. Jangan mengulang observer #1/#2/#4, audit decoder, atau probe katalog Coins tanpa kebutuhan/bukti baru.
 
-### Free Event dan Like
-Source utama: lib/src/live/free_event_processor.dart, normalized_live_activity_event.dart, piratetok_live_activity_payload_adapter.dart, gift_event_store.dart, dan live_session_manager.dart.
+### PrintJob, Free/Like, SQLite, dan kapasitas antrean
 
-Aturan yang telah dikonfirmasi pengguna:
-- Join, Follow, Share, dan Comment masing-masing hanya memberi paling banyak satu klaim cetak per penonton per kategori dalam satu sesi LIVE.
-- Penonton yang sama boleh mendapat klaim terpisah dari kategori event lain pada sesi yang sama.
-- Like dihitung dari total Like sesi, bukan jumlah count pada satu push event. Satu permintaan muncul pada setiap total 100 Like: 100, 200, 300, dan seterusnya. Jika total melonjak melewati beberapa batas, semua milestone yang dilewati dibentuk satu kali.
-- Identitas penonton tidak boleh diteruskan sebagai ID mentah, username, atau nama tampilan.
+- Model PrintJob sekarang dapat mewakili gift dan freeActivity pada satu tipe data dan tabel print_jobs; field yang khusus Gift atau Free tetap nullable/terpisah dan dibaca sesuai kind.
+- SQLite schema saat ini version 4. Migrasi v3→v4 mengembangkan pengaturan Free menjadi lima sakelar kategori independen dan menambahkan penyimpanan batas antrean, sambil mempertahankan nilai master Free lama sesuai migrasi yang diuji.
+- Join, Follow, Share, dan Comment: maksimal satu klaim per penonton, per kategori, per room/sesi LIVE. Viewer ID mentah tidak diteruskan keluar adapter; yang disimpan adalah SHA-256 pseudonim berbasis room + viewer ID. Ini pseudonimisasi, bukan anonimisasi kriptografis.
+- Like: berdasarkan total Like sesi. Setiap kelipatan 100 menghasilkan satu milestone; jika total melonjak, semua milestone yang terlewati diproses sekali; total berulang/turun tidak memicu ulang.
+- Lima pengaturan Free di UI adalah Join, Follow, Share, Comment, Like. Masing-masing independen dan default OFF.
+- Perilaku kode saat kategori OFF: klaim viewer tetap dicatat atau progress maksimum Like tetap diperbarui, tetapi PrintJob tidak dibuat. Mengaktifkan kembali kategori tidak mencetak ulang event/milestone yang terjadi saat OFF.
+- Klaim/progress Free dan penyimpanan Free PrintJob dilakukan dalam transaksi SQLite yang sama. Jadi hasil Free tidak lagi hanya dikirim melalui stream memory: Free job yang diterima disimpan persisten.
+- Jika kapasitas penuh, Free job yang tidak dapat dimasukkan ditolak tanpa membuat job; klaim/progress yang telah diperbarui tetap dikonsumsi. Untuk Gift combo, semua delta ditolak sekaligus, bukan disisipkan sebagian. Ini adalah perilaku kode yang diuji, bukan scheduler/consumer aktif.
+- PrintQueueSettings tersimpan dan dapat diubah lewat Pengaturan. Default:
+  - Maksimum seluruh job menunggu: 1.000.
+  - Maksimum job Free menunggu: 800.
+  - Ruang cadangan minimum Gift berbayar: 200.
+  - Validasi: Free + cadangan Gift tidak boleh melebihi maksimum total; job aktif tidak dihitung dalam batas menunggu.
+- Aturan prioritas produk tetap: gift berbayar berdasarkan harga satu gift individual tertinggi; FIFO untuk harga sama; Free setelah semua gift berbayar yang masih menunggu; job aktif diselesaikan dan tidak dipotong.
+- Batas penting: tabel print_jobs dan persistensi job bukan scheduler produksi. Belum ada dispatcher, consumer, pemilihan job runtime, status aktif/selesai yang dijalankan mesin, atau kontrol printer. Jangan mengklaim antrean produksi/auto-print sudah beroperasi.
+- commonMsgIdVerified=false tetap menghalangi pembuatan PrintJob Gift dari LIVE; keberadaan model Gift dalam tabel tidak membuka gerbang produksi.
 
-Implementasi core saat ini:
-- Adapter menghitung viewerSessionHash dari SHA-256 atas roomId dan viewer ID. Nilai ID mentah dibuang setelah adapter. Hash ini pseudonim untuk deduplikasi, bukan anonimisasi kriptografis; jangan mengklaim data tersebut mustahil ditebak atau dipulihkan.
-- SQLite schema version 3 menambahkan free_event_settings, free_event_claims, dan like_session_progress. Kunci klaim adalah room + jenis event + viewerSessionHash. Progress Like menyimpan total tertinggi per room.
-- LiveSessionManager berlangganan activityEvents dan memproses event melalui jalur berurutan. Hasil diterbitkan melalui stream freeActivityResults.
-- FreePrintRequest memiliki ID stabil dan memakai template tetap 01_free_classic.
-- FreePrintRequest belum menjadi PrintJob dan belum ditulis ke tabel print_jobs. Hasil saat ini diterbitkan melalui stream, bukan outbox/job persisten. Crash setelah klaim/progress disimpan tetapi sebelum pemroses lanjutan menerima hasil berpotensi menyebabkan permintaan hilang.
-- Klaim dan progress Like dibersihkan setelah sinyal liveEnded eksplisit. Pengaturan master tetap disimpan.
+### Segmentasi lembar Free/Small dan Large+
 
-Dua perilaku saat OFF perlu dianggap sebagai perilaku kode saat ini, bukan keputusan produk yang sudah dikonfirmasi:
-1. Pengaturan Free saat ini berupa satu master switch global, default OFF. Belum ada UI Pengaturan. Pengguna belum memastikan apakah toggle harus satu global atau terpisah untuk Join/Follow/Share/Comment/Like.
-2. Ketika master switch OFF, klaim Join/Follow/Share/Comment tetap dicatat dan total Like tetap diperbarui, tetapi permintaan cetak tidak dibuat. Event yang lewat saat OFF tidak dicetak ulang ketika switch dinyalakan. Konfirmasi perilaku ini sebelum menganggapnya final untuk produksi.
+- PrintJobSheetSegmenter bekerja pada satu daftar PrintJob menunggu yang telah diurutkan oleh pemanggil. Ia tidak membuat queue kedua dan tidak memulai pencetakan.
+- Free dan Gift Small memakai lembar gabungan T1–T6; Large/Very Large/Super memakai lembar tersendiri dan menutup lembar Free/Small parsial.
+- Saat lembar baru dibuka, hitung job Free/Small berurutan yang tersedia (termasuk job yang sedang ditempatkan): 1–4 memilih kapasitas 4; 5 memilih kapasitas 5; 6 atau lebih memilih kapasitas 6.
+- Untuk kapasitas terpilih, satu dari pasangan template yang disetujui dipilih acak sederhana 50:50 sekali saat lembar dibuka dan tetap untuk seluruh isi lembar tersebut. T1/T2 untuk 4; T3/T4 untuk 5; T5/T6 untuk 6.
+- Lembar parsial tetap terbuka; lembar penuh ditutup/digulung; Large+ mengakhiri lembar gabungan parsial dan berdiri sendiri; sinyal LIVE berakhir menutup lembar parsial.
+- Geometri T1–T6 tidak berubah. Assignment segmenter masih logika/handoff; belum disimpan sebagai dispatch runtime dan belum menggerakkan printer/kertas secara fisik.
 
-### Segmentasi lembar Free/Small
-Source utama: lib/src/live/free_small_sheet_segmenter.dart.
+### Fondasi Flutter dan Android
 
-Aturan yang telah dikonfirmasi pengguna:
-- T1/T2 menampung 4 kartu; T3/T4 menampung 5 kartu; T5/T6 menampung 6 kartu.
-- Kartu yang tersedia langsung ditempatkan; tidak perlu menunggu semua slot penuh. Jika tiga kartu tersedia pada lembar 4-slot, lembar tetap terbuka dengan satu slot tersisa. Permintaan berikutnya dapat mengisi slot keempat.
-- Saat seluruh slot terisi, lembar ditutup/digulung.
-- Jika Gift Large, Very Large, atau Super datang ketika ada lembar Free/Small yang belum penuh, lembar parsial diakhiri dan gift besar dicetak pada lembar tersendiri.
-- LIVE berakhir menutup lembar Free/Small yang masih terbuka.
+- Aplikasi Flutter berada di folder app/; scaffold Android telah dibuat dan disimpan di app/android/.
+- Aplikasi memakai Flutter stable 3.50.4 pada workflow; analyzer dan tes berjalan.
+- UI awal memakai QueueSettingsScreen dengan lima switch Free independen dan tiga pengaturan kapasitas antrean.
+- UI dipisahkan dari SQLite lewat kontrak AppSettingsRepository; aplikasi Android menggunakan SqliteAppSettingsRepository yang membungkus store SQLite asli.
+- Tes widget menggunakan repository in-memory agar tidak menjalankan plugin database native dalam fake-async widget test. Tes adapter SQLite dilakukan secara async terpisah memakai sqflite_common_ffi dan menguji persistensi setelah database ditutup/dibuka ulang.
+- UI yang tersedia saat ini hanya fondasi Pengaturan, bukan layar utama printer/LIVE atau UI pencetakan final.
+- Build Android debug telah sukses, tetapi tes SQLite FFI terjadi pada runner Linux. Belum ada pengujian plugin SQLite pada perangkat Android, instalasi APK, koneksi LIVE dari APK, atau perilaku aplikasi setelah force-stop.
 
-Status implementasi:
-- Segmenter logis dan tes T1–T6 sudah ada.
-- Pemilihan template spesifik disuntikkan melalui callback chooseTemplate. Kebijakan memilih T1 vs T2, T3 vs T4, dan T5 vs T6 belum ditetapkan di kode.
-- Segmenter belum terhubung ke PrintJob, antrean persisten, renderer, mekanisme penggulung kertas, atau printer fisik.
-- Geometri, ukuran, gap, dan susunan artwork T1–T6 yang sudah disetujui tidak boleh diubah.
+## Aset visual dan keputusan yang tidak boleh dibuka ulang tanpa instruksi
 
-## Status antrean dan PrintJob
+- Latar statis resmi PFP_Printer_Static_Background_With_Paper.png, 1536×1536; kertas dan curl menyatu dengan latar dan tetap statis.
+- Empat komponen mekanik dinamis v4: crossbar, slider kiri, slider kanan, printhead. Peta aktif: MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json; peta v1 sudah superseded.
+- Posisi standby: printhead di tengah atas crossbar; lampu bawah printhead mati saat standby dan hanya menyala pada sapuan cetak mendatar.
+- Free/Small T1–T6 revisi v3, Large+/Dedication v2 telah disetujui. Jangan ubah geometri, ukuran, gap, bingkai, atau urutan layer tanpa instruksi.
+- Template Free tetap 01_free_classic; pasangan gift berbayar tetap tercantum di SPEC §13.3 dan dipilih 50:50 per kartu individual saat job dibuat.
+- Audit GiftTierOverrides lama sudah dilakukan sampai batas bukti. Simbol ditemukan, tetapi nilai/daftar override dan pemetaan konfigurasi lama tidak dapat dipulihkan. Jangan mengarang override.
+- Area visual printer adalah 50% tinggi area konten APK; lebarnya hampir penuh. Bukan 50% lebar panel.
 
-- PrintJob yang ada masih berorientasi gift dan memiliki field gift wajib seperti giftId, giftName, commonMsgId, individualCoinPrice, tier, profile, dan unitOrdinal.
-- Satu unit gift baru menghasilkan satu PrintJob; combo memakai delta unit baru, bukan total kumulatif. Template gift berbayar dipilih 50:50 satu kali per kartu dan disimpan pada job.
-- Tabel print_jobs menyimpan PrintJob gift dengan queueSequence AUTOINCREMENT. getPrintJobs membaca sequence ASC; ini hanya urutan masuk, bukan scheduler prioritas.
-- Belum ada satu model PrintJob yang mencakup gift dan Free secara terpadu. FreePrintRequest belum dipersistenkan sebagai job.
-- Belum ada dispatcher/scheduler antrean produksi, consumer, status transisi runtime, atau kontrol printer.
-- Satu queue dan satu consumer tetap merupakan arsitektur wajib. Jangan membuat antrean Free terpisah.
-- Aturan prioritas yang telah diterima: gift berbayar berdasarkan harga satuan tertinggi lebih dahulu; Free berada setelah semua gift berbayar yang masih menunggu; FIFO untuk harga satuan sama; job aktif diselesaikan dan tidak dipotong.
-- Maksimum kapasitas antrean dan perilaku saat penuh belum ditetapkan. Jangan memilih angka, menolak, membatalkan, atau membuang job secara diam-diam. Ini memerlukan keputusan pengguna sebelum kebijakan produksi dibuat.
+## Media — fokus tahap M1 berikutnya
 
-## GiftTierOverrides
+- Video yang terdaftar di Library adalah Screenrecorder-2026-12-10-05-44-04-957.mp4, rekaman layar TikTok LIVE vertikal berdurasi sekitar 266 detik, 720×1600, dengan UI/chat overlay. Ini adalah referensi mekanisme, bukan video default pendamping siap pakai dalam rasio 16:9.
+- File tersebut memiliki audio AAC mono, tetapi audio berasal dari rekaman layar yang sama. Belum terbukti sebagai rekaman efek printer yang bersih/terpisah. Belum ditemukan file efek suara printer terpisah yang sudah dikonfirmasi sebagai aset runtime.
+- Keputusan pengguna yang sudah disetujui: pemetaan utama video pendamping berdasarkan tier gift: Small, Large, Very Large, dan Super. Jangan bertanya ulang atau menggantinya dengan pemetaan berdasarkan nama gift sebagai aturan utama.
+- Persetujuan di atas hanya menetapkan dasar pemetaan per tier. Belum menetapkan file video untuk masing-masing tier, kapan video berganti (event diterima vs job mulai), perilaku saat beberapa gift menunggu, suara asli video ON/OFF, file efek printer, suara yang tumpang tindih, atau kontrol mute/volume.
+- Pengguna secara eksplisit meminta video/audio dikerjakan pada chat/tugas berikutnya. Jangan mengerjakan media sebelum sesi berikutnya; ini adalah fokus handoff saat ini.
 
-- Audit simbol APK lama menemukan nama seperti GiftTierThresholds, GiftTierOverrides, dan GiftTierResolution.
-- Nilai override, daftar pengecualian, dan pemetaan konfigurasi lama tidak dapat dipulihkan dari APK yang tersedia. Tidak ada daftar override yang sah untuk diimplementasikan.
-- Threshold bawaan yang disetujui tetap Small 1–49, Large 50–299, Very Large 300–499, Super 500+.
-- Jangan mengarang override atau mengubah threshold berdasarkan dugaan. Audit ini sudah dilakukan sampai batas bukti yang tersedia.
+## Status gerbang identitas dan produksi
 
-## Aset dan keputusan visual yang sudah disetujui
+- commonMsgIdVerified=false tetap wajib. Replay/retransmisi ID pesan, perilaku tiap update combo, reuse groupId setelah final, dan reconnect nyata belum terbukti.
+- Keputusan pengguna: tunda observasi LIVE mandiri tambahan sampai tersedia APK untuk uji integrasi/perangkat. Ini bukan izin membuka gate lebih awal.
+- Tidak ada Gift PrintJob produksi dari event LIVE, tidak ada auto-print, dan tidak ada consumer/dispatcher produksi.
+- Pengujian/observasi sebelumnya tidak boleh diulang tanpa alasan baru. Bukti lama dan batasnya tercatat di DECISION_LOG.md.
 
-- Latar statis resmi: PFP_Printer_Static_Background_With_Paper.png, 1536×1536; kertas dan curl menyatu dengan latar dan tetap statis.
-- Aset mekanik dinamis v4: crossbar, slider kiri, slider kanan, dan printhead. Gunakan MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json; jangan memakai peta v1.
-- Posisi standby: printhead di tengah atas crossbar; lampu bawah printhead mati saat standby dan hanya menyala selama proses cetak.
-- Free/Small T1–T6 revisi v3 telah disetujui pengguna. Large+ dan Dedication v2 juga disetujui. README_Pemetaan_Layout_Disetujui.txt dan konfirmasi pengguna adalah rujukan persetujuan; metadata draft yang bertentangan tidak membatalkan persetujuan pengguna.
-- Jangan mengubah geometri, ukuran, gap, atau urutan layout yang telah disetujui tanpa instruksi baru.
-- Pasangan template gift dan dedication tercantum dalam SPEC bagian 13.3.
-- Screenshot referensi tampilan lama: header aplikasi, area printer dominan, video 16:9 di bawahnya, kontrol bawah. Area visual printer adalah 50% tinggi area konten APK, bukan 50% lebarnya.
-- Video yang tersedia di Library adalah video referensi mekanisme. Belum ada video pendamping aplikasi dan efek suara printer yang dikonfirmasi sebagai aset runtime. Jangan menyamakan video mekanisme dengan video default pendamping.
+## Roadmap
 
-## Hal yang belum tersedia atau belum diuji
-
-- Belum ada Flutter UI, project scaffold Android, adapter SQLite Android, APK, renderer Canvas 2D, animasi, video player, atau audio engine.
-- Repository masih berupa paket Dart core. Tidak ditemukan android/, lib/main.dart, atau kerangka aplikasi Flutter pada HEAD yang diperiksa.
-- SQLite dites dengan sqflite_common_ffi di runner Linux; belum diuji pada SQLite Android atau setelah force-stop.
-- Tidak ada pengukuran RAM, CPU, frame drop, atau kualitas cetak di HP sasaran.
-- commonMsgIdVerified tetap false; replay/retransmisi, reuse groupId sesudah final, dan reconnect nyata belum dibuktikan. Pengguna telah memilih menunda observasi LIVE mandiri tambahan sampai APK tersedia. Jangan mengulang observer #1/#2/#4 atau probe katalog Coins tanpa temuan/keperluan baru.
-- Tidak ada PrintJob Free produksi, consumer antrean, auto-print, atau APK.
-
-## Roadmap resmi
-
-Roadmap pengguna: M1 → M2 → M3 → M4 → M5 → M6.
-
-| Tahap | Fokus | Status |
+| Milestone | Fokus | Status |
 |---|---|---|
-| M1 | Kunci aturan, aset, event, harga, kontrak job, kebutuhan media, dan fondasi Flutter/Android | IN PROGRESS |
-| M2 | Satu mesin cetak Canvas 2D, mekanisme visual, video/audio dasar, APK uji untuk penilaian pengguna | Belum dimulai |
-| M3 | Satu antrean produksi, satu consumer, prioritas gift, status job, penanganan penuh/gagal | Menunggu M1 dan M2 |
-| M4 | Hubungkan LIVE, antrean, video, dan Pengaturan | Menunggu M1–M3 |
-| M5 | Uji seluruh aplikasi pada perangkat sasaran | Menunggu M4 |
+| M1 | Kunci kebutuhan, aset, aturan event/job/media, dan fondasi Flutter/Android | IN PROGRESS — fokus berikutnya audit video/audio |
+| M2 | Satu mesin Canvas 2D, gerak mekanisme, video/audio dasar, APK uji visual | Belum dimulai |
+| M3 | Satu scheduler/consumer antrean, prioritas gift, status job, penanganan gagal/penuh | Belum dimulai |
+| M4 | Integrasi LIVE, antrean, video, dan Pengaturan | Menunggu M1–M3 |
+| M5 | Uji aplikasi terintegrasi pada perangkat sasaran | Menunggu M4 |
 | M6 | APK final | Menunggu M5 |
 
 ## Langkah berikutnya yang direkomendasikan
 
-**Lanjutkan M1 dengan mengintegrasikan permintaan Free/Like dan segmentasi lembar ke satu kontrak job/penyimpanan yang sama dengan gift, tanpa membuat queue kedua atau consumer paralel.** Sebelum perubahan kode, selesaikan keputusan material yang belum dikunci:
-1. Apakah Pengaturan Free harus satu master switch atau toggle terpisah per kategori?
-2. Apakah event yang datang saat Free OFF harus tetap mengonsumsi klaim dan memperbarui progress Like seperti perilaku kode sekarang, atau harus dijeda?
-3. Tetapkan kapasitas maksimum antrean dan kebijakan saat penuh. Jangan mengarang angka.
-4. Tetapkan cara memilih layout yang disetujui pada tiap kapasitas: T1/T2, T3/T4, T5/T6, berdasarkan data layout dan kebutuhan kartu yang benar-benar tersedia.
+**Pada chat berikutnya, tuntaskan pemeriksaan aset video/audio dan keputusan media M1.** Mulai dari aset yang benar-benar tersedia di Library/repository, periksa isi, format, durasi, resolusi, kualitas, audio track, dan kelayakan hak penggunaan. Pisahkan fakta file dari kebutuhan produk.
 
-Setelah keputusan yang terdampak jelas, kerjakan satu batch terpadu:
-- Bentuk satu model job yang dapat mewakili gift dan Free, dengan field khusus masing-masing yang tervalidasi.
-- Persistensikan klaim/progress dan Free job secara atomik agar aplikasi yang berhenti di tengah proses tidak kehilangan permintaan.
-- Tempatkan Free dan Small pada segmenter T1–T6, serta Large+ sebagai lembar tersendiri.
-- Pertahankan satu tabel/queue, aturan prioritas, ID stabil, dan gate commonMsgIdVerified=false.
-- Tambahkan migrasi dan tes regresi seluruh jalur yang berubah.
-- Audit/preflight semua source dan tes sebelum satu workflow gabungan.
+Keputusan yang masih perlu diselesaikan setelah pemeriksaan:
+1. File mana yang menjadi default video dan file untuk masing-masing tier Small/Large/Very Large/Super; apakah diperlukan video baru atau cukup mengimpor file yang pengguna miliki.
+2. Video berubah ketika event diterima atau ketika job mulai diproses; bagaimana menjaga video sesuai dengan job yang benar jika beberapa gift menunggu.
+3. Audio asli video pendamping diputar atau dibisukan.
+4. Efek suara printer apa yang tersedia/berhak digunakan, fase mana yang memakai masing-masing suara, dan kombinasi suara bersamaan.
+5. Apakah perlu kontrol mute/volume.
 
-Jangan membuat scheduler/consumer produksi sebelum batas M3, dan jangan mulai renderer/animasi M2 sebelum sisa M1 serta bentuk PrintJob disepakati. Sesudah core job stabil, tuntaskan keputusan aset video/audio dan fondasi Flutter/Android paling dasar untuk menyelesaikan M1.
+Jangan membuat file media generik atau memilih efek suara pengganti tanpa persetujuan pengguna. Jangan mulai renderer/player/audio engine M2 sebelum kebutuhan media cukup jelas. Tidak perlu menjalankan GitHub Actions untuk perubahan catatan saja.
 
-## Aturan wajib GitHub Actions
+## Aturan GitHub Actions untuk pekerjaan berikutnya
 
-- Inventarisasikan tes lulus/gagal/belum diuji sebelum setiap run. Jangan ulangi tes untuk source yang tidak berubah.
-- Selesaikan audit source, dependency, import/path, format, dan tes secara lokal bila tersedia.
-- Gabungkan seluruh tes terkait ke satu batch; satu batch siap = satu workflow validasi gabungan pada satu SHA.
-- Jangan membuat run per perubahan kecil, run paralel, formatter-only, diagnostik, atau untuk dokumentasi.
-- Jika gagal, baca seluruh log dan perbaiki seluruh akar masalah yang diketahui sebelum satu validasi gabungan berikutnya.
-- Branch project-notes dan perubahan README dokumentasi tidak boleh memicu workflow aplikasi.
-- Jangan pernah mengklaim APK/test selesai bila artifact atau hasil aktual belum diperiksa.
+- Efisiensi Actions adalah syarat mutlak; tidak ada run per perubahan kecil.
+- Sebelum satu run, inventarisasikan tes yang sudah lulus, yang berubah, dan yang memang perlu diulang.
+- Selesaikan audit source, import/path, dependency, konfigurasi, formatter, analyzer, tes relevan, serta workflow preflight sebelum menjalankan satu workflow gabungan pada satu SHA.
+- Perubahan dokumentasi di project-notes dan README saja tidak boleh memicu workflow aplikasi.
+- Build APK hanya bila dibutuhkan untuk uji perangkat atau deliverable tahapnya; run #41 hanya memverifikasi kompilasi debug, tidak menyediakan APK unduhan.

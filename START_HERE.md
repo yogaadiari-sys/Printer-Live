@@ -36,13 +36,17 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif per 1 Januari 2027
+## Titik sambung aktif per 1 Januari 2027 — setelah Actions #41
 
-- Snapshot kesinambungan terbaru ada di CURRENT_STATE.md. Baca sampai bagian Langkah berikutnya yang direkomendasikan; jangan memakai daftar pekerjaan dari snapshot historis di DECISION_LOG.
-- Kode Free/Like dan segmentasi T1–T6 sudah lulus Actions run #35, tetapi FreePrintRequest belum menjadi PrintJob persisten dan belum masuk antrean. Jangan mengklaimnya terintegrasi ke printer.
-- M1 masih IN PROGRESS; M2 belum dimulai. Langkah berikutnya adalah menyatukan kontrak job Free dan gift serta segmentasi pada satu jalur, setelah mengunci pilihan setting Free, semantik saat OFF, kapasitas queue, dan pemilihan layout.
-- Jangan mengulang LIVE observer #1/#2/#4, audit decoder, atau probe katalog Coins. Pertahankan commonMsgIdVerified=false dan larangan auto-print.
-
+- Baca CURRENT_STATE.md sebagai satu-satunya snapshot status terbaru; jangan mengambil langkah berikutnya dari checkpoint historis di DECISION_LOG.
+- Repository: yogaadiari-sys/Printer-Live; branch aplikasi main, branch dokumentasi project-notes.
+- HEAD aplikasi setelah sinkronisasi scaffold: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f; README diselaraskan setelahnya pada commit b1c22f7bf69519aee25e46bbf02f2e6a70c47692.
+- GitHub Actions run #41 SUCCESS: 96 tes root, 8 tes PirateTok, 4 tes Flutter lulus; formatter/analyzer lulus; build APK Android debug sukses. Tidak ada artifact APK yang diunggah dan belum ada pengujian di HP.
+- Perbaikan Flutter: UI Pengaturan dipisahkan dari SQLite lewat AppSettingsRepository; aplikasi Android tetap memakai adapter SQLite asli; widget test menggunakan repository in-memory; SQLite persistence diuji async terpisah dengan FFI. Jangan mengulang perbaikan lama yang memakai tester.runAsync untuk menunggu SQLite di widget test.
+- M1 masih IN PROGRESS; M2 belum dimulai. Core PrintJob Free/Gift, lima toggle Free, batas queue, segmentasi T1–T6, dan fondasi Flutter/Android telah diintegrasikan/diuji. Segmenter belum dijalankan consumer produksi.
+- commonMsgIdVerified=false wajib dipertahankan; tidak ada Gift PrintJob LIVE produksi atau auto-print. Replay/reconnect/reuse identitas ditunda sampai uji APK.
+- Fokus chat berikutnya: audit aset dan keputusan video pendamping serta suara printer. Pengguna menyetujui pemetaan video utama berdasarkan tier gift: Small, Large, Very Large, Super. Keputusan waktu pergantian, antrean beberapa gift, audio video, efek printer, dan mute/volume belum disetujui.
+- Jangan mengulang tes yang sudah lulus, observer LIVE #1/#2/#4, audit decoder, atau probe katalog Coins tanpa alasan/bukti baru.
 
 ## Aturan kerja yang tidak boleh dilanggar
 
@@ -149,13 +153,13 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 ### I. Video pendamping dan suara printer
 
-- Area video pendamping berada di bawah area printer, memakai rasio 16:9, dan terus memutar video default saat tidak ada gift yang sedang diproses.
-- Saat gift diproses, video berganti ke video yang sesuai; setelah cetakan gift selesai, kembali ke video default.
-- Pengguna dapat memasukkan dan mengatur kumpulan video melalui menu Pengaturan aplikasi.
-- Suara kepala cetak, proses cetak, dan slider/rel harus natural serta mengikuti gerakan printer. Suara kertas hanya digunakan bila memang cocok dengan fase cetak yang disepakati; jangan menyiratkan kertas bergerak karena visual kertas sekarang statis.
-- Semua pemutaran media wajib ringan: satu pemutar video aktif, tidak memutar beberapa video bersamaan, tidak memproses video/audio setiap frame, dan memakai kualitas yang cukup jelas tanpa patah-patah.
-- Video pendamping dan suara efek printer adalah dua hal berbeda. Jangan menganggap suara bawaan video menggantikan efek suara printer tanpa keputusan pengguna.
-- Detail yang belum jelas harus diperiksa atau dikonfirmasi pada M1, bukan ditebak saat implementasi.
+- Area video pendamping berada di bawah area printer, rasio 16:9. Saat idle video default berulang; saat gift diproses video mengikuti pekerjaan aktif; setelah selesai kembali ke default.
+- Pemetaan utama video pendamping telah disetujui berdasarkan tier gift: Small, Large, Very Large, dan Super. Jangan meminta persetujuan ulang untuk dasar pemetaan ini.
+- Persetujuan tier tidak menentukan file video mana, waktu pergantian, perlakuan beberapa gift menunggu, atau suara asli video.
+- Suara printer harus natural dan sinkron terhadap fase gerakan: printhead, proses cetak, slider/rel; suara kertas hanya bila ada sumber yang tepat dan sesuai keputusan.
+- Video pendamping dan efek suara printer adalah dua sumber berbeda. Audio bawaan rekaman referensi tidak otomatis layak menjadi efek printer.
+- Media harus ringan: satu pemutar aktif, satu pengelola suara sederhana, tidak memproses media setiap frame, dan tidak memuat seluruh koleksi ke memori.
+- Status aset, keputusan yang sudah disetujui, dan pertanyaan yang masih terbuka tercantum di CURRENT_STATE.md. Chat/tugas berikutnya yang menangani media harus memeriksa isi file aktual sebelum memilihnya.
 
 ## Alur kerja sederhana untuk setiap rangkaian perubahan
 
@@ -221,51 +225,52 @@ Aturan ini berasal langsung dari pengguna dan wajib diikuti setiap chat.
 6. Untuk keputusan implementasi rutin yang sudah jelas dibatasi SPEC dan tidak mengubah hasil/perilaku, gunakan metode paling sederhana yang terbukti. Bila masih ragu apakah pilihan itu sesuai SPEC, wajib konfirmasi sebelum menerapkannya.
 7. Jika ada beberapa pendekatan yang secara material berbeda, jelaskan perbedaan dan rekomendasi teknisnya, lalu minta konfirmasi. Jangan memilih diam-diam hanya agar pekerjaan terlihat maju.
 
-## Template prompt singkat untuk chat baru atau chat yang terputus
+## Template prompt untuk chat baru atau chat yang terputus
 
-Salin prompt berikut untuk meneruskan pekerjaan dari kondisi repository terbaru:
+Salin prompt berikut untuk melanjutkan tahap media M1. Jangan mengulang pekerjaan core atau Flutter/Android yang sudah selesai.
 
-```text
-Lanjutkan proyek PFP Printer Android dari kondisi repository terbaru. Jangan mengulang pekerjaan yang sudah selesai dan jangan mengerjakan di luar tahap aktif.
+~~~text
+Lanjutkan proyek PFP Printer Android dari keadaan repository terbaru. Fokus tugas chat ini adalah menuntaskan pemeriksaan aset dan keputusan video pendamping serta suara printer sebagai tahap terakhir M1. Jangan mulai M2 atau mengulang pekerjaan sebelumnya.
 
 Repository: https://github.com/yogaadiari-sys/Printer-Live
 Branch aplikasi: main
 Branch dokumentasi: project-notes
-Milestone aktif: M1 masih IN PROGRESS. M2 belum dimulai.
 
-Urutan wajib sebelum mengubah apa pun:
-1. Periksa HEAD terbaru branch main dan project-notes.
-2. Baca START_HERE.md, CURRENT_STATE.md, bagian relevan SPEC.md (13.1–13.6 dan roadmap M1/M2), lalu DECISION_LOG.md.
-3. Audit source/test aktual di main dan pastikan tidak ada perubahan sejak snapshot. Gunakan repository sebagai sumber kebenaran, bukan ingatan chat.
+Urutan wajib sebelum bekerja:
+1. Periksa HEAD aktual branch main dan project-notes.
+2. Baca START_HERE.md, CURRENT_STATE.md, bagian SPEC.md yang relevan (2.3, 2.4, 8.1, 9, dan roadmap M1 pada §14), lalu DECISION_LOG.md bagian terbaru.
+3. Periksa daftar aset aktual di Library/repository. Buka/analisis file yang relevan; jangan menyimpulkan isi media dari nama file.
+4. Gunakan repository sebagai sumber kebenaran. Jangan bertanya ulang hal yang sudah diputuskan.
 
-Posisi source dan bukti:
-- Source main terakhir: 7bdea2cf8783cfea76fba8875c4d3427f06571ef.
-- Decoder protobuf pada commit itu sudah diperbaiki: commonLogId, giftLogId, dan orderId dibaca sebagai string; commonMsgId tetap berasal dari CommonMessageData.msgId. Keenam ID transport tetap terpisah.
-- Actions #30, ID 53045267975: success, 71 tes root + 8 tes vendor = 79; format, analyzer root/vendor, tes root/vendor lulus.
-- Katalog harga Coins Indonesia telah diintegrasikan ke factory default dan diuji. Jangan ulangi probe atau pekerjaan katalog Coins.
-- LIVE Observer #4, ID 53048668480, success pada SHA 7bdea2c: username abukultsum116gmail.com, handshake berhasil, observasi 300 detik, 123 gift, tidak ada error atau disconnect.
-- Hasil observer #4: commonMsgId 123/123 tersedia dan unik; commonLogId dan giftLogId masing-masing 123/123 tersedia dengan 90 fingerprint unik dan 33 pengulangan; orderId 0/123; responseMessageMsgId 123/123 unik; pushFrameLogId 123/123, 92 unik/31 pengulangan; groupId 117/123.
-- Combo #4: 112 event, 33 pertama terlihat, 79 pembaruan, 33 final, tidak ada payload invalid/count turun/kandidat groupId reuse/ID final sama muncul lagi. Retransmisi dan reconnect tidak teramati; LIVE-ended marker juga tidak terlihat sebelum durasi habis.
-- Keputusan pengguna: jangan mengulang observasi LIVE mandiri hanya untuk mengejar replay/reconnect. Pengujian praktis identitas/replay/reuse/reconnect ditunda sampai APK tersedia untuk diuji. Ini bukan izin membuka gate lebih awal.
-- commonMsgIdVerified wajib tetap false. Tidak boleh ada PrintJob produksi, deduplikasi produksi yang diaktifkan, atau auto-print sampai bukti identitas cukup. Jangan gunakan fallback groupId/orderId/waktu/pengirim/harga.
-- Jangan menganggap tidak ditemukannya retransmisi atau groupId reuse dalam sesi #4 sebagai bukti bahwa hal itu mustahil.
+Status core yang sudah selesai dan tidak boleh diulang:
+- Main source/scaffold terakhir: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f; README diselaraskan setelahnya pada b1c22f7bf69519aee25e46bbf02f2e6a70c47692.
+- GitHub Actions #41, ID 53125584286: SUCCESS. 96 tes root, 8 tes PirateTok, 4 tes Flutter lulus; formatter/analyzer lulus; flutter build apk --debug sukses. Tidak ada APK artifact yang diunggah, dan belum ada tes pada HP.
+- Perbaikan Flutter yang sudah lulus: AppSettingsRepository memisahkan UI dari SQLite, app Android memakai SqliteAppSettingsRepository, widget test menggunakan in-memory repository, dan SQLite FFI integration test async terpisah. Jangan mengulang masalah pumpAndSettle/tester.runAsync.
+- Satu model PrintJob mendukung Gift dan Free pada SQLite schema v4. Free claims/progress dan PrintJob persisten di-commit atomik. Lima toggle Free independen; kapasitas queue default 1.000 total, 800 Free, cadangan Gift 200.
+- PrintJobSheetSegmenter menangani Free/Small T1–T6 dan Large+ standalone secara logis, tetapi belum ada dispatcher/consumer produksi. Jangan membuat worker/queue kedua.
+- commonMsgIdVerified tetap false. Tidak boleh membuat PrintJob Gift dari event LIVE produksi atau mengaktifkan auto-print. Uji identitas/replay/reconnect ditunda sampai uji perangkat; jangan mengulang observer #1/#2/#4, audit decoder, atau probe Coins tanpa alasan baru.
 
-Fokus kerja berikutnya adalah menuntaskan sisa M1 dalam satu rangkaian yang saling terkait:
-1. Audit dan lengkapi pembentukan permintaan Free/Like serta hubungan jumlah delta gift ke format lembar Free/Small berkapasitas 4, 5, atau 6. Jangan mengubah kontrak satu unit delta per PrintJob tanpa alasan dan keputusan yang sah.
-2. Tetapkan kapasitas maksimum antrean serta perilaku aman ketika penuh; periksa keputusan bisnis yang sudah ada dan tanyakan hanya bila pilihan material memang belum tersedia.
-3. Periksa aset video dan audio yang benar-benar tersedia serta izinnya. Lengkapi keputusan pemetaan video per gift, saat perpindahan video, perilaku beberapa job menunggu, suara asli video, sumber efek printer, dan kebutuhan volume/senyap. Jangan menebak isi file dari nama.
-4. Audit kebutuhan Android/Flutter dan buat fondasi aplikasi minimal sesuai SPEC; pastikan build dasar dapat diverifikasi. APK uji untuk penilaian visual tetap menjadi deliverable M2, bukan dibuat untuk setiap perubahan kecil.
-5. Periksa apakah pengecualian gift/override warisan APK lama dapat dipastikan dari sumber yang tersedia; jangan mengarang daftar override.
+Keputusan media yang sudah disetujui:
+- Pemetaan utama video pendamping berdasarkan tier gift: Small, Large, Very Large, dan Super. Ini sudah disetujui pengguna; jangan tanya ulang.
+- Area video 16:9 di bawah printer, default berulang saat idle, video mengikuti gift saat diproses, lalu kembali ke default setelah selesai.
+- Efek suara printer harus natural dan sinkron pada fase printhead, cetak, dan slider/rel. Audio kertas hanya bila ada sumber yang benar dan sesuai keputusan.
+- Video pendamping dan efek suara printer adalah dua fungsi berbeda.
 
-Jangan mengulang audit decoder, pengamatan LIVE #1–#4, tes yang sudah lulus, atau katalog Coins tanpa alasan baru. Jangan membuka M2 sebelum kriteria M1 terpenuhi. Setelah M1 selesai, lanjutkan M2 sesuai SPEC: satu mesin Canvas 2D, satu timebase/ticker, semua kelompok kartu, mekanisme, video 16:9, suara, dan APK uji untuk penilaian langsung.
+Aset yang diketahui dari pemeriksaan terdahulu (tetap verifikasi file aktual):
+- Ada satu rekaman Screenrecorder-2026-12-10-05-44-04-957.mp4, sekitar 266 detik, resolusi 720×1600, orientasi portrait, berisi tampilan TikTok LIVE dengan overlay/chat. Itu adalah referensi mekanisme, bukan video default 16:9 siap pakai.
+- Rekaman tersebut memiliki audio AAC mono dari screen recording yang sama. Belum terbukti audio itu merupakan efek printer yang bersih/terpisah. Belum ada file efek suara printer terpisah yang dikonfirmasi sebagai aset runtime.
 
-Aturan kerja:
-- Hindari micro-task buatan; gabungkan pekerjaan yang saling bergantung.
-- Periksa source, aset, keputusan, tes, konfigurasi Android, dan workflow sebelum mengubah kode.
-- Efisiensi GitHub Actions adalah syarat mutlak: audit semua tes, format, analyzer, dependency, dan preflight terlebih dahulu; satu batch source/test koheren cukup satu workflow gabungan pada satu SHA bila memang diperlukan. Dokumentasi saja tidak boleh memicu Actions.
-- Jangan minta pengguna mengulang keputusan yang sudah tercatat. Jika ketidakpastian material masih ada setelah memeriksa repository/aset, tanyakan satu hal paling penting sebelum menerapkan bagian yang terdampak.
-- Sinkronkan CURRENT_STATE/SPEC/DECISION_LOG pada project-notes jika status atau keputusan berubah. Pertahankan main sebagai sumber source aplikasi.
-```
+Tuntaskan pemeriksaan dan laporkan secara terpisah:
+1. Inventarisasi semua video/audio yang betul-betul tersedia, format, durasi, resolusi, frame rate, codec, audio track, kualitas, dan bukti izin/penggunaan. Jangan menggunakan file yang tidak jelas haknya.
+2. Tentukan apakah ada video default yang layak dan video yang layak untuk masing-masing tier Small/Large/Very Large/Super. Jika belum tersedia, jelaskan kekosongan yang sebenarnya; jangan membuat video pengganti sendiri.
+3. Selesaikan kapan video berganti: saat event diterima atau ketika job mulai diproses; periksa bagaimana video tetap cocok dengan job aktif ketika beberapa gift menunggu.
+4. Pastikan apakah suara asli video pendamping diputar atau dibisukan.
+5. Inventarisasi efek suara printer yang benar-benar tersedia. Cocokkan suara dengan fase printhead, cetak, slider/rel, dan kertas bila ada. Tentukan apakah suara perlu tumpang tindih dan apakah kontrol mute/volume dibutuhkan.
+6. Bila aset/bukti belum cukup atau terdapat beberapa pilihan material yang berbeda, jelaskan fakta dan konsekuensinya lalu ajukan satu pertanyaan paling penting. Jangan menebak dan jangan mengunci keputusan atas nama pengguna.
+7. Setelah keputusan benar-benar jelas, perbarui SPEC.md, CURRENT_STATE.md, dan DECISION_LOG.md. Jangan mengubah geometri artwork yang sudah disetujui.
+
+Jangan mengerjakan renderer Canvas 2D, video player, audio engine, APK visual M2, scheduler/consumer M3, atau auto-print dalam tugas ini kecuali pengguna secara eksplisit mengubah cakupan. Jangan menjalankan GitHub Actions untuk perubahan dokumentasi saja. Efisiensi Actions tetap wajib untuk batch kode berikutnya.
+~~~
 
 
 ## Prosedur kesinambungan dan handoff antarchat

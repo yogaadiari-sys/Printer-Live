@@ -1452,3 +1452,47 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - Simpan klaim/progress dan job Free secara atomik agar event yang sudah diklaim tidak hilang saat proses aplikasi berhenti.
 - Jangan mulai scheduler/consumer produksi sebelum batas M3 dan jangan mulai M2 sebelum sisa M1, kontrak job, aset/media, dan fondasi Flutter/Android cukup jelas.
 - Jangan ulangi observer LIVE #1/#2/#4, audit decoder, atau probe katalog Coins tanpa kebutuhan/bukti baru. commonMsgIdVerified=false tidak berubah.
+
+
+## BL. Integrasi PrintJob Free, kapasitas antrean, fondasi Flutter/Android, dan handoff media — 1 Januari 2027
+
+### IMPLEMENTASI YANG TERSIMPAN DI MAIN
+- PR #2 telah di-squash-merge. Commit integrasi: bbc654a9554a3b81b471c097cf1078c225d26b9.
+- Commit sinkronisasi setelah validasi: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f. Commit ini menambahkan scaffold Android yang dihasilkan Flutter, app/.metadata, app/pubspec.lock, dan sinkronisasi formatting M1.
+- README main kemudian diselaraskan dengan status M1 pada commit b1c22f7bf69519aee25e46bbf02f2e6a70c47692. Perubahan README tidak masuk path filter workflow aplikasi.
+- Kontrak PrintJob mendukung PrintJobKind.gift dan PrintJobKind.freeActivity; keduanya memakai satu tabel print_jobs. SQLite schema version 4.
+- Klaim viewer/progress Like dan Free PrintJob disimpan dalam satu transaksi SQLite. Lima switch Free independen (Join, Follow, Share, Comment, Like) tersedia pada UI Pengaturan dan default OFF.
+- Perilaku OFF: klaim Join/Follow/Share/Comment tetap tersimpan dan progress Like tetap diperbarui, tetapi tidak membuat job. Event/milestone ketika OFF tidak dicetak retroaktif ketika switch dinyalakan.
+- Kapasitas queue tersimpan: max total 1.000 job menunggu, max Free 800, cadangan Gift 200. Validasi mengharuskan max Free + cadangan Gift <= max total. Nilai dapat diubah lewat UI Pengaturan.
+- Saat kapasitas tidak cukup, Free request/job ditolak dan tidak dibuat; claim/progress tetap dikonsumsi. Gift combo yang melewati kapasitas ditolak lengkap, bukan sebagian. Tidak ada retry otomatis.
+- PrintJobSheetSegmenter sekarang menerima daftar PrintJob bersama yang sudah diurutkan caller. Free/Small memakai T1–T6; Large+ standalone. Saat membuka sheet, jumlah job Free/Small berurutan menentukan kapasitas: 1–4 -> 4; 5 -> 5; 6+ -> 6. Pilihan layout pada pasangan kapasitas adalah acak 50:50 sekali per sheet, lalu dikunci. Ini masih assignment logis, bukan consumer/dispatch produksi.
+- Scheduler/dispatcher/consumer, prioritas runtime, penggerak fisik, dan auto-print tetap belum dibuat. commonMsgIdVerified=false tidak berubah.
+
+### PERBAIKAN FLUTTER YANG MENUTUP RUN #40
+- Actions #40 berhenti pada tes widget pertama dengan timeout 10 menit. Penyebabnya adalah widget test mencoba menunggu operasi SQLite melalui fake-async tester; pendekatan tester.runAsync sebelumnya juga tidak mengatasi akar ketergantungan tersebut.
+- PR #2 memperkenalkan AppSettingsRepository dan SqliteAppSettingsRepository. QueueSettingsScreen menerima interface repository, tidak lagi terikat langsung pada store SQLite.
+- Tiga widget tests memakai repository in-memory yang cepat. Tes adapter SQLite dipisah ke sqlite_settings_repository_test.dart, sebagai tes async biasa yang memakai sqflite_common_ffi dan menguji persistensi setelah database ditutup/dibuka ulang.
+- Aplikasi Android tetap memakai SqliteAppSettingsRepository yang membungkus SqliteGiftEventStore asli; penyimpanan produksi tidak diganti menjadi memory.
+- Ini memperbaiki penyebab timeout; jangan mengembalikan plugin SQLite ke dalam fake-async widget tests.
+
+### VALIDASI OTOMATIS — RUN #41
+- GitHub Actions run #41 (ID 53125584286): SUCCESS.
+- Diuji pada commit bbc654a9554a3b81b471c097cf1078c225d26b9; setelah semua langkah berhasil, workflow menyinkronkan hasil formatting/scaffold ke 9a0324e7...
+- Hasil: 96 tes root lulus; 8 tes PirateTok lulus; 4 tes Flutter lulus; format/verifikasi format dan analyzer root/vendor/Flutter lulus; flutter build apk --debug sukses.
+- Log build mengonfirmasi Built build/app/outputs/flutter-apk/app-debug.apk.
+- Run #41 tidak mengunggah artifact APK. Tidak ada tautan unduhan APK yang tersedia dari workflow. Build hanya bukti kompilasi; belum ada instalasi atau tes pada HP Android.
+- Run #40 tetap tercatat cancelled, bukan success. Jangan menghapus sejarah kegagalannya; run #41 adalah validasi sukses setelah perbaikan.
+
+### KEPUTUSAN PENGGUNA — MEDIA
+- Pada 1 Januari 2027, pengguna menyetujui bahwa pemetaan utama video pendamping menggunakan tier gift: Small, Large, Very Large, dan Super.
+- Persetujuan ini hanya memilih dasar pemetaan. File untuk tiap tier, file default, kapan video berganti (event masuk vs job mulai), perlakuan saat beberapa gift menunggu, audio asli video ON/OFF, file efek suara printer, suara yang boleh bersamaan, dan kontrol mute/volume belum disetujui.
+- Pengguna meminta agar video/audio tidak dikerjakan saat menyelesaikan Flutter, lalu menetapkan media sebagai tugas pada chat berikutnya. Jadi status M1 tetap IN PROGRESS dan fokus chat berikutnya adalah audit aset/keputusan media, bukan M2.
+- Rekaman Screenrecorder-2026-12-10-05-44-04-957.mp4 yang tersedia dari Library adalah screen recording TikTok LIVE vertikal sekitar 266 detik, 720×1600, dengan overlay/chat. Audio AAC mono merupakan track rekaman itu sendiri; belum ada bukti audio tersebut merupakan efek printer yang bersih. Tidak ada efek suara printer terpisah yang telah dikonfirmasi sebagai aset runtime. Periksa kembali daftar dan isi Library pada sesi media; jangan mengarang aset.
+- Jangan membuat video/audio generik atau memilih efek suara pengganti tanpa persetujuan pengguna.
+
+### BATAS STATUS DAN HANDOFF
+- M1 masih IN PROGRESS karena pemeriksaan media/keputusan media belum diselesaikan. M2 belum dimulai.
+- Fondasi Flutter/Android sudah selesai diverifikasi pada CI, tetapi UI yang ada masih fondasi Pengaturan; belum ada layar printer/LIVE, renderer, pemutar video, atau audio engine.
+- SQLite FFI diuji pada runner Linux; plugin SQLite belum diuji pada HP. Belum ada pengukuran RAM/CPU/performa perangkat.
+- commonMsgIdVerified=false tetap wajib. Pengujian replay/reconnect/reuse identitas ditunda ke tahap APK/perangkat; jangan membuka gate.
+- Langkah berikutnya: inventarisasi aset video/audio aktual, evaluasi format/durasi/resolusi/audio track/hak penggunaan, lalu kunci file per tier, pergantian video, audio video, sumber suara printer, simultanitas, dan mute/volume. Perbarui CURRENT_STATE/SPEC/DECISION_LOG setelah hasil dan keputusan benar-benar tersedia.
