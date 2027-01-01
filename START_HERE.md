@@ -36,17 +36,20 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif per 1 Januari 2027 — setelah Actions #41
+## Titik sambung aktif per 1 Januari 2027 — revisi alur milestone media
 
-- Baca CURRENT_STATE.md sebagai satu-satunya snapshot status terbaru; jangan mengambil langkah berikutnya dari checkpoint historis di DECISION_LOG.
+- Baca CURRENT_STATE.md sebagai snapshot status aktif; periksa lagi HEAD branch main dan project-notes sebelum perubahan.
 - Repository: yogaadiari-sys/Printer-Live; branch aplikasi main, branch dokumentasi project-notes.
-- HEAD aplikasi setelah sinkronisasi scaffold: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f; README diselaraskan setelahnya pada commit b1c22f7bf69519aee25e46bbf02f2e6a70c47692.
-- GitHub Actions run #41 SUCCESS: 96 tes root, 8 tes PirateTok, 4 tes Flutter lulus; formatter/analyzer lulus; build APK Android debug sukses. Tidak ada artifact APK yang diunggah dan belum ada pengujian di HP.
-- Perbaikan Flutter: UI Pengaturan dipisahkan dari SQLite lewat AppSettingsRepository; aplikasi Android tetap memakai adapter SQLite asli; widget test menggunakan repository in-memory; SQLite persistence diuji async terpisah dengan FFI. Jangan mengulang perbaikan lama yang memakai tester.runAsync untuk menunggu SQLite di widget test.
-- M1 masih IN PROGRESS; M2 belum dimulai. Core PrintJob Free/Gift, lima toggle Free, batas queue, segmentasi T1–T6, dan fondasi Flutter/Android telah diintegrasikan/diuji. Segmenter belum dijalankan consumer produksi.
-- commonMsgIdVerified=false wajib dipertahankan; tidak ada Gift PrintJob LIVE produksi atau auto-print. Replay/reconnect/reuse identitas ditunda sampai uji APK.
-- Fokus chat berikutnya: audit aset dan keputusan video pendamping serta suara printer. Pengguna menyetujui pemetaan video utama berdasarkan tier gift: Small, Large, Very Large, Super. Keputusan waktu pergantian, antrean beberapa gift, audio video, efek printer, dan mute/volume belum disetujui.
-- Jangan mengulang tes yang sudah lulus, observer LIVE #1/#2/#4, audit decoder, atau probe katalog Coins tanpa alasan/bukti baru.
+- HEAD aplikasi yang telah diverifikasi sebelum revisi catatan ini: 2f1d342db8397de7d67e259d290bdd74c00f0d43. Perubahan tersebut hanya mengklarifikasi tidak adanya video pendamping/audio printer; core aplikasi tidak berubah.
+- Validasi terakhir: GitHub Actions #41, ID 53125584286, SUCCESS. Hasilnya 96 tes root, 8 tes PirateTok, 4 tes Flutter; formatter/analyzer root/vendor/Flutter lulus; build APK debug berhasil. Tidak ada artifact APK yang diunggah dan belum ada uji HP.
+- Core Free/Like, PrintJob Gift/Free, SQLite schema v4, lima toggle Free, batas queue, segmentasi T1–T6, dan fondasi Flutter/Android tidak boleh dikerjakan ulang tanpa temuan baru pada source.
+- M1 masih IN PROGRESS; M2 belum dimulai. Fokus M1 adalah menyelesaikan kontrak media, bukan mulai membangun renderer/player/audio engine.
+- Media aktual telah diperiksa: tidak ada video pendamping atau file efek suara printer. Rekaman LIVE root Library adalah referensi visual mekanisme portrait 720×1600 dengan overlay/chat dan audio insidental; bukan konten pendamping/efek printer. Folder aset printer memuat gambar/layer/layout/ZIP, bukan video atau efek audio.
+- Keputusan media: pengguna akan mengimpor video sendiri melalui Pengaturan pada M4; video default + slot Small/Large/Very Large/Super; satu player M2 diuji dengan fixture sementara yang tidak dibundel ke rilis; video tier berubah ketika Gift PrintJob mulai aktif, bukan saat diterima/menunggu; audio bawaan video dibisukan default.
+- Suara printer dibangun bersama gerakan M2 setelah timeline gerak nyata tersedia. Suara harus natural dan berkualitas. SoundPool hanya kandidat untuk efek pendek; efek panjang/kontinu mungkin memerlukan jalur playback lain di dalam satu audio manager.
+- Pembagian pengaman: M2 diuji dengan satu PrintJob contoh dan test catalog; M3 membuat satu queue/consumer dan wajib menerbitkan lifecycle status job; M4 memasang UI impor + katalog video lokal dan menghubungkan lifecycle M3 ke player M2. Jangan membuat engine/queue/consumer kedua.
+- commonMsgIdVerified=false tetap wajib. Tidak ada Gift PrintJob produksi dari LIVE dan tidak ada auto-print sebelum bukti serta persetujuan gate.
+- Jangan ulang observer LIVE #1/#2/#4, audit decoder, probe katalog Coins, atau tes core yang sudah lulus tanpa bukti/kebutuhan baru. Jangan menjalankan Actions untuk perubahan dokumentasi.
 
 ## Aturan kerja yang tidak boleh dilanggar
 
