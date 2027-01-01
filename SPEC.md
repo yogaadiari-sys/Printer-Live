@@ -977,13 +977,13 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 - Belum ada file video pengguna atau file audio printer. Ketidaktersediaan file tersebut tidak menghalangi pembangunan kontrak dan runtime M2: player diuji dengan fixture sementara; efek suara M2 dimulai dengan sampel uji lalu sumber final yang berlisensi dipilih setelah fase gerakan diukur.
 
 **Sisa pekerjaan M1:**
-- Selesaikan rincian penerimaan file video untuk impor (format/container dan codec rekomendasi, batas kompatibilitas, serta pesan untuk file yang tidak didukung) tanpa mengasumsikan semua format bisa diputar. Final kompatibilitas dibuktikan di M2 dan diterapkan validasinya di M4.
-- Pastikan keputusan yang masih benar-benar membutuhkan pilihan pengguna dicatat sebagai pertanyaan terpisah. Jangan menunda keputusan yang bisa ditetapkan dari kebutuhan yang sudah disetujui.
+- Kontrak dan inventaris media sudah selesai. Rekomendasi format impor yang menunggu konfirmasi: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 fps, sekitar 2 Mbps; AAC-LC opsional karena audio video dibisukan. File lain hanya diterima bila lulus uji codec/perangkat; file tidak kompatibel ditolak dengan pesan jelas, tanpa transcode otomatis. Untuk rasio non-16:9, rekomendasi awal adalah contain/letterbox tanpa distorsi atau crop. M2 membuktikan kompatibilitas pada HP sasaran dan M4 menerapkan validasi impor.
+- Konfirmasi dua hal terakhir: profil file video yang direkomendasikan dan perilaku contain/letterbox untuk file non-16:9. Sumber suara printer final tidak harus tersedia di M1; pemilihan dan integrasinya dilakukan dalam M2 setelah timeline gerak terukur.
 - Tidak perlu mencari/membuat/mengunduh file video atau efek suara pada M1, dan tidak perlu menjalankan Actions hanya untuk perubahan dokumentasi.
 
 **Hasil M1 yang tersedia:** satu kontrak PrintJob Gift/Free dan penyimpanan Free/Like atomik; kapasitas queue; segmentasi Free/Small 4/5/6 dan Large+ standalone; lima toggle Free; fondasi Flutter/Android tervalidasi; spesifikasi media yang memisahkan player M2 dari impor M4.
 
-**M1 selesai bila:** kontrak job, aturan antrean, kebutuhan media, pemisahan player vs impor, sinkronisasi audio, dan seluruh asumsi yang dapat menghambat M2–M4 sudah jelas atau ditunda secara eksplisit tanpa menahan pekerjaan yang tidak bergantung padanya.
+**M1 selesai bila:** pengguna mengonfirmasi rekomendasi file/rasio video atau memilih alternatif; kontrak job dan aturan antrean tersedia; pemisahan player M2 vs impor M4, sinkronisasi audio M2, dan seluruh dependensi M2–M4 jelas. Video/audio final tidak diwajibkan sebagai bahan masuk M2 karena player dan audio engine diuji dengan fixture sementara yang bukan konten rilis.
 
 ### M2 — Bangun satu mesin cetak, gerakan, dan runtime media
 
