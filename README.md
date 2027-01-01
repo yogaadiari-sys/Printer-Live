@@ -3,23 +3,30 @@
 Repository resmi pembangunan ulang PFP Printer Android.
 
 - Repository: https://github.com/yogaadiari-sys/Printer-Live
-- Branch aplikasi: `main`
+- Branch aplikasi utama: `main`
+- Branch implementasi M2: `m2/engine-player-foundation-20270101`
 - Branch dokumentasi: `project-notes`
-- Status: **M1 SELESAI pada 1 Januari 2027; audit awal M2 selesai, implementasi source M2 berikutnya.**
+- Status: **M1 SELESAI; M2 AKTIF pada branch kerja terpisah dan belum digabung ke main.**
 
-## Status terbaru
+## Status repository terbaru — 1 Januari 2027
 
-Fondasi Flutter/Android sudah berhasil divalidasi pada GitHub Actions [run #41](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53125584286).
+- `main` tetap menjadi baseline aplikasi M1. Implementasi M2 berada di branch `m2/engine-player-foundation-20270101`; jangan menganggap M2 sudah tergabung.
+- M1 lulus pada Actions #41: 96 tes root, 8 tes PirateTok, dan 4 tes Flutter; formatter dan analyzer juga lulus.
+- M2 sudah memiliki panggung printer statis, kerangka timeline/Ticker, loader arsip 32 aset, PrintJob sintetis, bridge satu Media3 ExoPlayer/SoundPool, fixture H.264 debug-only, tes, serta font Roboto Variable dan Roboto Serif Variable beserta lisensinya.
+- Actions #45 berhasil untuk formatter, Flutter analyzer, dan tes Flutter. Run tersebut juga membangun APK debug karena workflow lama salah mengikutsertakan build otomatis; APK tidak diunggah sebagai artifact dan tidak diuji pada HP.
+- M2 **belum menjadi engine cetak terpadu**: renderer/komposisi kartu dan reveal, gerakan runtime yang disetujui, serta alur satu PrintJob end-to-end masih belum selesai. Belum ada uji visual/performa pada perangkat.
+- Bobot/axis final font belum dikunci. Jangan menganggap pendaftaran font sebagai penerimaan tipografi final.
 
-- Commit yang diuji: `bbc654a9554a3b81b471c097cf1078c225d26b9a`.
-- Commit `main` setelah sinkronisasi otomatis scaffold Android dan formatting: `9a0324e7d5fd4f84fbb92a06e52444bad531fd3f`.
-- 96 tes package utama, 8 tes PirateTok, dan 4 tes Flutter lulus.
-- Formatter dan seluruh analyzer lulus.
-- `flutter build apk --debug` sukses.
-- Workflow menyimpan scaffold Android dan `app/pubspec.lock` ke `main`.
-- Workflow tidak mengunggah APK sebagai artifact. Build tersebut membuktikan kompilasi, bukan pengujian pada HP.
+## Kebijakan GitHub Actions dan APK
+
+- Push pada `main` atau branch M2 menjalankan format, analyzer, dan tes yang relevan; push biasa **tidak membangun APK**.
+- Build APK hanya melalui **Actions → Dart core validation → Run workflow**, dengan branch yang tepat dan input `build_apk = true`. Nilai default adalah `false`.
+- Saat input `build_apk = true`, workflow membangun APK debug dan mengunggah artifact `pfp-printer-debug-<run_number>` dengan masa simpan 7 hari. Periksa artifact aktual sebelum menyatakan APK tersedia.
+- Jalankan build hanya ketika APK diperlukan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Dokumentasi saja tidak memerlukan workflow aplikasi.
 
 ## Core yang sudah tersedia
+
+
 
 - Satu konektor TikTok LIVE PirateTok 0.2.1 melalui adapter internal.
 - Normalisasi Gift, Follow, Share, Like, Comment, dan Join.
