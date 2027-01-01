@@ -457,10 +457,7 @@ class PrinterTask1MotionPlan {
     final lowestCardTop = cardsBySlot.values
         .map((card) => card.frameTop)
         .reduce((a, b) => math.max(a, b).toDouble());
-    return PrinterPaperSurface.surfaceDistanceBetween(
-      lowestCardTop,
-      1300,
-    );
+    return PrinterPaperSurface.surfaceDistanceBetween(lowestCardTop, 1300);
   }
 
   static Duration _travelDuration(

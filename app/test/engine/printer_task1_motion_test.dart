@@ -40,8 +40,6 @@ void main() {
     },
   );
 
-
-
   test(
     'Task 1 maps the five active photo sweeps to alternating directions',
     () async {

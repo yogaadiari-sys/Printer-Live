@@ -139,8 +139,7 @@ class PrinterPaperSurface {
       final previousScale = longitudinalScaleAt(topY + index - 1);
       final currentScale = longitudinalScaleAt(topY + index);
       values[index] =
-          values[index - 1] +
-          0.5 * (1 / previousScale + 1 / currentScale);
+          values[index - 1] + 0.5 * (1 / previousScale + 1 / currentScale);
     }
     return List<double>.unmodifiable(values);
   }
@@ -159,8 +158,9 @@ class PrinterPaperSurface {
   }
 
   static double screenYAtSurfaceCoordinate(double surfaceCoordinate) {
-    final target =
-        surfaceCoordinate.clamp(0.0, _surfaceDistanceTable.last).toDouble();
+    final target = surfaceCoordinate
+        .clamp(0.0, _surfaceDistanceTable.last)
+        .toDouble();
     var low = 0;
     var high = _surfaceDistanceTable.length - 1;
     while (high - low > 1) {
@@ -178,9 +178,7 @@ class PrinterPaperSurface {
   }
 
   static double mapMaterialY(double sourceY, double feedDistance) =>
-      screenYAtSurfaceCoordinate(
-        surfaceCoordinateAt(sourceY) + feedDistance,
-      );
+      screenYAtSurfaceCoordinate(surfaceCoordinateAt(sourceY) + feedDistance);
 
   static double surfaceDistanceBetween(double sourceY, double targetY) =>
       (surfaceCoordinateAt(targetY) - surfaceCoordinateAt(sourceY))
@@ -188,9 +186,7 @@ class PrinterPaperSurface {
           .toDouble();
 
   static double sourceYAtVisibleBottom(double feedDistance) =>
-      screenYAtSurfaceCoordinate(
-        surfaceCoordinateAt(bottomY) - feedDistance,
-      );
+      screenYAtSurfaceCoordinate(surfaceCoordinateAt(bottomY) - feedDistance);
 
   static double horizontalScaleBetween(double sourceY, double targetY) =>
       widthAt(targetY) / widthAt(sourceY);
@@ -621,8 +617,7 @@ class _PrinterStagePainter extends CustomPainter {
 
       for (var column = 0; column <= columns; column++) {
         final u = column / columns;
-        positions[vertex * 2] =
-            targetLeft + (targetRight - targetLeft) * u;
+        positions[vertex * 2] = targetLeft + (targetRight - targetLeft) * u;
         positions[vertex * 2 + 1] = targetY;
         textureCoordinates[vertex * 2] =
             sourceLeft + (sourceRight - sourceLeft) * u;
@@ -634,15 +629,12 @@ class _PrinterStagePainter extends CustomPainter {
     _drawTexturedMesh(canvas, blankPaper, positions, textureCoordinates);
   }
 
-  void _drawPaperMesh(
-    Canvas canvas,
-    ui.Image sheet,
-    double feedDistance,
-  ) {
+  void _drawPaperMesh(Canvas canvas, ui.Image sheet, double feedDistance) {
     const columns = 12;
     const rows = 24;
-    final visibleSourceBottom =
-        PrinterPaperSurface.sourceYAtVisibleBottom(feedDistance);
+    final visibleSourceBottom = PrinterPaperSurface.sourceYAtVisibleBottom(
+      feedDistance,
+    );
     if (visibleSourceBottom <= PrinterPaperSurface.topY + 0.5) return;
 
     final vertexCount = (columns + 1) * (rows + 1);
@@ -651,7 +643,8 @@ class _PrinterStagePainter extends CustomPainter {
     var vertex = 0;
 
     for (var row = 0; row <= rows; row++) {
-      final sourceY = PrinterPaperSurface.topY +
+      final sourceY =
+          PrinterPaperSurface.topY +
           (visibleSourceBottom - PrinterPaperSurface.topY) * row / rows;
       final targetY = PrinterPaperSurface.mapMaterialY(
         sourceY,
@@ -664,8 +657,7 @@ class _PrinterStagePainter extends CustomPainter {
 
       for (var column = 0; column <= columns; column++) {
         final u = column / columns;
-        positions[vertex * 2] =
-            targetLeft + (targetRight - targetLeft) * u;
+        positions[vertex * 2] = targetLeft + (targetRight - targetLeft) * u;
         positions[vertex * 2 + 1] = targetY;
         textureCoordinates[vertex * 2] =
             sourceLeft + (sourceRight - sourceLeft) * u;
