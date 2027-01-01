@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'print_job.dart';
+
 enum PrintSheetRequestKind {
   free,
   smallGift,
@@ -217,6 +219,108 @@ class FreeSmallSheetSegmenter {
       usedSlots: sheet.usedSlots,
       capacity: sheet.template.capacity,
     );
+  }
+}
+
+
+/// A PrintJob paired with its position on the physical sheet it will use.
+/// This is the hand-off from the shared job path to the sheet segmenter.
+class PrintJobSheetAssignment {
+  const PrintJobSheetAssignment({
+    required this.job,
+    required this.placement,
+  });
+
+  final PrintJob job;
+  final PrintSheetPlacement placement;
+}
+
+/// Applies the T1-T6 sheet policy to one already ordered snapshot of the
+/// shared PrintJob queue. It does not create another queue or start printing.
+///
+/// Only ready/waiting jobs may be assigned. The caller must supply jobs in
+/// actual dispatch order after priority and FIFO rules have been applied.
+class PrintJobSheetSegmenter {
+  PrintJobSheetSegmenter({Random? random})
+      : _segmenter = FreeSmallSheetSegmenter(random: random);
+
+  final FreeSmallSheetSegmenter _segmenter;
+
+  PrintSheetOpenState? get openSheet => _segmenter.openSheet;
+
+  List<PrintJobSheetAssignment> assign(
+    List<PrintJob> orderedPendingJobs,
+  ) {
+    for (final job in orderedPendingJobs) {
+      if (job.status != PrintJobStatus.ready &&
+          job.status != PrintJobStatus.waiting) {
+        throw ArgumentError.value(
+          job.status,
+          'orderedPendingJobs',
+          'only ready or waiting jobs can be assigned to a sheet',
+        );
+      }
+      if (job.kind == PrintJobKind.gift && job.tier == null) {
+        throw ArgumentError.value(
+          job,
+          'orderedPendingJobs',
+          'a Gift job must have a verified tier before sheet assignment',
+        );
+      }
+    }
+
+    final assignments = <PrintJobSheetAssignment>[];
+    for (var index = 0; index < orderedPendingJobs.length; index++) {
+      final job = orderedPendingJobs[index];
+      final requestKind = _requestKindFor(job);
+      final isCombined =
+          requestKind == PrintSheetRequestKind.free ||
+          requestKind == PrintSheetRequestKind.smallGift;
+      final availableCount = isCombined && _segmenter.openSheet == null
+          ? _countContiguousFreeSmallJobs(orderedPendingJobs, index)
+          : null;
+
+      final placement = _segmenter.placeCard(
+        requestId: job.id,
+        kind: requestKind,
+        availableFreeSmallCards: availableCount,
+      );
+      assignments.add(
+        PrintJobSheetAssignment(job: job, placement: placement),
+      );
+    }
+    return List.unmodifiable(assignments);
+  }
+
+  PrintSheetRoll? endLive() => _segmenter.endLive();
+
+  int _countContiguousFreeSmallJobs(List<PrintJob> jobs, int startIndex) {
+    var count = 0;
+    for (var index = startIndex; index < jobs.length; index++) {
+      final kind = _requestKindFor(jobs[index]);
+      if (kind != PrintSheetRequestKind.free &&
+          kind != PrintSheetRequestKind.smallGift) {
+        break;
+      }
+      count++;
+    }
+    return count;
+  }
+
+  PrintSheetRequestKind _requestKindFor(PrintJob job) {
+    if (job.kind == PrintJobKind.freeActivity) {
+      return PrintSheetRequestKind.free;
+    }
+    switch (job.tier!) {
+      case GiftTier.small:
+        return PrintSheetRequestKind.smallGift;
+      case GiftTier.large:
+        return PrintSheetRequestKind.largeGift;
+      case GiftTier.veryLarge:
+        return PrintSheetRequestKind.veryLargeGift;
+      case GiftTier.superGift:
+        return PrintSheetRequestKind.superGift;
+    }
   }
 }
 

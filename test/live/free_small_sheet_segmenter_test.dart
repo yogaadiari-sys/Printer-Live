@@ -238,4 +238,107 @@ void main() {
     );
     expect(segmenter.openSheet, isNull);
   });
+  test('segments the shared PrintJob list and chooses capacity from its batch',
+      () {
+    final segmenter = PrintJobSheetSegmenter(random: _FixedRandom(0));
+    final jobs = [
+      for (var index = 1; index <= 3; index++)
+        _freeJob('free-$index'),
+      _smallGiftJob('small-4'),
+      _freeJob('free-5'),
+    ];
+
+    final assignments = segmenter.assign(jobs);
+
+    expect(assignments, hasLength(5));
+    expect(
+      assignments.map((item) => item.job.id).toList(),
+      jobs.map((job) => job.id).toList(),
+    );
+    expect(assignments.map((item) => item.placement.templateId).toSet(),
+        {'T3'});
+    expect(assignments.map((item) => item.placement.capacity).toSet(), {5});
+    expect(assignments.map((item) => item.placement.slotIndex), [1, 2, 3, 4, 5]);
+    expect(assignments.last.placement.rollAfter, isTrue);
+    expect(segmenter.openSheet, isNull);
+  });
+
+  test('Large+ separates the next Free/Small batch on the same job path', () {
+    final segmenter = PrintJobSheetSegmenter(random: _FixedRandom(1));
+    final jobs = [
+      _freeJob('free-before'),
+      _smallGiftJob('small-before'),
+      _giftJob('large', GiftTier.large),
+      _freeJob('free-after'),
+    ];
+
+    final assignments = segmenter.assign(jobs);
+
+    expect(assignments[0].placement.capacity, 4);
+    expect(assignments[0].placement.templateId, 'T2');
+    expect(assignments[1].placement.sheetNumber,
+        assignments[0].placement.sheetNumber);
+    expect(assignments[2].placement.isStandalone, isTrue);
+    expect(assignments[2].placement.rollBefore, isTrue);
+    expect(assignments[2].placement.rolledSheetNumber,
+        assignments[0].placement.sheetNumber);
+    expect(assignments[3].placement.sheetNumber,
+        isNot(assignments[2].placement.sheetNumber));
+    expect(assignments[3].placement.capacity, 4);
+    expect(assignments[3].placement.templateId, 'T2');
+  });
+
+  test('sheet assignment rejects active jobs and Gifts without a verified tier',
+      () {
+    final segmenter = PrintJobSheetSegmenter(random: _FixedRandom(0));
+
+    expect(
+      () => segmenter.assign([
+        _freeJob('active', status: PrintJobStatus.active),
+      ]),
+      throwsArgumentError,
+    );
+    expect(
+      () => segmenter.assign([
+        PrintJob(
+          kind: PrintJobKind.gift,
+          id: 'unpriced',
+          sourceMessageKey: 'unpriced',
+          roomId: 'room-a',
+          status: PrintJobStatus.awaitingCoinPrice,
+          createdAtMs: 1,
+        ),
+      ]),
+      throwsArgumentError,
+    );
+  });
+
+PrintJob _freeJob(String id, {PrintJobStatus status = PrintJobStatus.ready}) {
+  return PrintJob(
+    kind: PrintJobKind.freeActivity,
+    id: id,
+    sourceMessageKey: id,
+    roomId: 'room-a',
+    status: status,
+    createdAtMs: 1,
+  );
+}
+
+PrintJob _smallGiftJob(String id) => _giftJob(id, GiftTier.small);
+
+PrintJob _giftJob(String id, GiftTier tier) {
+  return PrintJob(
+    kind: PrintJobKind.gift,
+    id: id,
+    sourceMessageKey: id,
+    roomId: 'room-a',
+    commonMsgId: id,
+    giftId: 7,
+    giftName: 'Gift',
+    tier: tier,
+    status: PrintJobStatus.ready,
+    createdAtMs: 1,
+  );
+}
+
 }
