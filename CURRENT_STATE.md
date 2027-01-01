@@ -1,6 +1,6 @@
 # CURRENT_STATE — PFP Printer Android
 
-> Snapshot kesinambungan per 1 Januari 2027 setelah GitHub Actions run #41. Periksa ulang branch dan HEAD di GitHub sebelum bekerja. Dokumen ini adalah status aktif; riwayat keputusan penting tetap berada di DECISION_LOG.md.
+> Snapshot kesinambungan diperbarui 1 Januari 2027 setelah revisi alur milestone media. Selalu periksa ulang HEAD GitHub sebelum bekerja.
 
 ## Status utama
 
@@ -95,25 +95,34 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 - Audit GiftTierOverrides lama sudah dilakukan sampai batas bukti. Simbol ditemukan, tetapi nilai/daftar override dan pemetaan konfigurasi lama tidak dapat dipulihkan. Jangan mengarang override.
 - Area visual printer adalah 50% tinggi area konten APK; lebarnya hampir penuh. Bukan 50% lebar panel.
 
-## Media — fokus konsultasi M1 berikutnya
+## Media — keputusan dan pembagian implementasi M1–M4
 
-**Ketersediaan aset saat ini:**
-- Belum ada file video pendamping aplikasi.
-- Belum ada file audio/efek suara printer yang disediakan atau disetujui untuk aplikasi.
-- Rekaman `Screenrecorder-2026-12-10-05-44-04-957.mp4` adalah rekaman layar TikTok LIVE vertikal sekitar 266 detik, 720×1600, dengan UI/chat overlay. Fungsinya hanya referensi visual mekanisme; bukan video pendamping.
-- Rekaman tersebut memang memiliki audio AAC mono, tetapi itu audio insidental dari screen recording, bukan aset audio/efek printer yang telah dipilih atau disetujui. Jangan menyatakan bahwa proyek sudah mempunyai audio printer.
+**Hasil inventaris aktual:**
+- Tidak ada video pendamping aplikasi.
+- Tidak ada file audio/efek suara printer yang disediakan atau disetujui.
+- Satu file Library root Screenrecorder-2026-12-10-05-44-04-957.mp4 adalah screen recording TikTok LIVE portrait sekitar 266 detik, 720×1600, dengan UI/chat overlay. Track AAC mono adalah audio insidental rekaman, bukan efek printer.
+- Folder /PFP Printer - Aset APK Baru berisi latar statis, empat PNG komponen mekanik, layout Free/Small/Large+/Dedication, JSON, GIF, dan ZIP. Tidak ada koleksi video/audio pendamping.
 
-**Keputusan yang sudah disetujui:**
-- Pemetaan utama video pendamping berdasarkan tier gift: Small, Large, Very Large, dan Super.
-- Area video 16:9 di bawah area printer; video default berulang saat idle; ketika gift benar-benar diproses video mengikuti tier gift yang sedang dikerjakan; setelah proses berakhir kembali ke default. Detail waktu transisi dan perilaku job menunggu belum dikunci.
-- Suara printer yang diinginkan harus natural dan sinkron dengan fase mekanisme: printhead, proses cetak/tinta, dan slider/rel. Suara kertas hanya bila ada sumber suara yang tepat dan cocok.
+**Keputusan pengguna yang disetujui:**
+- Video bukan konten permanen yang ditentukan developer. Pengguna akan memasukkan dan mengelola video sendiri melalui Pengaturan M4; file disimpan lokal di HP.
+- Ada video default dan empat slot tier: Small, Large, Very Large, Super.
+- Video default berulang ketika idle. Video tier berubah ketika Gift PrintJob benar-benar mulai aktif/dicetak, bukan ketika diterima atau masuk antrean. Job menunggu tidak boleh mengubah video. Bila gift berikutnya langsung mulai, player beralih langsung ke tier berikutnya; default kembali ketika tidak ada Gift PrintJob aktif. Free job memakai video default.
+- Audio bawaan video dibisukan secara default supaya tidak bertabrakan dengan suara printer.
+- M2 membuat satu pemutar video 16:9 dan kontrak katalog; uji menggunakan katalog/klip sementara yang bukan konten produk dan tidak masuk APK rilis. M4 membuat UI impor/pengelolaan dan katalog persisten sesuai kontrak yang sama.
+- Suara printer harus natural, berkualitas, dan sinkron dengan gerakan. Semua fase mengikuti satu timeline. Suara kertas bukan keharusan karena kertas/curl statis.
+- SoundPool Android adalah kandidat untuk efek pendek yang cocok; tidak dipaksakan untuk efek panjang/kontinu. Backend final dipilih pada M2 setelah durasi, ukuran, dan kebutuhan loop diketahui, tetap di bawah satu audio manager.
 
-**Tujuan chat berikutnya adalah KONSULTASI, bukan audit file yang diasumsikan sudah ada:**
-- Pengguna ingin membahas kebutuhan, opsi sumber/pembuatan video, karakter video default dan per-tier, serta solusi audio/efek suara printer.
-- Mulai dari diskusi kebutuhan dan rekomendasi teknis dengan pro-kontra, biaya/usaha, dan konsekuensi performa. Jangan menganggap pengguna telah memiliki file media.
-- Jangan mulai mencari/mengunduh/membuat video atau audio, mengimpor aset, atau mengimplementasikan player/audio engine sebelum pengguna menyetujui arah yang akan ditempuh.
-- Belum diputuskan: isi/jenis video tiap tier dan default, apakah memakai satu klip atau beberapa klip, cara mendapatkan/membuat sumber video, waktu pergantian, penanganan beberapa gift menunggu, audio asli video ON/OFF, sumber/karakter efek printer, tumpang tindih suara, dan kontrol mute/volume.
-- Jangan mengerjakan media pada sesi sebelum pengguna memulai konsultasi. Ini adalah titik handoff berikutnya.
+**Urutan kerja untuk mencegah blocker:**
+- M1 menutup kontrak kebutuhan media dan batas kompatibilitas; tidak perlu menyediakan file final.
+- M2 membangun gerakan/timeline, satu video player, satu audio manager, dan uji satu PrintJob contoh. M2 tidak menunggu M3 queue atau M4 import UI.
+- M3 membangun queue/consumer tunggal di atas mesin M2 dan menerbitkan lifecycle status job stabil (queued, started/active, completed, failed/cancelled) untuk M4.
+- M4 mengimpor file video dari HP, menyimpan lokal, mengelola slot default/tier, lalu menghubungkan lifecycle M3 ke player M2. Tidak membuat player kedua.
+- M5 menguji file pengguna dan performa media bersama gerakan di HP.
+- Klip uji M2 tidak boleh dipakai sebagai konten permanen di APK rilis. Jangan transcode file pengguna otomatis; kompatibilitas diperiksa dan file yang tidak didukung ditolak dengan pesan jelas kecuali pengguna menyetujui solusi lain.
+
+**Langkah M1 berikutnya:**
+- Kunci format video yang direkomendasikan dan perilaku aplikasi bila pengguna memasukkan file yang tidak kompatibel. Kemampuan aktual player akan dibuktikan M2 dan pemeriksaan impor dibangun M4.
+- Setelah kontrak file dan keputusan sumber suara yang memang membutuhkan persetujuan telah ditutup, perbarui SPEC/CURRENT_STATE/DECISION_LOG sebagai M1 final. Jangan mulai M2 sebelum penutupan M1 dinyatakan.
 
 ## Status gerbang identitas dan produksi
 
@@ -122,29 +131,20 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 - Tidak ada Gift PrintJob produksi dari event LIVE, tidak ada auto-print, dan tidak ada consumer/dispatcher produksi.
 - Pengujian/observasi sebelumnya tidak boleh diulang tanpa alasan baru. Bukti lama dan batasnya tercatat di DECISION_LOG.md.
 
-## Roadmap
+## Roadmap dan kontrak antar-milestone
 
-| Milestone | Fokus | Status |
+| Milestone | Tanggung jawab | Keluaran yang menjadi input tahap berikutnya |
 |---|---|---|
-| M1 | Kunci kebutuhan, aset, aturan event/job/media, dan fondasi Flutter/Android | IN PROGRESS — fokus berikutnya audit video/audio |
-| M2 | Satu mesin Canvas 2D, gerak mekanisme, video/audio dasar, APK uji visual | Belum dimulai |
-| M3 | Satu scheduler/consumer antrean, prioritas gift, status job, penanganan gagal/penuh | Belum dimulai |
-| M4 | Integrasi LIVE, antrean, video, dan Pengaturan | Menunggu M1–M3 |
-| M5 | Uji aplikasi terintegrasi pada perangkat sasaran | Menunggu M4 |
-| M6 | APK final | Menunggu M5 |
+| M1 | Kunci core, aturan bisnis, kontrak media, keselamatan | PrintJob dan aturan; kontrak video/audio; pemisahan player M2 vs impor M4 |
+| M2 | Mesin satu-job, gerakan/timeline, satu player, satu audio manager | Engine yang menerima PrintJob contoh; fase animasi; test catalog video; audio terintegrasi; APK uji |
+| M3 | Satu queue dan satu consumer, prioritas dan deduplikasi | Job lifecycle status stabil: queued/started-active/completed/failed/cancelled |
+| M4 | Integrasi LIVE + M2/M3, UI impor dan pengelolaan video lokal | Video default/tier dari file pengguna; pemetaan berbasis job aktif; integrasi aman |
+| M5 | Uji terpadu pada HP dan perbaikan | Bukti kualitas, sinkronisasi, performa dan status gate Gift |
+| M6 | Pengemasan release | APK final terverifikasi |
 
-## Langkah berikutnya yang direkomendasikan
+**Jalur uji agar tidak saling memblokir:** M2 memakai PrintJob contoh dan test catalog, tanpa queue M3 atau UI impor M4. M3 memakai event contoh, menguji queue lalu mesin M2, tanpa koneksi LIVE nyata. M4 menghubungkan lifecycle M3 ke player M2 dan membuat katalog file lokal, tanpa membuat engine baru. M5 menguji keseluruhan aplikasi pada perangkat sasaran.
 
-**Pada chat berikutnya, tuntaskan pemeriksaan aset video/audio dan keputusan media M1.** Mulai dari aset yang benar-benar tersedia di Library/repository, periksa isi, format, durasi, resolusi, kualitas, audio track, dan kelayakan hak penggunaan. Pisahkan fakta file dari kebutuhan produk.
-
-Keputusan yang masih perlu diselesaikan setelah pemeriksaan:
-1. File mana yang menjadi default video dan file untuk masing-masing tier Small/Large/Very Large/Super; apakah diperlukan video baru atau cukup mengimpor file yang pengguna miliki.
-2. Video berubah ketika event diterima atau ketika job mulai diproses; bagaimana menjaga video sesuai dengan job yang benar jika beberapa gift menunggu.
-3. Audio asli video pendamping diputar atau dibisukan.
-4. Efek suara printer apa yang tersedia/berhak digunakan, fase mana yang memakai masing-masing suara, dan kombinasi suara bersamaan.
-5. Apakah perlu kontrol mute/volume.
-
-Jangan membuat file media generik atau memilih efek suara pengganti tanpa persetujuan pengguna. Jangan mulai renderer/player/audio engine M2 sebelum kebutuhan media cukup jelas. Tidak perlu menjalankan GitHub Actions untuk perubahan catatan saja.
+M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture sementara yang dikecualikan dari APK rilis. M4 tidak membangun player; hanya importer, penyimpanan katalog lokal, dan UI pengelolaan. Suara printer dibuat bersama gerakan M2 setelah timeline nyata tersedia; SoundPool kandidat untuk efek pendek saja.
 
 ## Aturan GitHub Actions untuk pekerjaan berikutnya
 
