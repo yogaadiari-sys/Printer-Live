@@ -253,13 +253,16 @@ WAJIB SEBELUM BEKERJA:
 4. Jangan ulang audit core M1, observer LIVE #1/#2/#4, audit decoder, probe katalog Coins, atau persetujuan desain tanpa bukti/kebutuhan baru.
 
 STATUS TERAKHIR YANG BENAR:
-- M1 selesai dan tervalidasi pada Actions #41.
-- M2 sudah memiliki enam commit implementasi pada branch m2/engine-player-foundation-20270101. HEAD yang tercatat di snapshot ini 2103b0eda844b32bba4566479717205686d5ebd9.
-- Sudah ada stage standby CustomPainter, timeline/ticker tunggal, SyntheticPrintJob, loader bundle aset, wrapper Media3/audio, native bridge satu ExoPlayer/SoundPool, fixture debug-only, dan tes unit/Flutter terkait.
-- Belum ada integrasi layar printer. main.dart masih menampilkan QueueSettingsScreen; stage/timeline/ticker/media belum terhubung menjadi proses cetak yang dapat dinilai secara visual.
-- Actions #44 sukses untuk formatter, Flutter analyzer, tes Flutter, dan build APK debug. Tes root/PirateTok dilewati pada branch M2. Tidak ada artifact APK yang diunggah dan belum ada uji HP.
-- Workflow sudah memicu branch main dan M2, lalu menyinkronkan hasil ke branch pemicu yang sama. Jangan mengulang penyesuaian workflow tanpa pemeriksaan kebutuhan baru.
-- Aset sumber tersedia di Library /PFP Printer - Aset APK Baru dan bundle runtime sudah masuk branch M2; jangan meminta pengguna mengirim ulang atau membuat salinan duplikat.
+- M1 selesai; core M1 tidak perlu diaudit/diulang kecuali source terkait berubah.
+- HEAD `main`: fbb0184b35bc921cf279f7cd17d97222919d762d.
+- HEAD branch M2: 4927f585dc702f384ce63fdedb5480fd04d942bc; 11 commit di depan dan tidak tertinggal dari main. M2 belum digabung ke main.
+- M2 sudah menyimpan panggung standby CustomPainter, kerangka timeline/Ticker tunggal, SyntheticPrintJob, loader bundle aset 32 file, wrapper player/audio, native bridge satu ExoPlayer/SoundPool, fixture H.264 debug-only, dan tes. main.dart masih membuka QueueSettingsScreen; belum ada engine/renderer/kartu/reveal dan alur cetak terpadu.
+- Actions #45 sukses pada SHA pemicu d03bfbe27fc18663c46afd41d10014dc35c89f8a: formatter, Flutter analyzer, tes Flutter, dan build APK debug sukses. Build APK pada run itu adalah kesalahan proses; tidak ada artifact unduhan dan tidak ada uji HP.
+- Font Roboto Variable + Roboto Serif Variable normal/italic serta lisensi OFL sudah disimpan di app/assets/fonts dan didaftarkan di pubspec. Bobot/axis final belum dikunci.
+- Workflow .github/workflows/dart-core-validation.yml di main dan M2 sudah diperbaiki: push biasa menjalankan validasi tetapi tidak membangun APK. Build hanya lewat Actions → Dart core validation → Run workflow dengan input build_apk=true (default false). Bila aktif, artifact pfp-printer-debug-<run_number> diunggah selama 7 hari.
+- Commit workflow main fc16c0596b59c875a5ebeb923db5924782469ba2; workflow M2 88c01b55d055083a84539875a3a5b780d40e72a3. M2 disinkronkan dengan main melalui merge commit 4927f585dc702f384ce63fdedb5480fd04d942bc.
+- Perubahan workflow dan dokumentasi memakai [skip ci]; belum ada run baru untuk memvalidasi jalur manual build_apk=false. Jangan mengklaim workflow baru telah diuji runtime.
+- README main dan M2 serta START_HERE, CURRENT_STATE, SPEC, DECISION_LOG sudah diselaraskan. MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json tidak diubah karena tidak terkait dengan build.
 
 KEPUTUSAN YANG SUDAH DISETUJUI — JANGAN DITANYAKAN ULANG:
 - Free/Small T1–T6 V3 telah disetujui; JSON koordinat V3 boleh menjadi basis runtime. Pertahankan posisi, ukuran, gap, dan geometri. Jangan mengubah metadata draft JSON.
@@ -280,7 +283,7 @@ BATAS PENGAMAN:
 - Jangan membuat Actions untuk perubahan dokumentasi. Selesaikan implementasi dan audit seluruh batch; inventaris tes yang perlu diulang; baru jalankan satu workflow gabungan pada satu SHA. Hasil APK debug harus benar-benar tersedia sebagai artifact unduhan bila dibutuhkan untuk penilaian pengguna.
 
 LANGKAH KERJA:
-Jangan ulangi file/fitur yang sudah ada di branch M2. Cocokkan perubahan terakhir dengan roadmap M2 di SPEC. Fondasi roadmap butir 1 baru berupa komponen terpisah dan belum terintegrasi: tuntaskan satu engine Canvas 2D yang menghubungkan satu controller/timebase, satu ticker, dan satu renderer. Setelah itu jalankan urutan gerakan pada butir 2 dengan seluruh parameter motion dibuat dari nol; lanjutkan fase/timeline, player, audio, dan satu PrintJob sintetis sesuai urutan SPEC. Gabungkan bagian yang saling bergantung dalam satu batch; audit statis, formatter, analyzer, tes dan workflow sebelum satu Actions run yang diperlukan. Jangan membuat micro-commit atau memakai Actions sebagai formatter. Bila ketidakpastian material belum terjawab di catatan/aset/source, tanyakan pengguna sebelum memilih.
+Jangan ulangi file/fitur yang sudah ada di branch M2. Langkah awal setelah handoff adalah memverifikasi workflow baru satu kali melalui dispatch pada branch M2 dengan build_apk=false, bila tool/akses dispatch tersedia; pastikan build dan upload APK dilewati. Bila akses dispatch tidak tersedia, nyatakan batas tersebut dan jangan membuat APK sebagai pengganti. Setelah itu lanjutkan roadmap M2: integrasikan satu engine Canvas 2D yang menghubungkan satu controller/timebase, satu ticker, dan satu renderer. Sebelum menentukan urutan lintasan, kecepatan, akselerasi, durasi, jeda, travel, atau batas gerak, rancang bersama pengguna dan dapatkan persetujuan eksplisit. Lanjutkan fase/timeline, player, audio, dan satu PrintJob sintetis sesuai SPEC. Gabungkan bagian yang saling bergantung dalam satu batch; audit statis dan tes relevan. Jangan membuat micro-commit atau memakai Actions sebagai formatter. Bila ketidakpastian material belum terjawab di catatan/aset/source, tanyakan pengguna sebelum memilih.
 ~~~
 
 ~~~
