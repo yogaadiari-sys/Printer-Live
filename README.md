@@ -5,7 +5,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - Repository: https://github.com/yogaadiari-sys/Printer-Live
 - Branch aplikasi: `main`
 - Branch dokumentasi: `project-notes`
-- Status: **M1 masih IN PROGRESS; M2 belum dimulai.**
+- Status: **M1 SELESAI pada 1 Januari 2027; M2 siap dimulai setelah audit source/aset.**
 
 ## Status terbaru
 
@@ -38,15 +38,17 @@ Fondasi Flutter/Android sudah berhasil divalidasi pada GitHub Actions [run #41](
 - Free/Small T1–T6 revisi v3, Large+/Dedication v2, latar statis resmi, dan mekanisme v4 telah disetujui. Jangan mengubah geometri tanpa instruksi.
 - Latar/kertas/curl statis. Empat komponen mekanik dinamis adalah crossbar, slider kiri, slider kanan, dan printhead.
 - Peta mekanik yang berlaku: `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`; jangan menggunakan peta v1.
-- Pemetaan utama video pendamping telah disetujui berdasarkan tier gift: Small, Large, Very Large, dan Super. File video, waktu pergantian, antrean beberapa gift, serta audio masih harus diperiksa/dikunci.
+- Video pendamping akan diimpor dan dikelola pengguna melalui Pengaturan M4, bukan dibundel permanen. Slot: default + Small/Large/Very Large/Super. Video tier berubah saat Gift PrintJob benar-benar aktif, bukan saat event diterima/masuk antrean. Default loop saat idle/Free; audio video dibisukan.
+- Standar impor yang disetujui: MP4/H.264 AVC Baseline, 16:9, 1280×720, 30 FPS, target sekitar 2 Mbps; AAC-LC opsional; video non-16:9 ditampilkan dengan contain; file tidak kompatibel ditolak tanpa transcode otomatis.
+- Suara printer harus natural dan sinkron dengan timeline gerakan. Dikerjakan bersama animasi M2; SoundPool hanya kandidat untuk efek pendek. Belum ada aset video/audio final.
 
 ## Fokus tahap berikutnya
 
-**Konsultasi kebutuhan video pendamping dan audio printer sebelum menyediakan aset apa pun.** Saat ini belum ada video pendamping dan belum ada file audio/efek suara printer yang disediakan atau disetujui. Jangan menganggap pengguna sudah memiliki file yang tinggal dipetakan.
+**M2 — audit awal lalu satu batch mesin cetak dan multimedia.** M1 telah menutup keputusan produk dan media. M2 harus diawali dengan membaca source/aset aktual, membaca MECHANISM_MAPPING.md serta MECHANISM_MAPPING_v2.json, dan mengaudit dependency serta tes yang sudah lulus sebelum mengubah source.
 
-Rekaman layar LIVE vertikal yang pernah diperiksa hanya referensi mekanisme; bukan video pendamping. Audio AAC bawaan rekaman itu hanya audio insidental, bukan efek suara printer.
+M2 membangun satu Canvas renderer, satu controller/timebase, satu ticker, satu player video, dan satu audio manager. Uji menggunakan satu PrintJob contoh dan fixture video sementara yang tidak ikut APK rilis; tidak menunggu queue M3 atau UI impor M4. Suara printer natural dipilih dan disinkronkan setelah fase gerakan nyata tersedia. Jangan membuat queue/consumer produksi (M3), importer video pengguna (M4), engine paralel, atau auto-print.
 
-Konsultasi akan membahas konsep video default/per-tier, cara mendapatkan atau membuat sumber video, cara memperoleh efek suara natural, sinkronisasi, audio asli video, suara bersamaan, dan mute/volume. Pemetaan utama berdasarkan tier Small/Large/Very Large/Super sudah disetujui; keputusan lainnya masih terbuka. Jangan mencari, membuat, mengunduh, atau mengimplementasikan media sebelum pengguna menyetujui arahnya.
+M1 selesai pada 1 Januari 2027. Pengguna video sendiri melalui Pengaturan M4; standar impor sudah disetujui dan file video/audio final tidak menjadi syarat mulai M2.
 
 ## Aturan kesinambungan
 
