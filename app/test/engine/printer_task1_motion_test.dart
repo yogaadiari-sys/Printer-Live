@@ -7,6 +7,42 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
+    'moving crossbar centreline passes through both printhead mounting ears',
+    () {
+      final nozzles = <ui.Offset>[
+        PrinterStageGeometry.standbyNozzle,
+        const ui.Offset(560, 520),
+        const ui.Offset(920, 760),
+      ];
+      for (final nozzle in nozzles) {
+        final geometry = PrinterTask1MechanismGeometry.forNozzle(nozzle);
+        final crossbarY = geometry.crossbarRect.center.dy;
+
+        expect(crossbarY, closeTo(geometry.leftPrintHeadEar.dy, 0.001));
+        expect(crossbarY, closeTo(geometry.rightPrintHeadEar.dy, 0.001));
+        expect(
+          geometry.leftPrintHeadEar.dx,
+          greaterThan(geometry.crossbarRect.left),
+        );
+        expect(
+          geometry.rightPrintHeadEar.dx,
+          lessThan(geometry.crossbarRect.right),
+        );
+        expect(
+          geometry.crossbarRect.left,
+          closeTo(geometry.leftSliderBoreCenter.dx, 0.001),
+        );
+        expect(
+          geometry.crossbarRect.right,
+          closeTo(geometry.rightSliderBoreCenter.dx, 0.001),
+        );
+      }
+    },
+  );
+
+
+
+  test(
     'Task 1 maps the five active photo sweeps to alternating directions',
     () async {
       final archive = await RuntimeAssetArchive.load();

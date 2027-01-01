@@ -435,7 +435,7 @@ class PrinterTask1MotionPlan {
           maximumMs: 1300,
         ),
       );
-      final feedDistance = feedShiftForLastCard;
+      final feedDistance = feedDistanceForLastCard;
       add(
         PrinterMotionPhase.paperFeed,
         Duration(
@@ -453,11 +453,14 @@ class PrinterTask1MotionPlan {
 
   /// One feed distance for the physical sheet, independent of random print
   /// order. The lowest physical card reaches the top of the curl face (Y=1300).
-  double get feedShiftForLastCard {
+  double get feedDistanceForLastCard {
     final lowestCardTop = cardsBySlot.values
         .map((card) => card.frameTop)
         .reduce((a, b) => math.max(a, b).toDouble());
-    return math.max(0.0, 1300 - lowestCardTop).toDouble();
+    return PrinterPaperSurface.surfaceDistanceBetween(
+      lowestCardTop,
+      1300,
+    );
   }
 
   static Duration _travelDuration(
@@ -653,7 +656,7 @@ class PrinterTask1FrameResolver {
         break;
     }
 
-    final mechanism = _mechanismRectsForNozzle(nozzlePoint);
+    final mechanism = PrinterTask1MechanismGeometry.forNozzle(nozzlePoint);
     final printing =
         phase == PrinterMotionPhase.photoSweep ||
         phase == PrinterMotionPhase.nameWrite ||
@@ -661,10 +664,10 @@ class PrinterTask1FrameResolver {
     final feeding = phase == PrinterMotionPhase.paperFeed;
 
     return PrinterStageFrame(
-      crossbarRect: mechanism.crossbar,
-      leftSliderRect: mechanism.leftSlider,
-      rightSliderRect: mechanism.rightSlider,
-      printHeadRect: mechanism.printHead,
+      crossbarRect: mechanism.crossbarRect,
+      leftSliderRect: mechanism.leftSliderRect,
+      rightSliderRect: mechanism.rightSliderRect,
+      printHeadRect: mechanism.printHeadRect,
       preparedArtworkLayer: artwork,
       photoRevealClip: photoMask,
       nameRevealClip: nameMask,
@@ -672,7 +675,7 @@ class PrinterTask1FrameResolver {
       lampEnabled: printing,
       movingSheetLayer: feeding ? movingSheetLayer : null,
       paperFeedProgress: feeding ? progress : 0,
-      paperFeedShift: plan.feedShiftForLastCard,
+      paperFeedDistance: plan.feedDistanceForLastCard,
     );
   }
 
@@ -691,88 +694,120 @@ class PrinterTask1FrameResolver {
   }
 }
 
-class _PrinterMechanismRects {
-  const _PrinterMechanismRects({
-    required this.crossbar,
-    required this.leftSlider,
-    required this.rightSlider,
-    required this.printHead,
+class PrinterTask1MechanismGeometry {
+  const PrinterTask1MechanismGeometry({
+    required this.crossbarRect,
+    required this.leftSliderRect,
+    required this.rightSliderRect,
+    required this.printHeadRect,
+    required this.leftPrintHeadEar,
+    required this.rightPrintHeadEar,
+    required this.leftSliderBoreCenter,
+    required this.rightSliderBoreCenter,
   });
 
-  final ui.Rect crossbar;
-  final ui.Rect leftSlider;
-  final ui.Rect rightSlider;
-  final ui.Rect printHead;
-}
+  final ui.Rect crossbarRect;
+  final ui.Rect leftSliderRect;
+  final ui.Rect rightSliderRect;
+  final ui.Rect printHeadRect;
+  final ui.Offset leftPrintHeadEar;
+  final ui.Offset rightPrintHeadEar;
+  final ui.Offset leftSliderBoreCenter;
+  final ui.Offset rightSliderBoreCenter;
 
-_PrinterMechanismRects _mechanismRectsForNozzle(ui.Offset nozzle) {
-  const samples = <({double y, double leftBore, double rightBore})>[
-    (y: 200, leftBore: 223.5, rightBore: 1315.8),
-    (y: 235.5, leftBore: 206.3, rightBore: 1331.7),
-    (y: 300, leftBore: 175.0, rightBore: 1361.0),
-    (y: 400, leftBore: 154.0, rightBore: 1382.0),
-    (y: 500, leftBore: 134.0, rightBore: 1402.0),
-    (y: 600, leftBore: 114.0, rightBore: 1422.0),
-    (y: 700, leftBore: 93.0, rightBore: 1443.0),
-    (y: 800, leftBore: 73.0, rightBore: 1463.0),
-    (y: 900, leftBore: 55.0, rightBore: 1481.0),
-    (y: 1000, leftBore: 36.0, rightBore: 1500.0),
-  ];
-  final nozzleToRail =
-      (240 - 87) / 309 * PrinterStageGeometry.printHeadRect.height;
-  final barY = (nozzle.dy - nozzleToRail).clamp(200.0, 1000.0).toDouble();
-  var leftBore = samples.last.leftBore;
-  var rightBore = samples.last.rightBore;
-  for (var index = 0; index < samples.length - 1; index++) {
-    final a = samples[index];
-    final b = samples[index + 1];
-    if (barY >= a.y && barY <= b.y) {
-      final t = (barY - a.y) / (b.y - a.y);
-      leftBore = a.leftBore + (b.leftBore - a.leftBore) * t;
-      rightBore = a.rightBore + (b.rightBore - a.rightBore) * t;
-      break;
+  factory PrinterTask1MechanismGeometry.forNozzle(ui.Offset nozzle) {
+    const samples = <({double y, double leftBore, double rightBore})>[
+      (y: 200, leftBore: 223.5, rightBore: 1315.8),
+      (y: 235.5, leftBore: 206.3, rightBore: 1331.7),
+      (y: 300, leftBore: 175.0, rightBore: 1361.0),
+      (y: 400, leftBore: 154.0, rightBore: 1382.0),
+      (y: 500, leftBore: 134.0, rightBore: 1402.0),
+      (y: 600, leftBore: 114.0, rightBore: 1422.0),
+      (y: 700, leftBore: 93.0, rightBore: 1443.0),
+      (y: 800, leftBore: 73.0, rightBore: 1463.0),
+      (y: 900, leftBore: 55.0, rightBore: 1481.0),
+      (y: 1000, leftBore: 36.0, rightBore: 1500.0),
+    ];
+
+    final printHeadRect = ui.Rect.fromLTWH(
+      nozzle.dx -
+          PrinterStageGeometry.printHeadNozzleSource.dx /
+              PrinterStageGeometry.printHeadSourceSize.width *
+              PrinterStageGeometry.printHeadRect.width,
+      nozzle.dy -
+          PrinterStageGeometry.printHeadNozzleSource.dy /
+              PrinterStageGeometry.printHeadSourceSize.height *
+              PrinterStageGeometry.printHeadRect.height,
+      PrinterStageGeometry.printHeadRect.width,
+      PrinterStageGeometry.printHeadRect.height,
+    );
+
+    // Use the actual black mounting-ear anchors as the crossbar reference.
+    // The bar centreline must pass through both ear centres, not a guessed
+    // nozzle-to-rail offset.
+    final leftEar = PrinterStageGeometry.mapAnchor(
+      destination: printHeadRect,
+      sourceSize: PrinterStageGeometry.printHeadSourceSize,
+      sourceAnchor: PrinterStageGeometry.printHeadLeftEarSource,
+    );
+    final rightEar = PrinterStageGeometry.mapAnchor(
+      destination: printHeadRect,
+      sourceSize: PrinterStageGeometry.printHeadSourceSize,
+      sourceAnchor: PrinterStageGeometry.printHeadRightEarSource,
+    );
+    final barY = (leftEar.dy + rightEar.dy) / 2;
+
+    var segmentIndex = 0;
+    if (barY >= samples.last.y) {
+      segmentIndex = samples.length - 2;
+    } else {
+      for (var index = 0; index < samples.length - 1; index++) {
+        if (barY >= samples[index].y && barY <= samples[index + 1].y) {
+          segmentIndex = index;
+          break;
+        }
+      }
     }
+    final a = samples[segmentIndex];
+    final b = samples[segmentIndex + 1];
+    final t = (barY - a.y) / (b.y - a.y);
+    final leftBore = a.leftBore + (b.leftBore - a.leftBore) * t;
+    final rightBore = a.rightBore + (b.rightBore - a.rightBore) * t;
+
+    const leftWidth = 113.0;
+    const leftHeight = 119.0;
+    const rightWidth = 110.0;
+    const rightHeight = 115.0;
+    const crossbarHeight = 41.0;
+    final leftSlider = ui.Rect.fromLTWH(
+      leftBore - 221.5 / 252 * leftWidth,
+      barY - 132.5 / 265 * leftHeight,
+      leftWidth,
+      leftHeight,
+    );
+    final rightSlider = ui.Rect.fromLTWH(
+      rightBore - 31.5 / 253 * rightWidth,
+      barY - 132.5 / 265 * rightHeight,
+      rightWidth,
+      rightHeight,
+    );
+
+    return PrinterTask1MechanismGeometry(
+      crossbarRect: ui.Rect.fromLTRB(
+        leftBore,
+        barY - crossbarHeight / 2,
+        rightBore,
+        barY + crossbarHeight / 2,
+      ),
+      leftSliderRect: leftSlider,
+      rightSliderRect: rightSlider,
+      printHeadRect: printHeadRect,
+      leftPrintHeadEar: leftEar,
+      rightPrintHeadEar: rightEar,
+      leftSliderBoreCenter: ui.Offset(leftBore, barY),
+      rightSliderBoreCenter: ui.Offset(rightBore, barY),
+    );
   }
-  const leftWidth = 113.0;
-  const leftHeight = 119.0;
-  const rightWidth = 110.0;
-  const rightHeight = 115.0;
-  const crossbarHeight = 41.0;
-  final leftSlider = ui.Rect.fromLTWH(
-    leftBore - 221.5 / 252 * leftWidth,
-    barY - 132.5 / 265 * leftHeight,
-    leftWidth,
-    leftHeight,
-  );
-  final rightSlider = ui.Rect.fromLTWH(
-    rightBore - 31.5 / 253 * rightWidth,
-    barY - 132.5 / 265 * rightHeight,
-    rightWidth,
-    rightHeight,
-  );
-  final printHead = ui.Rect.fromLTWH(
-    nozzle.dx -
-        PrinterStageGeometry.printHeadNozzleSource.dx /
-            PrinterStageGeometry.printHeadSourceSize.width *
-            PrinterStageGeometry.printHeadRect.width,
-    nozzle.dy -
-        PrinterStageGeometry.printHeadNozzleSource.dy /
-            PrinterStageGeometry.printHeadSourceSize.height *
-            PrinterStageGeometry.printHeadRect.height,
-    PrinterStageGeometry.printHeadRect.width,
-    PrinterStageGeometry.printHeadRect.height,
-  );
-  return _PrinterMechanismRects(
-    crossbar: ui.Rect.fromLTRB(
-      leftBore,
-      barY - crossbarHeight / 2,
-      rightBore,
-      barY + crossbarHeight / 2,
-    ),
-    leftSlider: leftSlider,
-    rightSlider: rightSlider,
-    printHead: printHead,
-  );
 }
 
 Map<String, dynamic> _mapOf(Object? value) {

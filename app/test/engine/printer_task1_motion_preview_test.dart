@@ -278,8 +278,9 @@ void main() {
             .writeAsBytes(curlEndPng, flush: true);
         await File(outputDirectory.path + '/README.txt').writeAsString(
           'PFP Printer — Task 1 motion previews\n' +
-              'Photo scan, 72% feed, and 100% feed captured from Canvas.\n' +
-              'Sample data only; no LIVE data. Full-scene 1536x1536 PNGs.\n',
+              'Photo scan, 72% material-space feed, and 100% curl capture.\n' +
+              'Sample data only; no LIVE data. Partial curl-lip occlusion is intentional.\n' +
+              'Full-scene 1536x1536 PNGs; card proportions must remain plausible.\n',
           flush: true,
         );
       });

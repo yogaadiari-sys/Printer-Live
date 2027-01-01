@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -72,6 +71,132 @@ class PrinterStageGeometry {
 /// image; the paper layer can then move without duplicating the printer body.
 class PrinterPaperSurface {
   static const Rect artboard = Rect.fromLTWH(0, 0, 1536, 1536);
+  static const double topY = 250;
+  static const double bottomY = 1436;
+  static const double curlStartY = 1220;
+
+  // Measured cross-sections of the approved paper outline on the 1536 artboard.
+  // The same edge model is used for texture mapping and the visible page mask.
+  static const List<({double y, double left, double right})> _edgeSamples = [
+    (y: 250, left: 283, right: 1253),
+    (y: 300, left: 272, right: 1264),
+    (y: 500, left: 228, right: 1308),
+    (y: 700, left: 183, right: 1353),
+    (y: 900, left: 138, right: 1398),
+    (y: 1100, left: 92, right: 1444),
+    (y: 1220, left: 64, right: 1472),
+    (y: 1260, left: 56, right: 1480),
+    (y: 1300, left: 51, right: 1485),
+    (y: 1340, left: 49, right: 1485),
+    (y: 1380, left: 54, right: 1480),
+    (y: 1436, left: 74, right: 1460),
+  ];
+
+  static double leftEdgeAt(double y) => _edgeAt(y, left: true);
+  static double rightEdgeAt(double y) => _edgeAt(y, left: false);
+  static double widthAt(double y) => rightEdgeAt(y) - leftEdgeAt(y);
+
+  static double _edgeAt(double y, {required bool left}) {
+    final bounded = y.clamp(topY, bottomY).toDouble();
+    for (var index = 0; index < _edgeSamples.length - 1; index++) {
+      final a = _edgeSamples[index];
+      final b = _edgeSamples[index + 1];
+      if (bounded >= a.y && bounded <= b.y) {
+        final t = (bounded - a.y) / (b.y - a.y);
+        final aX = left ? a.left : a.right;
+        final bX = left ? b.left : b.right;
+        return aX + (bX - aX) * t;
+      }
+    }
+    return left ? _edgeSamples.last.left : _edgeSamples.last.right;
+  }
+
+  static double _smoothStep(double value) {
+    final t = value.clamp(0.0, 1.0).toDouble();
+    return t * t * (3 - 2 * t);
+  }
+
+  /// Screen-space longitudinal magnification of the paper material.
+  ///
+  /// On the flat sheet, vertical and horizontal magnification stay matched.
+  /// Across the front curl, the longitudinal axis is progressively foreshortened
+  /// while the measured paper width continues to follow the approved outline.
+  static double longitudinalScaleAt(double y) {
+    final bounded = y.clamp(topY, bottomY).toDouble();
+    final perspectiveScale = widthAt(bounded) / widthAt(topY);
+    final curlProgress = (bounded - curlStartY) / (bottomY - curlStartY);
+    final curlForeshorten = 1 - 0.22 * _smoothStep(curlProgress);
+    return perspectiveScale * curlForeshorten;
+  }
+
+  static final List<double> _surfaceDistanceTable =
+      _buildSurfaceDistanceTable();
+
+  static List<double> _buildSurfaceDistanceTable() {
+    final count = (bottomY - topY).round() + 1;
+    final values = List<double>.filled(count, 0);
+    for (var index = 1; index < count; index++) {
+      final previousScale = longitudinalScaleAt(topY + index - 1);
+      final currentScale = longitudinalScaleAt(topY + index);
+      values[index] =
+          values[index - 1] +
+          0.5 * (1 / previousScale + 1 / currentScale);
+    }
+    return List<double>.unmodifiable(values);
+  }
+
+  /// Distance measured along the paper surface, rather than screen pixels.
+  static double surfaceCoordinateAt(double screenY) {
+    final position = screenY.clamp(topY, bottomY).toDouble() - topY;
+    final lower = position.floor();
+    if (lower >= _surfaceDistanceTable.length - 1) {
+      return _surfaceDistanceTable.last;
+    }
+    final fraction = position - lower;
+    final a = _surfaceDistanceTable[lower];
+    final b = _surfaceDistanceTable[lower + 1];
+    return a + (b - a) * fraction;
+  }
+
+  static double screenYAtSurfaceCoordinate(double surfaceCoordinate) {
+    final target =
+        surfaceCoordinate.clamp(0.0, _surfaceDistanceTable.last).toDouble();
+    var low = 0;
+    var high = _surfaceDistanceTable.length - 1;
+    while (high - low > 1) {
+      final middle = (low + high) ~/ 2;
+      if (_surfaceDistanceTable[middle] < target) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+    final a = _surfaceDistanceTable[low];
+    final b = _surfaceDistanceTable[high];
+    final fraction = b == a ? 0.0 : (target - a) / (b - a);
+    return topY + low + fraction;
+  }
+
+  static double mapMaterialY(double sourceY, double feedDistance) =>
+      screenYAtSurfaceCoordinate(
+        surfaceCoordinateAt(sourceY) + feedDistance,
+      );
+
+  static double surfaceDistanceBetween(double sourceY, double targetY) =>
+      (surfaceCoordinateAt(targetY) - surfaceCoordinateAt(sourceY))
+          .clamp(0.0, _surfaceDistanceTable.last)
+          .toDouble();
+
+  static double sourceYAtVisibleBottom(double feedDistance) =>
+      screenYAtSurfaceCoordinate(
+        surfaceCoordinateAt(bottomY) - feedDistance,
+      );
+
+  static double horizontalScaleBetween(double sourceY, double targetY) =>
+      widthAt(targetY) / widthAt(sourceY);
+
+  static double verticalScaleBetween(double sourceY, double targetY) =>
+      longitudinalScaleAt(targetY) / longitudinalScaleAt(sourceY);
 
   static ui.Path get pagePath {
     // The top roller/body remains part of the fixed scene. Paper motion
@@ -268,7 +393,7 @@ class PrinterStageFrame {
     this.lampEnabled = false,
     this.movingSheetLayer,
     this.paperFeedProgress = 0,
-    this.paperFeedShift = 420,
+    this.paperFeedDistance = 0,
   }) : assert(
          preparedArtworkLayer == null ||
              (preparedArtworkLayer.width == 1536 &&
@@ -296,7 +421,7 @@ class PrinterStageFrame {
       lampEnabled = PrinterStageGeometry.standbyLampEnabled,
       movingSheetLayer = null,
       paperFeedProgress = 0,
-      paperFeedShift = 420;
+      paperFeedDistance = 0;
 
   final Rect crossbarRect;
   final Rect leftSliderRect;
@@ -325,7 +450,7 @@ class PrinterStageFrame {
   final double paperFeedProgress;
 
   /// Displacement of the sheet, derived from the active sheet geometry.
-  final double paperFeedShift;
+  final double paperFeedDistance;
 }
 
 /// One Canvas renderer for standby, card printing, return and paper feed.
@@ -449,79 +574,123 @@ class _PrinterStagePainter extends CustomPainter {
   /// The outgoing sheet is mapped onto the same curved paper surface. A fresh
   /// blank segment is revealed behind it at the printer mouth; texture and all
   /// printed cards remain part of the same image mesh.
+  /// The incoming blank strip and outgoing printed sheet share one surface map.
+  /// Their join uses the same material row, so the paper texture remains continuous.
   void _drawFedSheet(Canvas canvas, ui.Image sheet) {
     final progress = frame.paperFeedProgress.clamp(0.0, 1.0).toDouble();
-    final shift = frame.paperFeedShift * progress;
-
-    final blankPaper = images.blankPaper;
-    if (blankPaper != null && shift > 0) {
-      canvas.save();
-      canvas.clipPath(PrinterPaperSurface.pagePath);
-      canvas.clipRect(Rect.fromLTRB(0, 250, 1536, 250 + shift));
-      _draw(canvas, blankPaper, PrinterPaperSurface.artboard);
-      canvas.restore();
-    }
+    final feedDistance = frame.paperFeedDistance * progress;
 
     canvas.save();
     canvas.clipPath(PrinterPaperSurface.pagePath);
-    _drawPaperMesh(canvas, sheet, progress, shift);
+    final blankPaper = images.blankPaper;
+    if (blankPaper != null && feedDistance > 0) {
+      _drawIncomingBlankSegment(canvas, blankPaper, feedDistance);
+    }
+    _drawPaperMesh(canvas, sheet, feedDistance);
     canvas.restore();
+  }
+
+  void _drawIncomingBlankSegment(
+    Canvas canvas,
+    ui.Image blankPaper,
+    double feedDistance,
+  ) {
+    const columns = 12;
+    const rows = 24;
+    final targetTopY = PrinterPaperSurface.mapMaterialY(
+      PrinterPaperSurface.topY,
+      feedDistance,
+    );
+    final segmentHeight = targetTopY - PrinterPaperSurface.topY;
+    if (segmentHeight <= 0.5) return;
+
+    final vertexCount = (columns + 1) * (rows + 1);
+    final positions = Float32List(vertexCount * 2);
+    final textureCoordinates = Float32List(vertexCount * 2);
+    var vertex = 0;
+
+    for (var row = 0; row <= rows; row++) {
+      final t = row / rows;
+      final targetY = PrinterPaperSurface.topY + segmentHeight * t;
+      // At the join, the last incoming row samples source Y=250 exactly.
+      final sourceY = PrinterPaperSurface.topY + 64 * (1 - t);
+      final sourceLeft = PrinterPaperSurface.leftEdgeAt(sourceY);
+      final sourceRight = PrinterPaperSurface.rightEdgeAt(sourceY);
+      final targetLeft = PrinterPaperSurface.leftEdgeAt(targetY);
+      final targetRight = PrinterPaperSurface.rightEdgeAt(targetY);
+
+      for (var column = 0; column <= columns; column++) {
+        final u = column / columns;
+        positions[vertex * 2] =
+            targetLeft + (targetRight - targetLeft) * u;
+        positions[vertex * 2 + 1] = targetY;
+        textureCoordinates[vertex * 2] =
+            sourceLeft + (sourceRight - sourceLeft) * u;
+        textureCoordinates[vertex * 2 + 1] = sourceY;
+        vertex++;
+      }
+    }
+
+    _drawTexturedMesh(canvas, blankPaper, positions, textureCoordinates);
   }
 
   void _drawPaperMesh(
     Canvas canvas,
     ui.Image sheet,
-    double progress,
-    double shift,
+    double feedDistance,
   ) {
     const columns = 12;
-    const rows = 18;
+    const rows = 24;
+    final visibleSourceBottom =
+        PrinterPaperSurface.sourceYAtVisibleBottom(feedDistance);
+    if (visibleSourceBottom <= PrinterPaperSurface.topY + 0.5) return;
+
     final vertexCount = (columns + 1) * (rows + 1);
     final positions = Float32List(vertexCount * 2);
     final textureCoordinates = Float32List(vertexCount * 2);
-    final indices = _paperMeshIndices;
     var vertex = 0;
 
-    final visibleSourceBottom = (1436 - shift).clamp(250.0, 1436.0).toDouble();
     for (var row = 0; row <= rows; row++) {
-      final y = 250 + (visibleSourceBottom - 250) * row / rows;
-      final leftSource = _paperEdge(y, left: true);
-      final rightSource = _paperEdge(y, left: false);
+      final sourceY = PrinterPaperSurface.topY +
+          (visibleSourceBottom - PrinterPaperSurface.topY) * row / rows;
+      final targetY = PrinterPaperSurface.mapMaterialY(
+        sourceY,
+        feedDistance,
+      ).clamp(PrinterPaperSurface.topY, PrinterPaperSurface.bottomY).toDouble();
+      final sourceLeft = PrinterPaperSurface.leftEdgeAt(sourceY);
+      final sourceRight = PrinterPaperSurface.rightEdgeAt(sourceY);
+      final targetLeft = PrinterPaperSurface.leftEdgeAt(targetY);
+      final targetRight = PrinterPaperSurface.rightEdgeAt(targetY);
+
       for (var column = 0; column <= columns; column++) {
         final u = column / columns;
-        final sourceX = leftSource + (rightSource - leftSource) * u;
-        final shiftedY = y + shift;
-        var targetY = shiftedY;
-        if (shiftedY > 1300) {
-          // Keep the 1220..1300 transition continuous. Only the front curl
-          // compresses the departing sheet as the feed completes.
-          final curlProgress = ((shiftedY - 1300) / 136)
-              .clamp(0.0, 1.0)
-              .toDouble();
-          final curledY = 1300 + 136 * math.sin(curlProgress * math.pi / 2);
-          targetY = shiftedY + (curledY - shiftedY) * progress;
-        }
-        targetY = targetY.clamp(250.0, 1436.0).toDouble();
-        final leftTarget = _paperEdge(targetY, left: true);
-        final rightTarget = _paperEdge(targetY, left: false);
-        final targetX = leftTarget + (rightTarget - leftTarget) * u;
-
-        positions[vertex * 2] = targetX;
+        positions[vertex * 2] =
+            targetLeft + (targetRight - targetLeft) * u;
         positions[vertex * 2 + 1] = targetY;
-        textureCoordinates[vertex * 2] = sourceX;
-        textureCoordinates[vertex * 2 + 1] = y;
+        textureCoordinates[vertex * 2] =
+            sourceLeft + (sourceRight - sourceLeft) * u;
+        textureCoordinates[vertex * 2 + 1] = sourceY;
         vertex++;
       }
     }
 
+    _drawTexturedMesh(canvas, sheet, positions, textureCoordinates);
+  }
+
+  void _drawTexturedMesh(
+    Canvas canvas,
+    ui.Image texture,
+    Float32List positions,
+    Float32List textureCoordinates,
+  ) {
     final vertices = ui.Vertices.raw(
       ui.VertexMode.triangles,
       positions,
       textureCoordinates: textureCoordinates,
-      indices: indices,
+      indices: _paperMeshIndices,
     );
     final shader = ui.ImageShader(
-      sheet,
+      texture,
       ui.TileMode.clamp,
       ui.TileMode.clamp,
       Float64List.fromList(const [
@@ -558,40 +727,11 @@ class _PrinterStagePainter extends CustomPainter {
     }
   }
 
-  double _paperEdge(double y, {required bool left}) {
-    const samples = <({double y, double left, double right})>[
-      (y: 250, left: 283, right: 1253),
-      (y: 300, left: 272, right: 1264),
-      (y: 500, left: 228, right: 1308),
-      (y: 700, left: 183, right: 1353),
-      (y: 900, left: 138, right: 1398),
-      (y: 1100, left: 92, right: 1444),
-      (y: 1220, left: 64, right: 1472),
-      (y: 1260, left: 56, right: 1480),
-      (y: 1300, left: 51, right: 1485),
-      (y: 1340, left: 49, right: 1485),
-      (y: 1380, left: 54, right: 1480),
-      (y: 1436, left: 74, right: 1460),
-    ];
-    final bounded = y.clamp(samples.first.y, samples.last.y).toDouble();
-    for (var index = 0; index < samples.length - 1; index++) {
-      final a = samples[index];
-      final b = samples[index + 1];
-      if (bounded >= a.y && bounded <= b.y) {
-        final t = (bounded - a.y) / (b.y - a.y);
-        final aX = left ? a.left : a.right;
-        final bX = left ? b.left : b.right;
-        return aX + (bX - aX) * t;
-      }
-    }
-    return left ? samples.last.left : samples.last.right;
-  }
-
   static final Uint16List _paperMeshIndices = _buildPaperMeshIndices();
 
   static Uint16List _buildPaperMeshIndices() {
     const columns = 12;
-    const rows = 18;
+    const rows = 24;
     final values = <int>[];
     for (var row = 0; row < rows; row++) {
       for (var column = 0; column < columns; column++) {
@@ -603,12 +743,28 @@ class _PrinterStagePainter extends CustomPainter {
           ..add(topLeft)
           ..add(topRight)
           ..add(bottomLeft)
+          ..add(bottomRight)
+          ..add(bottomLeft);
+      }
+    }
+    // Correct triangle winding for both halves of each cell.
+    final indices = <int>[];
+    for (var row = 0; row < rows; row++) {
+      for (var column = 0; column < columns; column++) {
+        final topLeft = row * (columns + 1) + column;
+        final topRight = topLeft + 1;
+        final bottomLeft = topLeft + columns + 1;
+        final bottomRight = bottomLeft + 1;
+        indices
+          ..add(topLeft)
+          ..add(topRight)
+          ..add(bottomLeft)
           ..add(topRight)
           ..add(bottomRight)
           ..add(bottomLeft);
       }
     }
-    return Uint16List.fromList(values);
+    return Uint16List.fromList(indices);
   }
 
   void _drawNozzleGlow(Canvas canvas) {
