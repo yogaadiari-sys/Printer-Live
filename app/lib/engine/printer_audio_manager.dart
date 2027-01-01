@@ -18,19 +18,18 @@ class PrinterAudioManager {
     if (normalizedKey.isEmpty || path.isEmpty) {
       throw ArgumentError('Sound key and local path are required.');
     }
-    await _channel.invokeMethod<bool>(
-      'loadSound',
-      <String, Object?>{'key': normalizedKey, 'path': path},
-    );
+    await _channel.invokeMethod<bool>('loadSound', <String, Object?>{
+      'key': normalizedKey,
+      'path': path,
+    });
     _loadedKeys.add(normalizedKey);
   }
 
   Future<bool> play(String key) async {
     if (!_loadedKeys.contains(key)) return false;
-    return await _channel.invokeMethod<bool>(
-          'playSound',
-          <String, Object?>{'key': key},
-        ) ??
+    return await _channel.invokeMethod<bool>('playSound', <String, Object?>{
+          'key': key,
+        }) ??
         false;
   }
 

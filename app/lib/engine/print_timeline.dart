@@ -35,7 +35,7 @@ class MotionSegment {
 
 class PrintMotionProfile {
   PrintMotionProfile(Iterable<MotionSegment> segments)
-      : segments = List<MotionSegment>.unmodifiable(segments) {
+    : segments = List<MotionSegment>.unmodifiable(segments) {
     _validate();
   }
 
@@ -45,7 +45,9 @@ class PrintMotionProfile {
 
   void _validate() {
     if (segments.isEmpty) {
-      throw ArgumentError('A motion profile must contain at least one segment.');
+      throw ArgumentError(
+        'A motion profile must contain at least one segment.',
+      );
     }
     if (segments.first.start != Duration.zero) {
       throw ArgumentError('The first motion segment must start at zero.');

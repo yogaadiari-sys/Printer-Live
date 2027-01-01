@@ -16,8 +16,9 @@ void main() {
       'v3',
     );
     expect(
-      archive.readJson('layout/master/04_large_spotlight.layout.json')
-          ['canvas']['width'],
+      archive.readJson(
+        'layout/master/04_large_spotlight.layout.json',
+      )['canvas']['width'],
       1640,
     );
   });

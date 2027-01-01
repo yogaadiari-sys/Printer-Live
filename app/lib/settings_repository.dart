@@ -25,9 +25,6 @@ final class SqliteAppSettingsRepository implements AppSettingsRepository {
       _store.getFreeEventSettings();
 
   @override
-  Future<void> setFreeEventEnabled(
-    LiveActivityKind kind,
-    bool enabled,
-  ) =>
+  Future<void> setFreeEventEnabled(LiveActivityKind kind, bool enabled) =>
       _store.setFreeEventEnabled(kind, enabled);
 }

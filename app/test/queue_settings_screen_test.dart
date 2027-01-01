@@ -21,10 +21,7 @@ class _MemorySettingsRepository implements AppSettingsRepository {
   Future<FreeActivitySettings> getFreeEventSettings() async => freeSettings;
 
   @override
-  Future<void> setFreeEventEnabled(
-    LiveActivityKind kind,
-    bool enabled,
-  ) async {
+  Future<void> setFreeEventEnabled(LiveActivityKind kind, bool enabled) async {
     freeSettings = freeSettings.withCategory(kind, enabled);
   }
 }
@@ -47,11 +44,7 @@ Future<void> _pumpScreen(
   await tester.pump();
 }
 
-Future<void> _enterValue(
-  WidgetTester tester,
-  String key,
-  String value,
-) async {
+Future<void> _enterValue(WidgetTester tester, String key, String value) async {
   final target = find.byKey(ValueKey<String>(key));
   await tester.ensureVisible(target);
   await tester.enterText(target, value);
@@ -66,8 +59,9 @@ Future<void> _tapAndPump(WidgetTester tester, String key) async {
 }
 
 void main() {
-  testWidgets('loads and saves queue settings using the settings repository',
-      (tester) async {
+  testWidgets('loads and saves queue settings using the settings repository', (
+    tester,
+  ) async {
     _useTallViewport(tester);
     final repository = _MemorySettingsRepository();
 
@@ -112,8 +106,9 @@ void main() {
     expect(find.text('Pengaturan antrean berhasil disimpan.'), findsOneWidget);
   });
 
-  testWidgets('rejects capacities that exceed the total waiting limit',
-      (tester) async {
+  testWidgets('rejects capacities that exceed the total waiting limit', (
+    tester,
+  ) async {
     _useTallViewport(tester);
     final repository = _MemorySettingsRepository();
 
@@ -133,8 +128,9 @@ void main() {
     expect(repository.queueSettings.reservedPaidGiftJobs, 200);
   });
 
-  testWidgets('loads and saves all five Free activity switches independently',
-      (tester) async {
+  testWidgets('loads and saves all five Free activity switches independently', (
+    tester,
+  ) async {
     _useTallViewport(tester);
     final repository = _MemorySettingsRepository();
 

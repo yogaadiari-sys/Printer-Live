@@ -15,10 +15,10 @@ void main() {
     calls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      if (call.method == 'playSound') return true;
-      return null;
-    });
+          calls.add(call);
+          if (call.method == 'playSound') return true;
+          return null;
+        });
   });
 
   tearDown(() {
@@ -58,19 +58,13 @@ void main() {
     await controller.onJobCompleted(sources);
 
     expect(calls, hasLength(4));
-    expect(
-      calls.map((call) => call.method),
-      everyElement('setFileSource'),
-    );
-    expect(
-      calls.map((call) => (call.arguments as Map)['path']).toList(),
-      [
-        '/app/default.mp4',
-        '/app/small.mp4',
-        '/app/super.mp4',
-        '/app/default.mp4',
-      ],
-    );
+    expect(calls.map((call) => call.method), everyElement('setFileSource'));
+    expect(calls.map((call) => (call.arguments as Map)['path']).toList(), [
+      '/app/default.mp4',
+      '/app/small.mp4',
+      '/app/super.mp4',
+      '/app/default.mp4',
+    ]);
   });
 
   test('synthetic jobs cannot claim a verified common message id', () {
@@ -88,18 +82,16 @@ void main() {
 
   test('one audio manager routes sample load, play and stop calls', () async {
     final audio = PrinterAudioManager(channel: channel);
-    await audio.loadSample(
-      key: 'motor',
-      localPath: '/app/audio/motor.wav',
-    );
+    await audio.loadSample(key: 'motor', localPath: '/app/audio/motor.wav');
 
     expect(await audio.play('motor'), isTrue);
     expect(await audio.play('unknown'), isFalse);
     await audio.stopAll();
 
-    expect(
-      calls.map((call) => call.method).toList(),
-      ['loadSound', 'playSound', 'stopAllSounds'],
-    );
+    expect(calls.map((call) => call.method).toList(), [
+      'loadSound',
+      'playSound',
+      'stopAllSounds',
+    ]);
   });
 }

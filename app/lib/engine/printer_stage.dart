@@ -28,35 +28,34 @@ class PrinterStageGeometry {
     required Rect destination,
     required Size sourceSize,
     required Offset sourceAnchor,
-  }) =>
-      Offset(
-        destination.left + sourceAnchor.dx * destination.width / sourceSize.width,
-        destination.top + sourceAnchor.dy * destination.height / sourceSize.height,
-      );
+  }) => Offset(
+    destination.left + sourceAnchor.dx * destination.width / sourceSize.width,
+    destination.top + sourceAnchor.dy * destination.height / sourceSize.height,
+  );
 
   static Offset get standbyLeftBore => mapAnchor(
-        destination: leftSliderRect,
-        sourceSize: leftSliderSourceSize,
-        sourceAnchor: leftSliderBoreSource,
-      );
+    destination: leftSliderRect,
+    sourceSize: leftSliderSourceSize,
+    sourceAnchor: leftSliderBoreSource,
+  );
 
   static Offset get standbyRightBore => mapAnchor(
-        destination: rightSliderRect,
-        sourceSize: rightSliderSourceSize,
-        sourceAnchor: rightSliderBoreSource,
-      );
+    destination: rightSliderRect,
+    sourceSize: rightSliderSourceSize,
+    sourceAnchor: rightSliderBoreSource,
+  );
 
   static Offset get standbyPrintHeadLeftEar => mapAnchor(
-        destination: printHeadRect,
-        sourceSize: printHeadSourceSize,
-        sourceAnchor: printHeadLeftEarSource,
-      );
+    destination: printHeadRect,
+    sourceSize: printHeadSourceSize,
+    sourceAnchor: printHeadLeftEarSource,
+  );
 
   static Offset get standbyPrintHeadRightEar => mapAnchor(
-        destination: printHeadRect,
-        sourceSize: printHeadSourceSize,
-        sourceAnchor: printHeadRightEarSource,
-      );
+    destination: printHeadRect,
+    sourceSize: printHeadSourceSize,
+    sourceAnchor: printHeadRightEarSource,
+  );
 }
 
 class PrinterStageImages {
@@ -74,9 +73,7 @@ class PrinterStageImages {
   final ui.Image rightSlider;
   final ui.Image printHead;
 
-  static Future<PrinterStageImages> load(
-    RuntimeAssetArchive archive,
-  ) async {
+  static Future<PrinterStageImages> load(RuntimeAssetArchive archive) async {
     final images = await Future.wait<ui.Image>([
       archive.decodeImage(
         'background/PFP_Printer_Static_Background_With_Paper.png',
@@ -106,10 +103,7 @@ class PrinterStageImages {
 
 /// Static standby stage. Paper, curl and rails stay baked into the background.
 class PrinterStage extends StatelessWidget {
-  const PrinterStage({
-    super.key,
-    required this.images,
-  });
+  const PrinterStage({super.key, required this.images});
 
   final PrinterStageImages images;
 

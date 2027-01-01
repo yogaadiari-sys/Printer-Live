@@ -50,8 +50,7 @@ class PrinterCompanionVideoController {
   Future<void> onJobStarted(
     SyntheticPrintJob job,
     PrinterVideoSources sources,
-  ) =>
-      _activate(sources.sourceFor(job));
+  ) => _activate(sources.sourceFor(job));
 
   Future<void> onJobCompleted(PrinterVideoSources sources) =>
       _activate(sources.defaultLoop);
@@ -72,10 +71,9 @@ class PrinterCompanionVideoController {
     }
     if (_activePath == value) return;
 
-    await _channel.invokeMethod<void>(
-      'setFileSource',
-      <String, Object?>{'path': value},
-    );
+    await _channel.invokeMethod<void>('setFileSource', <String, Object?>{
+      'path': value,
+    });
     _activePath = value;
   }
 }

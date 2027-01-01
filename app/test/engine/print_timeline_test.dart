@@ -24,9 +24,7 @@ void main() {
     ]);
 
     test('computes progress from elapsed time, not frame count', () {
-      final frame = PrintTimeline(profile).frameAt(
-        const Duration(seconds: 2),
-      );
+      final frame = PrintTimeline(profile).frameAt(const Duration(seconds: 2));
 
       expect(frame.phase, PrinterMotionPhase.horizontalScan);
       expect(frame.passIndex, 0);
@@ -36,9 +34,7 @@ void main() {
     });
 
     test('completes at the end of its final segment', () {
-      final frame = PrintTimeline(profile).frameAt(
-        const Duration(seconds: 4),
-      );
+      final frame = PrintTimeline(profile).frameAt(const Duration(seconds: 4));
 
       expect(frame.phase, PrinterMotionPhase.returnToStandby);
       expect(frame.progress, 1);

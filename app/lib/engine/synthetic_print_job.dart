@@ -10,9 +10,9 @@ class SyntheticPrintJob {
     required this.templateId,
     this.giftTier,
   }) : assert(
-          (kind == SyntheticPrintJobKind.gift) == (giftTier != null),
-          'Only synthetic Gift jobs have a Gift tier.',
-        );
+         (kind == SyntheticPrintJobKind.gift) == (giftTier != null),
+         'Only synthetic Gift jobs have a Gift tier.',
+       );
 
   final String id;
   final SyntheticPrintJobKind kind;
@@ -25,11 +25,11 @@ class SyntheticPrintJob {
   bool get commonMsgIdVerified => false;
 
   Map<String, Object?> toJson() => {
-        'source': 'synthetic',
-        'id': id,
-        'kind': kind.name,
-        'templateId': templateId,
-        'giftTier': giftTier?.name,
-        'commonMsgIdVerified': false,
-      };
+    'source': 'synthetic',
+    'id': id,
+    'kind': kind.name,
+    'templateId': templateId,
+    'giftTier': giftTier?.name,
+    'commonMsgIdVerified': false,
+  };
 }

@@ -14,11 +14,7 @@ Future<void> main() async {
     path: databasePath,
   );
 
-  runApp(
-    PfpPrinterApp(
-      repository: SqliteAppSettingsRepository(store),
-    ),
-  );
+  runApp(PfpPrinterApp(repository: SqliteAppSettingsRepository(store)));
 }
 
 class PfpPrinterApp extends StatelessWidget {

@@ -61,8 +61,8 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
       setState(() {
         _maxWaitingController.text = queueSettings.maxWaitingJobs.toString();
         _maxFreeController.text = queueSettings.maxFreeWaitingJobs.toString();
-        _giftReserveController.text =
-            queueSettings.reservedPaidGiftJobs.toString();
+        _giftReserveController.text = queueSettings.reservedPaidGiftJobs
+            .toString();
         _freeSettings = freeSettings;
         _loading = false;
       });
@@ -125,8 +125,7 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
       settings.validate();
     } on ArgumentError {
       setState(() {
-        _formError =
-            'Batas Free ditambah cadangan Gift tidak boleh melebihi batas total.';
+        _formError = 'Batas Free ditambah cadangan Gift tidak boleh melebihi batas total.';
       });
       return;
     }
@@ -227,110 +226,105 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_loadError!, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: _loadSettings,
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_loadError!, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _loadSettings,
+                      child: const Text('Coba lagi'),
                     ),
-                  ),
-                )
-              : Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
-                      const Text(
-                        'Aktivitas LIVE yang dapat menghasilkan kartu Free.',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(height: 8),
-                      for (final kind in _freeKinds) _freeActivitySwitch(kind),
-                      if (_freeSettingsError != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          _freeSettingsError!,
-                          key: const ValueKey<String>('freeSettingsError'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ],
-                      const Divider(height: 32),
-                      const Text(
-                        'Kapasitas antrean cetak',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(height: 16),
-                      _numberField(
-                        keyName: 'maxWaitingJobs',
-                        label: 'Maksimum seluruh antrean',
-                        helper: 'Default: 1.000 job.',
-                        controller: _maxWaitingController,
-                        allowZero: false,
-                      ),
-                      const SizedBox(height: 16),
-                      _numberField(
-                        keyName: 'maxFreeWaitingJobs',
-                        label: 'Maksimum antrean Free/Like',
-                        helper: 'Free tidak boleh memakai ruang cadangan Gift.',
-                        controller: _maxFreeController,
-                        allowZero: true,
-                      ),
-                      const SizedBox(height: 16),
-                      _numberField(
-                        keyName: 'reservedPaidGiftJobs',
-                        label: 'Cadangan minimum untuk Gift berbayar',
-                        helper:
-                            'Ruang ini tetap tersedia bagi Gift saat antrean Free penuh.',
-                        controller: _giftReserveController,
-                        allowZero: true,
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Job yang sedang dicetak tidak dihitung. Batas Free + '
-                        'cadangan Gift harus sama dengan atau lebih kecil dari '
-                        'batas seluruh antrean. Gift dapat memakai kapasitas '
-                        'lain yang masih kosong.',
-                      ),
-                      if (_formError != null) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          _formError!,
-                          key: const ValueKey<String>('queueSettingsError'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-                      FilledButton.icon(
-                        key: const ValueKey<String>('saveQueueSettings'),
-                        onPressed: _saving ? null : _saveSettings,
-                        icon: _saving
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.save_outlined),
-                        label: Text(
-                          _saving ? 'Menyimpan...' : 'Simpan pengaturan',
-                        ),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
+              ),
+            )
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  const Text(
+                    'Aktivitas LIVE yang dapat menghasilkan kartu Free.',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final kind in _freeKinds) _freeActivitySwitch(kind),
+                  if (_freeSettingsError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _freeSettingsError!,
+                      key: const ValueKey<String>('freeSettingsError'),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                  const Divider(height: 32),
+                  const Text(
+                    'Kapasitas antrean cetak',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 16),
+                  _numberField(
+                    keyName: 'maxWaitingJobs',
+                    label: 'Maksimum seluruh antrean',
+                    helper: 'Default: 1.000 job.',
+                    controller: _maxWaitingController,
+                    allowZero: false,
+                  ),
+                  const SizedBox(height: 16),
+                  _numberField(
+                    keyName: 'maxFreeWaitingJobs',
+                    label: 'Maksimum antrean Free/Like',
+                    helper: 'Free tidak boleh memakai ruang cadangan Gift.',
+                    controller: _maxFreeController,
+                    allowZero: true,
+                  ),
+                  const SizedBox(height: 16),
+                  _numberField(
+                    keyName: 'reservedPaidGiftJobs',
+                    label: 'Cadangan minimum untuk Gift berbayar',
+                    helper: 'Ruang ini tetap tersedia bagi Gift saat antrean Free penuh.',
+                    controller: _giftReserveController,
+                    allowZero: true,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Job yang sedang dicetak tidak dihitung. Batas Free + '
+                    'cadangan Gift harus sama dengan atau lebih kecil dari '
+                    'batas seluruh antrean. Gift dapat memakai kapasitas '
+                    'lain yang masih kosong.',
+                  ),
+                  if (_formError != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _formError!,
+                      key: const ValueKey<String>('queueSettingsError'),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    key: const ValueKey<String>('saveQueueSettings'),
+                    onPressed: _saving ? null : _saveSettings,
+                    icon: _saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.save_outlined),
+                    label: Text(_saving ? 'Menyimpan...' : 'Simpan pengaturan'),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }
