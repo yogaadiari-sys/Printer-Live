@@ -1,6 +1,6 @@
 # M2 — Rancangan Gerak Printer
 
-**Status Task 1:** alur operasional dan perilaku yang diminta pengguna sudah dikunci. Siap menjadi titik mulai Task 1 pada chat baru; jangan mengulang konsultasi kebutuhan dasarnya. Source M2 belum mempunyai implementasi gerak produksi. Persetujuan akhir tetap diperlukan hanya untuk detail teknik/parameter runtime yang memang belum diputuskan.
+**Status Task 1:** alur operasional pengguna tetap dikunci dan implementasi gerak awal kini tersedia di branch M2. Run #58 telah lulus formatter, analyzer, seluruh tes, pemeriksaan SHA, dan build APK debug. Source SHA yang diuji/dibangun: `3040e1516d011c7c53e086d5b8c463f047f968d9`. Visual dan performa belum diterima pengguna karena belum diuji di HP; parameter di source adalah baseline provisional, bukan kalibrasi final.
 
 **Sumber pemahaman:** dua percakapan yang diberikan pengguna, yaitu `Audit Task 1 PFP (1).pdf` (22 halaman) dan `Lanjutkan Proyek M2 (1).pdf` (25 halaman). Catatan ini menyelaraskan urutan kronologis dan koreksi pengguna dari keduanya. Instruksi pengguna yang lebih baru di percakapan Audit Task 1 mengoreksi interpretasi satu arah yang lebih lama di percakapan Lanjutkan Proyek M2.
 
@@ -118,55 +118,78 @@ Koordinat tersebut adalah batas visual 2D dari peta pengguna, bukan ukuran fisik
 - Efek suara harus dipicu pada transisi fase melalui satu audio manager, bukan dipanggil tiap frame. Suara printer final yang natural/realistis belum tersedia; audio insidental dari screen recording LIVE bukan aset efek printer dan bukan alasan menghentikan gerak Task 1.
 - Temuan percakapan mengenai audio saat itu: manager baru mendukung load/play-once/stop, belum loop suara motor; status kesiapan sampel native Android dan Dart juga belum sepenuhnya sinkron. Re-audit source ketika audio diintegrasikan. Jangan membuat audio manager kedua.
 
-## 8. Teknis yang sudah dibahas — pisahkan fakta dari metode yang belum disetujui
+## 8. Source M2: hasil audit sebelumnya dan implementasi saat ini
 
-### Fakta source M2 saat audit percakapan
-- Sudah ada `PrinterEngineCanvas`, `SingleTickerPrintController`, `PrintTimeline`, `PrinterStage`, `PrinterArtworkComposer`, `SyntheticPrintJob`, satu bridge Media3 ExoPlayer, dan satu audio manager.
-- `PrinterStageFrameResolver` belum memiliki profil gerak produksi.
-- `PrintTimeline` menghitung progres dari waktu berlalu, bukan jumlah frame; model saat itu memakai segmen berurutan tanpa overlap.
-- `PrinterStageFrame` menyediakan rect mekanisme, satu raster artwork siap gambar, reveal clip, dan lampu; belum ada transform feed kertas, transform artwork yang ikut kertas, atau occlusion/deformasi curl.
-- Latar runtime masih satu bitmap gabungan printer, kertas, dan curl.
-- `PrinterArtworkComposer` menyusun foto/avatar, ornamen, nama, dan bingkai menjadi satu raster kartu. Reveal per tahap perlu dipisahkan melalui layer/mask yang disiapkan sebelum animasi, atau solusi ekuivalen yang benar-benar dapat menahan layer tahap berikutnya agar belum terlihat. Jalur/mask harus tersedia untuk posisi kartu pada setiap slot fisik T1–T6 sesuai layout yang diproyeksikan; jangan membuat asumsi satu kartu selalu berada di tengah lembar.
-- Komposer lembar saat ini menerima daftar kartu dalam urutan fisik slot dan memetakan indeks daftar ke slot fisik. Urutan acak cetak harus disimpan terpisah sebagai daftar `printOrder` berisi ID slot; jangan menyusun ulang daftar artwork fisik sehingga isi kartu masuk ke lokasi yang salah.
-- APK uji belum mempunyai layar/tombol debug yang menghubungkan `SyntheticPrintJob` ke `PrinterEngineCanvas`; pada audit percakapan `main.dart` masih menampilkan layar Pengaturan. APK Task 1 perlu jalur uji debug/manual, tanpa LIVE, queue produksi, atau auto-print.
+### Temuan audit sebelum implementasi Task 1
 
-### Metode teknis yang pernah diusulkan — belum merupakan persetujuan metode final
-Percakapan membahas pendekatan 2D pada satu Canvas:
-- pisahkan lingkungan printer yang diam dari layer kertas bergerak, dan pulihkan area latar yang sebelumnya tertutup kertas agar tidak ada lubang/bekas potongan;
-- ikat raster kartu pada transform kertas yang sama;
-- gunakan transformasi perspektif pada bidang datar, lalu pemetaan/deformasi lokal yang telah dipersiapkan di zona curl;
-- gunakan clip/mask dan layer penutup depan curl untuk occlusion sehingga bagian kartu yang berada di balik lengkungan tertutup secara alami;
-- siapkan raster, mask, geometri, dan jalur sebelum animasi; jangan decode atau membuat bitmap besar pada setiap frame.
+Saat audit awal, `PrinterStageFrameResolver` belum memiliki profil gerak produksi; `PrinterStageFrame` hanya menyediakan satu raster artwork dan reveal clip; latar runtime masih berupa satu bitmap gabungan printer/kertas/curl; belum ada transform feed, deformasi curl, atau layar debug yang menjalankan `SyntheticPrintJob` melalui `PrinterEngineCanvas`. Komposer menyusun foto/avatar, ornamen, nama, dan bingkai menjadi satu raster gabungan. Temuan ini menjelaskan keadaan sebelum implementasi, bukan keadaan source terbaru.
 
-Dua pendekatan ekstrem yang ditolak dalam diskusi teknis: menggeser satu kartu datar melewati curl (risiko terlihat seperti tempelan/menembus) dan simulasi fisika kertas penuh (kompleks/berpotensi berat). Pendekatan Canvas 2D dengan deformasi lokal adalah kandidat yang dibahas, **belum dicatat sebagai persetujuan final pengguna terhadap algoritme/struktur layer tertentu**. Implementasi harus memilih metode paling sederhana yang lolos penilaian visual dan pengukuran.
+### Implementasi baseline pada validated source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9`
 
-## 9. Performa dan deliverable wajib
+- `PrinterTask1MotionPlan` membangun geometri per kartu berdasarkan mapping kertas dan template fisik. Daftar kartu di komposer tetap dalam urutan slot fisik; daftar urutan cetak terpisah agar kartu tidak berpindah lokasi fisik.
+- `PrintTimeline` dan `SingleTickerPrintController` yang sudah ada dipakai untuk fase gerak: perpindahan ke foto, lima sapuan, turnaround, perpindahan ke nama, penulisan nama, perpindahan ke bingkai, bingkai, return, dan feed. Tidak dibuat controller/Ticker kedua.
+- `PrinterTask1FrameResolver` membangun reveal clip foto/ornamen, nama, dan bingkai dalam satu `PrinterStage` painter. Raster artwork disiapkan sebelum animasi; frame hanya memakai raster dan path yang dibutuhkan untuk reveal.
+- Pola nama baseline memakai 14 langkah progres dengan easing pada tiap langkah. Progres tetap monoton; tidak ada gerak mundur acak.
+- Jalur bingkai baseline mengikuti perimeter clockwise dari empat sudut frame. Path dasar di source berupa sisi-sisi perimeter yang tersambung; karakter sudut dan kelancaran perlu diperiksa secara visual.
+- Posisi printhead menggunakan anchor nozzle dari aset head resmi. Perhitungan crossbar/slider memakai anchor bore dan mengikuti rel; lampu standby OFF dan menyala saat fase reveal cetak.
+- `PrinterPaperSurface` memisahkan latar resmi menjadi lingkungan tetap, tekstur kertas, dan lip curl. Saat feed, satu layer lembar (kertas + artwork yang telah disiapkan) dipetakan ke mesh Canvas `Vertices` berukuran 12×18; lip curl berada di depan sebagai occlusion. Feed memakai progres timeline yang sama, tanpa ticker atau renderer tambahan.
+- `PrinterTask1DebugScreen` menjalankan skenario sintetis untuk kapasitas 4/5/6. Satu kartu selesai lalu kontrol menunggu event berikutnya. Fixture ini tidak terhubung ke LIVE, queue produksi, atau auto-print.
+- Tes Task 1 memeriksa arah lima sapuan, return sebelum satu feed, template/kapasitas T1–T6, dan validasi slot. Tes preview mengekspor frame Canvas untuk sapuan foto, feed 72%, dan feed 100%.
 
-- APK harus ringan tanpa mengurangi kualitas visual, detail/ketajaman artwork, perspektif curl, atau kelancaran gerak. Ini syarat mutlak dan tanggung jawab implementasi.
-- Pertahankan satu renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager. Jangan membuat sistem animasi kertas atau queue/consumer kedua.
-- Persiapkan artwork, jalur/mask, dan geometri sebelum animasi; pakai ulang raster/cache. Tidak ada decode, komposisi ulang, atau pembuatan bitmap besar tiap frame. Hindari simulasi fisika penuh tanpa manfaat yang terukur.
-- Jangan mengklaim APK ringan sebelum diuji langsung pada HP. Ukur frame drop/jank, CPU, RAM, dan kestabilan; kualitas tidak boleh dikurangi untuk mengejar angka performa.
-- Setiap GitHub Actions run yang mengerjakan implementasi, perubahan, perbaikan, atau validasi gerakan Task 1 wajib menghasilkan APK debug installable dari SHA yang sama, berisi seluruh alur Task 1 sampai feed/curl. Tidak boleh ada motion run yang hanya menghasilkan formatter/analyzer/tes tanpa APK.
-- Jika visual ikut dinilai, run yang sama wajib menghasilkan PNG preview dan APK dari SHA yang sama. Audit seluruh source/tes/import/dependency/workflow dan sakelar `BUILD_APK` sebelum satu run gabungan. Dokumentasi-only tidak memerlukan Actions.
+### Parameter gerak yang sekarang berada di source — provisional
 
-## 10. Detail yang belum ditetapkan pengguna
+| Fase | Baseline source |
+|---|---:|
+| Perpindahan ke awal foto | 620 px/detik |
+| Sapuan foto/ornamen | 680 px/detik |
+| Turun antar-sapuan | 760 px/detik; durasi turnaround dibatasi 95–240 ms |
+| Perpindahan ke nama | 650 px/detik |
+| Penulisan nama | 520 px/detik |
+| Perpindahan ke bingkai | 650 px/detik |
+| Bingkai clockwise | 1.050 px/detik |
+| Return standby | 620 px/detik; durasi dibatasi 560–1.300 ms |
+| Paper feed | 480 px/detik; durasi dibatasi 900–2.200 ms |
 
-Berikut bukan pertanyaan kebutuhan dasar; ini batas implementasi yang harus diselesaikan dengan pengukuran aset/source dan persetujuan hanya bila berdampak material:
-- koordinat/titik mulai dan akhir setiap jalur pada lima scan, jarak vertikal antarlintasan, dan transisi turun pada pembalikan zig-zag;
-- lintasan perpindahan antar-slot acak tanpa reveal yang tidak disengaja;
-- pola micro-stutter nama yang terasa seperti menulis tetapi tidak bergerak mundur acak;
-- bentuk tikungan bingkai yang terus menyambung pada sudut;
-- profil return gabungan printhead ke tengah dan rakitan ke standby;
-- transform feed yang menggerakkan satu lembar, pemetaan lokal kartu pada area tekukan, mask/occlusion curl, serta posisi berhenti yang seluruhnya berada di dalam muka curl;
-- timing, percepatan, kecepatan, jarak, durasi, dan batas runtime. Nilai tidak boleh diambil dari video, GIF motion study, atau eksperimen/run terdahulu.
+Nilai tersebut adalah baseline implementasi untuk evaluasi, bukan nilai yang telah dikalibrasi atau disetujui secara visual oleh pengguna. Jangan menganggap lulus analyzer/tes/build berarti timing, kecepatan, akselerasi, atau bentuk gerak telah final.
 
-## 11. Titik mulai chat baru dan gerbang coding
+### Metode yang dipakai dan batas penerimaannya
 
-Task 1 **siap dimulai pada chat baru**. Chat baru harus:
-1. Memeriksa HEAD live dan membaca status terbaru repository; jangan mengulang audit/keputusan M1 atau mengulang pertanyaan dasar yang sudah dijawab di dokumen ini.
-2. Memakai urutan per kartu, lima sapuan zig-zag aktif, tulisan, bingkai, slot acak per lembar, satu kartu tuntas per event, return sebelum feed, dan feed sekali setelah lembar penuh sebagai persyaratan tetap.
-3. Melanjutkan pekerjaan teknis pada source M2 yang ada, termasuk memeriksa cara pemisahan layer/reveal, mapping slot fisik vs urutan cetak, latar/kertas/curl, dan jalur APK uji debug. Jangan memulai rancangan generik lagi.
-4. Menyelesaikan hanya keputusan teknik/parameter yang benar-benar belum ditetapkan di §10. Dua PDF secara eksplisit mensyaratkan rancangan teknis lengkap disetujui sebelum angka runtime atau kode gerak ditetapkan; jangan diam-diam menganggap metode yang pernah diusulkan asisten telah disetujui.
-5. Setelah persetujuan teknis yang tersisa diperoleh, implementasikan Task 1 secara koheren pada branch M2 dan uji melalui APK debug sesuai §9.
+Source saat ini memakai satu Canvas 2D, pemisahan environment/paper/lip, dan mesh `Vertices` lokal 12×18 untuk feed/curl. Itu adalah metode yang saat ini diimplementasikan, tetapi bukan bukti bahwa pengguna telah menyetujui algoritme tersebut sebagai desain visual final. Alternatif ekstrem—menggeser kartu datar melewati curl sehingga tampak seperti stiker, atau simulasi fisika penuh tanpa manfaat terukur—tetap tidak diinginkan. Pertahankan metode paling sederhana yang lolos penilaian visual dan pengukuran perangkat, dan jangan mengubah background resmi hanya untuk menghilangkan detail yang memang sudah ada di aset sumber.
 
-M3 dan M4 tetap di luar cakupan. `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap nonaktif.
+## 9. Validasi, performa, dan deliverable wajib
+
+- Run #58 (Actions ID `53205670164`) selesai SUCCESS. Trigger SHA `587b51b19c71a47333b375f88652152c8269a245`; formatter membuat commit source terformat `3040e1516d011c7c53e086d5b8c463f047f968d9`. Analyzer, seluruh tes Flutter, pemeriksaan SHA, dan build APK debug menggunakan source SHA tersebut.
+- Artifact dari run yang sama: `pfp-printer-debug-58` (ID `18428188130`) dan `pfp-m2-visual-previews-58` (ID `18428465971`). PNG Task 1 mencakup `task1-photo-sweep.png`, `task1-paper-curl.png` (72%), dan `task1-paper-curl-final.png` (100%). [Run #58](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53205670164).
+- SHA-256 APK debug Run #58: `88547fa41f055f03c0da1a0e2934120ce6843bec6f19ac91eed770a3ee423046`.
+- Workflow M2 memformat source terlebih dahulu dan membuat commit jika ada perubahan. Setelah itu analyzer, tes, APK, dan PNG harus memakai satu source SHA committed yang sama, yaitu `VALIDATED_SOURCE_SHA`; SHA pemicu GitHub Actions bisa berbeda ketika commit format otomatis dibuat. Langkah pemeriksaan memastikan HEAD sama dengan validated SHA dan working tree/index bersih.
+- Setiap run yang mengubah atau memvalidasi gerakan Task 1 wajib menghasilkan APK debug yang dapat dipasang dari validated SHA yang sama. Sertakan PNG pada run yang sama jika visual ikut dinilai. Dokumentasi-only tidak memerlukan Actions.
+- Analyzer dan tes yang lulus membuktikan konsistensi statis serta tes yang tersedia; keduanya tidak membuktikan naturalitas gerak, kelancaran, CPU/RAM, atau kestabilan di HP.
+- APK Run #58 belum diuji di perangkat fisik. Jangan mengklaim APK ringan atau visual diterima sebelum evaluasi HP. Kualitas gambar, realisme gerak, dan ketepatan curl tidak boleh dikurangi demi mengejar angka performa.
+- Pertahankan satu renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager. Tidak boleh ada komposisi ulang atau pembuatan bitmap besar tiap frame; jangan menambah mesin/queue paralel.
+
+## 10. Yang masih perlu dievaluasi atau diputuskan
+
+Implementasi baseline sudah tersedia. Jadi daftar berikut bukan alasan untuk memulai rancangan dari nol; ini hal yang perlu diverifikasi pada APK/HP atau disesuaikan hanya bila ada masalah nyata:
+
+- Apakah lima sapuan pada setiap posisi slot terlihat menyapu area foto/ornamen secara penuh, tanpa menyisakan celah atau membuka area terlalu dini.
+- Apakah perpindahan antar-slot acak tetap wajar secara mekanis dan tidak menimbulkan reveal tidak sengaja.
+- Apakah pola micro-stutter 14 langkah terasa seperti tulisan alami pada panjang nama yang berbeda dan tetap monotonic.
+- Apakah path perimeter bingkai, khususnya di sudut, terasa tersambung dan cepat tanpa jeda yang tampak.
+- Apakah return printhead dan rakitan crossbar-slider terlihat sebagai satu gerak mekanis wajar menuju standby; urutan pemusatan horizontal terhadap gerak naik belum dipastikan secara rinci.
+- Apakah feed 72% dan 100% mempertahankan kontinuitas lembar, tekstur, perspektif, dan occlusion bibir curl untuk semua posisi kartu serta semua kapasitas 4/5/6.
+- Apakah feed final berhenti pada posisi yang benar, seluruh kartu tetap berada dalam batas visual curl, dan tidak ada bagian yang melayang/menembus.
+- Apakah speed, duration, acceleration, travel range, dan transition baseline di §8 perlu disetel berdasarkan uji HP. Angka runtime tidak boleh diambil dari GIF motion study, rekaman lama, APK/experiment lama, atau branch/akun lama.
+- Ukur jank/frame pacing, CPU, RAM, temperatur bila tersedia, dan kestabilan pada HP sasaran; hasil CI sendiri tidak memberi data perangkat.
+
+## 11. Titik sambung pekerjaan berikutnya
+
+Task 1 sudah memiliki implementasi awal dan satu run gabungan yang lulus. Pekerjaan berikutnya harus melanjutkan dari source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9`, bukan mengulang fondasi atau audit dari awal.
+
+1. Pasang APK debug Run #58 dan jalankan skenario Task 1 untuk kapasitas 4/5/6. Periksa scan, posisi nozzle, nama, bingkai, return, feed, dan posisi akhir curl.
+2. Nilai kualitas visual dan performa pada HP. Bedakan bug yang terbukti dari preferensi visual; jangan mengubah layout, aset background, template, anchor, atau geometri yang telah disetujui.
+3. Jika ada cacat yang nyata, perbaiki dalam satu batch koheren pada branch M2. Setiap run perubahan/validasi gerak harus menghasilkan APK debug dan PNG (bila visual dinilai) dari satu validated source SHA.
+4. Perbarui `CURRENT_STATE.md` sesudah hasil uji perangkat dan perubahan source. Jangan menulis hasil yang belum diuji.
+5. Task 2 Gift Large+, Task 3 Dedication, M3, dan M4 tetap di luar cakupan sampai diminta.
+
+Jangan membuka kembali keputusan alur cetak atau desain statis Run #53. Jangan mencatat parameter provisional seolah sudah menjadi keputusan pengguna. `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap nonaktif.
+
