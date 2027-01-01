@@ -958,7 +958,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 
 **Tujuan:** menutup aturan produk, data, aset, dan kontrak lintas komponen agar M2–M4 tidak harus menebak keputusan atau menunggu bahan yang seharusnya belum diperlukan.
 
-**Status:** M1 SELESAI per 1 Januari 2027. Fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, konektor LIVE dengan gate fail-closed, fondasi Flutter/Android, serta kontrak video/audio telah ditetapkan. Pengguna menyetujui standar impor video pada 1 Januari 2027. Audit awal M2 selesai 1 Januari 2027; implementasi source M2 belum dimulai dan belum ada renderer Canvas 2D, animasi mekanisme runtime, pemutar video, atau audio manager.
+**Status saat penutupan M1 (1 Januari 2027):** M1 selesai dengan fondasi data/PrintJob Free, kapasitas queue, segmentasi logis, konektor LIVE dengan gate fail-closed, fondasi Flutter/Android, serta kontrak video/audio. Pengguna menyetujui standar impor video pada tanggal tersebut. Pada saat snapshot penutupan M1 dibuat, audit awal M2 selesai dan implementasi source M2 belum dimulai. Kalimat terakhir itu adalah catatan historis, bukan status M2 saat ini. Untuk status implementasi terbaru, lihat `CURRENT_STATE.md` pada branch `project-notes`.
 
 **Bagian M1 yang telah selesai:**
 - Aset visual dan layout yang disetujui sudah dipetakan: Free/Small T1–T6 v3, Large+/Dedication v2, latar statis resmi, dan mekanisme v4.
