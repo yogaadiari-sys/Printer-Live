@@ -1,6 +1,0 @@
-{
-  "mapping_version": "1.0.0",
-  "status": "SUPERSEDED — DO NOT USE FOR IMPLEMENTATION",
-  "superseded_by": "MECHANISM_MAPPING_v2.json",
-  "reason": "v1 positioned the crossbar using slider bounding-box edges/estimated offsets. It did not use the inward-facing large bore centres as endpoints and therefore did not keep the rod correctly inserted through descent. The corrected connection geometry and coordinates are in v2."
-}
