@@ -12,12 +12,13 @@ Aplikasi bukan sekadar galeri gambar atau slideshow. Gerakan mekanis dan kemuncu
 
 - Aplikasi dan source code baru berada di GitHub `main`.
 - Empat catatan kesinambungan berada di branch `project-notes`.
-- Template tata letak dan artwork master/layer kartu disediakan pengguna di Dropbox. Video referensi mekanisme yang diperlukan saat ini berada di Library; Dropbox bukan sumber video atau efek suara untuk proyek ini.
-- Dropbox adalah sumber bahan kerja, bukan dependency saat aplikasi berjalan dan bukan lokasi catatan proyek.
-- Aset yang telah diverifikasi dan digunakan aplikasi harus dimasukkan ke repository pada direktori aset yang sesuai.
+- Sumber kerja artwork, layout, dan aset mekanisme yang disediakan pengguna berada di Library ChatGPT, folder `/PFP Printer - Aset APK Baru`; video referensi mekanisme berada di Library root. Seluruh artwork yang dibutuhkan untuk pekerjaan saat ini sudah tersedia di Library.
+- Folder tersebut memuat latar statis resmi, empat PNG mekanisme v4, paket aset dinamis, Free/Small T1–T6 V3 beserta PNG/JSON/bundle, serta layout Large+ V2 dan Dedication V2.
+- Seluruh template Free/Small V3 T1–T6 telah disetujui pengguna. Pemetaan JSON V3 boleh menjadi dasar implementasi M2; pertahankan posisi, ukuran, gap, dan geometri yang disetujui. Verifikasi APK hanya menilai ketepatan implementasi dan tidak membuka ulang persetujuan desain.
+- Aset yang telah diverifikasi dan digunakan aplikasi harus dimasukkan ke repository pada direktori aset yang sesuai; runtime tidak bergantung pada Library atau penyimpanan eksternal.
 - Pembangunan ulang dimulai dari nol. Jangan menyalin implementasi lama sebagai fondasi. Keputusan visual yang telah disetujui tetap menjadi persyaratan, bukan kewajiban mempertahankan kode lama.
 
-Lokasi dan nama file Dropbox belum dianggap terverifikasi sampai diperiksa langsung. Jangan menciptakan path atau menyatakan aset sudah diimpor tanpa bukti.
+Nama, isi, dimensi, transparansi, dan peran setiap file di Library tetap harus diperiksa langsung sebelum integrasi. Jangan menciptakan path repository atau menyatakan aset runtime sudah diimpor sebelum benar-benar disalin dan diverifikasi.
 
 ## 2.1 Tampilan aplikasi dan kesetiaan pada versi sebelumnya
 
@@ -81,7 +82,7 @@ Jangan menerapkan lebar panel 50%. Ukuran tinggi 50% sudah dikonfirmasi pengguna
 - Jika gift aktif selesai dan gift berikutnya langsung mulai, video langsung mengikuti tier job berikutnya tanpa berkedip kembali ke default. Video default dipulihkan ketika tidak ada PrintJob Gift aktif.
 - Audio bawaan file video dibisukan secara default agar tidak bertabrakan dengan efek suara printer. Efek suara printer dikelola terpisah.
 - Video tidak harus HD; prioritasnya jelas, tidak buram karena pembesaran, dan lancar pada perangkat sasaran.
-- Video yang diimpor disimpan lokal dan dapat diputar tanpa internet, Dropbox, atau Library ChatGPT.
+- Video yang diimpor disimpan lokal dan dapat diputar tanpa internet atau penyimpanan sumber eksternal.
 
 **Pembagian implementasi agar milestone tidak saling menunggu:**
 - M2 membangun satu pemutar video 16:9 (kandidat: Flutter video_player/ExoPlayer) dan kontrak katalog media/slot (default + empat tier). Pemutar diuji dengan katalog uji dan klip sementara yang bukan konten produk dan tidak dibundel dalam APK rilis. M2 juga menyediakan perintah uji untuk memilih slot default/tier tanpa menunggu M3 atau M4.
@@ -170,7 +171,7 @@ Tidak boleh ada queue kedua, consumer kedua, renderer paralel, controller animas
 
 Sebelum implementasi visual:
 
-- Inventarisasi file Dropbox berdasarkan nama, tipe, ukuran, dimensi, transparansi, dan relasi antar-layer.
+- Inventarisasi file di folder Library `/PFP Printer - Aset APK Baru` berdasarkan nama, tipe, ukuran, dimensi, transparansi, dan relasi antar-layer.
 - Identifikasi master artwork dan video referensi yang benar.
 - Periksa apakah frame, ornamen, teks, dan elemen latar berada dalam satu gambar atau beberapa layer.
 - Cocokkan layout dengan artboard dan aspect ratio sumber.
@@ -479,7 +480,7 @@ Jangan memilih teknologi karena terlihat canggih. Sebelum menerima teknik baru, 
 
 Sampai diperiksa langsung, hal berikut belum ditetapkan sebagai fakta implementasi:
 
-- Nama dan path final aset di Dropbox.
+- Path final aset runtime setelah file terpilih disalin ke repository.
 - Dimensi, DPI/resolusi, dan batas pixel final tiap artwork.
 - Koordinat final setiap layer dan mekanisme printer.
 - Durasi angka pasti untuk setiap fase.
@@ -1041,7 +1042,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 - Hubungkan event LIVE ternormalisasi ke M3 melalui gate keselamatan yang berlaku. Selama commonMsgIdVerified=false, event Gift produksi tetap tidak boleh menjadi PrintJob dan auto-print tetap mati; Free dan alur simulasi mengikuti batas aman yang ditetapkan.
 - Hubungkan status started/active dari M3 ke satu media coordinator/player M2. Video tier berubah hanya untuk Gift job yang benar-benar aktif; waiting job tidak mengubah layar; selesai/beralih ke Free/idle mengembalikan default sesuai aturan M1.
 - Buat Pengaturan untuk memilih video dari HP, menetapkan video default dan slot tier Small/Large/Very Large/Super, melihat video yang terpasang, mengganti/menghapus, dan melihat alasan bila file tidak kompatibel.
-- Salin file yang diterima ke penyimpanan lokal aplikasi dan simpan metadata/slot secara persisten; runtime tidak bergantung pada URI sementara, internet, Dropbox, atau Library.
+- Salin file yang diterima ke penyimpanan lokal aplikasi dan simpan metadata/slot secara persisten; runtime tidak bergantung pada URI sementara atau internet.
 - Implementasikan adapter katalog persisten sesuai kontrak player M2. Jangan membuat player/decoder kedua.
 - Audio video tetap dibisukan secara default; efek printer tetap dari audio manager M2.
 - Tambahkan editor threshold gift sesuai §13.3 dengan validasi, simpan lokal, dan pemulihan default.

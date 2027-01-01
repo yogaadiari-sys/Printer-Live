@@ -90,7 +90,9 @@ M2 belum dimulai dan harus diawali dengan audit source/aset aktual berdasarkan H
 - Latar statis resmi PFP_Printer_Static_Background_With_Paper.png, 1536×1536; kertas dan curl menyatu dengan latar dan tetap statis.
 - Empat komponen mekanik dinamis v4: crossbar, slider kiri, slider kanan, printhead. Peta aktif: MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json; peta v1 sudah superseded.
 - Posisi standby: printhead di tengah atas crossbar; lampu bawah printhead mati saat standby dan hanya menyala pada sapuan cetak mendatar.
-- Free/Small T1–T6 revisi v3, Large+/Dedication v2 telah disetujui. Jangan ubah geometri, ukuran, gap, bingkai, atau urutan layer tanpa instruksi.
+- Sumber aset resmi pekerjaan ini adalah Library folder `/PFP Printer - Aset APK Baru`; di sana sudah tersedia latar statis resmi, empat PNG mekanisme v4, paket dinamis, Free/Small T1–T6 V3 beserta JSON/bundle, serta layout Large+ V2 dan Dedication V2. Tidak perlu mencari aset di tempat lain.
+- Seluruh template Free/Small T1–T6 revisi V3 telah disetujui pengguna pada 1 Januari 2027. Pemetaan JSON V3 boleh menjadi dasar implementasi M2; posisi, ukuran, gap, dan geometri yang disetujui wajib dipertahankan. Verifikasi APK hanya memeriksa hasil implementasi, bukan membuka ulang persetujuan desain.
+- Large+/Dedication V2 telah disetujui sebagaimana keputusan sebelumnya. Jangan ubah geometri, ukuran, gap, bingkai, atau urutan layer tanpa instruksi.
 - Template Free tetap 01_free_classic; pasangan gift berbayar tetap tercantum di SPEC §13.3 dan dipilih 50:50 per kartu individual saat job dibuat.
 - Audit GiftTierOverrides lama sudah dilakukan sampai batas bukti. Simbol ditemukan, tetapi nilai/daftar override dan pemetaan konfigurasi lama tidak dapat dipulihkan. Jangan mengarang override.
 - Area visual printer adalah 50% tinggi area konten APK; lebarnya hampir penuh. Bukan 50% lebar panel.

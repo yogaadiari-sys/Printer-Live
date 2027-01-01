@@ -17,9 +17,9 @@ Pembangunan aplikasi baru dimulai dari fondasi kosong di repository `Printer-Liv
 ### DITERIMA — pemisahan repository
 - `main`: source code aplikasi, aset runtime terpilih, tes, dan konfigurasi build.
 - `project-notes`: empat dokumen kesinambungan.
-- Dropbox: artwork dan video sumber dari pengguna, bukan tempat catatan proyek.
+- Library ChatGPT: sumber kerja artwork, layout, dan aset mekanisme yang disediakan pengguna; bukan tempat catatan proyek.
 
-Aset yang diperlukan aplikasi harus dimasukkan ke repository setelah diverifikasi; aplikasi tidak boleh bergantung pada Dropbox saat runtime.
+Aset yang diperlukan aplikasi harus diperiksa dari Library lalu dimasukkan ke repository setelah diverifikasi; aplikasi tidak boleh bergantung pada Library saat runtime.
 
 ## B. Arsitektur dan metode
 
@@ -91,7 +91,7 @@ Jangan menjalankan rangkaian workflow berulang hanya untuk menguji hipotesis ata
 
 Referensi visual lama digunakan hanya untuk bagian yang telah diterima dan disebutkan di atas. Kode, lintasan, geometri, serta mekanisme yang ditolak atau belum diverifikasi tidak otomatis dipulihkan.
 
-Jika referensi yang pernah diterima tidak tersedia di sesi kerja, jangan mengarang isi visualnya. Cari file sumber yang tepat di Dropbox atau minta pengguna menyediakan kembali file yang memang tidak dapat diakses.
+Jika referensi yang pernah diterima tidak tersedia di sesi kerja, jangan mengarang isi visualnya. Periksa kembali Library aset yang sudah disediakan; minta pengguna mengirim ulang hanya bila file yang benar-benar diperlukan memang tidak tersedia.
 
 ## G. Menambahkan keputusan baru
 
@@ -184,9 +184,9 @@ Sesi yang membuat kemajuan harus memperbarui CURRENT_STATE dan memverifikasi has
 
 Simpan batch perubahan yang sudah koheren/stabil. Jangan membuat commit setiap perubahan kecil. Jika sesi mungkin terputus, simpan checkpoint yang jujur tentang status parsialnya agar chat berikutnya tidak bergantung pada konteks yang hilang.
 
-### BATASAN — kesiapan aset Dropbox
+### STATUS TERBARU — aset visual tersedia di Library
 
-Pada audit 31 Desember 2026, folder `/PFP Printer Project` dapat dibaca. Paket v2 tersedia sebagai kandidat sumber aset; paket v1 bernama `SUPERSEDED_DO_NOT_USE` dan tidak boleh dipakai. Isi paket v2 belum diperiksa, sehingga belum boleh disebut artwork master yang terverifikasi.
+Folder Library `/PFP Printer - Aset APK Baru` telah diperiksa dan berisi latar statis resmi, empat aset mekanisme v4, paket aset dinamis, layout Free/Small T1–T6 V3 beserta pemetaan JSON/bundle, serta layout Large+ V2 dan Dedication V2. Folder ini menjadi sumber kerja artwork untuk M2; tidak ada kebutuhan mencari paket aset di tempat lain. Aset yang akan dipakai runtime tetap harus disalin dan diverifikasi di repository.
 
 ### DITERIMA — repository tetap public
 
@@ -395,19 +395,24 @@ Aturan mekanik:
 
 
 
-## U. Batas penggunaan Dropbox untuk M1 — 31 Desember 2026
+## U. Sumber aset visual dan persetujuan layout V3 — 1 Januari 2027
 
-### DITETAPKAN — Dropbox hanya untuk template tata letak dan artwork kartu
+### DITERIMA — Library adalah sumber kerja aset yang tersedia
 
-Pengguna menegaskan bahwa bahan yang dibutuhkan dari Dropbox hanya template tata letak dan artwork kartu. Jangan mengunduh atau mencari video pendamping maupun efek suara printer dari Dropbox. Video referensi mekanisme yang sudah tersedia di Library tetap menjadi sumber referensi visual terpisah.
+Folder Library ChatGPT `/PFP Printer - Aset APK Baru` telah diperiksa dan memuat:
+- `PFP_Printer_Static_Background_With_Paper.png` sebagai latar statis resmi dengan kertas/curl menyatu.
+- `01_crossbar.png`, `02_slider_left.png`, `03_slider_right.png`, dan `04_print_head.png` sebagai empat komponen mekanisme dinamis.
+- `PFP_Printer_Dynamic_Transparent_v4.zip` sebagai paket komponen mekanisme.
+- Artwork dan pemetaan Free/Small T1–T6 revisi V3, termasuk enam PNG individual, preview, GIF, JSON, dan bundle.
+- Layout Large+ V2, Dedication V2, preview, dan `README_Pemetaan_Layout_Disetujui.txt`.
 
-Paket `PFP_Printer_Visual_Motion_Assets_v2.zip` yang diunggah pengguna berisi:
-- lembar enam susunan Free/Small;
-- 12 layout JSON dan 12 WebP artwork runtime dari master artwork v1.2;
-- arsip master SVG/PNG dan manifest untuk sumber serta pemeriksaan.
+Tidak ada kebutuhan mencari, mengunduh, atau meminta ulang paket artwork dari sumber lain untuk memulai M2. Aset yang dipakai aplikasi harus diperiksa lalu dimasukkan ke repository/APK; Library bukan dependency runtime.
 
-Pemeriksaan paket: seluruh 32 checksum pada runtime package lulus; 12 WebP dan 12 JSON sama persis dengan salinan pada master artwork v1.2. Jangan gunakan latar 720×800 atau empat motion asset lama di dalam paket karena aset tersebut telah digantikan oleh latar statis 15045.png dan empat PNG dinamis v4 yang disetujui di Library. Arsip artwork referensi lama yang turut disertakan bukan sumber runtime utama.
+### DITERIMA — seluruh template Free/Small V3
 
+Pengguna mengonfirmasi pada 1 Januari 2027 bahwa seluruh template tata letak Free/Small V3 T1–T6 telah disetujui. Pemetaan JSON V3 boleh digunakan sebagai dasar implementasi M2. Posisi, ukuran, gap, dan geometri yang telah disetujui wajib dipertahankan. Verifikasi melalui APK hanya memeriksa ketepatan implementasi, bukan membuka ulang persetujuan desain.
+
+Status teks generik pada metadata JSON tidak boleh dipakai untuk meminta persetujuan ulang atas layout Free/Small V3 yang sudah diterima pengguna. Persetujuan ini tidak otomatis mengubah status persetujuan profil layout lain yang tidak disebutkan.
 
 ## V. Proporsi area visual printer — DITERIMA 31 Desember 2026
 
