@@ -8,16 +8,17 @@ Tanggal pembaruan: 2 Januari 2027
 - M2 belum digabung ke `main`. Periksa HEAD live sebelum bekerja.
 - Cakupan aktif: **M2 Task 1 — Free / Gift Small saja**.
 
-## Hasil validasi dan visual terakhir
+## Validasi teknis dan evaluasi pengguna terakhir
 
 - Komposisi statis Run #53 tetap diterima pengguna pada 2 Januari 2027; jangan minta penilaian ulang atas layout T1–T6 V3 atau geometri mekanisme.
-- **Run #58 (ID `53205670164`) SUCCESS.** Run dipicu oleh commit `587b51b19c71a47333b375f88652152c8269a245`; step formatter membuat commit source terformat `3040e1516d011c7c53e086d5b8c463f047f968d9`. Formatter-check, Flutter analyzer, seluruh tes Flutter, pemeriksaan SHA, dan build APK debug berhasil. Analyzer/tes/APK/PNG menggunakan `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`.
+- **Run #58 (ID `53205670164`) lulus pipeline CI, tetapi hasilnya DITOLAK pengguna.** Run dipicu oleh SHA `587b51b19c71a47333b375f88652152c8269a245`; formatter membuat commit source terformat `3040e1516d011c7c53e086d5b8c463f047f968d9`. Formatter-check, Flutter analyzer, seluruh tes Flutter, pemeriksaan SHA, dan build APK debug selesai SUCCESS. Semua validasi dan artefak mengacu pada `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`.
 - Artifact APK: `pfp-printer-debug-58`, ID `18428188130`. Artifact visual: `pfp-m2-visual-previews-58`, ID `18428465971`. [Actions Run #58](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53205670164).
-- SHA-256 APK debug: `88547fa41f055f03c0da1a0e2934120ce6843bec6f19ac91eed770a3ee423046`. APK membuka layar uji debug Task 1; tidak tersambung ke LIVE atau auto-print.
-- Preview PNG Task 1 dari run/SHA yang sama: `task1-photo-sweep.png`, `task1-paper-curl.png` (72%), dan `task1-paper-curl-final.png` (100%). File `task1-motion/source-sha.txt` mencatat trigger dan validated SHA.
-- Preview 100% memperlihatkan lembar bergerak ke muka curl; kartu baris bawah sebagian tertutup bibir depan, sementara baris atas masih tampak. Ini bukti render Canvas dari fixture T1, bukan bukti performa atau penerimaan visual pada HP.
-- Garis tonal horizontal pada bidang kosong juga terlihat pada gambar latar resmi asli. Jangan mengubah aset/background untuk menghilangkannya tanpa bukti seam baru dari gerak.
-- **Belum ada uji perangkat fisik.** Kecepatan, kualitas gerak, realisme perspektif curl, jank, CPU/RAM, dan penerimaan visual final masih menunggu evaluasi APK di HP. Keberhasilan Actions tidak sama dengan persetujuan visual pengguna.
+- SHA-256 APK debug: `88547fa41f055f03c0da1a0e2934120ce6843bec6f19ac91eed770a3ee423046`. APK dibuat sebagai debug APK untuk layar uji Task 1; ini hanya deskripsi tujuan build, bukan klaim APK berhasil dipasang atau berjalan pada perangkat pengguna.
+- PNG yang dihasilkan dari source SHA yang sama: `task1-photo-sweep.png`, `task1-paper-curl.png` (72%), dan `task1-paper-curl-final.png` (100%). File `task1-motion/source-sha.txt` mencatat trigger dan validated SHA.
+- **Laporan pengguna (2 Januari 2027):** pengguna telah mengunduh APK Run #58 dan menyatakan APK tersebut gagal saat dicoba. Tahap dan gejala tepatnya belum dijelaskan; jangan mengasumsikan gagal dipasang, gagal dibuka, crash, atau gagal menjalankan gerakan. Pengguna juga menilai preview PNG Run #58 **"ancur"** dan menolak hasil visualnya.
+- Karena itu, APK dan ketiga PNG Run #58 berstatus **artefak gagal/rejected untuk evaluasi pengguna**, bukan hasil yang diterima atau referensi visual. Jangan memakai bentuk/mesh/curl yang terlihat pada PNG tersebut sebagai contoh target atau bukti bahwa feed sudah benar.
+- Status CI SUCCESS hanya menjelaskan bahwa formatter, analyzer, tes, pemeriksaan SHA, dan build berhasil. Itu tidak membatalkan laporan gagal pengguna. Penyebab teknis belum diketahui dan menunggu penjelasan gejala dari pengguna di chat berikutnya.
+- Kecepatan, kualitas gerak, realisme curl, jank, CPU/RAM, dan penerimaan visual tetap belum tervalidasi. Jangan menyimpulkan penyebab kerusakan hanya dari status CI atau nama artifact.
 
 ## Task 1 — aturan operasional yang dikunci
 1. **Satu event = satu kartu tuntas.** Urutan di dalam kartu: foto profil + ornamen → nama/username → bingkai. Jangan pindah ke kartu lain sebelum seluruh tiga tahap kartu aktif selesai. Jangan menunggu semua event satu lembar terkumpul sebelum mulai; satu event yang masuk langsung dicetak sampai tuntas, lalu menunggu event berikutnya.
@@ -36,7 +37,7 @@ Detail lengkap termasuk kronologi koreksi serta pemisahan keputusan vs usulan te
 - Latar resmi 1536×1536 dan tampilan awal dipertahankan. Lingkungan printer/meja/rel tetap diam; kertas bergerak saat feed.
 - Jangan membangun ulang M1 atau fondasi M2, jangan mengubah layout/artwork/geometri.
 
-## Implementasi Task 1 yang tersedia di source SHA 3040e151
+## Implementasi baseline Task 1 pada source SHA 3040e151 — BELUM DITERIMA PENGGUNA
 
 - Satu `PrinterTask1MotionPlan` menyusun profil per slot fisik dari asset mapping. Urutan slot acak disimpan terpisah dari komposisi artwork fisik.
 - Setiap job sintetis menuntaskan satu kartu dengan tahap foto/ornamen → nama → bingkai. Foto/ornamen menggunakan lima sapuan zig-zag aktif. Nama bergerak kiri→kanan dengan progres bertahap monoton. Bingkai mengikuti perimeter clockwise.
@@ -60,7 +61,7 @@ Detail lengkap termasuk kronologi koreksi serta pemisahan keputusan vs usulan te
 | Return ke standby | 620 px/detik (durasi clamp 560–1.300 ms) |
 | Paper feed | 480 px/detik (durasi clamp 900–2.200 ms) |
 
-Nilai ini sudah berada di source dan lulus analyzer/tes/build, tetapi **bukan keputusan final atau kalibrasi visual pengguna**. Evaluasi pada HP diperlukan sebelum menganggap kecepatan, durasi, percepatan, dan karakter geraknya final.
+Nilai ini berada di source dan lolos analyzer/tes/build pada Run #58, tetapi hasil APK/PNG run tersebut ditolak pengguna. Angka ini **bukan keputusan final atau kalibrasi visual** dan tidak boleh dipertahankan secara otomatis hanya karena pipeline CI berhasil. Periksa kelayakannya ulang setelah penyebab kegagalan diketahui.
 
 ## Yang sudah disetujui vs status evaluasi
 
@@ -70,10 +71,12 @@ Nilai ini sudah berada di source dan lulus analyzer/tes/build, tetapi **bukan ke
 
 ## Langkah berikutnya
 
-1. Pasang APK debug Run #58 di HP dan evaluasi simulasi Task 1 untuk kapasitas 4/5/6: lima scan, sinkronisasi nozzle, tulisan, bingkai, return, feed, posisi akhir curl, kualitas visual, jank, CPU/RAM, dan stabilitas.
-2. Gunakan source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9` sebagai checkpoint uji. Jangan mengulang audit M1, komposisi statis Run #53, pemetaan aset, atau fondasi M2.
-3. Bila ada masalah yang terbukti, ubah batch terkait secara koheren pada branch M2; setiap run perubahan/validasi gerak tetap wajib menghasilkan APK dan, bila visual dinilai, PNG dari satu validated source SHA.
-4. Task 2/3, M3, dan M4 tetap di luar cakupan.
+1. Mulai dari laporan pengguna: APK Run #58 gagal saat dicoba dan preview PNG dinilai rusak. Pengguna akan menjelaskan gejala rinci di chat baru. Jangan menebak tahap kegagalan APK atau bagian visual yang bermasalah.
+2. Setelah penjelasan itu tersedia, cocokkan gejalanya dengan source M2 aktual, workflow, artefak Run #58, dan PNG yang dibuat dari `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`. Bedakan kegagalan build CI (yang lulus) dari kegagalan APK/hasil visual pada evaluasi pengguna (yang ditolak).
+3. Jangan meminta pengguna mengunduh/memasang ulang APK yang sama, jangan mengulang Run #58, dan jangan mengubah source secara tebakan. Lakukan audit terarah dulu; jelaskan bukti, akar masalah yang dapat dibuktikan, serta perbaikan koheren sebelum satu run validasi gabungan.
+4. Jangan mulai ulang M1, komposisi statis Run #53, pemetaan aset, atau fondasi M2 yang tidak terkait dengan bukti kegagalan. Jangan gunakan preview Run #58 sebagai referensi desain yang diterima.
+5. Setiap run perubahan/validasi gerak tetap wajib menghasilkan APK debug dan PNG diagnostik (bila visual dinilai) dari satu committed `VALIDATED_SOURCE_SHA` yang sama.
+6. Task 2/3, M3, dan M4 tetap di luar cakupan.
 
 ## Batas keselamatan dan media
 - `commonMsgIdVerified=false` tetap wajib. Gift LIVE produksi dan auto-print tetap nonaktif.
