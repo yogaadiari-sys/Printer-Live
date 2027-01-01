@@ -42,9 +42,11 @@ Fondasi Flutter/Android sudah berhasil divalidasi pada GitHub Actions [run #41](
 
 ## Fokus tahap berikutnya
 
-**Tuntaskan pemeriksaan media video dan audio untuk menutup sisa M1.** Jangan mengulang pekerjaan Flutter/Android yang sudah lulus. Periksa aset yang benar-benar tersedia dan kelayakan penggunaannya; jangan menjadikan rekaman layar LIVE vertikal sebagai video pendamping default atau menganggap audio rekaman itu sebagai efek printer yang bersih.
+**Konsultasi kebutuhan video pendamping dan audio printer sebelum menyediakan aset apa pun.** Saat ini belum ada video pendamping dan belum ada file audio/efek suara printer yang disediakan atau disetujui. Jangan menganggap pengguna sudah memiliki file yang tinggal dipetakan.
 
-Hal yang masih harus dipastikan: pemetaan file pada tiap tier, kapan video berganti dan kembali ke default, perlakuan beberapa gift menunggu, audio asli video pendamping, sumber efek suara printer, suara yang boleh bersamaan, serta kebutuhan mute/volume. Hanya pemetaan berdasarkan tier yang sudah disetujui; keputusan lainnya belum otomatis disetujui.
+Rekaman layar LIVE vertikal yang pernah diperiksa hanya referensi mekanisme; bukan video pendamping. Audio AAC bawaan rekaman itu hanya audio insidental, bukan efek suara printer.
+
+Konsultasi akan membahas konsep video default/per-tier, cara mendapatkan atau membuat sumber video, cara memperoleh efek suara natural, sinkronisasi, audio asli video, suara bersamaan, dan mute/volume. Pemetaan utama berdasarkan tier Small/Large/Very Large/Super sudah disetujui; keputusan lainnya masih terbuka. Jangan mencari, membuat, mengunduh, atau mengimplementasikan media sebelum pengguna menyetujui arahnya.
 
 ## Aturan kesinambungan
 
