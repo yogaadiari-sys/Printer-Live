@@ -19,9 +19,9 @@ Repository resmi pembangunan ulang PFP Printer Android.
 
 ## Kebijakan GitHub Actions dan APK
 
-- Push pada `main` atau branch M2 menjalankan format, analyzer, dan tes yang relevan; push biasa **tidak membangun APK**.
-- Build APK hanya melalui **Actions → Dart core validation → Run workflow**, dengan branch yang tepat dan input `build_apk = true`. Nilai default adalah `false`.
-- Saat input `build_apk = true`, workflow membangun APK debug dan mengunggah artifact `pfp-printer-debug-<run_number>` dengan masa simpan 7 hari. Periksa artifact aktual sebelum menyatakan APK tersedia.
+- Push pada `main` atau branch M2 tetap menjalankan workflow validasi secara otomatis. Secara default, langkah build APK dilewati.
+- Sakelar berada di bagian atas `.github/workflows/dart-core-validation.yml`: `BUILD_APK: 'false'`. Untuk satu checkpoint yang membutuhkan APK, ubah menjadi `'true'` pada branch yang sedang dikerjakan lalu push perubahan tersebut. Workflow push yang sama akan menjalankan validasi, membangun APK debug, dan mengunggah artifact `pfp-printer-debug-<run_number>`.
+- Setelah APK dibuat, kembalikan sakelar ke `'false'` agar push berikutnya tidak ikut membangun APK. Artifact disimpan 7 hari; periksa artifact aktual sebelum membagikan APK. Tidak ada workflow manual terpisah.
 - Jalankan build hanya ketika APK diperlukan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Dokumentasi saja tidak memerlukan workflow aplikasi.
 
 ## Core yang sudah tersedia
