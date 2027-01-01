@@ -9,11 +9,10 @@ import 'synthetic_print_job.dart';
 /// The resolver is deliberately supplied by the approved motion design. This
 /// file contains no production path, travel, speed, acceleration or timing
 /// values.
-typedef PrinterStageFrameResolver =
-    PrinterStageFrame Function(
-      SyntheticPrintJob job,
-      PrintTimelineFrame timelineFrame,
-    );
+typedef PrinterStageFrameResolver = PrinterStageFrame Function(
+  SyntheticPrintJob job,
+  PrintTimelineFrame timelineFrame,
+);
 
 /// Connects one synthetic M2 job, the existing single timebase/Ticker and the
 /// existing Canvas stage. A new job/profile reuses the same controller/Ticker.
@@ -60,11 +59,10 @@ class _PrinterEngineCanvasState extends State<PrinterEngineCanvas>
     _suppressFrameSetState = false;
   }
 
-  PrinterStageFrame _resolveInitialFrame() =>
-      widget.resolveFrame(
-        widget.job,
-        PrintTimeline(widget.profile).frameAt(Duration.zero),
-      );
+  PrinterStageFrame _resolveInitialFrame() => widget.resolveFrame(
+    widget.job,
+    PrintTimeline(widget.profile).frameAt(Duration.zero),
+  );
 
   void _startCurrentJob() {
     _lastTimelineFrame = null;
