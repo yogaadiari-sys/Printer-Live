@@ -116,7 +116,7 @@ jobs:
         working-directory: app
         run: flutter build apk --debug --no-pub
 
-      - name: Sync only M1 formatter output
+      - name: Sync validated M1 formatting and Android scaffold
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -141,11 +141,11 @@ jobs:
             test/live/live_session_free_activity_test.dart \
             test/live/piratetok_live_activity_payload_adapter_test.dart
           if git diff --cached --quiet; then
-            echo "M1 Dart files already match formatter output."
+            echo "Validated M1 formatting and Flutter scaffold are already synchronized."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: sync M1 Dart formatting [skip ci]"
+          git commit -m "chore: sync M1 Flutter scaffold and Dart formatting [skip ci]"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push origin HEAD:main

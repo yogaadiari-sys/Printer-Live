@@ -312,6 +312,7 @@ void main() {
       throwsArgumentError,
     );
   });
+}
 
 PrintJob _freeJob(String id, {PrintJobStatus status = PrintJobStatus.ready}) {
   return PrintJob(
@@ -341,4 +342,3 @@ PrintJob _giftJob(String id, GiftTier tier) {
   );
 }
 
-}
