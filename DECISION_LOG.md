@@ -1689,3 +1689,17 @@ Referensi:
 - Langkah desain gerakan setelah fondasi terhubung tetap memerlukan koordinasi dan persetujuan eksplisit pengguna sebelum menentukan lintasan, urutan, kecepatan, akselerasi, durasi, jeda, travel, atau batas gerak. Jangan menurunkan parameter itu dari GIF mapping, run eksperimen lama, atau hasil akun lain.
 - Jangan masuk M3 (queue/consumer produksi), M4 (UI importer/katalog video), Gift LIVE produksi, atau auto-print. `commonMsgIdVerified=false` tetap wajib.
 - Bagian BR di atas adalah snapshot historis sebelum enam commit M2. Fakta di bagian BS ini menggantikannya untuk status terkini; jangan menggunakan klaim BR bahwa M2 belum dimulai sebagai dasar kelanjutan.
+
+
+## BT. Font runtime dan koreksi proses build — 1 Januari 2027
+
+### DITERIMA — sumber keluarga font runtime
+- Keluarga font yang diputuskan pengguna tetap Roboto Variable dan Roboto Serif Variable; Noto pada metadata layout tidak digunakan sebagai font runtime.
+- Branch M2 kini membundel Roboto + Roboto Serif, masing-masing normal dan italic, beserta lisensi SIL Open Font License 1.1. Sumber dipatok pada Google Fonts revision `d50d12f162efc7bde4ce60f64b03949c56c9f317`; file diverifikasi dengan hash Git blob di workflow.
+- Pendaftaran keluarga di `app/pubspec.yaml` dan keberadaan file sudah diuji. Ini **belum** mengunci bobot final, nilai axis variable, atau style per elemen kartu.
+
+### KOREKSI PROSES — build APK tidak boleh ikut otomatis
+- Actions #45 (ID `53155384221`) berhasil menjalankan formatter, analyzer, tes Flutter, dan build debug. Pengambilan font serta tes lulus, tetapi APK tidak diunggah sebagai artifact dan tidak diuji pada HP.
+- Build APK tersebut tidak diperlukan untuk mengambil atau mendaftarkan font. Langkah build berjalan karena workflow M2 masih menjalankan build tanpa kondisi pada setiap push aplikasi. Ini adalah kesalahan proses dan tidak boleh diulang.
+- Aturan SPEC tetap berlaku: build hanya saat dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Sebelum push source app berikutnya, ubah workflow agar pemeriksaan format/analyzer/tes tetap berjalan tetapi build APK bersifat opt-in. Saat build benar-benar dibutuhkan, sediakan artifact yang bisa diunduh.
+- Run #45 tidak berarti M2 selesai. Engine cetak terpadu, komposisi kartu/reveal, profil gerakan yang disetujui, dan satu alur PrintJob masih menjadi pekerjaan M2.

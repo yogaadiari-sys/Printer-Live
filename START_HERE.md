@@ -36,21 +36,22 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — lanjutkan implementasi M2 yang sudah berjalan (1 Januari 2027)
+## Titik sambung aktif — lanjutkan implementasi M2 yang sudah berjalan (1 Januari 2027; checkpoint diperbarui setelah Actions #45)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch utama `main`; branch implementasi M2 `m2/engine-player-foundation-20270101`; branch dokumentasi `project-notes`.
 - M1 SELESAI. M2 **sudah berjalan dan memiliki source**; jangan mengulang audit M1 atau membuat ulang fondasi yang sudah tersimpan.
-- HEAD `main`: `256440f724df4758ddd3da17d5566ea7cc86427a`. HEAD branch M2: `2103b0eda844b32bba4566479717205686d5ebd9`, enam commit di depan main. M2 belum digabung ke main.
+- HEAD `main`: `256440f724df4758ddd3da17d5566ea7cc86427a`. HEAD branch M2 terakhir terverifikasi: `315886c19f3e84992fef0fed2dd094830cda7a04`. M2 belum digabung ke main.
 - Baca HEAD terbaru untuk semua branch sebelum bekerja; kondisi dapat berubah setelah snapshot ini.
 - Implementasi M2 yang sudah ada: bundle aset runtime 32 file, stage printer statis/standby, kerangka timeline dan satu Ticker, SyntheticPrintJob, wrapper player/audio, bridge native satu Media3 ExoPlayer dan satu SoundPool, serta tes engine terkait. Layar utama masih `QueueSettingsScreen`; komponen belum disatukan menjadi alur cetak penuh.
-- Actions #44 (ID 53148382064) lulus pada commit `e425293f33db0d4b51f88174e750466ab15a47ee`: formatter, Flutter analyzer, tes Flutter, dan build APK debug sukses. Tes root/PirateTok dilewati pada branch M2 karena tidak ada perubahan pada source itu. Commit branch terbaru sesudahnya hanya menyinkronkan format/build input.
-- Actions #44 tidak mengunggah artifact APK. Belum ada APK yang tersedia untuk diunduh, belum ada uji visual pada HP, dan belum ada pengukuran performa perangkat.
+- Actions #45 (ID `53155384221`) berhasil pada commit pemicu `d03bfbe27fc18663c46afd41d10014dc35c89f8a`; setelah sinkronisasi workflow, HEAD branch M2 menjadi `315886c19f3e84992fef0fed2dd094830cda7a04`. Formatter, Flutter analyzer, tes Flutter, dan build APK debug berhasil; tes root/PirateTok dilewati karena source terkait tidak berubah.
+- Actions #45 tidak mengunggah artifact APK. Tidak ada APK unduhan dari run tersebut, tidak ada uji visual pada HP, dan tidak ada pengukuran performa perangkat.
+- Font Roboto Variable dan Roboto Serif Variable (normal + italic) sekarang ada di `app/assets/fonts/`, lisensi OFL masing-masing ikut disertakan, dan keluarga font didaftarkan di `app/pubspec.yaml`. Sumber dipatok pada Google Fonts revision `d50d12f162efc7bde4ce60f64b03949c56c9f317`; bobot/axis akhir untuk gaya kartu belum dikunci.
 - Fixture MP4 H.264 debug-only sudah ada di `app/android/app/src/debug/assets/pfp_m2_fixture.mp4`; jangan membuat ulang. Fixture hanya untuk debug dan bukan konten APK rilis.
 - Keputusan visual T1–T6 V3, Large+/Dedication V2, JSON koordinat V3, latar statis resmi, mekanisme PNG v4, dan mapping mekanisme v2 tetap berlaku. Jangan meminta persetujuan ulang atau mengubah geometri yang disetujui.
 - Media: belum ada video pendamping atau efek suara printer final. Video pengguna diimpor melalui Pengaturan M4; profil MP4/H.264 AVC Baseline 16:9, 1280×720, 30 fps, target sekitar 2 Mbps; AAC-LC opsional dan dibisukan; non-16:9 contain/letterbox; codec tak didukung ditolak tanpa transcode.
 - Playback tetap satu player/decoder; default loop saat idle/Free; slot Gift berganti ketika job benar-benar aktif. Suara printer natural harus disinkronkan dengan timeline setelah fase gerak nyata tersedia.
 - Semua lintasan, kecepatan, akselerasi, durasi, jeda, travel, dan batas gerak Free/Small, Gift Small, Large+, dan Dedication dirancang dari nol. Jangan memakai hasil run eksperimen atau akun GitHub yang sudah tidak tersedia sebagai referensi; pertahankan anchor dan geometri mekanisme/layout yang disetujui.
-- Workflow kini memicu push pada `main` dan branch M2; target sinkronisasi mengikuti branch pemicu. Gunakan satu workflow gabungan setelah audit batch, bukan run per perubahan kecil.
+- Workflow kini memicu push pada `main` dan branch M2; target sinkronisasi mengikuti branch pemicu. **Masalah proses belum diperbaiki:** langkah build APK masih berjalan otomatis pada setiap push yang cocok dengan filter `app/**`. Sebelum push perubahan app berikutnya, ubah workflow agar format/analyzer/tes tetap otomatis tetapi build APK hanya opt-in saat evaluasi perangkat/deliverable; pada saat build APK nanti benar-benar dibutuhkan, unggah artifact agar dapat diuji.
 - `commonMsgIdVerified=false` tetap wajib; tidak ada PrintJob Gift LIVE produksi atau auto-print.
 
 

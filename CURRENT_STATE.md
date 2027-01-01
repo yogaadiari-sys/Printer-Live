@@ -1,6 +1,6 @@
 # CURRENT_STATE — PFP Printer Android
 
-> Snapshot kesinambungan diselaraskan 1 Januari 2027 setelah verifikasi ulang branch aplikasi, branch M2, dan branch dokumentasi. Selalu periksa ulang HEAD GitHub sebelum bekerja.
+> Snapshot kesinambungan diselaraskan 1 Januari 2027 setelah Actions #45 dan pemeriksaan ulang branch aplikasi, M2, serta dokumentasi. Selalu periksa ulang HEAD GitHub sebelum bekerja.
 
 ## Status utama
 
@@ -10,22 +10,31 @@ Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. 
 
 Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan posisi standby, `PrintTimeline` serta satu `Ticker`, loader arsip 32 aset, `SyntheticPrintJob`, controller video Flutter, pengelola audio Flutter, dan bridge Android Media3/SoundPool. Fixture MP4 H.264 sudah ada di `app/android/app/src/debug/assets/pfp_m2_fixture.mp4` dan hanya untuk build debug. Belum ada gerakan runtime yang dikalibrasi, renderer kartu yang mengomposisikan artwork dan reveal, layar printer yang memakai engine, atau alur satu PrintJob dari awal sampai selesai. Tidak ada aset video/audio produk final; ini bukan blocker. Semua gerakan runtime harus dirancang dari nol.
 
-**Audit aset renderer (1 Januari 2027):** bundle runtime M2 berisi 32 entri: 12 lapisan ornament WebP, 12 layout JSON, mapping V3, latar resmi, empat komponen mekanisme v4, README, dan checksum. Tidak ada file font di bundle runtime atau di Library yang diperiksa. Layout master masih menulis metadata font Noto, tetapi keputusan proyek menetapkan Roboto Serif Variable dan Roboto Variable dari sumber resmi beserta lisensi. Jangan gunakan Noto atau font perangkat sebagai fallback diam-diam; siapkan font dan lisensinya sebelum komposisi teks dinamis diimplementasikan.
+**Audit aset renderer (1 Januari 2027):** bundle runtime M2 berisi 32 entri: 12 lapisan ornament WebP, 12 layout JSON, mapping V3, latar resmi, empat komponen mekanisme v4, README, dan checksum. Di luar bundle 32 entri tersebut, font Roboto Variable dan Roboto Serif Variable (normal + italic) kini disimpan pada `app/assets/fonts/`, lisensi OFL keduanya disertakan, dan seluruh keluarga didaftarkan pada `app/pubspec.yaml`. Sumber Google Fonts dipatok pada revision `d50d12f162efc7bde4ce60f64b03949c56c9f317` dan hash file diverifikasi oleh workflow. Metadata Noto pada JSON adalah label lama; jangan gunakan Noto atau font perangkat sebagai fallback. Bobot dan penggunaan axis final belum dikunci.
 
 ## Repository dan checkpoint terverifikasi
 
 - Repository resmi: `yogaadiari-sys/Printer-Live`; branch utama aplikasi: `main`; branch implementasi M2 yang sedang berjalan: `m2/engine-player-foundation-20270101`; branch dokumentasi: `project-notes`.
 - HEAD `main`: `256440f724df4758ddd3da17d5566ea7cc86427a`. M2 belum digabung ke `main`.
-- HEAD branch M2: `2103b0eda844b32bba4566479717205686d5ebd9`, enam commit di depan `main`. Commit implementasi utamanya: `b2146a86c3497ffda9b9f35b22b092a5717be5b9`; commit terakhir sesudah validasi hanya menyinkronkan hasil format/build input.
+- HEAD branch M2: `315886c19f3e84992fef0fed2dd094830cda7a04`. M2 belum digabung ke `main`.
 - Riwayat source/scaffold M1 tetap menjadi bagian dasar; jangan mengulang perubahan M1 yang sudah lulus.
 - HEAD `project-notes` harus selalu diperiksa ulang ketika chat baru dimulai.
-- GitHub Actions #42 dan #43 pada branch M2 gagal selama perbaikan workflow/analyzer. Run #44 (ID `53148382064`) berhasil pada SHA `e425293f33db0d4b51f88174e750466ab15a47ee`. Sesudah run, workflow menyinkronkan format/build input ke HEAD branch M2 `2103b0e`.
-- Run #44 menjalankan formatter, Flutter analyzer, tes Flutter, dan build APK debug dengan sukses. Tes root dan PirateTok sengaja dilewati pada branch M2 karena source terkait tidak berubah; hasil M1 Actions #41 tetap menjadi validasi source core M1.
-- Run #44 tidak mengunggah artifact APK. Build debug berhasil, tetapi APK tidak tersedia sebagai file unduhan dari Actions.
+- GitHub Actions #42–#44 tetap tercatat sebagai riwayat perbaikan sebelumnya. Run #45 (ID `53155384221`) berhasil pada commit pemicu `d03bfbe27fc18663c46afd41d10014dc35c89f8a`; workflow menyinkronkan font dan input hasil validasi sehingga HEAD M2 menjadi `315886c19f3e84992fef0fed2dd094830cda7a04`.
+- Run #45: formatter, Flutter analyzer, tes Flutter, dan build APK debug seluruhnya sukses. Tes root/PirateTok dilewati karena source terkait tidak berubah.
+- Run #45 tidak mengunggah artifact APK. Tidak ada APK yang tersedia untuk diunduh. Tidak ada uji visual/performa di HP.
 - Tidak ada hasil uji perangkat Android, pengukuran RAM/CPU/frame drop, atau uji lifecycle player pada HP sasaran.
-- Tidak ada workflow aktif/queued ketika status terakhir diperiksa.
+- Run #45 sudah selesai; tidak ada workflow aktif/queued pada pemeriksaan terakhir.
+- **Temuan proses penting:** workflow `.github/workflows/dart-core-validation.yml` saat ini selalu menjalankan `flutter build apk --debug` pada setiap push yang menyentuh `app/**`. Ini bertentangan dengan aturan SPEC bahwa build hanya dilakukan saat perlu evaluasi perangkat, diminta pengguna, atau menjadi deliverable. Perbaiki kondisi build menjadi opt-in sebelum push perubahan app berikutnya. Jangan menjalankan build hanya untuk mengunduh/menambahkan aset.
 
 
+## Checkpoint terbaru setelah Actions #45 — 1 Januari 2027
+
+- Font teknis selesai tersedia di branch M2: empat TTF variable (Roboto + Roboto Serif, normal + italic), dua lisensi OFL, catatan sumber/pinned revision, deklarasi keluarga font di `app/pubspec.yaml`, dan tes aset.
+- Font families sudah terdaftar, tetapi bobot akhir, nilai axis variable, dan pemetaan gaya setiap elemen kartu belum disetujui/ditetapkan. Jangan menganggap pendaftaran asset sebagai penerimaan tipografi final.
+- Actions #45 sukses; build APK yang ikut berjalan tidak menghasilkan artifact unduhan dan tidak menguji perilaku pada perangkat.
+- Source M2 masih berupa fondasi: `PrinterStage` statis, kerangka timeline/Ticker, asset archive, PrintJob sintetis, dan bridge video/audio. Belum ada komposisi kartu lengkap, renderer/reveal terpadu, runtime motion profile, atau alur cetak end-to-end.
+- Langkah kerja berikutnya: (1) perbaiki workflow agar build APK tidak otomatis pada push biasa; (2) lanjutkan integrasi renderer Canvas 2D dan komposisi statis dengan aset/layout yang telah disetujui, tetap memakai satu controller/timebase/ticker/renderer; (3) sebelum menentukan urutan lintasan, kecepatan, akselerasi, jeda, durasi, dan batas gerak, konsultasikan rancangan gerakan kepada pengguna sesuai SPEC.
+- Jangan membuat gerakan atau angka timing sendiri, jangan mengulang audit/pekerjaan M1 dan font yang sudah selesai, dan jangan membangun APK sampai evaluasi perangkat benar-benar menjadi gerbang berikutnya.
 ## Audit awal M2 — selesai 1 Januari 2027
 
 ### Baseline audit M2 sebelum implementasi source
