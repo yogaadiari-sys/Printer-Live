@@ -1,6 +1,6 @@
 # M2 — Rancangan Gerak Printer
 
-**Status Task 1:** alur operasional pengguna tetap dikunci dan implementasi gerak awal kini tersedia di branch M2. Run #58 telah lulus formatter, analyzer, seluruh tes, pemeriksaan SHA, dan build APK debug. Source SHA yang diuji/dibangun: `3040e1516d011c7c53e086d5b8c463f047f968d9`. Visual dan performa belum diterima pengguna karena belum diuji di HP; parameter di source adalah baseline provisional, bukan kalibrasi final.
+**Status Task 1:** alur operasional pengguna tetap dikunci. Implementasi gerak baseline berada di branch M2, tetapi evaluasi pengguna atas Run #58 **DITOLAK**: pengguna melaporkan APK gagal saat dicoba dan preview PNG "ancur". Pipeline CI Run #58 lulus formatter, analyzer, tes, pemeriksaan SHA, dan build APK debug pada source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9`; keberhasilan teknis ini tidak sama dengan APK berjalan atau visual diterima. Gejala APK belum dijelaskan; metode, path, mask, dan parameter source belum disetujui sebagai hasil akhir.
 
 **Sumber pemahaman:** dua percakapan yang diberikan pengguna, yaitu `Audit Task 1 PFP (1).pdf` (22 halaman) dan `Lanjutkan Proyek M2 (1).pdf` (25 halaman). Catatan ini menyelaraskan urutan kronologis dan koreksi pengguna dari keduanya. Instruksi pengguna yang lebih baru di percakapan Audit Task 1 mengoreksi interpretasi satu arah yang lebih lama di percakapan Lanjutkan Proyek M2.
 
@@ -158,18 +158,20 @@ Source saat ini memakai satu Canvas 2D, pemisahan environment/paper/lip, dan mes
 
 ## 9. Validasi, performa, dan deliverable wajib
 
-- Run #58 (Actions ID `53205670164`) selesai SUCCESS. Trigger SHA `587b51b19c71a47333b375f88652152c8269a245`; formatter membuat commit source terformat `3040e1516d011c7c53e086d5b8c463f047f968d9`. Analyzer, seluruh tes Flutter, pemeriksaan SHA, dan build APK debug menggunakan source SHA tersebut.
-- Artifact dari run yang sama: `pfp-printer-debug-58` (ID `18428188130`) dan `pfp-m2-visual-previews-58` (ID `18428465971`). PNG Task 1 mencakup `task1-photo-sweep.png`, `task1-paper-curl.png` (72%), dan `task1-paper-curl-final.png` (100%). [Run #58](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53205670164).
+- Run #58 (Actions ID `53205670164`) selesai SUCCESS pada sisi CI. Trigger SHA `587b51b19c71a47333b375f88652152c8269a245`; formatter membuat commit source terformat `3040e1516d011c7c53e086d5b8c463f047f968d9`. Analyzer, seluruh tes Flutter, pemeriksaan SHA, dan build APK debug menggunakan source SHA tersebut.
+- Artifact dari run yang sama: `pfp-printer-debug-58` (ID `18428188130`) dan `pfp-m2-visual-previews-58` (ID `18428465971`). PNG yang dihasilkan: `task1-photo-sweep.png`, `task1-paper-curl.png` (72%), dan `task1-paper-curl-final.png` (100%). [Run #58](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53205670164).
 - SHA-256 APK debug Run #58: `88547fa41f055f03c0da1a0e2934120ce6843bec6f19ac91eed770a3ee423046`.
+- **Evaluasi pengguna pada 2 Januari 2027 menolak hasil Run #58:** pengguna sudah mengunduh APK dan melaporkan APK gagal saat dicoba; tahap/gejala belum diterangkan. Pengguna menilai preview PNG yang dihasilkan `ancur` dan menolak kualitas visualnya. Jangan menulis bahwa APK telah berjalan, berhasil digunakan, atau bahwa preview diterima.
+- Ketiga PNG Run #58 serta APK-nya kini berstatus **artefak gagal/rejected untuk evaluasi pengguna**. Simpan sebagai bukti diagnostik saja; jangan gunakan PNG tersebut sebagai visual target, dasar kalibrasi, atau contoh curl/scan yang diterima.
 - Workflow M2 memformat source terlebih dahulu dan membuat commit jika ada perubahan. Setelah itu analyzer, tes, APK, dan PNG harus memakai satu source SHA committed yang sama, yaitu `VALIDATED_SOURCE_SHA`; SHA pemicu GitHub Actions bisa berbeda ketika commit format otomatis dibuat. Langkah pemeriksaan memastikan HEAD sama dengan validated SHA dan working tree/index bersih.
-- Setiap run yang mengubah atau memvalidasi gerakan Task 1 wajib menghasilkan APK debug yang dapat dipasang dari validated SHA yang sama. Sertakan PNG pada run yang sama jika visual ikut dinilai. Dokumentasi-only tidak memerlukan Actions.
-- Analyzer dan tes yang lulus membuktikan konsistensi statis serta tes yang tersedia; keduanya tidak membuktikan naturalitas gerak, kelancaran, CPU/RAM, atau kestabilan di HP.
-- APK Run #58 belum diuji di perangkat fisik. Jangan mengklaim APK ringan atau visual diterima sebelum evaluasi HP. Kualitas gambar, realisme gerak, dan ketepatan curl tidak boleh dikurangi demi mengejar angka performa.
+- Setiap run yang mengubah atau memvalidasi gerakan Task 1 wajib menghasilkan APK debug dan PNG diagnostik dari validated source SHA yang sama bila visual ikut dinilai. Dokumentasi-only tidak memerlukan Actions.
+- Analyzer dan tes yang lulus membuktikan konsistensi statis serta tes yang tersedia; keduanya tidak membuktikan APK berfungsi di perangkat, naturalitas gerak, kualitas visual, kelancaran, CPU/RAM, atau kestabilan.
+- Parameter source, path, mask, deformasi mesh, dan timing Run #58 tetap provisional. Penyebab kegagalan APK maupun visual belum diketahui; tunggu gejala pengguna, lalu lakukan audit source/artefak terarah sebelum mengubah kode.
 - Pertahankan satu renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager. Tidak boleh ada komposisi ulang atau pembuatan bitmap besar tiap frame; jangan menambah mesin/queue paralel.
 
-## 10. Yang masih perlu dievaluasi atau diputuskan
+## 10. Diagnosis dan evaluasi yang masih diperlukan
 
-Implementasi baseline sudah tersedia. Jadi daftar berikut bukan alasan untuk memulai rancangan dari nol; ini hal yang perlu diverifikasi pada APK/HP atau disesuaikan hanya bila ada masalah nyata:
+Run #58 belum lolos evaluasi pengguna. Langkah pertama bukan melanjutkan kalibrasi berdasarkan preview lama, melainkan memahami gejala gagal APK dan bagian PNG yang dinilai rusak. Rincian gejala belum tersedia; jangan mengarang penyebab. Daftar di bawah tetap merupakan kriteria pemeriksaan setelah kegagalan awal diisolasi, bukan bukti bahwa implementasi sekarang sudah benar:
 
 - Apakah lima sapuan pada setiap posisi slot terlihat menyapu area foto/ornamen secara penuh, tanpa menyisakan celah atau membuka area terlalu dini.
 - Apakah perpindahan antar-slot acak tetap wajar secara mekanis dan tidak menimbulkan reveal tidak sengaja.
@@ -183,13 +185,14 @@ Implementasi baseline sudah tersedia. Jadi daftar berikut bukan alasan untuk mem
 
 ## 11. Titik sambung pekerjaan berikutnya
 
-Task 1 sudah memiliki implementasi awal dan satu run gabungan yang lulus. Pekerjaan berikutnya harus melanjutkan dari source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9`, bukan mengulang fondasi atau audit dari awal.
+Implementasi Task 1 ada di source SHA `3040e1516d011c7c53e086d5b8c463f047f968d9`, tetapi APK dan PNG dari Run #58 ditolak pengguna. Pekerjaan selanjutnya harus melanjutkan dengan diagnosis, bukan menganggap source tersebut sebagai hasil visual yang diterima atau memulai ulang seluruh fondasi.
 
-1. Pasang APK debug Run #58 dan jalankan skenario Task 1 untuk kapasitas 4/5/6. Periksa scan, posisi nozzle, nama, bingkai, return, feed, dan posisi akhir curl.
-2. Nilai kualitas visual dan performa pada HP. Bedakan bug yang terbukti dari preferensi visual; jangan mengubah layout, aset background, template, anchor, atau geometri yang telah disetujui.
-3. Jika ada cacat yang nyata, perbaiki dalam satu batch koheren pada branch M2. Setiap run perubahan/validasi gerak harus menghasilkan APK debug dan PNG (bila visual dinilai) dari satu validated source SHA.
-4. Perbarui `CURRENT_STATE.md` sesudah hasil uji perangkat dan perubahan source. Jangan menulis hasil yang belum diuji.
-5. Task 2 Gift Large+, Task 3 Dedication, M3, dan M4 tetap di luar cakupan sampai diminta.
+1. Baca penjelasan pengguna tentang bagaimana APK Run #58 gagal dan apa yang rusak pada PNG. Jangan menyimpulkan lebih dulu apakah APK gagal dipasang, dibuka, crash, atau gerakannya gagal.
+2. Cocokkan laporan itu dengan branch M2 dan source aktual, workflow, log/artefak Run #58, serta tiga PNG dari validated SHA yang sama. Identifikasi bukti spesifik yang menjelaskan kegagalan.
+3. Tentukan apakah masalah berasal dari proses build/package, entry point debug, painter/reveal, proyeksi feed/curl, geometri, atau beberapa bagian sekaligus—hanya setelah bukti source dan gejala mendukungnya. Jangan menebak atau melakukan tweak parameter secara acak.
+4. Setelah akar masalah dipahami, susun satu batch perbaikan yang koheren. Jangan mengubah layout T1–T6, aset resmi, mapping mekanisme v2, anchor, atau standby yang sudah disetujui kecuali pengguna secara eksplisit mengubah keputusan tersebut.
+5. Validasi berikutnya wajib menghasilkan APK debug dan PNG diagnostik pada satu run serta satu committed `VALIDATED_SOURCE_SHA`. Jangan menjalankan ulang Run #58 atau meminta pengguna memasang artifact yang sama.
+6. Perbarui `CURRENT_STATE.md` berdasarkan hasil yang benar-benar diverifikasi. Task 2 Gift Large+, Task 3 Dedication, M3, dan M4 tetap di luar cakupan sampai diminta.
 
 Jangan membuka kembali keputusan alur cetak atau desain statis Run #53. Jangan mencatat parameter provisional seolah sudah menjadi keputusan pengguna. `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap nonaktif.
 
