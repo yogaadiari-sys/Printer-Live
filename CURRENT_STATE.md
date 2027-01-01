@@ -95,13 +95,25 @@ M1 belum boleh dinyatakan selesai sebelum seluruh kebutuhan media yang dapat mem
 - Audit GiftTierOverrides lama sudah dilakukan sampai batas bukti. Simbol ditemukan, tetapi nilai/daftar override dan pemetaan konfigurasi lama tidak dapat dipulihkan. Jangan mengarang override.
 - Area visual printer adalah 50% tinggi area konten APK; lebarnya hampir penuh. Bukan 50% lebar panel.
 
-## Media — fokus tahap M1 berikutnya
+## Media — fokus konsultasi M1 berikutnya
 
-- Video yang terdaftar di Library adalah Screenrecorder-2026-12-10-05-44-04-957.mp4, rekaman layar TikTok LIVE vertikal berdurasi sekitar 266 detik, 720×1600, dengan UI/chat overlay. Ini adalah referensi mekanisme, bukan video default pendamping siap pakai dalam rasio 16:9.
-- File tersebut memiliki audio AAC mono, tetapi audio berasal dari rekaman layar yang sama. Belum terbukti sebagai rekaman efek printer yang bersih/terpisah. Belum ditemukan file efek suara printer terpisah yang sudah dikonfirmasi sebagai aset runtime.
-- Keputusan pengguna yang sudah disetujui: pemetaan utama video pendamping berdasarkan tier gift: Small, Large, Very Large, dan Super. Jangan bertanya ulang atau menggantinya dengan pemetaan berdasarkan nama gift sebagai aturan utama.
-- Persetujuan di atas hanya menetapkan dasar pemetaan per tier. Belum menetapkan file video untuk masing-masing tier, kapan video berganti (event diterima vs job mulai), perilaku saat beberapa gift menunggu, suara asli video ON/OFF, file efek printer, suara yang tumpang tindih, atau kontrol mute/volume.
-- Pengguna secara eksplisit meminta video/audio dikerjakan pada chat/tugas berikutnya. Jangan mengerjakan media sebelum sesi berikutnya; ini adalah fokus handoff saat ini.
+**Ketersediaan aset saat ini:**
+- Belum ada file video pendamping aplikasi.
+- Belum ada file audio/efek suara printer yang disediakan atau disetujui untuk aplikasi.
+- Rekaman `Screenrecorder-2026-12-10-05-44-04-957.mp4` adalah rekaman layar TikTok LIVE vertikal sekitar 266 detik, 720×1600, dengan UI/chat overlay. Fungsinya hanya referensi visual mekanisme; bukan video pendamping.
+- Rekaman tersebut memang memiliki audio AAC mono, tetapi itu audio insidental dari screen recording, bukan aset audio/efek printer yang telah dipilih atau disetujui. Jangan menyatakan bahwa proyek sudah mempunyai audio printer.
+
+**Keputusan yang sudah disetujui:**
+- Pemetaan utama video pendamping berdasarkan tier gift: Small, Large, Very Large, dan Super.
+- Area video 16:9 di bawah area printer; video default berulang saat idle; ketika gift benar-benar diproses video mengikuti tier gift yang sedang dikerjakan; setelah proses berakhir kembali ke default. Detail waktu transisi dan perilaku job menunggu belum dikunci.
+- Suara printer yang diinginkan harus natural dan sinkron dengan fase mekanisme: printhead, proses cetak/tinta, dan slider/rel. Suara kertas hanya bila ada sumber suara yang tepat dan cocok.
+
+**Tujuan chat berikutnya adalah KONSULTASI, bukan audit file yang diasumsikan sudah ada:**
+- Pengguna ingin membahas kebutuhan, opsi sumber/pembuatan video, karakter video default dan per-tier, serta solusi audio/efek suara printer.
+- Mulai dari diskusi kebutuhan dan rekomendasi teknis dengan pro-kontra, biaya/usaha, dan konsekuensi performa. Jangan menganggap pengguna telah memiliki file media.
+- Jangan mulai mencari/mengunduh/membuat video atau audio, mengimpor aset, atau mengimplementasikan player/audio engine sebelum pengguna menyetujui arah yang akan ditempuh.
+- Belum diputuskan: isi/jenis video tiap tier dan default, apakah memakai satu klip atau beberapa klip, cara mendapatkan/membuat sumber video, waktu pergantian, penanganan beberapa gift menunggu, audio asli video ON/OFF, sumber/karakter efek printer, tumpang tindih suara, dan kontrol mute/volume.
+- Jangan mengerjakan media pada sesi sebelum pengguna memulai konsultasi. Ini adalah titik handoff berikutnya.
 
 ## Status gerbang identitas dan produksi
 

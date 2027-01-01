@@ -72,58 +72,50 @@ Jangan menerapkan lebar panel 50%. Ukuran tinggi 50% sudah dikonfirmasi pengguna
 
 ## 2.3 Video pendamping
 
-**Keputusan pengguna:**
+**Kebutuhan produk yang telah ditetapkan:**
 - Area video pendamping berada di bawah area printer dan memakai rasio 16:9.
 - Saat tidak ada gift yang sedang diproses, video default terus diputar berulang.
-- Ketika gift sedang diproses, video pendamping berganti otomatis ke video yang sesuai.
+- Ketika gift sedang diproses, video pendamping mengikuti tier gift: Small, Large, Very Large, atau Super. Dasar pemetaan berdasarkan tier ini telah disetujui pengguna pada 1 Januari 2027.
 - Setelah proses cetak gift selesai, video kembali ke video default.
-- Pengguna dapat memasukkan dan mengatur video melalui menu Pengaturan aplikasi.
 - Video tidak perlu HD; yang penting jelas, tidak buram, dan tidak patah-patah.
-- Pemetaan utama video pendamping berdasarkan tier gift telah disetujui pengguna pada 1 Januari 2027: Small, Large, Very Large, dan Super. Ini menggantikan pertanyaan terbuka apakah aturan utama berdasar nama gift atau tier. Jangan membuat daftar pengecualian per nama gift tanpa kebutuhan dan persetujuan tersendiri.
+- Video kelak dapat diimpor dan dikelola melalui menu Pengaturan, disimpan lokal di HP, dan tidak bergantung pada internet/Dropbox.
+- Gunakan satu pemutar video aktif, manfaatkan decoder hardware Android bila tersedia, dan jangan memuat seluruh koleksi video ke memori.
 
-**Perilaku dan pengaturan:**
-- Video mengikuti keadaan pekerjaan gift, bukan pergantian berdasarkan timer.
-- Pengguna dapat menambahkan video dari penyimpanan HP, melihat daftar video, memilih video default, dan mengatur video untuk masing-masing tier melalui menu Pengaturan.
-- File yang diimpor dikelola secara lokal oleh aplikasi; pemutaran tidak bergantung pada Dropbox atau internet.
-- Jika video pilihan tidak tersedia atau gagal dibaca, aplikasi kembali ke video default dengan aman.
-- Jangan membuat editor, pemotong, atau pengolah video rumit kecuali diminta.
+**Ketersediaan aset saat ini — fakta, bukan asumsi:**
+- Belum ada file video pendamping aplikasi.
+- Belum ada daftar video default atau file video yang dipetakan ke empat tier.
+- Rekaman `Screenrecorder-2026-12-10-05-44-04-957.mp4` adalah screen recording TikTok LIVE portrait dengan overlay/chat. Itu hanya referensi mekanisme, bukan aset video pendamping 16:9.
+- Belum ada keputusan apakah video akan direkam dari mekanisme printer, dibuat sebagai animasi/visual baru, atau diperoleh dari sumber lain. Hak penggunaan dan cara mendapatkannya juga belum diputuskan.
 
-**Metode ringan dan mutu:**
-- Gunakan satu pemutar video aktif untuk area 16:9. Jangan menjalankan beberapa video/decoder bersamaan.
-- Manfaatkan pemutaran bawaan Android yang memakai kemampuan perangkat keras HP bila tersedia.
-- Ukuran video disesuaikan dengan ukuran area tampilan. Tidak perlu HD, tetapi jangan memperbesar video kecil sampai buram.
-- Gunakan format yang dapat diputar langsung oleh Android setelah aset diperiksa. Jangan mengubah atau memproses video ketika animasi berjalan.
-- Jangan memuat seluruh koleksi video ke memori; siapkan hanya video yang akan diputar.
-- Ganti video saat keadaan job yang benar-benar diproses berubah, bukan dengan membuat pemutar baru setiap frame.
-- Uji kejernihan, kelancaran, dan penggunaan memori pada perangkat sasaran.
-
-**Hal yang masih harus dipastikan di M1:**
-- File default yang layak serta file mana yang cocok untuk masing-masing tier Small/Large/Very Large/Super; periksa aset aktual dan hak penggunaannya.
-- Video berganti saat event diterima atau saat job mulai dicetak. Rekomendasi teknis tetap saat job mulai diproses agar video sesuai dengan cetakan aktif; pengguna belum menyetujui pilihan waktu ini.
-- Perilaku pergantian ketika beberapa gift menunggu agar video tidak menunjukkan gift yang belum dikerjakan.
-- Apakah suara asli video pendamping diputar atau dibisukan.
-- Format dan sumber video yang dapat dipakai setelah pemeriksaan aset.
+**Hal konsultasi yang belum diputuskan:**
+- Karakter/konsep visual video default dan konten video untuk masing-masing tier; apakah perlu empat klip berbeda atau solusi reuse yang lebih sederhana.
+- Cara memperoleh/membuat video, format akhir, jumlah/durasi klip, dan cara menyimpan/mengelola file.
+- Video berganti saat event diterima atau ketika job mulai diproses. Rekomendasi awal untuk dibahas: saat job benar-benar mulai diproses, supaya video tidak menampilkan gift yang masih mengantre.
+- Perilaku saat beberapa gift menunggu dan bagaimana kembali ke default.
+- Apakah audio asli video pendamping akan diputar atau dibisukan.
+- Jangan membuat, mengunduh, mengimpor, atau menetapkan file video sebelum pengguna menyetujui konsep dan sumbernya.
 
 ## 2.4 Suara mekanisme printer
 
-**Keputusan pengguna:** printer harus memiliki suara natural yang sinkron dengan gerakannya, sekurangnya:
-- suara kepala cetak bergerak;
-- suara proses cetak/tinta saat hasil muncul;
-- suara slider/rel;
-- suara kertas hanya bila ada di sumber suara dan sesuai dengan tahap cetak yang disepakati; jangan menganggap gambar kertas bergerak.
+**Kebutuhan produk yang telah ditetapkan:**
+- Printer harus memiliki suara natural yang sinkron dengan gerakannya, sekurangnya untuk kepala cetak bergerak, proses cetak/tinta, serta slider/rel.
+- Suara kertas hanya digunakan bila sumber suara benar-benar tersedia dan cocok dengan fase cetak.
+- Suara harus mengikuti fase gerak dari sumber waktu animasi yang sama, tidak mendahului/tertinggal atau berulang tidak wajar.
+- Suara panjang diputar selama fase terkait dan dihentikan pada akhir fase; suara pendek dipicu saat fase dimulai/berakhir. Jangan memicu audio per frame.
+- Gunakan satu pengelola suara sederhana, siapkan dan gunakan ulang file, serta batasi suara yang berjalan bersamaan.
 
-**Aturan suara:**
-- Suara mengikuti fase gerak dari sumber waktu animasi yang sama. Jangan sampai mendahului, tertinggal, atau berulang tidak wajar.
-- Suara panjang dapat diputar selama fase terkait dan dihentikan pada akhir fase; suara pendek dipicu saat kejadian dimulai/berakhir. Jangan memicu suara di setiap frame animasi.
-- Siapkan dan gunakan ulang file suara; jangan membaca atau memproses suara setiap frame.
-- Gunakan satu pengelola suara sederhana dan batasi suara yang berbunyi bersamaan hanya pada kombinasi yang diperlukan.
-- Hentikan suara saat fase selesai, dibatalkan, atau printer kembali standby.
-- Jika suara natural tidak tersedia di aset, tanyakan pengguna sebelum menggantinya dengan bunyi generik.
+**Ketersediaan aset saat ini — fakta, bukan asumsi:**
+- Belum ada file audio/efek suara printer yang disediakan atau disetujui untuk aplikasi.
+- Rekaman screen recording mekanisme memiliki track audio AAC mono, tetapi itu audio insidental dari rekaman layar; bukan rekaman efek printer yang bersih/terpisah dan bukan aset audio aplikasi yang disetujui.
+- Belum ada sumber/rekaman efek printhead, proses tinta/cetak, slider/rel, atau kertas yang sudah dipilih.
+- Bila efek suara natural belum tersedia, jangan menggantinya dengan bunyi generik tanpa persetujuan pengguna.
 
-**Hal yang harus dipastikan di M1:**
-- File suara yang tersedia dan boleh digunakan.
-- Suara mana yang perlu berbunyi bersamaan bila fase gerak tumpang tindih.
-- Apakah diperlukan tombol senyap atau pengaturan volume. Jangan menambahkannya tanpa keputusan pengguna.
+**Hal konsultasi yang belum diputuskan:**
+- Sumber suara natural dan cara mendapatkannya (merekam mekanisme, menggunakan library efek berlisensi, atau pendekatan lain).
+- Suara mana yang perlu/diizinkan tumpang tindih ketika fase mekanik bersamaan.
+- Audio asli video pendamping ON atau OFF, terpisah dari efek suara printer.
+- Perlu tidaknya tombol mute dan pengaturan volume.
+- Jangan mencari, membuat, mengunduh, atau memasang file audio sebelum pengguna menyetujui arah dan sumbernya.
 
 ## 3. Jenis kartu dan cakupan cetak
 

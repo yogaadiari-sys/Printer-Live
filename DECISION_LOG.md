@@ -1496,3 +1496,20 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 - SQLite FFI diuji pada runner Linux; plugin SQLite belum diuji pada HP. Belum ada pengukuran RAM/CPU/performa perangkat.
 - commonMsgIdVerified=false tetap wajib. Pengujian replay/reconnect/reuse identitas ditunda ke tahap APK/perangkat; jangan membuka gate.
 - Langkah berikutnya: inventarisasi aset video/audio aktual, evaluasi format/durasi/resolusi/audio track/hak penggunaan, lalu kunci file per tier, pergantian video, audio video, sumber suara printer, simultanitas, dan mute/volume. Perbarui CURRENT_STATE/SPEC/DECISION_LOG setelah hasil dan keputusan benar-benar tersedia.
+
+
+## BM. Klarifikasi ketersediaan aset media dan tujuan konsultasi — 1 Januari 2027
+
+### FAKTA YANG DIKONFIRMASI PENGGUNA
+- Saat ini belum ada video pendamping untuk aplikasi.
+- Saat ini belum ada file audio/efek suara printer untuk aplikasi.
+- Pengguna sedang ingin berkonsultasi untuk menentukan kebutuhan dan solusi video pendamping serta audio printer. Ini belum merupakan instruksi untuk membuat/mencari/mengunduh aset atau mengimplementasikan media.
+- Pemetaan video utama berdasarkan tier gift (Small, Large, Very Large, Super) sudah disetujui dan tidak perlu dibuka ulang.
+- Rekaman screen recording TikTok LIVE yang pernah diperiksa hanya referensi visual mekanisme. Track audio AAC yang tertanam adalah audio insidental rekaman, bukan aset efek suara printer.
+
+### ARAHAN UNTUK CHAT BERIKUTNYA
+- Mulai dengan konsultasi: bahas konsep video default/per-tier, cara mendapatkan atau membuat sumber video, strategi efek suara natural, audio video pendamping, sinkronisasi, overlap, dan kontrol volume/mute.
+- Sajikan opsi dengan pro-kontra, biaya/usaha, hak penggunaan, ukuran file, dan dampak performa; pisahkan fakta dari rekomendasi.
+- Jangan memperlakukan screen recording sebagai stok video pendamping atau audio printer.
+- Jangan melakukan pencarian, pembuatan, pengunduhan, pemetaan file, atau implementasi player/audio engine sebelum pengguna menyetujui arahnya.
+- Ajukan satu pertanyaan penting pada satu waktu; keputusan selain pemetaan tier tetap milik pengguna.
