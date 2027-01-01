@@ -74,9 +74,9 @@ class PrinterPaperSurface {
   static const Rect artboard = Rect.fromLTWH(0, 0, 1536, 1536);
 
   static ui.Path get pagePath {
+    // The top roller/body remains part of the fixed scene. Paper motion
+    // begins at the approved printable-area boundary (Y=250).
     final path = ui.Path()
-      // The top roller/body remains part of the fixed scene. Paper motion
-      // begins at the approved printable-area boundary (Y=250).
       ..moveTo(283, 250)
       ..lineTo(1253, 250)
       ..lineTo(1264, 300)
@@ -488,24 +488,23 @@ class _PrinterStagePainter extends CustomPainter {
     final indices = _paperMeshIndices;
     var vertex = 0;
 
-    final visibleSourceBottom =
-        (1436 - shift).clamp(250.0, 1436.0).toDouble();
     for (var row = 0; row <= rows; row++) {
-      final y = 250 + (visibleSourceBottom - 250) * row / rows;
+      final y = 250 + (1436 - 250) * row / rows;
       final leftSource = _paperEdge(y, left: true);
       final rightSource = _paperEdge(y, left: false);
       for (var column = 0; column <= columns; column++) {
         final u = column / columns;
         final sourceX = leftSource + (rightSource - leftSource) * u;
         final shiftedY = y + shift;
-        var targetY = shiftedY;
+        var targetY = y + (shiftedY - y) * progress;
         if (shiftedY > 1300) {
-          // The 1220..1300 transition stays flat. The final 136 px wrap
-          // smoothly around the front curl instead of collapsing at the edge.
-          final curlProgress =
-              ((shiftedY - 1300) / 136).clamp(0.0, 1.0).toDouble();
+          // The 1220..1300 transition stays continuous. The lower moving
+          // portion compresses into the 1300..1436 front curl as feed advances.
+          final curlProgress = ((shiftedY - 1300) / (136 + shift))
+              .clamp(0.0, 1.0)
+              .toDouble();
           final curledY = 1300 + 136 * math.sin(curlProgress * math.pi / 2);
-          targetY = shiftedY + (curledY - shiftedY) * progress;
+          targetY = y + (curledY - y) * progress;
         }
         targetY = targetY.clamp(250.0, 1436.0).toDouble();
         final leftTarget = _paperEdge(targetY, left: true);

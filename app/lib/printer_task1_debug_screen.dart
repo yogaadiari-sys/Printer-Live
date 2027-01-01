@@ -374,7 +374,9 @@ class _PrinterTask1DebugScreenState extends State<PrinterTask1DebugScreen> {
   }
 
   void _dispatchNextEvent() {
-    if (!mounted || !_awaitingNextEvent || _currentJobIndex >= _jobs.length - 1) {
+    if (!mounted ||
+        !_awaitingNextEvent ||
+        _currentJobIndex >= _jobs.length - 1) {
       return;
     }
     setState(() {
@@ -473,7 +475,7 @@ class _PrinterTask1DebugScreenState extends State<PrinterTask1DebugScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Text(
-                            'Mode uji debug • foto dan nama hanya data contoh • LIVE tidak digunakan',
+                            'DEBUG • data contoh • LIVE off',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 11),
                           ),
@@ -491,7 +493,7 @@ class _PrinterTask1DebugScreenState extends State<PrinterTask1DebugScreen> {
                                 : _runFinished
                                     ? 'Urutan slot: ' +
                                         (_plan?.orderedSlots.join(' → ') ?? '-')
-                                    : 'Pilih kapasitas lalu jalankan simulasi Task 1',
+                                    : 'Pilih kapasitas, mulai Task 1',
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 4),

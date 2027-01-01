@@ -122,7 +122,9 @@ Future<Uint8List> _captureScene(
     final image = await boundary.toImage(pixelRatio: 1);
     try {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) throw StateError('Task 1 preview could not be encoded.');
+      if (data == null) {
+        throw StateError('Task 1 preview could not be encoded.');
+      }
       return Uint8List.fromList(
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
       );
@@ -130,7 +132,9 @@ Future<Uint8List> _captureScene(
       image.dispose();
     }
   });
-  if (bytes == null) throw StateError('Task 1 preview capture did not complete.');
+  if (bytes == null) {
+    throw StateError('Task 1 preview capture did not complete.');
+  }
   return bytes;
 }
 
@@ -222,7 +226,8 @@ void main() {
         );
         final feedTime = feedSegment.start +
             Duration(
-              microseconds: (feedSegment.duration.inMicroseconds * 0.72).round(),
+              microseconds:
+                  (feedSegment.duration.inMicroseconds * 0.72).round(),
             );
         final curlResolver = PrinterTask1FrameResolver(
           plan: plan,
@@ -267,10 +272,9 @@ void main() {
         await File(outputDirectory.path + '/task1-paper-curl.png')
             .writeAsBytes(curlPng, flush: true);
         await File(outputDirectory.path + '/README.txt').writeAsString(
-          'PFP Printer — Task 1 motion previews\n'
-          'task1-photo-sweep.png: actual Canvas frame during an active photo pass.\n'
-          'task1-paper-curl.png: actual Canvas frame during final-sheet feed.\n'
-          'Sample avatar/name data only; no LIVE data. Full-scene 1536x1536 PNGs.\n',
+          'PFP Printer — Task 1 motion previews\n' +
+              'Photo scan and paper curl are captured from Canvas.\n' +
+              'Sample data only; no LIVE data. Full-scene 1536x1536 PNGs.\n',
           flush: true,
         );
       });

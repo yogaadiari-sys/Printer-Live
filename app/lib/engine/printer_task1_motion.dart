@@ -63,7 +63,7 @@ class PrinterTask1SlotGeometry {
     ui.Offset(photoBands.first.right, photoBands.first.center.dy),
   );
 
-  ui.Offset get photoPoint(int passIndex, double progress) {
+  ui.Offset photoPoint(int passIndex, double progress) {
     final band = photoBands[passIndex];
     final reverse = passIndex.isOdd;
     final startX = reverse ? band.right : band.left;
@@ -470,7 +470,7 @@ class PrinterTask1MotionPlan {
     final lowestCardTop = cardsBySlot.values
         .map((card) => card.frameTop)
         .reduce((a, b) => math.max(a, b).toDouble());
-    return math.max(360.0, 1300 - lowestCardTop).toDouble();
+    return math.max(0.0, 1300 - lowestCardTop).toDouble();
   }
 
   static Duration _travelDuration(

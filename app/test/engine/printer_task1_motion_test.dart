@@ -81,21 +81,26 @@ void main() {
       );
       expect(
         finalProfile.segments
-            .where((segment) => segment.phase == PrinterMotionPhase.photoSweep)
+            .where(
+              (segment) => segment.phase == PrinterMotionPhase.photoSweep,
+            )
             .length,
         5,
       );
       expect(
         finalProfile.segments
             .where(
-              (segment) => segment.phase == PrinterMotionPhase.returnToStandby,
+              (segment) =>
+                  segment.phase == PrinterMotionPhase.returnToStandby,
             )
             .length,
         1,
       );
       expect(
         finalProfile.segments
-            .where((segment) => segment.phase == PrinterMotionPhase.paperFeed)
+            .where(
+              (segment) => segment.phase == PrinterMotionPhase.paperFeed,
+            )
             .length,
         1,
       );
@@ -147,21 +152,24 @@ void main() {
     },
   );
 
-  test('Task 1 rejects duplicate or missing physical slots', () async {
-    final archive = await RuntimeAssetArchive.load();
-    expect(
-      () => PrinterTask1MotionPlan.fromAssets(
-        archive: archive,
-        sheetTemplateId: 'T1',
-        cardTemplatesByPhysicalSlot: const [
-          '01_free_classic',
-          '02_small_rose',
-          '03_small_ribbon',
-          '01_free_classic',
-        ],
-        orderedSlots: const [1, 2, 2, 4],
-      ),
-      throwsArgumentError,
-    );
-  });
+  test(
+    'Task 1 rejects duplicate or missing physical slots',
+    () async {
+      final archive = await RuntimeAssetArchive.load();
+      expect(
+        () => PrinterTask1MotionPlan.fromAssets(
+          archive: archive,
+          sheetTemplateId: 'T1',
+          cardTemplatesByPhysicalSlot: const [
+            '01_free_classic',
+            '02_small_rose',
+            '03_small_ribbon',
+            '01_free_classic',
+          ],
+          orderedSlots: const [1, 2, 2, 4],
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
 }
