@@ -1906,3 +1906,21 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - Teknik deformasi, mask/occlusion, pemisahan layer, timing, dan urutan/overlap return terhadap feed belum disetujui. Metode harus ringan namun tetap realistis; pembuktian melalui APK di HP diperlukan.
 - Perubahan ini mengganti arahan terdahulu yang mewajibkan kertas/curl tetap statis. Geometri standby mekanisme tetap seperti mapping v2 yang disetujui.
 - Catatan ini hanya dokumentasi; source aplikasi tidak berubah dan tidak ada Actions dijalankan.
+
+## DF. Alur operasional Task 1 Free/Small — zig-zag, slot acak, dan feed sekali per lembar — 2 Januari 2027
+
+### KEPUTUSAN PENGGUNA DIKUNCI
+- Lima sapuan foto profil/ornamen bergerak zig-zag turun: kiri→kanan, kanan→kiri, kiri→kanan, kanan→kiri, kiri→kanan. Setiap sapuan mencetak, termasuk gerakan kanan→kiri; tidak ada gerakan balik kosong. Keputusan ini menggantikan catatan lebih lama yang menyebut semua sapuan kiri→kanan.
+- Satu event cetakan langsung mencetak satu kartu sampai seluruh tahapnya selesai: foto profil+ornamen → nama/username → bingkai. Dilarang pindah ke kartu lain di tengah tahapan sebuah kartu.
+- Urutan slot kartu diacak satu kali untuk setiap lembar template 4/5/6 kartu. Setiap slot aktif digunakan tepat satu kali; contoh template empat kartu: 3→2→1→4. Posisi layout tidak berubah. Pemilihan template tetap terpisah dan mengikuti keputusan pasangan template terdahulu.
+- Satu event kartu tidak menunggu event lain. Setelah kartu selesai, sistem menunggu event berikutnya dan memproses satu kartu penuh pada slot acak berikutnya.
+- Kertas tidak bergerak antar-kartu. Feed hanya dilakukan setelah semua slot lembar terisi.
+- Setelah lembar penuh, printhead kembali ke posisi standby terlebih dahulu; kemudian kertas bergerak tepat satu kali untuk membawa lembar/kartu menuju curl dan menyiapkan lembar kosong berikutnya. Return dan feed tidak overlap.
+- Jika lembar belum penuh, tidak ada feed parsial/otomatis. Lembar tetap di tempat sambil menunggu cetakan berikutnya.
+
+### BATAS DAN KONSEKUENSI
+- Urutan acak dapat meningkatkan jarak perpindahan printhead. Jangan mengganti urutan yang dipilih menjadi urutan slot terdekat sebagai optimasi tersembunyi.
+- Bila event tambahan tidak datang, lembar tetap belum lengkap dan tidak bergerak untuk mengeluarkan lembar baru. Ini konsekuensi langsung dari aturan feed yang hanya terjadi setelah semua slot terisi.
+- Titik lintasan, parameter waktu/kecepatan, perpindahan antar-slot, teknik curl, dan detail teknis lain belum ditetapkan. Semuanya harus dirancang dari nol dan disetujui sebelum coding.
+- Fokus kerja berikutnya hanya Task 1 Free/Small. Task 2 dan Task 3 tidak dibuka.
+- Source code tidak berubah. Checkpoint ini hanya dokumentasi; tidak menjalankan GitHub Actions dan tidak menghasilkan APK.

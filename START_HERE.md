@@ -30,31 +30,44 @@ Sebelum mengubah kode, menjalankan tes, membuat APK, atau memberi klaim tentang 
 4. Baca bagian SPEC yang berkaitan dengan pekerjaan.
 5. Buka bagian relevan di `DECISION_LOG.md` sebelum mengubah hal yang pernah diuji atau diputuskan.
 6. Untuk pekerjaan mekanisme printer, baca `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`. Jangan gunakan `MECHANISM_MAPPING_v1.json`; file itu sudah ditandai usang karena titik sambung crossbar pada slider keliru.
-7. Untuk setiap diskusi atau implementasi gerak M2, baca `M2_MOTION_DESIGN.md` pada branch `project-notes`. Dokumen tersebut menyimpan tiga task, scan foto yang sudah dikonfirmasi, return Task 1, batas kotak oranye curl, syarat APK pada setiap run Task 1, syarat performa, acuan video, dan keputusan yang masih terbuka.
+7. Untuk setiap diskusi atau implementasi gerak M2, baca `M2_MOTION_DESIGN.md` pada branch `project-notes`. Dokumen tersebut menyimpan tiga task, alur Task 1 Free/Small yang sudah dikunci (zig-zag, satu kartu tuntas per event, urutan slot acak, satu feed per lembar), return sebelum feed, batas kotak oranye curl, syarat APK setiap run Task 1, syarat performa, acuan video, dan rincian teknis yang masih terbuka.
 8. Periksa source code dan aset aktual yang menjadi dasar perubahan. Catatan tidak menggantikan pemeriksaan implementasi.
 
 Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak kondisi proyek dan jangan membuat perubahan berisiko. Jelaskan hambatan yang benar-benar ditemukan. Jangan meminta pengguna mengulang informasi yang sudah ada di catatan.
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — komposisi diterima; Task 1 siap dirancang (2 Januari 2027)
+## Titik sambung aktif — alur Task 1 Free/Small dikunci; lanjutkan rancangan teknis (2 Januari 2027)
 
-- Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
-- HEAD `main`: `da7b8dd32aacdece16fc22150015a20bf04905f7` (README/docs-only); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
-- HEAD M2: `40c493bc9db722150f525aff672908ae596ce8da` (README/docs-only); source/test tree yang diformat dan divalidasi Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M2 belum digabung ke `main`.
-- HEAD `project-notes` tidak dipatok dalam template ini; selalu ambil branch HEAD live pada awal setiap chat.
-- M1 selesai. Jangan mengulang core LIVE/PrintJob, database, segmentasi, fondasi Flutter/Android, pengadaan aset, atau font yang sudah tersimpan.
-- M2 sudah memiliki satu `PrinterEngineCanvas`, satu controller/timebase/Ticker, satu `PrinterStage` Canvas, `SyntheticPrintJob`, `RuntimeAssetArchive` 32 aset, `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, satu audio manager, font Roboto Variable dan Roboto Serif Variable, serta tesnya. Jangan membuat jalur renderer/controller/Ticker/player/audio paralel.
-- Komposer statis menyiapkan raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Belum ada resolver pose/reveal atau gerakan runtime.
-- Run #51 (ID `53171047002`) dan #52 (ID `53171246494`) gagal pada analyzer akibat kesalahan kode tes preview yang belum diaudit dengan benar. Ini kegagalan proses yang sudah diperbaiki; jangan mengulang run atau pendekatan tersebut.
-- Run #53 (ID `53171363760`), SHA pemicu `1c76e81c3cde6fbad6103f2888f7cfb4f9922516`, berstatus SUCCESS. Setelah format, formatter lulus, Flutter analyzer tidak menemukan masalah, dan seluruh 23 tes Flutter lulus. Workflow menyinkronkan hasil format ke source/test tree `2b2c87e4eb12b31543f365f11bbec9661e2f3532` dengan commit `[skip ci]`.
-- Artifact visual Run #53: `pfp-m2-visual-previews-53`, ID `18413843545`, 18.637.772 byte. Isinya 15 PNG adegan penuh 1536×1624 (T1–T6, Large+ 04–09, Dedication 10–12), satu contact sheet 1536×2707, dan README. [Buka Run #53 dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
-- `BUILD_APK=false`; langkah build APK dilewati. Run #53 tidak menghasilkan APK dan tidak menguji gerakan, audio, atau performa pada HP.
-- **Status visual: DITERIMA pengguna pada 2 Januari 2027.** Pengguna secara eksplisit menyatakan komposisi statis Run #53 telah diterima dan disetujui. Jangan meminta penilaian ulang atau menampilkan ulang artifact hanya untuk approval. Penerimaan ini berlaku untuk komposisi statis yang ditampilkan; bukan penerimaan gerakan, audio, performa HP, atau hasil APK.
-- **Status gerak:** pengguna telah menetapkan tiga task; lima scan foto Task 1 terkonfirmasi horizontal kiri-ke-kanan dan turun bertahap. Task 1 wajib mencakup return printhead ke standby. Kertas dan kartu bergerak menuju curl; posisi akhir kartu harus diam di kotak oranye muka curl, tidak melewati batas atasnya, dan mengikuti kontur/perspektif secara realistis. Setiap run implementasi/validasi gerakan Task 1 wajib menghasilkan APK debug installable. Baca `M2_MOTION_DESIGN.md`; rancangan lengkap/parameter masih harus disetujui sebelum coding.
-- Geometri, anchor, sambungan mekanik, standby, dan layout yang sudah disetujui tetap berlaku. Persetujuan geometri tidak sama dengan persetujuan lintasan/timing runtime.
-- Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, dan reveal runtime dibuat dari nol. Jangan memakai APK/run eksperimen lama, run/akun GitHub yang pernah ditangguhkan, atau GIF studi sebagai sumber parameter. `motion_study_only` pada JSON mapping hanya catatan studi hubungan mekanik, bukan profil gerak aplikasi.
-- Video pendamping dan suara printer final belum tersedia; bukan blocker untuk menyusun desain gerak. Pertahankan satu player/decoder dan satu audio manager. Jangan masuk M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal; `commonMsgIdVerified=false` tetap wajib.
+- Repository resmi: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`. Periksa HEAD live setiap chat baru; jangan mengandalkan SHA dari dokumen/chat.
+- Saat diverifikasi sebelum checkpoint ini: HEAD `main` `da7b8dd32aacdece16fc22150015a20bf04905f7` (README/docs-only); HEAD M2 `40c493bc9db722150f525aff672908ae596ce8da` (README/docs-only); source/test M2 yang diformat dan divalidasi Run #53 tetap tree `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M2 belum digabung ke `main`.
+- HEAD `project-notes` setelah sinkronisasi ini akan berubah; ambil nilai aktual melalui GitHub pada awal chat baru.
+- M1 selesai. Jangan mengulang fondasi LIVE/PrintJob/database/segmentasi atau membangun ulang fondasi M2.
+- M2 sudah memiliki satu `PrinterEngineCanvas`, satu controller/timebase/Ticker, satu `PrinterStage` Canvas, `SyntheticPrintJob`, arsip 32 aset, `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, satu audio manager, dan font yang dibutuhkan. Jangan menambah renderer/controller/Ticker/player/audio manager paralel.
+- Komposisi statis Run #53 diterima pengguna. Run #53 lulus formatter, analyzer, dan 23 tes Flutter; tidak menghasilkan APK dan tidak menguji gerakan/performa perangkat.
+- **Cakupan chat berikutnya: Task 1 Free/Gift Small saja.** Jangan membuka Task 2 Large+ atau Task 3 Dedication kecuali diminta.
+
+### Keputusan alur Task 1 yang sudah jelas — JANGAN TANYAKAN ULANG
+
+1. **Cetak foto/ornamen:** lima sapuan zig-zag turun: kiri→kanan, kanan→kiri, kiri→kanan, kanan→kiri, kiri→kanan. Semua lima arah mencetak dan reveal foto/ornamen mengikuti printhead. Tidak ada sapuan balik kosong.
+2. **Tahapan tiap kartu:** satu event cetakan langsung menyelesaikan satu kartu utuh dengan urutan foto profil+ornamen → nama/username → bingkai. Printhead tidak boleh berpindah ke kartu lain di tengah proses kartu yang aktif.
+3. **Slot acak:** template 4/5/6 kartu dipertahankan pada posisi yang telah disetujui. Urutan slot diacak sekali untuk setiap lembar dan setiap slot aktif dicetak tepat sekali; contoh template 4 kartu: 3→2→1→4. Pengacakan slot terpisah dari pemilihan template.
+4. **Perilaku LIVE:** satu kartu yang masuk harus langsung diproses sampai selesai. Setelah itu sistem menunggu event selanjutnya; saat event datang, printhead menuju slot acak berikutnya. Sistem tidak menunggu 4/5/6 event terkumpul lebih dahulu.
+5. **Kertas/feed:** tidak bergerak antar-kartu. Setelah seluruh slot lembar terisi, printhead kembali ke standby, kemudian kertas feed tepat satu kali. Feed membawa lembar penuh beserta kartu ke zona curl dan sekaligus menyiapkan lembar kosong berikutnya. Tidak ada feed parsial/otomatis saat lembar belum penuh.
+6. Return printhead mendahului feed dan tidak overlap dengan feed. Kartu tetap melekat pada kertas, mengikuti perspektif/kelengkungan curl, dan berhenti di kotak oranye muka curl tanpa melewati batas atasnya.
+
+### Fakta implementasi dan batas
+
+- Source M2 terakhir yang divalidasi Run #53 belum mempunyai resolver gerak produksi, jalur feed, transform artwork mengikuti kertas, atau occlusion/deformasi curl. Background saat ini masih satu bitmap gabungan printer/kertas/curl; jangan menyatakan fitur gerak sudah diimplementasikan.
+- Tidak ada kode/Actions/APK baru dari checkpoint konsultasi ini. Geometri dan layout yang disetujui tidak dibuka ulang.
+- Detail teknik Task 1 masih harus dirancang: titik/lintasan zig-zag dan perpindahan antar-slot, pola micro-stutter tulisan, kelancaran sudut bingkai, lintasan return, pemisahan layer dan teknik mask/occlusion/deformasi curl, event lampu/audio, serta parameter timing/kecepatan dari nol.
+- Risiko yang perlu dinilai: urutan slot acak dapat memperpanjang jarak perpindahan printhead; lembar yang belum penuh tidak akan maju ke curl sampai slot tersisa terisi. Jangan mengubah kebijakan itu tanpa persetujuan pengguna.
+- Setiap run yang mengubah/menguji gerakan Task 1 wajib menghasilkan APK debug installable dari SHA yang sama. Bila preview visual ikut dinilai, PNG juga wajib dari run/SHA yang sama. Build APK bukan kebutuhan untuk perubahan dokumentasi-only.
+- Tetap satu renderer Canvas, satu controller/timebase/Ticker, satu player/decoder, satu audio manager. Semua parameter gerak dibuat dari nol; video hanya referensi visual kualitatif. M3/M4 di luar cakupan; `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap nonaktif.
+
+### Langkah berikutnya di chat baru
+
+Baca lagi `START_HERE.md`, `CURRENT_STATE.md`, bagian relevan `SPEC.md`, `DECISION_LOG.md`, `M2_MOTION_DESIGN.md`, `MECHANISM_MAPPING.md`, `MECHANISM_MAPPING_v2.json`, lalu audit source M2/assets/workflow aktual. Jangan mengulang pertanyaan yang sudah dijawab di atas. Lanjutkan merancang **teknik Task 1**, bedakan fakta dan usulan, tunjukkan kelebihan/risiko performa, dan minta persetujuan eksplisit sebelum coding atau menetapkan angka runtime.
 
 ## Aturan kerja yang tidak boleh dilanggar
 

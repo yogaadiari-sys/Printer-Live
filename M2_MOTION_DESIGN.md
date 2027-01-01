@@ -1,6 +1,6 @@
 # M2 — Rancangan Gerak Printer (Tiga Task)
 
-**Status: ARAHAN GERAK DIKONFIRMASI — RANCANGAN LENGKAP BELUM FINAL / BELUM DISETUJUI UNTUK CODING**
+**Status: ALUR OPERASIONAL TASK 1 DIKUNCI; RANCANGAN TEKNIS GERAK MASIH HARUS DIFINALKAN / BELUM DISETUJUI UNTUK CODING**
 
 Tanggal pencatatan: 2 Januari 2027  
 Repository: `yogaadiari-sys/Printer-Live`  
@@ -41,7 +41,7 @@ Pengguna meminta tepat tiga gerakan utama dengan urutan berikut.
 - Keluaran foto profil harus muncul sinkron dengan posisi/progres printhead.
 - Ornamen pada area yang sama juga harus muncul bersama sapuan printhead: ketika sapuan melewati bagian atas, bagian atas foto dan ornamen terkait ikut terlihat; proses berlanjut ke bawah sampai foto serta ornamen seluruhnya muncul.
 - Foto profil dan ornamen tidak boleh muncul lebih dahulu secara penuh lalu printhead menyusul. Reveal harus mengikuti gerakan cetak yang sedang berlangsung.
-- **DIKONFIRMASI PENGGUNA 2 JANUARI 2027:** lima sapuan adalah lima lintasan horizontal dari kiri ke kanan; setiap sapuan berikutnya bergeser ke jalur yang lebih bawah. Lima lintasan ini membawa reveal foto profil dan ornamen dari bagian atas menuju bagian bawah.
+- **DIKONFIRMASI ULANG PENGGUNA 2 JANUARI 2027:** lima sapuan membentuk pola zig-zag turun secara bergantian: (1) kiri → kanan, (2) kanan → kiri, (3) kiri → kanan, (4) kanan → kiri, (5) kiri → kanan. Setiap lintasan berada lebih rendah daripada lintasan sebelumnya. **Kelima lintasan sama-sama mencetak** dan reveal mengikuti arah gerak printhead; tidak ada lintasan balik kosong/non-cetak di antara sapuan.
 - Yang sudah dikunci baru jumlah lintasan dan pola arah/penurunan. Titik awal/akhir tepat, jarak antarlintasan, transisi turun, rentang lintasan terhadap area foto, kecepatan, dan timing tetap belum ditentukan.
 
 ### Gerakan 2 — cetak nama / username
@@ -64,9 +64,21 @@ Karakter gerak:
 - Jumlah putaran, profil tikungan, dan parameter geraknya belum ditetapkan.
 
 ### Gerakan 4 — return printhead ke standby (WAJIB bagian Task 1)
-- Setelah proses cetak Task 1, printhead/rakitan harus kembali ke posisi standby yang sudah disetujui.
-- Pengguna secara eksplisit menetapkan bahwa gerakan kembali ini dikerjakan di Task 1 dan wajib masuk ke APK uji Task 1; jangan menunda return ke task lain.
-- Karakter gerak mengikuti video referensi. Lintasan, akselerasi, timing, dan apakah return berlangsung sebelum/bersamaan/overlap terhadap feed kertas masih harus dirancang; jangan menebak urutan mikro.
+- Return dilakukan **setelah seluruh slot pada satu lembar selesai dicetak**, bukan setelah setiap kartu.
+- Printhead/rakitan kembali ke posisi standby yang sudah disetujui. Return ini dilakukan **sebelum** kertas mulai bergerak; return dan feed tidak overlap.
+- Gerakan return wajib masuk ke APK uji Task 1. Karakter gerak mengikuti video referensi, tetapi lintasan tepat, akselerasi, dan timing dibuat dari nol dan belum ditetapkan.
+
+### Siklus lembar dan urutan slot kartu — KEPUTUSAN PENGGUNA DIKUNCI 2 JANUARI 2027
+
+- Satu lembar Free/Gift Small memakai template aktif berkapasitas **4, 5, atau 6 kartu**. Aturan pemilihan pasangan template yang telah disetujui di SPEC tetap berlaku dan tidak diubah.
+- Sistem membuat **satu urutan acak slot untuk satu lembar** sebelum pencetakan kartu pada lembar tersebut dimulai. Setiap slot aktif muncul tepat satu kali dalam urutan itu. Contoh lembar 4 kartu: slot 3 → 2 → 1 → 4. Untuk lembar 5 atau 6 kartu, prinsip pengacakannya sama.
+- Pengacakan urutan slot berbeda dari pemilihan template: posisi dan susunan kartu pada template tidak berubah; yang berubah hanya urutan kartu mana yang dicetak dahulu.
+- **Satu event cetakan yang masuk langsung mencetak satu kartu sampai selesai seluruh tahapnya:** foto profil dan ornamen → nama/username → bingkai. Printhead tidak boleh berpindah ke kartu lain di tengah proses kartu aktif.
+- Setelah satu kartu selesai, sistem menunggu event cetakan berikutnya. Ketika event berikutnya datang, printhead berpindah ke slot berikutnya dalam urutan acak dan mencetak satu kartu penuh lagi. Jangan menunggu 4/5/6 event terkumpul sebelum mulai mencetak; satu event harus langsung diproses sampai tuntas.
+- **Kertas tidak bergerak di antara kartu.** Kertas dan semua kartu yang sudah dicetak tetap pada lembar yang sama selama slot-slot berikutnya diisi.
+- Setelah seluruh slot aktif pada lembar tersebut selesai dicetak: (1) printhead/rakitan kembali ke standby, lalu (2) kertas bergerak **tepat satu kali**. Gerakan feed ini membawa lembar penuh beserta kartu-kartunya menuju zona curl dan sekaligus menyiapkan/menghadirkan lembar kosong untuk siklus berikutnya. Return dan feed dilakukan berurutan, bukan bersamaan.
+- Selama satu lembar belum penuh, tidak ada feed otomatis, feed parsial, atau feed di antara kartu. Bila hanya satu kartu yang masuk, kartu itu tetap dicetak sampai selesai lalu sistem menunggu cetakan berikutnya pada lembar yang sama.
+- Konsekuensi yang harus diterima: bila event berikutnya tidak pernah datang, lembar tetap belum penuh dan tidak bergerak ke curl/lembar baru tidak dimajukan. Pengacakan slot juga dapat membuat jarak perpindahan printhead lebih jauh dibanding urutan berurutan; lintasan harus tetap mengikuti urutan acak, bukan diam-diam mengubahnya menjadi urutan terdekat.
 
 ## 4. Task 2 — Gift Large+
 
@@ -103,7 +115,7 @@ Arahan pengguna:
 
 Ketentuan reveal:
 - Hasil cetak wajib sinkron dengan gerakan printhead.
-- Khusus foto profil, reveal berjalan dari bagian atas ke bawah sesuai sapuan printhead.
+- Khusus foto profil, reveal berjalan dari bagian atas ke bawah melalui lima sapuan zig-zag bergantian; setiap sapuan mencetak saat bergerak ke kiri atau ke kanan.
 - Ornamen pada area foto muncul bersama bagian foto yang sedang dilewati printhead, sampai keseluruhan foto dan ornamen selesai terlihat.
 - Nama/username muncul mengikuti gerakan menulis kiri-ke-kanan.
 - Bingkai muncul paling akhir ketika printhead menelusuri lintasan bingkai.
@@ -117,8 +129,8 @@ Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, la
 - Pertahankan keputusan yang sudah ada: lampu mati pada standby dan perjalanan non-cetak; lampu hanya menyala selama fase pencetakan yang sesuai.
 - Suara mekanis harus mengikuti fase dan gerakan aktual melalui satu audio manager. Audio final belum tersedia; jangan mengarang atau menganggap sampel final sudah ada.
 - Video pendamping tetap merupakan file milik pengguna yang kelak diimpor melalui Pengaturan M4, bukan video permanen bawaan aplikasi. Satu ExoPlayer/decoder tetap dipakai.
-- **Return printhead ke standby:** pengguna meminta gerakan kembali ke posisi standby mengikuti video referensi. Bentuk gerak/urutan mekanis harus dicocokkan dengan video; lintasan numerik, transisi, kecepatan, dan timing runtime belum ditetapkan.
-- **Feed kertas dan kartu menuju curl:** pengguna meminta gerakan kertas mengikuti video referensi. Kartu yang sudah tercetak harus tetap menjadi bagian dari lembar yang sama dan bergerak bersama kertas menuju serta memasuki zona curl. Kartu tidak boleh tampak terlepas, berhenti mendadak di batas bidang datar/curl, atau muncul sebagai kartu tambahan baru.
+- **Return printhead ke standby:** dilakukan setelah semua slot pada lembar terisi dan sebelum feed; tidak dilakukan di antara kartu dan tidak overlap dengan feed. Lintasan dan timing tepat mengikuti karakter visual video tetapi dibuat dari nol.
+- **Feed kertas dan kartu menuju curl:** hanya sekali setelah satu lembar penuh selesai dicetak dan mekanisme kembali ke standby. Semua kartu yang sudah tercetak tetap menjadi bagian dari lembar itu dan bergerak bersama kertas menuju serta memasuki zona curl. Feed sekaligus menyiapkan lembar kosong berikutnya. Tidak ada feed di antara kartu atau feed parsial pada lembar yang belum penuh.
 - **Posisi akhir kartu di curl — WAJIB:** setelah tergulung, kartu berhenti dan diam pada area oranye bertanda `MUKA CURL / LENGKUNG DEPAN` pada peta geometri pengguna. Seluruh kartu harus mengikuti kontur serta perspektif muka curl secara realistis; tidak boleh terlihat seperti gambar datar/tempelan, melayang, menembus permukaan, atau berubah bentuk secara aneh.
 - Batas atas posisi akhir adalah garis oranye paling atas dari kotak `MUKA CURL / LENGKUNG DEPAN` (sekitar Y=1300 pada peta 1536×1536). Posisi akhir tidak boleh melewati garis tersebut ke arah atas. Zona transisi lengkung di atasnya sekitar Y=1220–1300 dan berbeda dari kotak muka curl; muka curl berada kira-kira Y=1300–1436. Kartu yang diam harus berada di dalam batas muka curl.
 - Arahan video ini adalah target perilaku visual. Jangan menyalin angka waktu, jumlah frame, atau angka kecepatan video secara langsung ke runtime; profil akan dirancang dan dikalibrasi pada APK.
@@ -147,24 +159,42 @@ Seluruh gerakan mekanisme, feed kertas, pergeseran kartu menuju curl, reveal, la
 
 ## 10. Hal yang belum disetujui — jangan diisi dengan tebakan
 
-- Titik awal/akhir, jarak turun, lintasan detail, dan transisi antar-lima scan foto Task 1.
-- Lintasan tepat dan pola pembalikan untuk lima sapuan tersebut.
+- Titik awal/akhir, jarak turun, jarak antarlintasan, transisi antar-sapuan, serta cara reveal menyatu di ujung lintasan zig-zag.
 - Detail gerakan menulis yang sedikit tersendat: bentuk gerak mikro dan transisi antarhuruf.
 - Jumlah putaran bingkai dan bentuk tikungan tanpa berhenti di sudut.
 - Urutan/lintasan tepat untuk baris-baris teks Dedication.
-- Lintasan return printhead/rakitan sampai standby yang mengikuti video, termasuk urutan, kecepatan, durasi, dan transisinya; juga apakah return terjadi sebelum atau overlap dengan feed kertas.
-- Lintasan feed kertas, transform artwork yang ikut bergerak, bentuk masuk/keluar zona curl, clipping/occlusion, dan cara deformasi perspektif pada muka curl; posisi akhir harus berada di kotak muka curl tanpa melewati batas oranye atas.
+- Lintasan return printhead/rakitan setelah seluruh lembar selesai dan sebelum feed, termasuk jalur mekanik, transisi, kecepatan, dan durasi.
+- Lintasan feed tunggal setelah lembar penuh, transform artwork yang ikut bergerak, bentuk masuk/keluar zona curl, clipping/occlusion, dan deformasi perspektif pada muka curl; posisi akhir harus berada di kotak muka curl tanpa melewati batas oranye atas.
+- Lintasan perpindahan printhead antar-slot acak ketika event cetakan berikutnya datang.
 - Pemisahan layer latar/kertas/curl yang mempertahankan tampilan awal, metode render paling ringan, serta hasil pengukuran performa APK.
 - Profil akselerasi, kecepatan, durasi, jeda, travel, batas gerak, lampu per subfase, dan event audio.
 - Strategi uji serta parameter final yang harus dikalibrasi melalui APK debug di perangkat; APK Task 1 harus menguji cetak, return ke standby, feed kertas/kartu, dan posisi akhir diam di curl.
 
 ## 11. Gerbang sebelum implementasi
 
-1. Klarifikasi lima sapuan foto sudah selesai: lima scan horizontal kiri-ke-kanan, turun bertahap.
-2. Lengkapi rancangan tiga task bersama return printhead, feed kertas, kartu menuju curl, reveal, lampu, suara, dan kondisi standby.
-3. Audit pilihan teknik dan risiko performa; jelaskan fakta, usulan, kelebihan, kelemahan, serta cara APK akan diukur. Jangan menjanjikan performa sebelum hasil perangkat tersedia.
-4. Dapatkan persetujuan eksplisit pengguna atas rancangan gerak lengkap dan teknik yang berdampak pada hasil/performa.
+1. Keputusan alur operasional Task 1 kini sudah jelas: lima scan zig-zag dua arah, satu kartu dituntaskan per event, urutan slot acak per lembar, dan feed tunggal setelah lembar penuh. Jangan mengulang klarifikasi yang sudah dijawab.
+2. Lengkapi **rancangan teknis Task 1 saja**: lintasan antarslot, lintasan detail zig-zag, gerakan tulisan/nama, bingkai, return setelah lembar penuh, serta feed/kartu sampai curl.
+3. Audit pilihan teknik Canvas/mask/deformasi dan risiko performa; jelaskan fakta, usulan, kelebihan, kelemahan, serta cara APK akan diukur. Jangan menjanjikan performa sebelum hasil perangkat tersedia.
+4. Dapatkan persetujuan eksplisit pengguna atas rancangan teknis Task 1 lengkap sebelum coding atau penguncian parameter runtime.
 5. Baru setelah itu implementasikan resolver/profil dan feed kertas pada fondasi M2 yang ada. Jangan membuat mesin, renderer, controller, Ticker, player, audio manager, atau komposer artwork baru.
-6. Setiap run yang mengerjakan kode/validasi gerakan Task 1 wajib menghasilkan APK debug installable pada run yang sama, termasuk ketika hanya memperbaiki sebagian gerakan Task 1. APK harus mencakup lima scan, tulisan, bingkai, return printhead ke standby, serta feed/kartu sampai curl. Sertakan PNG pada run yang sama bila aspek visual juga dinilai.
+6. Setiap run yang mengerjakan kode/validasi gerakan Task 1 wajib menghasilkan APK debug installable pada run yang sama, termasuk ketika hanya memperbaiki sebagian gerakan Task 1. APK harus mencakup lima scan zig-zag, tulisan, bingkai, perpindahan antar-slot, return printhead ke standby, serta feed/kartu sampai curl. Sertakan PNG pada run yang sama bila aspek visual juga dinilai.
 
 M3 (queue/consumer produksi) dan M4 (UI importer video) tetap di luar cakupan. `commonMsgIdVerified=false` wajib dipertahankan; Gift LIVE produksi dan auto-print tetap nonaktif.
+
+
+## 12. Checkpoint terbaru — alur slot acak dan feed sekali per lembar diterima — 2 Januari 2027
+
+### Keputusan pengguna yang sudah dikunci
+- Lima sapuan foto/ornamen adalah zig-zag turun: kiri→kanan, kanan→kiri, kiri→kanan, kanan→kiri, kiri→kanan. **Semua arah mencetak**; tidak ada lintasan balik kosong.
+- Satu event cetakan langsung menyelesaikan satu kartu penuh: foto+ornamen, nama, lalu bingkai. Tidak boleh berpindah ke kartu lain sebelum satu kartu selesai.
+- Slot kartu pada template 4/5/6 diacak satu kali untuk setiap lembar; setiap slot aktif dipakai tepat sekali. Contoh: 3→2→1→4 pada template 4 kartu. Pemilihan template tetap mengikuti aturan pasangan yang sudah disetujui dan terpisah dari pengacakan slot.
+- Setelah satu kartu tuntas, tunggu event cetakan berikutnya; saat event berikutnya datang printhead bergerak ke slot acak berikutnya. Jangan menunggu seluruh lembar terkumpul untuk memulai pencetakan.
+- Tidak ada feed di antara kartu. Setelah semua slot pada satu lembar terisi, printhead kembali ke standby, kemudian kertas bergerak tepat satu kali untuk membawa lembar penuh/kartu ke curl dan menghadirkan lembar kosong berikutnya. Return mendahului feed dan keduanya tidak overlap.
+- Jika lembar belum penuh, kertas tidak bergerak dan tidak ada feed parsial/otomatis.
+
+### Yang belum selesai (rancangan teknis, bukan ketidakjelasan alur pengguna)
+- Titik/koordinat lintasan, jarak sapuan, transisi zig-zag, lintasan antar-slot acak, pola micro-stutter nama, kurva sudut bingkai, lintasan return, dan bentuk/timing feed belum ditetapkan.
+- Layer latar/kertas/curl perlu dipersiapkan agar komposit awal tetap sama; teknik mask/occlusion dan deformasi perspektif/kurva curl masih perlu dipilih setelah audit aset/source.
+- Lampu tetap mati pada standby/perjalanan non-cetak dan menyala pada fase pencetakan; detail event audio mengikuti gerak, tetapi audio final belum tersedia.
+- Semua lintasan/timing dibuat dari nol. Video hanya acuan visual kualitatif; jangan menyalin durasi, speed, frame count, atau lintasan.
+- Tidak ada source code yang diubah, tidak ada APK/Actions dijalankan dalam checkpoint dokumentasi ini. Rancangan teknis Task 1 harus disetujui sebelum coding.

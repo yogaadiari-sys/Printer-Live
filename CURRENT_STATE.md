@@ -1,14 +1,14 @@
 # CURRENT_STATE — PFP Printer Android
 
-> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — batas akhir curl dan kewajiban APK setiap run Task 1 ditetapkan`. Semua bagian terdahulu adalah riwayat atau keputusan yang tetap berlaku bila tidak digantikan oleh checkpoint itu.
+> **Urutan status:** checkpoint aktif terbaru ada pada bagian paling akhir file: `Checkpoint M2 — alur operasional Task 1 Free/Small dikunci`. Checkpoint lebih lama adalah riwayat; bila ada perbedaan, gunakan keputusan pada checkpoint terbaru dan `M2_MOTION_DESIGN.md`.
 
-> Snapshot 2 Januari 2027. Komposisi statis Run #53 diterima. Task 1 memiliki lima scan foto horizontal kiri-ke-kanan yang turun bertahap, tulisan nama sedikit tersendat, bingkai terakhir, dan return printhead ke standby. Kertas/kartu bergerak menuju curl; kartu berhenti di dalam kotak oranye muka curl tanpa melewati batas atasnya dan wajib mengikuti kontur/perspektif secara realistis. Setiap run implementasi/perbaikan/validasi gerakan Task 1 wajib menghasilkan APK debug untuk HP. Performa ringan adalah syarat mutlak. Rincian aktif di `M2_MOTION_DESIGN.md`.
+> Snapshot 2 Januari 2027. Komposisi statis Run #53 diterima. Alur Task 1 Free/Gift Small kini jelas: lima sapuan foto/ornamen zig-zag turun (kiri→kanan, kanan→kiri, kiri→kanan, kanan→kiri, kiri→kanan; semua arah mencetak); setiap event langsung menyelesaikan satu kartu utuh (foto+ornamen, nama, bingkai); slot 4/5/6 diacak satu kali per lembar. Kertas tidak bergerak antar-kartu. Setelah seluruh slot terisi, printhead kembali standby lalu kertas feed tepat satu kali untuk membawa lembar penuh ke curl dan menghadirkan lembar kosong berikutnya. Tidak ada feed parsial. Rincian teknis lintasan/timing/render curl masih harus dirancang dan disetujui sebelum coding. Setiap run gerak Task 1 wajib menghasilkan APK debug installable; PNG juga wajib bila visual turut dinilai.
 
 ## Status utama
 
 **M1 SELESAI. M2 AKTIF.** Satu `PrinterEngineCanvas`, controller/timebase/Ticker, Canvas `PrinterStage`, `SyntheticPrintJob`, asset archive, komposer artwork, bridge player, dan audio manager sudah tersedia. Komposer statis sudah dirender untuk semua kelompok/template yang dicakup. Jangan mengulang fondasi tersebut.
 
-Run #53 (ID `53171363760`) pada SHA pemicu `1c76e81c3cde6fbad6103f2888f7cfb4f9922516` selesai SUCCESS. Formatter lulus, Flutter analyzer menyatakan tidak ada masalah, dan 23 tes Flutter lulus. Workflow menyinkronkan format source/test ke commit `2b2c87e4eb12b31543f365f11bbec9661e2f3532` dengan pesan `[skip ci]`; HEAD M2 setelah pembaruan README-only adalah `a74e95baee4524054ba5b1d29fdcf9efc7380e86`. Branch M2 belum digabung ke `main`.
+Run #53 (ID `53171363760`) pada SHA pemicu `1c76e81c3cde6fbad6103f2888f7cfb4f9922516` selesai SUCCESS. Formatter lulus, Flutter analyzer menyatakan tidak ada masalah, dan 23 tes Flutter lulus. Workflow menyinkronkan format source/test ke commit `2b2c87e4eb12b31543f365f11bbec9661e2f3532` dengan pesan `[skip ci]`; HEAD M2 setelah pembaruan README-only yang diverifikasi pada checkpoint terbaru adalah `40c493bc9db722150f525aff672908ae596ce8da`. Branch M2 belum digabung ke `main`.
 
 Artifact Run #53 `pfp-m2-visual-previews-53` (ID `18413843545`, 18.637.772 byte) berisi 15 PNG full-scene berukuran 1536×1624: Free/Small T1–T6, Large+ 04–09, Dedication 10–12; satu contact sheet 1536×2707; dan README. [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
 
@@ -16,7 +16,7 @@ Artifact Run #53 `pfp-m2-visual-previews-53` (ID `18413843545`, 18.637.772 byte)
 
 Run #51 dan #52 gagal pada analyzer sebelum tes dijalankan karena kesalahan pada file tes preview. Kesalahan tersebut diperbaiki bersama-sama sebelum Run #53; jangan mengulang cara kerja bertahap tersebut. Run #53 adalah validasi berhasil terbaru untuk source/test tree di atas.
 
-**Langkah berikutnya:** buka chat baru khusus Task 1. Susun dan setujui rancangan foto lima scan, nama, bingkai, return printhead ke standby, serta feed kertas/kartu sampai posisi akhir curl. Jangan mengulang klarifikasi lima scan atau meninjau komposisi Run #53. Jangan coding sebelum rancangan Task 1 disetujui. Setiap Actions run yang mengerjakan gerakan Task 1 wajib membuat APK debug installable; bila visual turut dinilai, APK dan PNG harus berasal dari run/SHA yang sama.
+**Langkah berikutnya:** lanjutkan di chat baru khusus Task 1 untuk menyelesaikan rancangan teknis (lintasan, perpindahan antar-slot, timing dari nol, pemisahan layer kertas/curl, teknik mask/deformasi, dan uji performa). Jangan mengulang klarifikasi zig-zag, pengacakan slot, satu kartu selesai per event, keputusan B, atau feed sekali per lembar. Jangan meninjau ulang komposisi Run #53 atau mengubah geometri yang sudah disetujui. Jangan coding sebelum rancangan teknis Task 1 disetujui. Setiap Actions run yang mengerjakan gerakan Task 1 wajib membuat APK debug installable; bila visual turut dinilai, APK dan PNG harus berasal dari run/SHA yang sama.
 
 ## Repository dan checkpoint terverifikasi
 
@@ -410,3 +410,21 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Task 1 saja: lima scan foto kiri-ke-kanan turun bertahap, tulisan nama sedikit tersendat, bingkai ditelusuri terakhir, return printhead ke standby, feed kertas/kartu hingga kartu diam di kotak muka curl.
 - Rancangan lengkap Task 1 dan metode teknis/performa harus disetujui sebelum coding. Task 2 dan Task 3 tidak perlu dibuka dalam chat khusus Task 1 kecuali diminta.
 - Dokumentasi diubah; source aplikasi tidak berubah. Tidak menjalankan Actions untuk dokumentasi-only.
+
+
+## Checkpoint M2 — alur operasional Task 1 Free/Small dikunci — 2 Januari 2027
+
+### Keputusan pengguna
+- Lima sapuan foto profil dan ornamen membentuk zig-zag turun: (1) kiri→kanan, (2) kanan→kiri, (3) kiri→kanan, (4) kanan→kiri, (5) kiri→kanan. Semua lima lintasan aktif mencetak; tidak ada gerakan balik kosong.
+- Satu kartu harus selesai seluruh tahap sebelum printhead pindah: foto profil+ornamen → nama/username → bingkai.
+- Setiap event cetakan masuk langsung diproses hingga satu kartu selesai. Sistem tidak menunggu semua event 4/5/6 terkumpul dahulu.
+- Urutan slot 4/5/6 diacak sekali untuk satu lembar; tiap slot dipakai sekali. Contoh urutan 4 slot: 3→2→1→4. Posisi template tidak berubah dan pengacakan slot tidak menggantikan aturan pemilihan template.
+- Setelah satu kartu selesai, sistem menunggu event berikutnya; printhead berpindah ke slot berikutnya ketika event berikutnya datang. Kertas tidak bergerak antar-kartu.
+- Setelah semua slot pada lembar penuh selesai dicetak, printhead kembali ke standby, lalu kertas feed tepat satu kali. Gerak feed membawa lembar penuh dan kartu-kartu ke area curl sekaligus menghadirkan lembar kosong baru. Return dan feed berurutan, tanpa overlap.
+- Sebelum semua slot terisi, tidak ada feed parsial atau otomatis. Satu kartu saja tetap dicetak langsung; lembar yang belum lengkap menunggu event berikutnya.
+
+### Batas dan status
+- Fokus chat berikutnya hanya Task 1 Free/Gift Small. Task 2 Large+ dan Task 3 Dedication tidak dibuka dalam tahap ini.
+- Rancangan alur pengguna sudah cukup jelas; belum ada persetujuan rancangan teknik gerak lengkap. Belum ditetapkan koordinat/lintasan detail, jarak antar-sapuan, perpindahan antar-slot acak, pola mikro tulisan, kurva bingkai, lintasan return, teknik render kertas/curl, serta timing/parameter runtime.
+- Angka dan lintasan dibuat dari nol; video hanya referensi karakter visual/kecepatan, bukan sumber parameter. Jangan coding sebelum rancangan teknis Task 1 disetujui.
+- Source aplikasi tidak berubah. Tidak menjalankan Actions atau membuat APK untuk pembaruan dokumentasi.
