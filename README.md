@@ -20,7 +20,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - Run #51 dan #52 sebelumnya gagal pada analyzer akibat kesalahan pada tes preview yang belum diaudit dengan teliti. Keduanya adalah kesalahan proses yang sudah diperbaiki sebelum Run #53; jangan mengulang run tersebut atau menganggapnya hasil validasi akhir.
 - `BUILD_APK=false`; langkah build APK dilewati. **Tidak ada APK atau pengujian perangkat dari Run #53.**
 - **Komposisi statis Run #53 telah DITERIMA pengguna pada 2 Januari 2027.** Penerimaan ini hanya untuk komposisi statis; gerakan, audio, dan performa perangkat belum dinilai.
-- Arahan gerak M2 kini dibagi menjadi tiga task: Free/Gift Small, Gift Large+, dan Dedication. Posisi standby disetujui; rincian arahan, acuan video, serta klarifikasi yang masih diperlukan disimpan di [M2_MOTION_DESIGN.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/M2_MOTION_DESIGN.md). Rancangan gerak lengkap belum disetujui; jangan menetapkan parameter atau mengimplementasikan gerakan sebelum persetujuan eksplisit pengguna.
+- Arahan gerak M2 dibagi menjadi tiga task: Free/Gift Small, Gift Large+, dan Dedication. Posisi standby disetujui; lima scan foto dikonfirmasi sebagai lintasan horizontal kiri-ke-kanan yang turun bertahap. Return printhead harus mengikuti video referensi; feed kertas dan kartu yang tercetak juga bergerak bersama menuju curl. Performa ringan adalah syarat mutlak. Rincian dan fakta kode tersimpan di [M2_MOTION_DESIGN.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/M2_MOTION_DESIGN.md). Rancangan lengkap dan teknik final belum disetujui; jangan coding atau mengunci parameter sebelum persetujuan eksplisit pengguna.
 
 ## Aturan deliverable dan GitHub Actions
 
@@ -47,7 +47,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 ## Keputusan visual dan mekanik yang tetap dijaga
 
 - Free/Small T1–T6 V3, Large+ V2, Dedication V2, latar statis resmi, dan mekanisme v4 telah disetujui. Jangan mengubah geometri tanpa instruksi.
-- Latar/kertas/curl/rel statis. Empat komponen mekanik dinamis adalah crossbar, slider kiri, slider kanan, dan printhead.
+- Lingkungan printer, meja, dan rel tetap statis. Saat fase feed, kertas serta artwork yang sudah tercetak bergerak bersama menuju curl; empat komponen mekanik dinamis tetap crossbar, slider kiri, slider kanan, dan printhead.
 - Peta mekanik yang berlaku: `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`; jangan menggunakan peta v1.
 - Geometri, anchor, dan sambungan mekanik yang sudah disetujui tetap dipertahankan. Itu tidak menetapkan gerakan runtime.
 - Semua lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, dan reveal runtime harus dirancang dari nol, dibahas, lalu disetujui pengguna sebelum coding. Jangan memakai angka atau lintasan dari APK/run/akun lama atau GIF studi sebagai parameter runtime.
@@ -56,8 +56,8 @@ Repository resmi pembangunan ulang PFP Printer Android.
 
 ## Fokus pekerjaan berikutnya
 
-1. Lanjutkan pembahasan tiga task gerak sesuai `M2_MOTION_DESIGN.md`; klarifikasi terlebih dahulu arah lima sapuan foto profil.
-2. Selesaikan rancangan lengkap, sinkronisasi reveal/lampu/suara, standby, dan return. Jangan implementasikan resolver/profil atau mengunci parameter sampai pengguna menyetujui rancangan secara eksplisit.
+1. Lanjutkan rancangan lengkap tiga task sesuai `M2_MOTION_DESIGN.md`; arah lima scan foto sudah dikonfirmasi.
+2. Rancang return printhead, feed kertas/kartu sampai curl, sinkronisasi reveal/lampu/suara, dan metode yang memenuhi syarat performa. Jangan coding atau mengunci parameter sebelum pengguna menyetujui rancangan lengkap.
 3. Kerjakan pada fondasi M2 yang sudah ada. Saat gerakan/audio perlu dinilai di HP, satu run yang sama wajib menghasilkan APK debug installable; sertakan preview PNG juga bila aspek visual ikut dinilai.
 
 Jangan mengulang audit M1, pengadaan aset/font, fondasi engine M2, perbaikan Run #50, atau generator preview yang sudah terbukti pada Run #53 tanpa bukti perubahan yang memerlukannya. M2 tetap menggunakan satu jalur renderer/controller/Ticker/player/audio manager dan satu SyntheticPrintJob untuk pengujian; jangan masuk ke M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal.
