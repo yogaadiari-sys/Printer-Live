@@ -399,5 +399,4 @@ void main() {
     expect(restoredSettings.maxFreeWaitingJobs, 100);
     expect(restoredSettings.reservedPaidGiftJobs, 50);
   });
-
 }

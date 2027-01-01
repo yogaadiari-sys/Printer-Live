@@ -525,6 +525,4 @@ void main() {
     );
     expect(await store.getPrintJobs(), hasLength(1));
   });
-
-
 }

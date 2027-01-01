@@ -15,7 +15,6 @@ enum FreeActivityCommitStatus {
   queueCapacityExceeded,
 }
 
-
 /// Independent persisted switches for each Free activity category.
 class FreeActivitySettings {
   const FreeActivitySettings({
@@ -33,7 +32,11 @@ class FreeActivitySettings {
   final bool likeEnabled;
 
   bool get allEnabled =>
-      joinEnabled && followEnabled && shareEnabled && commentEnabled && likeEnabled;
+      joinEnabled &&
+      followEnabled &&
+      shareEnabled &&
+      commentEnabled &&
+      likeEnabled;
 
   bool isEnabled(LiveActivityKind kind) {
     switch (kind) {
@@ -55,7 +58,8 @@ class FreeActivitySettings {
       joinEnabled: kind == LiveActivityKind.join ? enabled : joinEnabled,
       followEnabled: kind == LiveActivityKind.follow ? enabled : followEnabled,
       shareEnabled: kind == LiveActivityKind.share ? enabled : shareEnabled,
-      commentEnabled: kind == LiveActivityKind.comment ? enabled : commentEnabled,
+      commentEnabled:
+          kind == LiveActivityKind.comment ? enabled : commentEnabled,
       likeEnabled: kind == LiveActivityKind.like ? enabled : likeEnabled,
     );
   }
@@ -123,8 +127,7 @@ class FreePrintRequest {
     required int milestone,
     required int createdAtMs,
   }) {
-    final sourceKey =
-        jsonEncode([roomId, 'like', milestone, createdAtMs]);
+    final sourceKey = jsonEncode([roomId, 'like', milestone, createdAtMs]);
     return FreePrintRequest._(
       id: _stableFreeRequestId(sourceKey),
       roomId: roomId,
