@@ -113,6 +113,39 @@ jobs:
             -show_entries stream=codec_name,profile,width,height,r_frame_rate,pix_fmt \
             -of default=noprint_wrappers=1 "$fixture"
 
+      - name: Fetch pinned licensed variable fonts for artwork rendering
+        if: github.ref_name == 'm2/engine-player-foundation-20270101'
+        env:
+          GOOGLE_FONTS_REVISION: d50d12f162efc7bde4ce60f64b03949c56c9f317
+        run: |
+          set -euo pipefail
+          fetch_font() {
+            local destination="$1"
+            local source_path="$2"
+            local expected_git_blob_sha="$3"
+            mkdir -p "$(dirname "$destination")"
+            if [ ! -f "$destination" ]; then
+              curl --fail --location --retry 3 --globoff \
+                "https://raw.githubusercontent.com/google/fonts/$GOOGLE_FONTS_REVISION/$source_path" \
+                --output "$destination"
+            fi
+            local actual_git_blob_sha
+            actual_git_blob_sha="$(git hash-object "$destination")"
+            if [ "$actual_git_blob_sha" != "$expected_git_blob_sha" ]; then
+              echo "Font checksum mismatch for $destination" >&2
+              rm -f "$destination"
+              exit 1
+            fi
+          }
+          fetch_font "app/assets/fonts/roboto/Roboto[wdth,wght].ttf" \
+            "ofl/roboto/Roboto[wdth,wght].ttf" "5522a368d9072fd88c299916e61fcff369949061"
+          fetch_font "app/assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf" \
+            "ofl/roboto/Roboto-Italic[wdth,wght].ttf" "a122c13964daac37f1186a22603a5180d2dba5d6"
+          fetch_font "app/assets/fonts/roboto_serif/RobotoSerif[GRAD,opsz,wdth,wght].ttf" \
+            "ofl/robotoserif/RobotoSerif[GRAD,opsz,wdth,wght].ttf" "0b4a528746ba9d07c46ab027b2921ef740859493"
+          fetch_font "app/assets/fonts/roboto_serif/RobotoSerif-Italic[GRAD,opsz,wdth,wght].ttf" \
+            "ofl/robotoserif/RobotoSerif-Italic[GRAD,opsz,wdth,wght].ttf" "dcc60b04e1a348f921aee84d4d41f74bac1a092a"
+
       - name: Resolve Flutter app dependencies
         working-directory: app
         run: flutter pub get
