@@ -46,7 +46,7 @@ Cakupan saat ini hanya Task 1. Task 2 (Gift Large+) dan Task 3 (Dedication) tida
 | Return ke standby | 620 px/detik |
 | Paper feed | 480 px/detik |
 
-Nilai di atas adalah baseline implementasi untuk APK evaluasi, bukan keputusan visual final. Perlu diperiksa dari preview dan uji HP sebelum ditetapkan. Geometri latar, template, slot, dan standby tidak boleh diubah tanpa instruksi.
+Nilai di atas adalah baseline implementasi yang belum diterima pengguna. Evaluasi ulang hanya setelah penyebab kegagalan Run #58 dipahami, menggunakan PNG diagnostik baru dan uji perangkat; jangan memakai preview Run #58 yang ditolak sebagai dasar kalibrasi. Geometri latar, template, slot, dan standby tidak boleh diubah tanpa instruksi.
 
 ## Deliverable dan GitHub Actions
 
