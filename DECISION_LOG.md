@@ -77,6 +77,7 @@ Dokumen ini hanya menyimpan keputusan yang masih berlaku dan penolakan penting. 
 - Asumsi bahwa kertas dan curl selalu menjadi gambar statis telah digantikan oleh feed kertas/kartu menuju curl.
 - Jangan mengulang pendekatan yang sudah ditolak atau eksperimen lama tanpa alasan teknis baru.
 - Jangan memakai source, run, atau APK eksperimen dari akun/repository lama sebagai dasar lintasan gerak runtime.
+- **Penolakan evaluasi Run #58 (2 Januari 2027):** pengguna melaporkan APK Run #58 gagal saat dicoba dan menolak preview PNG-nya sebagai hasil yang rusak/tidak layak. Jangan menganggap pipeline CI SUCCESS sebagai bukti APK berfungsi atau gerakan diterima; jangan menjadikan PNG Run #58 sebagai referensi visual yang disetujui. Tahap/gejala APK dan akar kerusakan visual belum diketahui, sehingga diagnosis harus menunggu penjelasan pengguna dan pemeriksaan source/artefak. Penolakan ini hanya mengenai hasil implementasi/artefak Run #58; tidak membatalkan persetujuan sebelumnya atas layout statis T1–T6, geometri mekanisme v2, anchor, atau posisi standby.
 
 ## Cara memperbarui
 Tambahkan entri hanya untuk keputusan baru yang dikonfirmasi pengguna, perubahan keputusan yang disetujui, atau penolakan yang perlu mencegah pengulangan. Jangan menyalin log Actions, audit source, atau checkpoint status ke sini; tempatkan status singkat di `CURRENT_STATE.md`.
