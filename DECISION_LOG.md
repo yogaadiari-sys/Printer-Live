@@ -1527,7 +1527,7 @@ Semua enam jenis event diterima melalui satu koneksi. Like count sumber yang dil
 ### PEMBAGIAN TANGGUNG JAWAB YANG DIKUNCI
 - M1: kebutuhan dan kontrak media; tidak memerlukan file video/audio final.
 - M2: satu pemutar 16:9 dan kontrak katalog slot default + Small/Large/Very Large/Super; dites dengan fixture sementara yang bukan konten rilis. Membuat gerakan dan timeline; setelah fase terukur, memilih/menyiapkan efek suara natural yang hak penggunaannya jelas, lalu mengintegrasikan satu audio manager. Satu PrintJob contoh menguji mesin tanpa queue atau LIVE.
-- M3: membangun satu queue/consumer di atas engine M2 dan wajib menyediakan lifecycle job yang stabil: queued, started/active, completed, failed, cancelled; memuat kind dan tier bila Gift. M3 tidak mengelola pemutar/audio.
+- M3: membangun satu queue/consumer di atas engine M2 dan wajib menyediakan lifecycle job yang stabil: queued, started/active, completed, failed; memuat kind dan tier bila Gift. Status cancelled hanya bila kebijakan pembatalan disetujui. M3 tidak mengelola pemutar/audio.
 - M4: membuat UI impor/pengelolaan video, menyalin file kompatibel ke penyimpanan lokal, menyimpan pemetaan default/tier, dan menghubungkan lifecycle M3 ke player M2. Tidak membuat player/decoder kedua.
 - M5: menguji video milik pengguna, suara, gerakan dan performa bersama di HP sasaran; menguji gate identitas sesuai persetujuan/bukti.
 - M6: kemas APK final setelah hasil M5 diterima.
