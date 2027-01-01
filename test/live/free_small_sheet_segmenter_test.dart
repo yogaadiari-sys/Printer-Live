@@ -242,8 +242,7 @@ void main() {
       () {
     final segmenter = PrintJobSheetSegmenter(random: _FixedRandom(0));
     final jobs = [
-      for (var index = 1; index <= 3; index++)
-        _freeJob('free-$index'),
+      for (var index = 1; index <= 3; index++) _freeJob('free-$index'),
       _smallGiftJob('small-4'),
       _freeJob('free-5'),
     ];
@@ -255,10 +254,11 @@ void main() {
       assignments.map((item) => item.job.id).toList(),
       jobs.map((job) => job.id).toList(),
     );
-    expect(assignments.map((item) => item.placement.templateId).toSet(),
-        {'T3'});
+    expect(
+        assignments.map((item) => item.placement.templateId).toSet(), {'T3'});
     expect(assignments.map((item) => item.placement.capacity).toSet(), {5});
-    expect(assignments.map((item) => item.placement.slotIndex), [1, 2, 3, 4, 5]);
+    expect(
+        assignments.map((item) => item.placement.slotIndex), [1, 2, 3, 4, 5]);
     expect(assignments.last.placement.rollAfter, isTrue);
     expect(segmenter.openSheet, isNull);
   });
@@ -341,4 +341,3 @@ PrintJob _giftJob(String id, GiftTier tier) {
     createdAtMs: 1,
   );
 }
-

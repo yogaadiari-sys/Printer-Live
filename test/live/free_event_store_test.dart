@@ -456,5 +456,4 @@ void main() {
       await migratedStore.close();
     }
   });
-
 }

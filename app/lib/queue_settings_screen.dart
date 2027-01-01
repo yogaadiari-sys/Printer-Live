@@ -55,8 +55,7 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
       _loadError = null;
     });
     try {
-      final queueSettings =
-          await widget.repository.getPrintQueueSettings();
+      final queueSettings = await widget.repository.getPrintQueueSettings();
       final freeSettings = await widget.repository.getFreeEventSettings();
       if (!mounted) return;
       setState(() {

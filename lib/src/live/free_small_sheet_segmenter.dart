@@ -222,7 +222,6 @@ class FreeSmallSheetSegmenter {
   }
 }
 
-
 /// A PrintJob paired with its position on the physical sheet it will use.
 /// This is the hand-off from the shared job path to the sheet segmenter.
 class PrintJobSheetAssignment {
@@ -273,8 +272,7 @@ class PrintJobSheetSegmenter {
     for (var index = 0; index < orderedPendingJobs.length; index++) {
       final job = orderedPendingJobs[index];
       final requestKind = _requestKindFor(job);
-      final isCombined =
-          requestKind == PrintSheetRequestKind.free ||
+      final isCombined = requestKind == PrintSheetRequestKind.free ||
           requestKind == PrintSheetRequestKind.smallGift;
       final availableCount = isCombined && _segmenter.openSheet == null
           ? _countContiguousFreeSmallJobs(orderedPendingJobs, index)

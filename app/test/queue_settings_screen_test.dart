@@ -74,21 +74,30 @@ void main() {
     await _pumpScreen(tester, repository);
 
     expect(
-      tester.widget<TextFormField>(
-        find.byKey(const ValueKey<String>('maxWaitingJobs')),
-      ).controller!.text,
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey<String>('maxWaitingJobs')),
+          )
+          .controller!
+          .text,
       '1000',
     );
     expect(
-      tester.widget<TextFormField>(
-        find.byKey(const ValueKey<String>('maxFreeWaitingJobs')),
-      ).controller!.text,
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey<String>('maxFreeWaitingJobs')),
+          )
+          .controller!
+          .text,
       '800',
     );
     expect(
-      tester.widget<TextFormField>(
-        find.byKey(const ValueKey<String>('reservedPaidGiftJobs')),
-      ).controller!.text,
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey<String>('reservedPaidGiftJobs')),
+          )
+          .controller!
+          .text,
       '200',
     );
 
