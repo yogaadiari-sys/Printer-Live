@@ -282,9 +282,9 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - BUILD_APK=false; build APK dan upload artifact dilewati. Tidak ada APK, screenshot hasil aplikasi, atau uji visual/perangkat pada HP.
 - Jangan menurunkan batas minimum font untuk mengakali dua fixture yang gagal. Ganti fixture dengan isi yang wajar untuk pengujian lulus, dan pertahankan tes terpisah yang memastikan teks mustahil ditolak tanpa overlap. Investigasi timeout integration test secara terarah sebelum mengubah pola pump/timeline.
 
-### Berikutnya
-- Perbaiki dua fixture teks dan diagnosis timeout secara terpisah dalam satu batch yang koheren. Run validasi berikutnya yang disiapkan untuk penilaian visual wajib sekaligus menghasilkan paket PNG preview sesuai aturan deliverable.
-- Setelah validasi komposer lulus, hasilkan dan serahkan PNG preview adegan printer/kertas pada run yang sama untuk penilaian statis T1–T6, Large+ 04–09, dan Dedication 10–12 yang relevan. APK tidak menggantikan preview; APK wajib pada run yang menilai gerakan atau audio di perangkat.
+### Rencana berikutnya pada checkpoint 1 Januari 2027 (historis; diselesaikan/digantikan oleh Run #53)
+- Perbaikan dua fixture teks dan diagnosis timeout telah diselesaikan dalam batch tes/preview yang menghasilkan Run #53 sukses.
+- Run #53 telah menghasilkan dan mengunggah PNG preview adegan printer/kertas untuk T1–T6, Large+ 04–09, dan Dedication 10–12. Preview menunggu penilaian pengguna; APK tidak diperlukan untuk penilaian komposisi statis saja dan wajib pada run yang menilai gerakan/audio di perangkat.
 - Setelah komposisi statis siap, konsultasikan rancangan gerakan lengkap dari nol dan tunggu persetujuan eksplisit sebelum implementasi.
 - Pertahankan satu PrinterEngineCanvas, satu controller/timebase, satu ticker, satu renderer, satu player, satu audio manager. Jangan masuk M3/M4, jangan aktifkan Gift LIVE produksi atau auto-print; commonMsgIdVerified=false tetap wajib.
 

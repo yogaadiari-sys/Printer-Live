@@ -1784,8 +1784,8 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 9. Status pekerjaan tidak boleh disebut siap dinilai bila preview/APK yang wajib tidak dihasilkan atau tidak dapat diunduh. Jangan mengganti bukti yang hilang dengan klaim bahwa tes otomatis lulus.
 
 ### PENERAPAN LANGSUNG PADA M2
-- Komposer artwork yang baru dibuat memerlukan penilaian visual. Run #50 (ID 53167372074) dibuat sebelum keputusan ini dicatat, memakai BUILD_APK=false, dan tidak menghasilkan preview maupun APK. Run #50 tidak memenuhi gate penerimaan visual; status tersebut tidak boleh diubah menjadi "diterima" hanya karena formatter/analyzer/tes otomatis sukses.
-- Validasi/penilaian visual komposer berikutnya harus dalam satu run yang menghasilkan PNG adegan printer lengkap dengan kertas serta variasi layout Free/Small T1–T6, Large+ 04–09, dan Dedication 10–12 yang relevan.
+- Run #50 (ID 53167372074) dibuat sebelum aturan deliverable ini dicatat; run tersebut tidak menghasilkan preview maupun APK sehingga tidak memenuhi gate penerimaan visual.
+- Ketentuan preview statis tersebut kemudian dipenuhi oleh Run #53 (ID 53171363760), yang menghasilkan 15 PNG full-scene dan contact sheet pada artifact `pfp-m2-visual-previews-53` (ID 18413843545). Artifact tersedia untuk penilaian, tetapi **belum diterima secara visual oleh pengguna**.
 - Saat gerakan atau audio M2 perlu dinilai pada perangkat, run yang sama harus menghasilkan APK debug installable dengan jalur uji gerak/audio tersebut. Bila visual dan gerak/audio dinilai bersama, hasilkan PNG preview dan APK dari SHA yang sama.
 - Aturan ini tidak mengubah batas keamanan proyek: tidak ada Gift LIVE produksi/auto-print; commonMsgIdVerified=false tetap berlaku.
 
