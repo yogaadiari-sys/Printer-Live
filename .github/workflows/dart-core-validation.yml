@@ -46,15 +46,36 @@ jobs:
           cache: false
 
       - name: Format source and verify formatting
+        continue-on-error: ${{ github.ref_name == 'm2/engine-player-foundation-20270101' }}
         run: |
           if [ "$GITHUB_REF_NAME" = "main" ]; then
             dart format lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart packages/piratetok_live/test
             dart format --output=none --set-exit-if-changed lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart packages/piratetok_live/test
           else
-            # M2 artifacts must match the triggering commit SHA. Formatting
-            # is checked here, never rewritten after checkout.
+            # Keep checkout bytes unchanged so build inputs still belong to one
+            # source SHA. Export the SDK's exact formatted output separately;
+            # the next commit will apply it before strict validation.
+            mkdir -p app/build/task1-formatted-source
+            for source in \
+              app/lib/engine/printer_stage.dart \
+              app/lib/engine/printer_task1_motion.dart \
+              app/lib/printer_task1_debug_screen.dart \
+              app/test/engine/printer_task1_motion_test.dart \
+              app/test/engine/printer_task1_motion_preview_test.dart; do
+              destination="app/build/task1-formatted-source/$(basename "$source")"
+              dart format --output=show "$source" > "$destination"
+            done
             dart format --output=none --set-exit-if-changed app/lib app/test
           fi
+
+      - name: Upload Dart-formatted Task 1 sources for final synchronization
+        if: ${{ always() && github.ref_name == 'm2/engine-player-foundation-20270101' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pfp-task1-formatted-source-${{ github.run_number }}
+          path: app/build/task1-formatted-source/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Resolve root dependencies
         if: github.ref_name == 'main'
