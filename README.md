@@ -5,7 +5,7 @@ Repository resmi pembangunan ulang PFP Printer Android.
 - Repository: https://github.com/yogaadiari-sys/Printer-Live
 - Branch aplikasi: `main`
 - Branch dokumentasi: `project-notes`
-- Status: **M1 SELESAI pada 1 Januari 2027; M2 siap dimulai setelah audit source/aset.**
+- Status: **M1 SELESAI pada 1 Januari 2027; audit awal M2 selesai, implementasi source M2 berikutnya.**
 
 ## Status terbaru
 
@@ -44,7 +44,7 @@ Fondasi Flutter/Android sudah berhasil divalidasi pada GitHub Actions [run #41](
 
 ## Fokus tahap berikutnya
 
-**M2 — audit awal lalu satu batch mesin cetak dan multimedia.** M1 telah menutup keputusan produk dan media. M2 harus diawali dengan membaca source/aset aktual, membaca MECHANISM_MAPPING.md serta MECHANISM_MAPPING_v2.json, dan mengaudit dependency serta tes yang sudah lulus sebelum mengubah source.
+**M2 — satu batch mesin cetak dan multimedia setelah audit awal.** Audit source/aset, checksum artwork, koordinat V3, mapping mekanisme v2, dependency dan kondisi tes telah selesai. Implementasi berikutnya harus mempertahankan satu Canvas renderer/timebase/ticker, satu player native Media3, satu audio manager, tanpa queue/consumer M3 atau UI impor M4. Lihat CURRENT_STATE/DECISION_LOG pada branch project-notes untuk temuan terperinci.
 
 M2 membangun satu Canvas renderer, satu controller/timebase, satu ticker, satu player video, dan satu audio manager. Uji menggunakan satu PrintJob contoh dan fixture video sementara yang tidak ikut APK rilis; tidak menunggu queue M3 atau UI impor M4. Suara printer natural dipilih dan disinkronkan setelah fase gerakan nyata tersedia. Jangan membuat queue/consumer produksi (M3), importer video pengguna (M4), engine paralel, atau auto-print.
 
