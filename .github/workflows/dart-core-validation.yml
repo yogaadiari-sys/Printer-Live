@@ -163,6 +163,15 @@ jobs:
         working-directory: app
         run: flutter test --no-pub
 
+      - name: Upload static visual preview PNGs
+        if: ${{ success() && github.ref_name == 'm2/engine-player-foundation-20270101' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pfp-m2-visual-previews-${{ github.run_number }}
+          path: app/build/visual-previews/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Build Android debug APK (switch-controlled)
         if: ${{ env.BUILD_APK == 'true' }}
         working-directory: app

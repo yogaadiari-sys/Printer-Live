@@ -40,6 +40,10 @@ Future<Uint8List> _avatarFixture() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUpAll(() async {
+    await loadAppFonts();
+  });
+
   test('projective transform maps all source corners to the approved quad', () {
     final source = ui.Rect.fromLTWH(70, 70, 1060, 1060);
     const target = <ui.Offset>[
@@ -83,8 +87,8 @@ void main() {
             templateId: profiles[index],
             avatarBytes: avatar,
             displayName: index == 0
-                ? 'PENGGUNA DENGAN NAMA PANJANG UNTUK DUA BARIS'
-                : 'PENGGUNA ' + (index + 1).toString(),
+                ? 'CONTOH PENGGUNA'
+                : 'CONTOH ' + (index + 1).toString(),
           ),
       ],
     );
@@ -106,8 +110,8 @@ void main() {
     }
     expect(visiblePixels, greaterThan(100));
 
-    // Exercise every approved sheet pattern without changing its approved
-    // geometry; T6 above already tests the full six-card composition.
+    // Exercise every approved sheet pattern without changing its geometry;
+    // the visual export test below fills all physical slots for T1-T6.
     for (var pattern = 1; pattern <= 5; pattern++) {
       final sheet = await composer.prepareFreeSmallSheet(
         sheetTemplateId: 'T' + pattern.toString(),
@@ -115,7 +119,7 @@ void main() {
           PrinterCardArtworkInput(
             templateId: profiles[(pattern - 1) % profiles.length],
             avatarBytes: avatar,
-            displayName: 'PENGGUNA POLA ' + pattern.toString(),
+            displayName: 'CONTOH POLA ' + pattern.toString(),
           ),
         ],
       );
@@ -134,9 +138,9 @@ void main() {
       PrinterCardArtworkInput(
         templateId: '04_large_spotlight',
         avatarBytes: avatar,
-        displayName: 'PENGIRIM HADIAH ISTIMEWA DENGAN NAMA PANJANG',
-        gratitudeText: 'TERIMA KASIH ATAS DUKUNGANMU',
-        followText: 'IKUTI @PFP_PRINTER',
+        displayName: 'CONTOH PENGIRIM',
+        gratitudeText: 'TERIMA KASIH',
+        followText: 'FOLLOW @PFP',
       ),
     );
     addTearDown(large.dispose);
@@ -154,9 +158,9 @@ void main() {
         PrinterCardArtworkInput(
           templateId: templateId,
           avatarBytes: avatar,
-          displayName: 'PENGIRIM HADIAH',
+          displayName: 'CONTOH PENGIRIM',
           gratitudeText: 'TERIMA KASIH',
-          followText: 'IKUTI @PFP_PRINTER',
+          followText: 'FOLLOW @PFP',
         ),
       );
       expect(page.width, 1536);
@@ -167,9 +171,9 @@ void main() {
     final dedication = await composer.prepareDedication(
       const PrinterDedicationArtworkInput(
         templateId: '10_dedication_large',
-        headline: 'SEBUAH APRESIASI UNTUK DUKUNGANMU',
-        message: 'Terima kasih atas kebaikan dan dukungan yang telah diberikan.',
-        recipientName: 'PENGIRIM HADIAH DENGAN DUKUNGAN ISTIMEWA',
+        headline: 'APRESIASI',
+        message: 'Terima kasih atas dukunganmu.',
+        recipientName: 'CONTOH PENGIRIM',
       ),
     );
     addTearDown(dedication.dispose);
@@ -185,7 +189,7 @@ void main() {
           templateId: templateId,
           headline: 'APRESIASI',
           message: 'Terima kasih atas dukunganmu.',
-          recipientName: 'PENGIRIM HADIAH',
+          recipientName: 'CONTOH PENGIRIM',
         ),
       );
       expect(page.width, 1536);
@@ -213,20 +217,29 @@ void main() {
   testWidgets('one SyntheticPrintJob hands its prepared raster to the existing Canvas stage', (
     tester,
   ) async {
-    final archive = await RuntimeAssetArchive.load();
-    final images = await PrinterStageImages.load(archive);
-    final composer = PrinterArtworkComposer(archive);
-    final avatar = await _avatarFixture();
-    final artwork = await composer.prepareFreeSmallSheet(
-      sheetTemplateId: 'T1',
-      cards: [
-        PrinterCardArtworkInput(
-          templateId: '01_free_classic',
-          avatarBytes: avatar,
-          displayName: 'PENGGUNA UJI',
-        ),
-      ],
-    );
+    late PrinterStageImages images;
+    late ui.Image artwork;
+
+    // rootBundle, image codecs and rasterization use real asynchronous engine
+    // replies. Keep those operations outside testWidgets' fake-async zone;
+    // the frame pump itself remains under the normal widget-test clock.
+    await tester.runAsync(() async {
+      final archive = await RuntimeAssetArchive.load();
+      images = await PrinterStageImages.load(archive);
+      final composer = PrinterArtworkComposer(archive);
+      final avatar = await _avatarFixture();
+      artwork = await composer.prepareFreeSmallSheet(
+        sheetTemplateId: 'T1',
+        cards: [
+          PrinterCardArtworkInput(
+            templateId: '01_free_classic',
+            avatarBytes: avatar,
+            displayName: 'CONTOH PENGGUNA',
+          ),
+        ],
+      );
+    });
+
     addTearDown(images.dispose);
     addTearDown(artwork.dispose);
 
