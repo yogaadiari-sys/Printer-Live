@@ -1613,7 +1613,7 @@ Referensi:
 - Free/Small profile master: 1200×1200, frame source rect [70,70,1130,1130], avatar center [600,490], radius380, display-name baseline1040. Tempatkan setiap kartu memakai target quadrilateral V3 sesuai slot.
 - Large+/Dedication memakai artboard1640×1390 kecuali 04_large_spotlight: override 1640×1500, footer390, Follow baseline1436, Gratitude minimum96.
 - Font Noto dalam metadata arsip bukan font yang disetujui. Gunakan Roboto Serif Variable dan Roboto Variable dari sumber resmi dengan lisensi; bobot final menunggu pemeriksaan hasil di HP.
-- Mekanisme aktif adalah MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json. Bore/ear anchors harus dipertahankan; crossbar endpoint dihitung dari bore centers setiap frame; lampu hanya aktif saat scan; kertas/curl/rel statis. Timing GIF mapping bukan timing APK. SCAN Free/Small Run #63/64 yang sudah diterima tidak direkonstruksi atau di-retune tanpa bukti baru.
+- Mekanisme aktif adalah MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json. Bore/ear anchors harus dipertahankan; crossbar endpoint dihitung dari bore centers setiap frame; lampu hanya aktif saat scan; kertas/curl/rel statis. Timing GIF mapping bukan timing APK. Seluruh lintasan dan parameter gerak runtime—kecepatan, akselerasi, durasi, travel, batas scan, jeda, serta return—dibangun dari nol dan dikalibrasi di aplikasi; hasil run eksperimen lama tidak menjadi acuan.
 
 ### TEMUAN TEKNIS PLAYER
 - Flutter VideoPlayerController.dataSource saat ini bersifat final dan tidak menyediakan setter. Mengganti file melalui controller standar memerlukan controller/platform player baru.

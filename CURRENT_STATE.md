@@ -51,7 +51,7 @@ Audit awal M2 selesai pada 1 Januari 2027. Verifikasi ulang terbaru memastikan s
 - Anchor PNG sumber: bore slider kiri (221.5,132.5), bore slider kanan (31.5,132.5), kuping printhead kiri (37,87), kanan (438,87).
 - Posisi standby kanvas1536: crossbar [206,215,1125,41]; slider kiri [107,176,113,119]; kanan [1318,178,110,115]; printhead [670,200,195,127]. Lampu mati saat standby.
 - Crossbar harus melalui pusat bore slider dan kuping printhead. Hitung ulang kedua ujung dan panjang batang dari pusat bore pada setiap posisi vertikal; jangan memakai tepi badan slider sebagai anchor. Layer order dan rel statis mengikuti mapping v2.
-- GIF mekanisme v2 65 frame/2,13 detik hanya studi hubungan mekanik, bukan timing runtime. Kecepatan, percepatan, travel, dan batas gerak dikalibrasi di APK. Gerak Free/Small yang diterima sebelumnya (SCAN Run #63/64) tidak boleh direkonstruksi atau di-retune tanpa bukti baru.
+- GIF mekanisme v2 65 frame/2,13 detik hanya studi hubungan mekanik, bukan timing runtime. Seluruh gerakan runtime untuk Free/Small, Gift Small, Large+, dan Dedication—termasuk lintasan, kecepatan, akselerasi, durasi, jeda, travel, serta batas gerak—dibuat dari nol dan dikalibrasi di aplikasi/APK. Jangan memakai hasil run eksperimen lama atau akun GitHub yang sudah tidak tersedia sebagai acuan gerakan.
 - Kertas dan curl tetap bagian latar statis. Jangan menambahkan gerak feed/kertas. Footprint tinta berasal dari area nozzle/inner printhead, bukan dari luar housing. Free/Small memakai sweep yang sudah diterima; Large+ memiliki sweep tambahan untuk teks di bawah frame; Dedication memiliki urutan teks tersendiri tetapi memakai timebase dan renderer yang sama.
 
 ### Video, suara, dan pilihan teknis
