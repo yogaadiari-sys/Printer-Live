@@ -36,27 +36,23 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 
 **Aturan kesinambungan utama:** `CURRENT_STATE.md` adalah titik sambung utama antar-chat. Setiap chat baru harus mengetahui dari sana apa yang sudah selesai, apa yang belum selesai, keputusan yang sudah disetujui, hal yang masih menunggu jawaban, dan satu langkah berikutnya. Memori percakapan hanya membantu; jangan menjadikannya pengganti kondisi GitHub yang terbaru.
 
-## Titik sambung aktif — M2 engine Canvas terhubung, komposisi dan gerak masih berlanjut (1 Januari 2027)
+## Titik sambung aktif — komposisi artwork M2 ditambahkan, tes sedang diverifikasi (1 Januari 2027)
 
-- Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch implementasi M2 `m2/engine-player-foundation-20270101`; branch dokumentasi `project-notes`.
-- HEAD `main`: `953b2aeb3d39ddf4deb386b5b65958fe7594072d`.
-- HEAD branch M2 saat checkpoint: `6c3c2f872421dda21eb498ad464b53ae2f5d0321`; 20 commit di depan `main`, tidak tertinggal. M2 belum digabung ke `main`.
-- HEAD branch dokumentasi harus dibaca ulang saat chat berikutnya; jangan menganggap SHA snapshot selalu paling baru.
-- M1 selesai. Jangan mengulang audit M1, pengadaan font, pemeriksaan aset awal, atau fondasi M2 yang sudah tersimpan.
-- Engine M2 sekarang memiliki satu jalur yang menghubungkan `SingleTickerPrintController` yang sudah ada dengan satu `PrinterStage` Canvas melalui `PrinterEngineCanvas`. Penggantian SyntheticPrintJob memakai kembali controller/Ticker yang sama; tidak membuat engine, renderer, controller, atau ticker kedua.
-- `PrinterStageFrame` adalah paket masukan untuk satu renderer: posisi empat komponen mekanisme, satu raster artwork transparan siap gambar berukuran 1536×1536, clip reveal opsional, dan glow yang sudah disiapkan. Raster/gambar tidak di-decode saat frame berlangsung. `PrinterStageFrameResolver` sengaja diwajibkan dari luar; belum ada pemetaan gerak atau angka runtime yang dipilih.
-- Tes baru `app/test/engine/printer_engine_canvas_test.dart` membuktikan dua SyntheticPrintJob berurutan (Free lalu Gift Large) memakai satu Canvas stage dan satu controller/Ticker yang sama.
-- Perubahan source tersimpan melalui commit integrasi `2d0a6d418edc0258127384cc48f3b272b7a47c32`, koreksi analyzer `be0ef1dd9534289fb57f5aac53f45d9a450ef887`, dan sinkronisasi formatter otomatis `4e194975da19f0121ee57caecc2101a1d86c20e6`.
-- Actions Run #46 gagal pada analyzer karena konstruktor frame `const` membaca dimensi gambar runtime. Kesalahan diperbaiki. Run #47 (ID `53161288988`) berhasil pada SHA `be0ef1dd9534289fb57f5aac53f45d9a450ef887`: formatter, Flutter analyzer, dan Flutter tests lulus. Sinkronisasi formatter menghasilkan commit `4e194975...` tanpa workflow kedua.
-- Run #47 melewati build APK dan upload artifact karena `BUILD_APK=false`; pemeriksaan artifact menunjukkan 0 artifact. Tidak ada APK atau uji HP dari checkpoint ini.
-- Aset yang sudah disetujui tetap berlaku: Free/Small T1–T6 V3 dan JSON koordinat V3; Large+/Dedication V2; latar statis resmi; empat PNG mekanisme v4; mapping aktif `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`. Jangan gunakan mapping v1. Kertas, curl, dan rel statis.
-- Roboto Variable dan Roboto Serif Variable beserta lisensi sudah tersedia. Bobot dan axis final belum dikunci. Jangan memilih bobot/axis atau menganggap metadata Noto sebagai keputusan.
-- Langkah berikutnya adalah menyiapkan komposisi artwork kartu, avatar, frame/ring, teks dinamis, dan raster siap gambar berdasarkan layout yang disetujui; tetap satu jalur renderer. Jangan melakukan decoding, parsing layout, atau menyusun ulang artwork pada setiap frame.
-- Setelah komposisi statis, gerakan runtime masih harus dirancang dari nol dan disetujui pengguna secara eksplisit sebelum mengimplementasikan lintasan, urutan fase, kecepatan, akselerasi, durasi, jeda, travel, atau batas gerak. Jangan menurunkan angka dari GIF studi mekanisme atau eksperimen lama.
-- `main.dart` masih membuka `QueueSettingsScreen`; belum ada layar printer aktif, komposisi/reveal kartu yang siap pakai, gerakan runtime, integrasi player/audio dengan timeline nyata, atau uji perangkat.
-- Video pendamping dan efek suara final belum tersedia; ini bukan blocker. Pertahankan satu player/decoder dan satu audio manager.
-- Satu SyntheticPrintJob saja untuk M2. Jangan membuat queue/consumer M3 atau importer video M4. `commonMsgIdVerified=false` wajib; jangan mengaktifkan Gift LIVE produksi atau auto-print.
-- Workflow aplikasi mengikuti kebijakan aktif repository: pemicu push pada `main`/M2; `BUILD_APK: 'false'` secara normal; dokumentasi saja tidak memicu Actions. Build APK hanya untuk gerbang evaluasi perangkat/deliverable yang memang memerlukannya.
+- Repository: yogaadiari-sys/Printer-Live; branch aplikasi main; branch kerja M2 m2/engine-player-foundation-20270101; branch dokumentasi project-notes.
+- HEAD main: 953b2aeb3d39ddf4deb386b5b65958fe7594072d. HEAD M2 pada commit source terakhir: ccf5c3f6137c189b0d9a7c51916e37564ef6b243; periksa ulang karena Actions dapat menyinkronkan formatter. HEAD dokumentasi dibaca ulang setiap sesi.
+- M1 selesai. Jangan mengulang audit M1, audit/pengadaan aset, atau fondasi engine M2.
+- Satu jalur M2 sudah ada: PrinterEngineCanvas menggunakan kembali satu SingleTickerPrintController dan satu PrinterStage Canvas. Tes engine sebelumnya (Run #47) lulus untuk penggantian SyntheticPrintJob Free lalu Gift Large pada controller/Ticker yang sama.
+- Komposer artwork baru berada di app/lib/engine/printer_artwork_composer.dart; tesnya di app/test/engine/printer_artwork_composer_test.dart. Komposer menyiapkan raster transparan 1536×1536 untuk lembar Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Avatar dinamis, nama, Gratitude/Follow, headline, pesan, dan penerima dimasukkan sebelum animasi.
+- Komposer memakai WebP ornament, JSON master, serta quad V3/V2 yang disetujui. Frame/ring/separator menggunakan geometri dan warna master. Proyeksi dan komposisi tidak dilakukan saat paint per frame. Slot lembar diproses berurutan untuk membatasi puncak RAM.
+- Pengguna sudah memilih maksimum dua baris untuk teks (Opsi A). Atur jarak dengan metrik tinggi huruf dan sela proporsional; jika tetap tak muat pada batas minimum layout, gagalkan komposisi daripada tumpang tindih. Jangan mengubah posisi, ukuran, atau batas minimum layout yang disetujui.
+- Actions Run #50 (ID 53167372074) pada SHA ccf5c3f6137c189b0d9a7c51916e37564ef6b243: formatter PASS dan Flutter analyzer PASS; Flutter tests masih berjalan saat checkpoint ini ditulis. Jangan mengklaim tes lulus sebelum status akhir diperiksa. Run #48/#49 gagal pada analyzer dan sudah diperbaiki pada commit berikutnya.
+- BUILD_APK=false; tidak ada build APK, artifact, atau uji visual/perangkat dari batch ini. APK hanya dibuat bila dibutuhkan untuk evaluasi visual sesuai workflow.
+- Tidak ada perubahan pada motion resolver, posisi dinamis, timeline produksi, atau parameter gerak. Semua gerak harus dirancang dari nol, dijelaskan, dan mendapat persetujuan eksplisit pengguna sebelum coding.
+- Aset yang sudah disetujui tetap: Free/Small T1–T6 V3, Large+ V2, Dedication V2, latar statis resmi, empat komponen mekanisme PNG v4, mapping aktif hanya MECHANISM_MAPPING.md dan MECHANISM_MAPPING_v2.json. Kertas/curl/rel statis.
+- Roboto Variable dan Roboto Serif Variable serta lisensi tersedia; bobot/axis final belum dikunci.
+- Video pendamping dan suara printer final belum tersedia; bukan blocker. Pertahankan satu player/decoder dan satu audio manager.
+- Gunakan satu SyntheticPrintJob untuk M2. Jangan membuat queue/consumer M3 atau UI importer M4. commonMsgIdVerified=false tetap wajib; jangan aktifkan Gift LIVE produksi atau auto-print.
+
 
 ## Aturan kerja yang tidak boleh dilanggar
 

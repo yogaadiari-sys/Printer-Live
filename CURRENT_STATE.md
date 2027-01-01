@@ -1,16 +1,16 @@
 # CURRENT_STATE — PFP Printer Android
 
-> **Urutan status:** checkpoint terbaru yang berlaku berada pada bagian `Checkpoint M2 — jalur controller/timebase/Ticker ke satu Canvas stage` di bagian akhir file. Ringkasan dan checkpoint lama di atasnya dipertahankan sebagai riwayat, bukan status terbaru, bila ada perbedaan.
+> **Urutan status:** checkpoint paling baru ada pada bagian `Checkpoint M2 — komposisi artwork kartu dan aturan teks dua baris` di bagian akhir file. Catatan lama dipertahankan sebagai riwayat bila berbeda.
 
-> Snapshot kesinambungan diperbarui 1 Januari 2027 setelah jalur tunggal timeline/Ticker ke Canvas M2 tersambung dan Run #47 lulus. Selalu periksa ulang HEAD GitHub sebelum bekerja.
+> Snapshot diperbarui 1 Januari 2027 setelah komposer artwork statis ditambahkan ke branch M2. Pada Actions Run #50, formatter dan Flutter analyzer sudah lulus; Flutter tests masih berjalan saat checkpoint ini ditulis. Selalu periksa HEAD/hasil Actions terbaru sebelum melanjutkan.
 
 ## Status utama
 
-**Milestone aktif: M2 — jalur satu controller/timebase/Ticker ke satu Canvas stage sudah tersambung dan lolos tes Flutter; komposisi kartu, reveal, rancangan gerak, integrasi media dan alur PrintJob visual masih berlanjut. M1 SELESAI pada 1 Januari 2027.**
+**Milestone aktif: M2 — satu controller/timebase/Ticker dan satu Canvas stage sudah tersambung (Run #47 lulus). Komposer artwork statis kini ditambahkan di branch M2; formatter dan analyzer pada Run #50 lulus, sedangkan tes komposisi masih berjalan pada saat catatan ini dibuat. Reveal, rancangan gerak, integrasi media, dan alur PrintJob visual masih berlanjut. M1 SELESAI.**
 
-Fondasi Flutter/Android dan integrasi core M1 telah melewati validasi gabungan. Implementasi awal M2 sudah dikomit pada branch `m2/engine-player-foundation-20270101`: bundle aset, panggung printer Canvas, kerangka timeline/Ticker, PrintJob sintetis, bridge native satu Media3 ExoPlayer, dan pengelola audio. Commit terbaru menyambungkan timeline/controller yang sudah ada ke satu Canvas stage melalui `PrinterEngineCanvas`; ini belum menjadi alur cetak visual end-to-end karena resolver gerak dan komposisi kartu belum dibuat. Jangan mengulang M1 atau fondasi M2 yang sudah ada; lanjutkan dari HEAD branch M2.
+Fondasi Flutter/Android dan core M1 tidak perlu diulang. Branch M2 memiliki satu PrinterEngineCanvas yang menggunakan kembali satu controller/Ticker dan satu PrinterStage. Komposer baru PrinterArtworkComposer menyiapkan raster transparan 1536×1536 untuk lembar Free/Small T1–T6, kartu Large+, dan halaman Dedication. Source komposer dan tesnya ada pada commit ccf5c3f6137c189b0d9a7c51916e37564ef6b243 (periksa HEAD aktual karena workflow dapat menyinkronkan formatter). Ini belum menjadi alur cetak visual end-to-end: gerak/reveal belum dirancang atau disetujui, layar printer belum terhubung, serta player/audio belum terintegrasi ke fase gerak. Jangan mengulang engine M2 atau membuat jalur paralel.
 
-Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan posisi standby, `PrintTimeline` serta satu `Ticker`, loader arsip 32 aset, `SyntheticPrintJob`, controller video Flutter, pengelola audio Flutter, dan bridge Android Media3/SoundPool. Fixture MP4 H.264 sudah ada di `app/android/app/src/debug/assets/pfp_m2_fixture.mp4` dan hanya untuk build debug. Belum ada gerakan runtime yang dikalibrasi, renderer kartu yang mengomposisikan artwork dan reveal, layar printer yang memakai engine, atau alur satu PrintJob dari awal sampai selesai. Tidak ada aset video/audio produk final; ini bukan blocker. Semua gerakan runtime harus dirancang dari nol.
+Branch M2 tetap memakai bundle 32 aset, PrinterStage, PrintTimeline, satu Ticker, SyntheticPrintJob, satu bridge Media3 ExoPlayer dan satu pengelola audio. Fixture MP4 H.264 tetap khusus debug. Komposer baru memakai WebP ornament, JSON master/layout dan quad V3/V2 yang disetujui, avatar dinamis, geometri frame/ring dari master, serta teks dinamis; hasilnya disiapkan sebelum animasi, bukan saat paint per frame. Hasil otomatis belum lulus sampai Run #50 selesai; belum ada APK atau penerimaan visual pada HP.
 
 **Audit aset renderer (1 Januari 2027):** bundle runtime M2 berisi 32 entri: 12 lapisan ornament WebP, 12 layout JSON, mapping V3, latar resmi, empat komponen mekanisme v4, README, dan checksum. Di luar bundle 32 entri tersebut, font Roboto Variable dan Roboto Serif Variable (normal + italic) kini disimpan pada `app/assets/fonts/`, lisensi OFL keduanya disertakan, dan seluruh keluarga didaftarkan pada `app/pubspec.yaml`. Sumber Google Fonts dipatok pada revision `d50d12f162efc7bde4ce60f64b03949c56c9f317` dan hash file diverifikasi oleh workflow. Metadata Noto pada JSON adalah label lama; jangan gunakan Noto atau font perangkat sebagai fallback. Bobot dan penggunaan axis final belum dikunci.
 
@@ -181,19 +181,18 @@ Branch M2 saat ini memuat `PrinterStage` dengan CustomPainter untuk latar dan po
 
 ## Langkah berikutnya
 
-**M2 masih aktif. Lanjutkan dari source pada branch M2; jangan mengulang audit awal, menyalin ulang aset, atau membuat ulang komponen yang sudah ada. Urutan berikut mengikuti enam butir roadmap M2 pada SPEC.**
+**M2 tetap aktif. Jangan mengulang fondasi engine atau audit aset.**
 
-1. **Tuntaskan fondasi mesin terpadu:** satukan satu engine Canvas 2D, satu controller/timebase, satu ticker, dan satu renderer untuk seluruh profil kartu. `PrinterStage` sekarang baru menggambar latar/komponen standby; `PrintTimeline` dan `SingleTickerPrintController` belum mengendalikan gerak dan hasil render yang sama.
-2. **Bangun seluruh gerakan dari nol:** gerak standby, crossbar-slider, printhead, lampu, scan, jeda, return, reveal Free/Small, Gift Small, Large+, dan Dedication. Tentukan lintasan, kecepatan, akselerasi, durasi, batas travel dan scan dari pengukuran serta penilaian APK baru. Pertahankan anchor bore/ear dan geometri layout yang sudah disetujui; latar, kertas, curl, dan rel tetap statis. Jangan menggunakan hasil run eksperimen lama sebagai acuan.
-3. **Tetapkan fase dan event timeline dari gerakan yang benar-benar berjalan.** Timeline itu menjadi satu-satunya sumber sinkronisasi untuk efek audio; data durasi dalam unit test yang ada bukan timing produksi.
-4. **Selesaikan pengujian satu player video 16:9 dan katalog slot** default/Small/Large/Very Large/Super menggunakan fixture debug-only yang sudah ada. Buktikan satu ExoPlayer/decoder, pergantian sumber pada instance yang sama, loop, mute, surface, dan lifecycle. Jangan membuat player atau UI importer kedua; importer tetap M4.
-5. **Pilih dan integrasikan efek suara printer natural dengan lisensi jelas** setelah fase/durasi nyata terukur. Gunakan satu audio manager; SoundPool hanya untuk efek pendek yang sesuai, bukan untuk suara panjang/kontinu.
-6. **Uji satu PrintJob sintetis dari awal sampai selesai** tanpa LIVE atau queue produksi. Review beberapa variasi Free/Small (target 4–6 pola T1–T6), Large+, Very Large, Super, dan Dedication melalui APK debug. APK hasil penilaian harus diunggah sebagai artifact yang benar-benar dapat diunduh.
+1. **Tutup validasi komposer pada Run #50** untuk SHA ccf5c3f6137c189b0d9a7c51916e37564ef6b243. Saat snapshot dibuat, formatter dan Flutter analyzer sukses, tes Flutter masih berjalan. Baca hasil akhirnya; bila gagal, gunakan log error spesifik sebelum memperbaiki source. Build APK/upload harus tetap dilewati karena BUILD_APK=false.
+2. Setelah tes lulus, tinjau hasil komposisi untuk seluruh pola T1–T6, profil Large+ 04–09, dan Dedication 10–12. Tes otomatis bukan penerimaan visual; bila penilaian pengguna memerlukan APK, aktifkan mekanisme APK sesuai SPEC pada satu batch uji yang memang siap dinilai.
+3. Setelah komposisi statis terbukti, siapkan rancangan gerakan lengkap dari nol dan konsultasikan kepada pengguna. Jangan implementasikan resolver/profil gerak, lintasan, fase, kecepatan, akselerasi, durasi, jeda, travel, batas, atau sinkronisasi reveal sebelum persetujuan eksplisit.
+4. Setelah gerak disetujui dan diwujudkan, lanjutkan event timeline, player tunggal, audio manager tunggal, lalu satu SyntheticPrintJob end-to-end sesuai urutan M2.
 
-Sebelum satu Actions gabungan berikutnya, audit perubahan yang memang baru, tes yang sudah lulus, formatter/analyzer, dependency, Gradle, aset/lisensi, dan workflow. Jangan mengulang tes root/PirateTok M1 bila source terkait tidak berubah. Jangan membuat queue/consumer produksi (M3), UI importer/katalog persisten (M4), player/renderer/controller/ticker/audio manager kedua, PrintJob Gift LIVE produksi, atau auto-print. `commonMsgIdVerified=false` tetap wajib.
+**Keputusan teks dinamis:** pengguna memilih maksimum dua baris (Opsi A). Komposer mengecilkan teks hanya sampai batas minimum di layout, mengukur tinggi huruf nyata, serta mengatur jarak antarbaris/antarblok secara proporsional. Bila teks tetap tidak muat, komposisi harus gagal dengan jelas; jangan memotong teks atau membiarkannya bertumpuk. Jangan menurunkan batas font atau mengubah layout yang sudah disetujui secara diam-diam.
 
-**Status media yang perlu diingat:** belum ada video pendamping atau file efek suara printer final. Ini bukan blocker; video uji sementara dibuat sebagai fixture non-rilis saat batch M2. Jangan memakai audio dari rekaman LIVE sebagai efek printer.
+Sebelum Actions berikutnya, audit hanya source/test yang berubah. Jangan mengulang tes root/PirateTok M1 bila source terkait tidak berubah. Tidak ada queue/consumer produksi M3, UI importer M4, Gift LIVE produksi, atau auto-print. commonMsgIdVerified=false tetap wajib.
 
+**Media:** video pendamping dan efek suara printer final belum tersedia; bukan blocker. Pertahankan satu player/decoder dan satu audio manager.
 
 ## Roadmap dan kontrak antar-milestone
 
@@ -254,3 +253,35 @@ M2 tidak memerlukan video final pengguna: player dibuktikan dengan fixture semen
 - Siapkan satu komposisi kartu per job sebelum animasi: gunakan WebP ornament, JSON layout, koordinat/quad V3 atau V2 yang telah disetujui, avatar dinamis, frame/ring, serta teks dinamis. Jangan menggunakan font Noto yang tertulis pada metadata lama; keluarga Roboto dan Roboto Serif tersedia, tetapi bobot/axis final masih belum dikunci.
 - Setelah jalur komposisi siap, konsultasikan rancangan gerak runtime dari nol. Jangan implementasikan `PrinterStageFrameResolver` dengan parameter gerak sebelum rancangan gerak disetujui secara eksplisit.
 - Pertahankan satu renderer, satu controller/timebase, satu ticker, satu player, dan satu audio manager. Jangan membuat queue/consumer M3 atau importer video M4.
+
+## Checkpoint M2 — komposisi artwork kartu dan aturan teks dua baris — 1 Januari 2027
+
+### Source yang tersimpan
+- Repository: yogaadiari-sys/Printer-Live; branch kerja: m2/engine-player-foundation-20270101.
+- HEAD branch M2 pada saat source komposer terakhir didorong: ccf5c3f6137c189b0d9a7c51916e37564ef6b243. Periksa HEAD aktual karena formatter workflow dapat menyinkronkan source dan membuat commit tambahan.
+- File baru: app/lib/engine/printer_artwork_composer.dart dan app/test/engine/printer_artwork_composer_test.dart.
+- API komposer: prepareFreeSmallSheet untuk lembar T1–T6; prepareStandaloneGift untuk Large+; prepareDedication untuk halaman Dedication. Avatar diberikan sebagai byte gambar dinamis, terpisah dari data PrintJob M1.
+- Komposisi memakai WebP ornament dan JSON master dari arsip runtime; posisi lembar memakai quad V3/V2 yang sudah disetujui; hasil akhir berupa raster transparan 1536×1536 untuk PrinterStageFrame.preparedArtworkLayer.
+- Komposisi tiap slot lembar dilakukan berurutan dan gambar sementara dilepas setelah digabung, untuk membatasi puncak RAM. Decode gambar, pembacaan JSON, layout teks, dan proyeksi dilakukan sebelum animasi.
+- Frame, ring avatar, dan garis pemisah Dedication menggunakan geometri/warna master asli; tidak dibuat frame tebal baru. Layout 04 Large Spotlight tetap memakai artboard 1640×1500, Gratitude minimum 96 px, dan Follow baseline 1436.
+- Engine/stage/controller/Ticker yang ada tidak diubah. Tidak ada gerakan atau parameter runtime yang ditambahkan. Raster dipersiapkan untuk renderer tunggal yang sudah ada.
+
+### Keputusan teks pengguna
+- Pengguna menyetujui Opsi A: teks dinamis dapat menggunakan paling banyak dua baris.
+- Jarak dihitung dari metrik tinggi huruf aktual; jarak antarblok menggunakan jarak proporsional dengan batas minimum, dan baseline dijaga berurutan agar blok tidak saling menimpa.
+- Ukuran huruf boleh turun hanya sampai nilai minimum yang sudah tercatat pada layout. Jika tetap tidak muat, komposer harus gagal dan tidak menghasilkan komposisi yang bertumpuk. Tidak memakai elipsis untuk menghilangkan bagian teks.
+- Pesan Dedication dua baris memakai dua baseline sumber; bila satu baris, baseline ditempatkan di tengah kedua anchor sumber.
+- Bobot/axis font final tetap belum dikunci.
+
+### Validasi dan batas
+- Actions Run #48 (ID 53166954414) gagal pada analyzer karena temuan deprecation/null-safety di draft pertama; tidak ada tes dijalankan.
+- Actions Run #49 (ID 53167155706) gagal pada analyzer karena variabel gambar nullable di dalam closure komposisi; tidak ada tes dijalankan.
+- Actions Run #50 (ID 53167372074) pada SHA ccf5c3f6137c189b0d9a7c51916e37564ef6b243: formatter SUCCESS, Flutter analyzer SUCCESS; Flutter tests masih IN_PROGRESS saat checkpoint ini ditulis. Kesimpulan tes belum tersedia dan tidak boleh dianggap lulus.
+- BUILD_APK=false; build APK dan upload artifact dilewati. Tidak ada APK, screenshot hasil aplikasi, atau uji visual/perangkat pada HP.
+- Kegagalan dua run awal tidak mengubah baseline engine. Baca hasil Run #50 terlebih dahulu sebelum mengulang atau memperluas tes.
+
+### Berikutnya
+- Selesaikan Run #50 dan perbaiki hanya temuan yang benar-benar dilaporkan.
+- Setelah validasi lulus, lakukan peninjauan komposisi statis melalui APK hanya bila diperlukan untuk penilaian visual pengguna.
+- Setelah komposisi statis siap, konsultasikan rancangan gerakan lengkap dari nol dan tunggu persetujuan eksplisit sebelum implementasi.
+- Pertahankan satu PrinterEngineCanvas, satu controller/timebase, satu ticker, satu renderer, satu player, satu audio manager. Jangan masuk M3/M4, jangan aktifkan Gift LIVE produksi atau auto-print; commonMsgIdVerified=false tetap wajib.

@@ -1752,3 +1752,25 @@ Referensi:
 - README root diperbarui pada `main` commit `953b2aeb3d39ddf4deb386b5b65958fe7594072d` lalu disinkronkan ke branch M2 melalui merge commit `6c3c2f872421dda21eb498ad464b53ae2f5d0321`. Kedua branch menggunakan blob README yang sama.
 - README sekarang memuat hasil Run #47 dan status engine M2 aktual; referensi HEAD statis di README dihapus agar tidak cepat kedaluwarsa. README meminta setiap sesi memeriksa HEAD langsung.
 - `CURRENT_STATE.md`, `SPEC.md`, `START_HERE.md`, dan `DECISION_LOG.md` telah diselaraskan dengan status terbaru. Dokumentasi saja tidak memicu workflow aplikasi.
+
+## BW. Keputusan teks dinamis maksimal dua baris dan komposisi raster M2 — 1 Januari 2027
+
+### DITERIMA — Opsi A untuk semua teks dinamis
+- Pengguna menyetujui bahwa nama, Gratitude, Follow, headline, pesan Dedication, dan nama penerima dapat ditampilkan maksimal dua baris.
+- Jarak antarbari dan antarblok harus dihitung secara proporsional dari metrik huruf aktual, bukan memakai satu angka jarak secara serampangan.
+- Teks tidak boleh dempet atau tumpang tindih. Ukuran boleh diperkecil hanya sampai batas minimum yang sudah ditetapkan pada JSON layout. Jika tetap tidak muat, komposer harus gagal secara jelas; jangan menimpa elemen lain, memotong dengan elipsis, atau mengubah batas minimum/layout tanpa persetujuan.
+- Pesan Dedication dua baris mengikuti dua baseline sumber pada layout; jika hanya satu baris, letakkan di tengah kedua baseline sumber.
+
+### DIIMPLEMENTASIKAN — komposer artwork pada jalur renderer tunggal
+- Branch kerja: m2/engine-player-foundation-20270101; source komposer terakhir ccf5c3f6137c189b0d9a7c51916e37564ef6b243 (verifikasi HEAD aktual setelah workflow).
+- File baru app/lib/engine/printer_artwork_composer.dart menyiapkan komposisi sebelum animasi untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Masukan avatar dipisahkan dari kontrak/persistensi PrintJob M1.
+- Komposer memakai arsip WebP/JSON yang telah dibundel, posisi slot dari quad V3/V2 yang disetujui, serta geometri master asli untuk frame, ring, dan separator. Hasil diproyeksikan menjadi satu raster transparan 1536×1536 yang sesuai dengan PrinterStageFrame.preparedArtworkLayer.
+- Untuk sheet multi-kartu, tiap kartu dikomposisikan dan digabung berurutan; raster sementara dilepas setelah digabung. Decode, JSON parsing, pengaturan teks, dan proyeksi tidak dilakukan per frame.
+- Tidak ada engine/renderer/controller/Ticker kedua dan tidak ada parameter gerak yang ditetapkan. Tidak mengubah M1, queue, produksi LIVE, atau importer video M4.
+
+### VALIDASI DAN BATAS
+- Actions Run #48 dan #49 gagal di analyzer pada draft sebelum koreksi; tes tidak dijalankan pada kedua run tersebut.
+- Actions Run #50 (ID 53167372074) pada SHA ccf5c3f6137c189b0d9a7c51916e37564ef6b243: formatter dan Flutter analyzer PASS; Flutter tests masih berjalan pada saat entry ini dicatat. Hasil tes belum boleh dianggap lulus sampai status akhir diperiksa.
+- BUILD_APK=false; build APK dan upload artifact dilewati. Belum ada APK, penilaian visual atau uji perangkat.
+- Bobot/axis font final tetap belum terkunci. Implementasi ini tidak menetapkan ulang pilihan tipografi secara final.
+
