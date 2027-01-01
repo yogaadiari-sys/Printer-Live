@@ -29,6 +29,8 @@ Tanggal pembaruan: 2 Januari 2027
 6. **Kertas:** tidak bergerak di antara kartu. Setelah semua slot aktif pada lembar terisi, printhead/rakitan kembali ke standby, lalu kertas feed tepat satu kali. Return dan feed berurutan tanpa overlap; feed membawa lembar penuh/kartu ke curl dan menyiapkan lembar kosong berikutnya.
 7. **Curl:** kartu bergerak bersama kertas, mengikuti kontur dan perspektif, lalu berhenti diam di dalam kotak oranye muka curl. Batas atas sekitar Y=1300; zona transisi Y=1220–1300; area muka curl sekitar Y=1300–1436. Tidak boleh tampak datar/tempelan, melayang, menembus, terdistorsi aneh, atau melewati batas.
 
+**Klarifikasi penerimaan visual 2 Januari 2027:** sebagian kartu yang tertutup bibir curl ketika lembar bergerak masuk ke lengkungan adalah perilaku yang memang diharapkan. Pada tahap feed akhir, kartu boleh berangsur terlihat sebagian lalu tertutup oleh curl sesuai jalur kertas, dan berhenti pada posisi muka curl yang telah ditentukan. Penutupan oleh bibir curl bukan kerusakan dengan sendirinya. Yang ditolak adalah perubahan proporsi/geometri kartu yang tidak wajar, kartu tampak ceper atau melebar, sambungan kertas yang terlihat, kartu terlepas dari permukaan, atau tertutup pada batas/arah yang tidak mengikuti lengkungan.
+
 Detail lengkap termasuk kronologi koreksi serta pemisahan keputusan vs usulan teknis ada di `M2_MOTION_DESIGN.md`.
 
 ## Geometri, artwork, dan fondasi yang tidak boleh dibuka ulang

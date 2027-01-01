@@ -249,6 +249,7 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 - Hasil komposit pada keadaan awal harus tetap cocok dengan background dan preview yang telah diterima. Pemisahan layer atau geometri baru hanya boleh menjadi sarana teknis untuk gerak, bukan perubahan tampilan.
 - Fakta source saat checkpoint ini: background runtime masih menyatukan bidang kertas dan curl dalam satu bitmap. Pemisahan layer lingkungan, bidang kertas, dan penutup/occlusion curl perlu diaudit. Metode final untuk membentuk tekukan harus dipilih berdasarkan kesetiaan visual dan uji performa; belum dianggap disetujui hanya karena dicatat di sini.
 - Kertas dan kartu harus mengikuti perspektif bidang utama dan lengkungan. Menggeser raster kartu datar saja boleh ditolak bila terlihat mengambang, menembus, atau tidak menyatu dengan permukaan.
+- **Klarifikasi penerimaan 2 Januari 2027:** ketika lembar masuk ke curl, bibir curl memang diharapkan menutupi sebagian kartu secara progresif sehingga kartu tampak menggulung dan masuk ke balik lengkungan. Ini bukan kesalahan clipping. Penilaian harus membedakan occlusion yang mengikuti kontur kertas dari potongan yang salah. Proporsi/ukuran kartu harus tetap meyakinkan pada permukaan, sedangkan bagian kartu yang tertutup harus mengikuti batas bibir curl yang benar.
 - Gambar latar dan semua layer yang disiapkan harus dimuat/didekode sekali lalu digunakan ulang; jangan decode ulang atau membangun bitmap besar pada setiap frame.
 
 ### Posisi akhir kartu tergulung — batas wajib dari peta pengguna 2 Januari 2027

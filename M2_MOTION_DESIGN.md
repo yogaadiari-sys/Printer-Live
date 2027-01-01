@@ -102,7 +102,7 @@ Pengguna menyetujui urutan: **printhead/rakitan selesai kembali ke posisi standb
 - Kertas dan seluruh kartu/artwork yang sudah tercetak harus bergerak sebagai satu lembar. Kartu tidak boleh memiliki gerak terpisah dari kertas.
 - Feed membawa lembar penuh/kartu menuju curl dan sekaligus menyiapkan lembar kosong berikutnya. Satu kali feed per lembar penuh; tidak ada feed antar-kartu atau saat lembar belum penuh.
 - Lingkungan printer, meja, dan rel pemandu tetap diam. Yang bergerak adalah kertas beserta seluruh artwork yang telah tercetak.
-- Saat lembar memasuki zona tekukan, kartu harus mengikuti bentuk, kontur, dan perspektif permukaan curl. Tidak boleh terlihat seperti stiker/tempelan datar, melayang, menembus kertas, terpotong mendadak, atau berubah bentuk secara aneh.
+- Saat lembar memasuki zona tekukan, kartu harus mengikuti bentuk, kontur, dan perspektif permukaan curl. Sebagian kartu boleh tertutup bibir curl secara bertahap ketika masuk ke lengkungan; occlusion tersebut memang bagian dari perilaku yang diinginkan, bukan clipping rusak dengan sendirinya. Yang tidak boleh terjadi adalah kartu tampak seperti stiker/tempelan datar, melayang, menembus kertas, terpotong pada batas yang tidak mengikuti curl, atau berubah proporsi secara aneh.
 - Posisi akhir kartu diam di dalam kotak oranye **MUKA CURL / LENGKUNG DEPAN** pada peta pengguna 1536×1536.
 - Zona transisi lengkung sekitar Y=1220–1300. Muka curl sekitar Y=1300–1436. Batas tertinggi kartu yang terlihat di muka curl adalah garis oranye atas sekitar Y=1300; kartu tidak boleh melewati batas itu ke arah atas.
 - Setelah mencapai posisi akhir, kartu berhenti dan tetap diam di curl. Tidak ada feed lanjutan setelah itu.

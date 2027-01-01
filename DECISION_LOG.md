@@ -42,6 +42,7 @@ Dokumen ini hanya menyimpan keputusan yang masih berlaku dan penolakan penting. 
 - Aturan lama bahwa kertas/curl selalu statis telah digantikan. Latar awal tetap sama, tetapi saat feed kertas dan seluruh kartu yang menempel harus bergerak bersama.
 - Lingkungan printer, meja, dan rel tetap diam.
 - Peta pengguna menandai transisi lengkung sekitar Y=1220–1300 dan muka curl sekitar Y=1300–1436 pada kanvas 1536×1536. Ini batas visual 2D, bukan ukuran fisik 3D.
+- **Klarifikasi visual pengguna 2 Januari 2027:** bibir curl memang boleh menutupi sebagian kartu secara progresif ketika kartu ikut menggulung dan masuk ke belakang bibir. Itu bagian dari ilusi kertas menggulung/hilang dan tidak boleh salah dikategorikan sebagai clipping yang rusak. Proporsi kartu dan kesatuan kartu-kertas tetap harus terjaga; sambungan kertas yang tampak, distorsi/efek ceper yang tidak wajar, atau occlusion yang tidak mengikuti kontur curl tetap merupakan cacat.
 
 ## 6. Gift, coin, dan antrean
 - Threshold bawaan berdasarkan harga satu Gift individual: Small 1–49; Large 50–299; Very Large 300–499; Super 500+ Coins. Pengguna dapat mengubah batas melalui Pengaturan.
