@@ -1822,7 +1822,7 @@ Keputusan eksplisit pengguna: untuk semua chat dan semua pekerjaan PFP Printer A
 - Artifact `pfp-m2-visual-previews-53`, ID `18413843545`, ukuran 18.637.772 byte.
 - Isi 17 file: 15 PNG full-scene 1536×1624 (T1–T6, 04–09, 10–12), satu contact sheet 1536×2707, dan README. Seluruh preview memakai renderer/stage dan komposer aktual pada latar resmi dengan komponen mekanisme statis; avatar/nama contoh ditandai bukan data LIVE.
 - [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53171363760).
-- Preview tersedia untuk ditinjau pengguna, tetapi **belum diterima secara visual**. Lulus tes dan unggahan artifact tidak mengesahkan kualitas hasil.
+- **Snapshot historis saat CA dicatat:** preview tersedia dan status penerimaan pengguna belum tercatat. Status tersebut kemudian diperbarui oleh keputusan CB di bagian paling akhir file, setelah pengguna menyatakan komposisi Run #53 diterima pada 2 Januari 2027.
 
 ### PELAJARAN PROSES
 - Run #51 dan #52 seharusnya dicegah dengan audit penuh file tes, helper font, API Flutter, dan tipe file sebelum push pertama.

@@ -39,8 +39,8 @@ Jika branch `project-notes` atau repository tidak dapat dibaca, jangan menebak k
 ## Titik sambung aktif — komposisi Run #53 diterima; konsultasi gerak M2 (2 Januari 2027)
 
 - Repository: `yogaadiari-sys/Printer-Live`; branch aplikasi `main`; branch kerja M2 `m2/engine-player-foundation-20270101`; branch catatan `project-notes`.
-- HEAD `main`: `5a5102e43de44d0100450c8731f09ddf14ddf9df` (pembaruan README saja); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
-- HEAD M2: `a74e95baee4524054ba5b1d29fdcf9efc7380e86` (pembaruan README saja); source/test tree yang diformat dan divalidasi Run #53: `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M2 belum digabung ke `main`.
+- HEAD `main`: `506df4c25329b9897b54722ab9f0a64678067df6` (sinkronisasi README saja); source M1 tetap `953b2aeb3d39ddf4deb386b5b65958fe7594072`.
+- HEAD M2: `00128f452f022b0380745e239dccab4640c4fc6e` (sinkronisasi README saja); source/test tree yang diformat dan divalidasi Run #53 tetap `2b2c87e4eb12b31543f365f11bbec9661e2f3532`. M2 belum digabung ke `main`.
 - M1 selesai. Jangan mengulang core LIVE/PrintJob, database, segmentasi, fondasi Flutter/Android, pengadaan aset, atau font yang sudah tersimpan.
 - M2 sudah memiliki satu `PrinterEngineCanvas`, satu controller/timebase/Ticker, satu `PrinterStage` Canvas, `SyntheticPrintJob`, `RuntimeAssetArchive` 32 aset, `PrinterArtworkComposer`, satu bridge Media3 ExoPlayer, satu audio manager, font Roboto Variable dan Roboto Serif Variable, serta tesnya. Jangan membuat jalur renderer/controller/Ticker/player/audio paralel.
 - Komposer statis menyiapkan raster transparan 1536×1536 untuk Free/Small T1–T6, Gift Large+ 04–09, dan Dedication 10–12. Belum ada resolver pose/reveal atau gerakan runtime.
