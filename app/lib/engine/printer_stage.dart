@@ -111,70 +111,93 @@ class PrinterPaperSurface {
     return left ? _edgeSamples.last.left : _edgeSamples.last.right;
   }
 
-  static double _smoothStep(double value) {
-    final t = value.clamp(0.0, 1.0).toDouble();
-    return t * t * (3 - 2 * t);
-  }
+  // Estimated control-row positions from the supplied 720 x 800 grid image.
+  // The reference's top, curl-start, and bottom map to the approved 1536 x 1536
+  // artboard anchors below. Equal material pitch between control rows produces
+  // expanding flat-sheet cells and compressed curl cells.
+  static const int gridColumnCount = 10;
+  static const int gridRowCount = 14;
+  static const double _referenceTopY = 81;
+  static const double _referenceCurlY = 553;
+  static const double _referenceBottomY = 631;
+  static const List<double> _referenceGridRows = [
+    81,
+    115,
+    152,
+    191,
+    232,
+    277,
+    324,
+    375,
+    430,
+    490,
+    553,
+    581,
+    606,
+    624,
+    631,
+  ];
 
-  /// Screen-space longitudinal magnification of the paper material.
-  ///
-  /// On the flat sheet, vertical and horizontal magnification stay matched.
-  /// Across the front curl, the longitudinal axis is progressively foreshortened
-  /// while the measured paper width continues to follow the approved outline.
-  static double longitudinalScaleAt(double y) {
-    final bounded = y.clamp(topY, bottomY).toDouble();
-    final perspectiveScale = widthAt(bounded) / widthAt(topY);
-    final curlProgress = (bounded - curlStartY) / (bottomY - curlStartY);
-    final curlForeshorten = 1 - 0.22 * _smoothStep(curlProgress);
-    return perspectiveScale * curlForeshorten;
-  }
-
-  static final List<double> _surfaceDistanceTable =
-      _buildSurfaceDistanceTable();
-
-  static List<double> _buildSurfaceDistanceTable() {
-    final count = (bottomY - topY).round() + 1;
-    final values = List<double>.filled(count, 0);
-    for (var index = 1; index < count; index++) {
-      final previousScale = longitudinalScaleAt(topY + index - 1);
-      final currentScale = longitudinalScaleAt(topY + index);
-      values[index] =
-          values[index - 1] + 0.5 * (1 / previousScale + 1 / currentScale);
+  static double _mapReferenceGridRow(double referenceY) {
+    if (referenceY <= _referenceCurlY) {
+      final t =
+          (referenceY - _referenceTopY) / (_referenceCurlY - _referenceTopY);
+      return topY + (curlStartY - topY) * t;
     }
-    return List<double>.unmodifiable(values);
+    final t =
+        (referenceY - _referenceCurlY) / (_referenceBottomY - _referenceCurlY);
+    return curlStartY + (bottomY - curlStartY) * t;
   }
 
-  /// Distance measured along the paper surface, rather than screen pixels.
+  /// Projected screen rows of the calibrated paper-surface grid.
+  static final List<double> gridRowYValues = List<double>.unmodifiable(
+    _referenceGridRows.map(_mapReferenceGridRow),
+  );
+
+  static double get _materialGridPitch => (bottomY - topY) / gridRowCount;
+  static double get _maximumSurfaceCoordinate =>
+      _materialGridPitch * gridRowCount;
+
+  /// Material-space coordinate interpolated between calibrated grid rows.
   static double surfaceCoordinateAt(double screenY) {
-    final position = screenY.clamp(topY, bottomY).toDouble() - topY;
-    final lower = position.floor();
-    if (lower >= _surfaceDistanceTable.length - 1) {
-      return _surfaceDistanceTable.last;
-    }
-    final fraction = position - lower;
-    final a = _surfaceDistanceTable[lower];
-    final b = _surfaceDistanceTable[lower + 1];
-    return a + (b - a) * fraction;
-  }
-
-  static double screenYAtSurfaceCoordinate(double surfaceCoordinate) {
-    final target = surfaceCoordinate
-        .clamp(0.0, _surfaceDistanceTable.last)
-        .toDouble();
-    var low = 0;
-    var high = _surfaceDistanceTable.length - 1;
-    while (high - low > 1) {
-      final middle = (low + high) ~/ 2;
-      if (_surfaceDistanceTable[middle] < target) {
-        low = middle;
-      } else {
-        high = middle;
+    final bounded = screenY.clamp(topY, bottomY).toDouble();
+    for (var index = 0; index < gridRowCount; index++) {
+      final rowTop = gridRowYValues[index];
+      final rowBottom = gridRowYValues[index + 1];
+      if (bounded <= rowBottom) {
+        final t = (bounded - rowTop) / (rowBottom - rowTop);
+        return (index + t) * _materialGridPitch;
       }
     }
-    final a = _surfaceDistanceTable[low];
-    final b = _surfaceDistanceTable[high];
-    final fraction = b == a ? 0.0 : (target - a) / (b - a);
-    return topY + low + fraction;
+    return _maximumSurfaceCoordinate;
+  }
+
+  /// Inverse of [surfaceCoordinateAt], using the same calibrated grid.
+  static double screenYAtSurfaceCoordinate(double surfaceCoordinate) {
+    final bounded = surfaceCoordinate
+        .clamp(0.0, _maximumSurfaceCoordinate)
+        .toDouble();
+    final rowPosition = bounded / _materialGridPitch;
+    final rowIndex = rowPosition.floor();
+    if (rowIndex >= gridRowCount) return bottomY;
+    final t = rowPosition - rowIndex;
+    final rowTop = gridRowYValues[rowIndex];
+    final rowBottom = gridRowYValues[rowIndex + 1];
+    return rowTop + (rowBottom - rowTop) * t;
+  }
+
+  /// Local vertical magnification: screen pixels per material-space pixel.
+  static double longitudinalScaleAt(double screenY) {
+    final bounded = screenY.clamp(topY, bottomY).toDouble();
+    for (var index = 0; index < gridRowCount; index++) {
+      final rowTop = gridRowYValues[index];
+      final rowBottom = gridRowYValues[index + 1];
+      if (bounded <= rowBottom) {
+        return (rowBottom - rowTop) / _materialGridPitch;
+      }
+    }
+    return (bottomY - gridRowYValues[gridRowCount - 1]) /
+        _materialGridPitch;
   }
 
   static double mapMaterialY(double sourceY, double feedDistance) =>
@@ -182,17 +205,56 @@ class PrinterPaperSurface {
 
   static double surfaceDistanceBetween(double sourceY, double targetY) =>
       (surfaceCoordinateAt(targetY) - surfaceCoordinateAt(sourceY))
-          .clamp(0.0, _surfaceDistanceTable.last)
+          .clamp(0.0, _maximumSurfaceCoordinate)
           .toDouble();
 
   static double sourceYAtVisibleBottom(double feedDistance) =>
       screenYAtSurfaceCoordinate(surfaceCoordinateAt(bottomY) - feedDistance);
+
+  /// Source texture row for the new blank segment at a given target row.
+  /// At the sheet join this is exactly topY, the same row used by the
+  /// outgoing printed-sheet mesh.
+  static double incomingSourceYAtTarget(
+    double targetY,
+    double feedDistance,
+  ) {
+    final start = surfaceCoordinateAt(topY);
+    final end = (start + feedDistance)
+        .clamp(start, _maximumSurfaceCoordinate)
+        .toDouble();
+    final target = surfaceCoordinateAt(targetY).clamp(start, end).toDouble();
+    return screenYAtSurfaceCoordinate(start + end - target);
+  }
 
   static double horizontalScaleBetween(double sourceY, double targetY) =>
       widthAt(targetY) / widthAt(sourceY);
 
   static double verticalScaleBetween(double sourceY, double targetY) =>
       longitudinalScaleAt(targetY) / longitudinalScaleAt(sourceY);
+
+  /// Calibration-only path: ten columns by fourteen rows on the same surface
+  /// model used by the runtime feed mesh.
+  static ui.Path get calibrationGridPath {
+    final path = ui.Path();
+    for (final y in gridRowYValues) {
+      path
+        ..moveTo(leftEdgeAt(y), y)
+        ..lineTo(rightEdgeAt(y), y);
+    }
+    for (var column = 0; column <= gridColumnCount; column++) {
+      final u = column / gridColumnCount;
+      for (var row = 0; row <= gridRowCount; row++) {
+        final y = gridRowYValues[row];
+        final x = leftEdgeAt(y) + widthAt(y) * u;
+        if (row == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
+      }
+    }
+    return path;
+  }
 
   static ui.Path get pagePath {
     // The top roller/body remains part of the fixed scene. Paper motion
@@ -571,7 +633,7 @@ class _PrinterStagePainter extends CustomPainter {
   /// blank segment is revealed behind it at the printer mouth; texture and all
   /// printed cards remain part of the same image mesh.
   /// The incoming blank strip and outgoing printed sheet share one surface map.
-  /// Their join uses the same material row, so the paper texture remains continuous.
+  /// Their join uses the same material row, so texture remains continuous.
   void _drawFedSheet(Canvas canvas, ui.Image sheet) {
     final progress = frame.paperFeedProgress.clamp(0.0, 1.0).toDouble();
     final feedDistance = frame.paperFeedDistance * progress;
@@ -591,14 +653,21 @@ class _PrinterStagePainter extends CustomPainter {
     ui.Image blankPaper,
     double feedDistance,
   ) {
-    const columns = 12;
-    const rows = 24;
-    final targetTopY = PrinterPaperSurface.mapMaterialY(
+    const columns = PrinterPaperSurface.gridColumnCount;
+    const rows = PrinterPaperSurface.gridRowCount * 2;
+    final startCoordinate = PrinterPaperSurface.surfaceCoordinateAt(
       PrinterPaperSurface.topY,
-      feedDistance,
     );
-    final segmentHeight = targetTopY - PrinterPaperSurface.topY;
-    if (segmentHeight <= 0.5) return;
+    final maximumCoordinate = PrinterPaperSurface.surfaceCoordinateAt(
+      PrinterPaperSurface.bottomY,
+    );
+    final endCoordinate = (startCoordinate + feedDistance)
+        .clamp(startCoordinate, maximumCoordinate)
+        .toDouble();
+    final targetTopY = PrinterPaperSurface.screenYAtSurfaceCoordinate(
+      endCoordinate,
+    );
+    if (targetTopY - PrinterPaperSurface.topY <= 0.5) return;
 
     final vertexCount = (columns + 1) * (rows + 1);
     final positions = Float32List(vertexCount * 2);
@@ -607,9 +676,15 @@ class _PrinterStagePainter extends CustomPainter {
 
     for (var row = 0; row <= rows; row++) {
       final t = row / rows;
-      final targetY = PrinterPaperSurface.topY + segmentHeight * t;
-      // At the join, the last incoming row samples source Y=250 exactly.
-      final sourceY = PrinterPaperSurface.topY + 64 * (1 - t);
+      final targetCoordinate =
+          startCoordinate + (endCoordinate - startCoordinate) * t;
+      final targetY = PrinterPaperSurface.screenYAtSurfaceCoordinate(
+        targetCoordinate,
+      );
+      final sourceY = PrinterPaperSurface.incomingSourceYAtTarget(
+        targetY,
+        feedDistance,
+      );
       final sourceLeft = PrinterPaperSurface.leftEdgeAt(sourceY);
       final sourceRight = PrinterPaperSurface.rightEdgeAt(sourceY);
       final targetLeft = PrinterPaperSurface.leftEdgeAt(targetY);
@@ -630,12 +705,15 @@ class _PrinterStagePainter extends CustomPainter {
   }
 
   void _drawPaperMesh(Canvas canvas, ui.Image sheet, double feedDistance) {
-    const columns = 12;
-    const rows = 24;
-    final visibleSourceBottom = PrinterPaperSurface.sourceYAtVisibleBottom(
-      feedDistance,
+    const columns = PrinterPaperSurface.gridColumnCount;
+    const rows = PrinterPaperSurface.gridRowCount * 2;
+    final startCoordinate = PrinterPaperSurface.surfaceCoordinateAt(
+      PrinterPaperSurface.topY,
     );
-    if (visibleSourceBottom <= PrinterPaperSurface.topY + 0.5) return;
+    final endCoordinate = PrinterPaperSurface.surfaceCoordinateAt(
+      PrinterPaperSurface.bottomY,
+    ) - feedDistance;
+    if (endCoordinate <= startCoordinate + 0.5) return;
 
     final vertexCount = (columns + 1) * (rows + 1);
     final positions = Float32List(vertexCount * 2);
@@ -643,13 +721,15 @@ class _PrinterStagePainter extends CustomPainter {
     var vertex = 0;
 
     for (var row = 0; row <= rows; row++) {
-      final sourceY =
-          PrinterPaperSurface.topY +
-          (visibleSourceBottom - PrinterPaperSurface.topY) * row / rows;
-      final targetY = PrinterPaperSurface.mapMaterialY(
-        sourceY,
-        feedDistance,
-      ).clamp(PrinterPaperSurface.topY, PrinterPaperSurface.bottomY).toDouble();
+      final t = row / rows;
+      final sourceCoordinate =
+          startCoordinate + (endCoordinate - startCoordinate) * t;
+      final sourceY = PrinterPaperSurface.screenYAtSurfaceCoordinate(
+        sourceCoordinate,
+      );
+      final targetY = PrinterPaperSurface.screenYAtSurfaceCoordinate(
+        sourceCoordinate + feedDistance,
+      );
       final sourceLeft = PrinterPaperSurface.leftEdgeAt(sourceY);
       final sourceRight = PrinterPaperSurface.rightEdgeAt(sourceY);
       final targetLeft = PrinterPaperSurface.leftEdgeAt(targetY);
@@ -722,8 +802,8 @@ class _PrinterStagePainter extends CustomPainter {
   static final Uint16List _paperMeshIndices = _buildPaperMeshIndices();
 
   static Uint16List _buildPaperMeshIndices() {
-    const columns = 12;
-    const rows = 24;
+    const columns = PrinterPaperSurface.gridColumnCount;
+    const rows = PrinterPaperSurface.gridRowCount * 2;
     final indices = <int>[];
     for (var row = 0; row < rows; row++) {
       for (var column = 0; column < columns; column++) {

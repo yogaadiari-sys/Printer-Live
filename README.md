@@ -31,7 +31,7 @@ Cakupan saat ini hanya Task 1. Task 2 (Gift Large+) dan Task 3 (Dedication) tida
 - Nama ditulis kiri→kanan dengan gerak mikro tersendat. Bingkai dicetak terakhir dengan arah clockwise: kiri atas → kanan atas → kanan bawah → kiri bawah → kiri atas.
 - Sesudah kartu non-final selesai, engine menunggu event berikutnya. Hanya setelah kartu terakhir selesai printhead kembali ke standby; setelah return selesai, satu paper feed dijalankan. Kedua fase serial, bukan bersamaan.
 - Posisi printhead diturunkan dari anchor nozzle di tengah lubang nozzle pada aset head resmi dan anchor telinga head/crossbar pada mapping mekanik. Lampu standby OFF; glow aktif hanya saat foto, nama, atau bingkai dicetak.
-- Gambar latar resmi dipisah saat load menjadi lingkungan tetap dan permukaan kertas. Saat feed, artwork dan tekstur kertas menjadi satu lembar yang bergerak melalui mesh Canvas \`Vertices\` 12×18; sisi depan diproyeksikan ke area curl. Tidak ada physics engine, renderer, controller, ticker, atau queue kedua.
+- Gambar latar resmi dipisah saat load menjadi lingkungan tetap dan permukaan kertas. Geometri feed memakai kisi kalibrasi 10 kolom × 14 baris yang dipetakan ke batas area kertas, transisi curl, dan muka curl pada artboard 1536×1536. Raster kertas dan seluruh artwork bergerak sebagai satu lembar melalui satu mesh Canvas `Vertices` 10×28 (dua subdivisi per baris kontrol); segmen kosong dan lembar tercetak memakai koordinat material serta titik sambung yang sama. Faktor pemendekan tetap 22% dan pemetaan strip tetap 64 px dihapus. Tidak ada physics engine, renderer, controller, ticker, atau queue kedua.
 - Satu raster artwork tetap dipersiapkan sebelum timeline dimulai. Tiga reveal path terpisah (foto/ornament, nama, bingkai) dipakai oleh satu Canvas painter; tidak membuat ulang raster setiap frame.
 - APK debug membuka layar uji Task 1. APK release tetap membuka layar Pengaturan. Skenario uji menggunakan avatar/nama contoh dan tidak tersambung ke LIVE.
 
@@ -47,18 +47,18 @@ Cakupan saat ini hanya Task 1. Task 2 (Gift Large+) dan Task 3 (Dedication) tida
 | Return ke standby | 620 px/detik |
 | Paper feed | 480 px/detik |
 
-Nilai di atas adalah baseline implementasi yang belum diterima pengguna. Evaluasi ulang hanya setelah penyebab kegagalan Run #58 dipahami, menggunakan PNG diagnostik baru dan uji perangkat; jangan memakai preview Run #58 yang ditolak sebagai dasar kalibrasi. Geometri latar, template, slot, dan standby tidak boleh diubah tanpa instruksi.
+Nilai di atas adalah baseline implementasi yang belum diterima pengguna dan tetap provisional. Geometri-first harus lolos penilaian PNG sebelum timing/speed dan gerak perangkat dibuka. Jangan memakai preview Run #58 atau Run #62 yang belum dinilai sebagai target visual. Geometri latar, template, slot, dan standby tidak boleh diubah.
 
 ## Deliverable dan GitHub Actions
 
 - Push pada branch M2 menjalankan formatter, analyzer, seluruh tes Flutter, dan mengunggah PNG diagnostik dari satu committed source SHA yang sama. Push tidak membangun APK pada tahap geometri/preview-only.
 - APK debug baru dibuat hanya bila pesan commit memuat `[device-eval]`, dan penanda itu dipakai hanya ketika pengguna akan menilai gerakan/audio pada perangkat. Run tersebut juga menghasilkan PNG diagnostik bila visual ikut dinilai, semuanya memakai satu committed `VALIDATED_SOURCE_SHA`.
 - Step formatter dapat membuat commit source terformat sebelum analyzer/tes/preview/build; workflow mencatat `GITHUB_SHA` pemicu dan `VALIDATED_SOURCE_SHA` yang benar-benar diuji/dibangun.
-- Run yang menilai visual juga mengekspor dan mengunggah PNG pada run yang sama: preview frame aktual saat foto disapu, feed 72%, dan feed 100%, ditambah preview statis T1–T6 dan lainnya yang sudah ada.
+- Run geometri Task 1 mengekspor kisi permukaan, frame foto disapu, dan perkembangan feed 25%, 50%, 72%, serta 100% dalam PNG 1536×1536 pada run yang sama; hasil ini diagnostik, bukan klaim sudah diterima pengguna.
 - Workflow M2 memformat source dan, bila ada perubahan format, membuat commit sebelum analyzer/test/build. Sesudah itu workflow memastikan HEAD, working tree, dan index bersih serta HEAD sama dengan \`VALIDATED_SOURCE_SHA\` yang diuji/dibangun; nilai ini dapat berbeda dari trigger \`GITHUB_SHA\` jika terjadi commit format otomatis. Langkah sinkronisasi khusus branch \`main\` tidak dijalankan pada branch M2.
 - APK dan PNG Run #58 hanya disimpan sebagai artefak diagnostik/reproduksi, bukan hasil yang diterima. Jangan menjadikan PNG Run #58 sebagai referensi visual yang disetujui; jangan memakai APK/PNG Run #53 sebagai bukti gerak Task 1.
 - Keberhasilan formatter/analyzer/tes/build pada CI tidak mengesampingkan laporan pengguna bahwa APK gagal dan preview PNG rusak. Belum ada gerakan Task 1 yang diterima pengguna.
-- Run #59 (ID `53212363012`) dipicu oleh source batch geometri `d4108de...`, lalu formatter membuat source `75d1e744ddf983574e44b3aa3781d914527d2fca`. Run berhenti pada Flutter analyzer sebelum tes, preview, atau APK; lima error berasal dari dua regression-test yang baru ditambahkan (constructor `key` dan import tipe UI/geometry). Tidak ada APK atau PNG Run #59 yang dihasilkan. Perbaiki tes tersebut sebelum validasi berikutnya.
+- Run #59 (ID `53212363012`) berhenti di analyzer karena test helper belum memiliki constructor `key` dan test geometri belum mengimpor tipe UI. Run #60 (`53212788149`) serta #61 (`53212941439`) mencapai test, tetapi regression test callback fase awal gagal karena fixture membuat `PrintMotionProfile` baru pada setiap rebuild. Helper kemudian memakai satu `late final` profile yang stabil. Run #62 (ID `53213103307`) selesai SUCCESS pada validated source `7d476469db20d92a098e437c5d69a07ad95e507a`: analyzer dan seluruh Flutter tests lulus, APK sengaja dilewati, dan artifact PNG `pfp-m2-visual-previews-62` (ID `18430004708`) diunggah. CI hanya mengesahkan tes; preview #62 belum diterima sebagai hasil visual. [Run #62](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53213103307).
 
 ## Core M1 yang sudah tersedia
 
@@ -85,12 +85,11 @@ Nilai di atas adalah baseline implementasi yang belum diterima pengguna. Evaluas
 
 ## Fokus pekerjaan berikutnya
 
-1. Lanjutkan dari laporan pengguna bahwa APK Run #58 gagal saat dicoba dan preview PNG-nya rusak. Pengguna akan menjelaskan gejala rinci di chat berikutnya; jangan mengasumsikan apakah APK gagal dipasang, dibuka, atau saat menjalankan simulasi. Jangan meminta pengguna mengulang keputusan proyek yang sudah tercatat.
-2. Diagnosis harus dimulai dengan mencocokkan gejala yang dijelaskan pengguna terhadap source, workflow, artefak, dan PNG yang benar-benar dibuat dari `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`. Perlakukan APK/PNG Run #58 sebagai hasil gagal/rejected, bukan baseline visual yang diterima. Jangan langsung mengulang Run #58, meminta instalasi ulang, atau mengubah kode secara tebakan.
-3. Setelah akar masalah dan cakupan perbaikan didukung bukti, susun satu batch perbaikan koheren pada branch M2. Run perubahan/validasi gerak tetap wajib menghasilkan APK dan PNG diagnostik dari satu committed `VALIDATED_SOURCE_SHA` yang sama.
-4. Task 2/3, M3, dan M4 tetap di luar cakupan.
+1. Perbaiki geometri Task 1 secara berurutan: kalibrasi kisi permukaan kertas dari grid referensi ke aset resmi, lalu gunakan satu koordinat material untuk lembar tercetak dan segmen kertas kosong baru. Pertahankan batas page dan kontur latar yang disetujui.
+2. Periksa kontinuitas sambungan, proporsi kartu, perspektif, transisi curl, dan occlusion bibir curl pada PNG diagnostik beberapa titik feed. Sebagian kartu tertutup bibir curl secara progresif adalah perilaku yang diharapkan.
+3. Tahap geometri hanya menghasilkan PNG; jangan membuat APK sampai pengguna siap menilai gerak aktual di perangkat. Jika PNG belum benar, jangan kalibrasi speed/timing.
+4. Pertahankan satu Canvas renderer, satu controller/timebase/Ticker, satu SyntheticPrintJob untuk tes, dan seluruh keputusan yang sudah disetujui. Task 2/3, M3, dan M4 tetap di luar cakupan.
 
-Jangan mengulang audit M1, pengadaan aset/font, fondasi engine M2, perbaikan Run #50, atau generator preview yang sudah terbukti pada Run #53 tanpa bukti perubahan yang memerlukannya. M2 tetap menggunakan satu jalur renderer/controller/Ticker/player/audio manager dan satu SyntheticPrintJob untuk pengujian; jangan masuk ke M3 (queue/consumer produksi) atau M4 (UI importer video) lebih awal.
 
 ## Aturan kesinambungan
 
