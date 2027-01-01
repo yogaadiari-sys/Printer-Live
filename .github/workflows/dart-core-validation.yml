@@ -11,6 +11,7 @@ on:
       - "lib/**"
       - "test/**"
       - "tool/**"
+      - "app/**"
       - "packages/piratetok_live/**"
 
 permissions:
@@ -43,13 +44,13 @@ jobs:
       - name: Apply Dart formatting to runner worktree
         run: >
           dart format
-          lib test tool packages/piratetok_live/lib/src/client.dart
+          lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart
           packages/piratetok_live/test
 
       - name: Verify Dart formatting
         run: >
           dart format --output=none --set-exit-if-changed
-          lib test tool packages/piratetok_live/lib/src/client.dart
+          lib test tool app/lib app/test packages/piratetok_live/lib/src/client.dart
           packages/piratetok_live/test
 
       - name: Print formatter output for synchronization
@@ -82,11 +83,44 @@ jobs:
         working-directory: packages/piratetok_live
         run: dart test
 
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: "3.50.4"
+          channel: stable
+          cache: false
+
+      - name: Generate Android scaffold when missing
+        run: |
+          if [ ! -f app/android/settings.gradle.kts ]; then
+            flutter create --no-pub --platforms=android --org com.pfpprinter --project-name pfp_printer "$RUNNER_TEMP/pfp_printer_android"
+            mkdir -p app
+            cp -R "$RUNNER_TEMP/pfp_printer_android/android" app/android
+            cp "$RUNNER_TEMP/pfp_printer_android/.metadata" app/.metadata
+          fi
+
+      - name: Resolve Flutter app dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze Flutter app
+        working-directory: app
+        run: flutter analyze --no-pub
+
+      - name: Test Flutter app
+        working-directory: app
+        run: flutter test --no-pub
+
+      - name: Build Android app foundation
+        working-directory: app
+        run: flutter build apk --debug --no-pub
+
       - name: Sync only M1 formatter output
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git add -- app
           git add -- \
             lib/src/live/print_job.dart \
             lib/src/live/tiktok_gift_coin_price_catalog.dart \

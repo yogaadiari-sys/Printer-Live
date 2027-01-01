@@ -1,0 +1,22 @@
+name: pfp_printer_app
+description: Minimal Android shell for PFP Printer settings and core integration.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pfp_printer:
+    path: ../
+  sqflite: ^2.4.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqflite_common_ffi: ^2.4.8
+
+flutter:
+  uses-material-design: true

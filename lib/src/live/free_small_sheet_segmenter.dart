@@ -1,3 +1,5 @@
+import 'dart:math';
+
 enum PrintSheetRequestKind {
   free,
   smallGift,
@@ -23,6 +25,38 @@ class FreeSmallSheetTemplate {
     FreeSmallSheetTemplate(templateId: 'T5', capacity: 6),
     FreeSmallSheetTemplate(templateId: 'T6', capacity: 6),
   ];
+
+  /// Chooses the smallest approved sheet that can hold the Free/Small jobs
+  /// already available when a new sheet opens. The current request is
+  /// included in [availableFreeSmallCards].
+  static int capacityForAvailableCards(int availableFreeSmallCards) {
+    if (availableFreeSmallCards < 1) {
+      throw ArgumentError.value(
+        availableFreeSmallCards,
+        'availableFreeSmallCards',
+        'must include at least the request being placed',
+      );
+    }
+    if (availableFreeSmallCards <= 4) return 4;
+    if (availableFreeSmallCards == 5) return 5;
+    return 6;
+  }
+
+  /// Chooses one layout from the pair for the selected capacity. nextInt(2)
+  /// gives both approved variants equal probability, once per new sheet.
+  static FreeSmallSheetTemplate chooseForAvailableCards({
+    required int availableFreeSmallCards,
+    required Random random,
+  }) {
+    final capacity = capacityForAvailableCards(availableFreeSmallCards);
+    final pairOffset = switch (capacity) {
+      4 => 0,
+      5 => 2,
+      6 => 4,
+      _ => throw StateError('Unsupported Free/Small sheet capacity.'),
+    };
+    return approved[pairOffset + random.nextInt(2)];
+  }
 }
 
 class PrintSheetOpenState {
@@ -84,12 +118,14 @@ class PrintSheetRoll {
 /// Free and Small jobs share a selected T1-T6 sheet. A partly filled sheet
 /// stays open between jobs; it is rolled only when full, pre-empted by a
 /// Large+ job, or the LIVE session ends. Large+ jobs always use their own
-/// standalone sheet. Layout selection is injected because the selection
-/// policy must not be guessed or alter the approved T1-T6 geometry.
+/// standalone sheet. On opening a new combined sheet, the number of eligible
+/// Free/Small jobs already waiting selects capacity: 1-4 -> 4 slots, 5 -> 5,
+/// 6+ -> 6. One layout is then selected 50:50 from that capacity's approved
+/// pair and remains fixed until the sheet is rolled.
 class FreeSmallSheetSegmenter {
-  FreeSmallSheetSegmenter({required this.chooseTemplate});
+  FreeSmallSheetSegmenter({Random? random}) : _random = random ?? Random();
 
-  final FreeSmallSheetTemplate Function() chooseTemplate;
+  final Random _random;
 
   _OpenSmallSheet? _openSheet;
   int _nextSheetNumber = 0;
@@ -108,6 +144,10 @@ class FreeSmallSheetSegmenter {
   PrintSheetPlacement placeCard({
     required String requestId,
     required PrintSheetRequestKind kind,
+
+    /// Number of currently available Free/Small jobs, including this request.
+    /// Required only when a new combined sheet must be opened.
+    int? availableFreeSmallCards,
   }) {
     final cleanRequestId = requestId.trim();
     if (cleanRequestId.isEmpty) {
@@ -135,19 +175,13 @@ class FreeSmallSheetSegmenter {
 
     var sheet = _openSheet;
     if (sheet == null) {
-      final selected = chooseTemplate();
-      final approved = FreeSmallSheetTemplate.approved.any(
-        (item) =>
-            item.templateId == selected.templateId &&
-            item.capacity == selected.capacity,
-      );
-      if (!approved) {
-        throw ArgumentError.value(
-          selected,
-          'chooseTemplate',
-          'must return one of the approved T1-T6 templates',
-        );
+      if (availableFreeSmallCards == null) {
+        throw ArgumentError.notNull('availableFreeSmallCards');
       }
+      final selected = FreeSmallSheetTemplate.chooseForAvailableCards(
+        availableFreeSmallCards: availableFreeSmallCards,
+        random: _random,
+      );
       sheet = _OpenSmallSheet(
         sheetNumber: ++_nextSheetNumber,
         template: selected,
