@@ -36,7 +36,7 @@
 
 - Pipeline GitHub Actions Run #58 lulus formatter/analyzer/tes/build pada `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`, tetapi ini hanya keberhasilan CI.
 - Pengguna telah mengunduh APK Run #58 dan menyatakan APK gagal saat dicoba. Tahap/gejala belum dijelaskan; jangan menebak penyebab atau meminta instal ulang artifact yang sama.
-- Pengguna menilai preview PNG Run #58 `ancur`; semua PNG run tersebut ditolak sebagai hasil visual dan tidak boleh dipakai sebagai referensi yang diterima.
+- Pengguna menilai tiga PNG Task 1 Run #58 yang diserahkan sebagai preview `ancur`; ketiganya ditolak sebagai hasil visual dan tidak boleh dipakai sebagai referensi yang diterima.
 - Chat lanjutan harus membaca `CURRENT_STATE.md` dan `M2_MOTION_DESIGN.md`, memeriksa HEAD aktual branch M2/workflow/source, lalu menerima penjelasan gejala pengguna dan melakukan diagnosis terarah. Jangan mengulang Run #58, audit M1, desain statis Run #53, atau fondasi yang tidak relevan.
 
 ## Catatan kesinambungan
