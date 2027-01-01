@@ -14,11 +14,11 @@ M2 belum dimulai dan harus diawali dengan audit source/aset aktual berdasarkan H
 
 - Repository resmi: yogaadiari-sys/Printer-Live; visibilitas tetap public.
 - Branch aplikasi: main.
-- HEAD main saat snapshot ini disusun: b1c22f7bf69519aee25e46bbf02f2e6a70c47692 — hanya memperbarui README agar sesuai dengan status M1 terbaru.
+- HEAD main terverifikasi pada 1 Januari 2027: 2f1d342db8397de7d67e259d290bdd74c00f0d43 — memperjelas belum adanya video pendamping atau audio printer; source aplikasi tidak berubah.
 - Commit source/aplikasi terakhir sebelum pembaruan README: 9a0324e7d5fd4f84fbb92a06e52444bad531fd3f — sinkronisasi otomatis formatting M1 dan scaffold Flutter/Android setelah validasi.
 - Commit PR #2 yang diuji oleh Actions: bbc654a9554a3b81b471c097cf1078c225d26b9.
 - PR #2 telah di-squash-merge ke main; isinya memisahkan UI Pengaturan dari implementasi SQLite melalui AppSettingsRepository.
-- Branch dokumentasi: project-notes; periksa HEAD aktual lagi saat chat baru dimulai.
+- Branch dokumentasi: project-notes; perubahan penutupan M1 tersimpan pada branch ini. Selalu periksa HEAD aktual lagi saat chat baru dimulai.
 - Workflow validasi gabungan: .github/workflows/dart-core-validation.yml. Workflow berjalan pada push main dengan path filter untuk kode/config aplikasi; perubahan dokumentasi saja tidak menjadi pemicu.
 - GitHub Actions run #41 (ID 53125584286): SUCCESS.
   - Formatter dan verifikasi format: lulus.
