@@ -40,15 +40,9 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Format Task 1 files only
+      - name: Verify formatting of Task 1 files
         working-directory: app
         run: |
-          dart format \
-            lib/engine/printer_stage.dart \
-            lib/engine/printer_artwork_to_curl.dart \
-            test/engine/printer_artwork_to_curl_preview_test.dart \
-            test/engine/printer_stage_geometry_test.dart \
-            test/engine/runtime_asset_archive_test.dart
           dart format --output=none --set-exit-if-changed \
             lib/engine/printer_stage.dart \
             lib/engine/printer_artwork_to_curl.dart \
