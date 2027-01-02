@@ -56,6 +56,8 @@ class PrinterArtworkToCurl {
   /// coordinates, never card identity or slot order.
   static ui.Offset? mapSheetPoint(ui.Offset source, double progress) {
     final t = _ease(progress);
+    if (t == 0) return source;
+
     final foldY =
         initialFoldSourceY - (initialFoldSourceY - finalFoldSourceY) * t;
     final feedOffset = flatToCurlY - foldY;
