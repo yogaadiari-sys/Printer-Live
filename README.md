@@ -10,7 +10,7 @@ Repository resmi: https://github.com/yogaadiari-sys/Printer-Live
 - `project-notes`: spesifikasi, keputusan, status dan panduan handoff.
 - Baseline bersih immutable: `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, branch `m2/task1-paper-surface-rebuild-20270102`.
 - Pendekatan B `m2/task1-approach-b-artwork-mesh-20270102` dihentikan pada `dd8b0d2`; jangan dilanjutkan/port.
-- Pendekatan C aktif: `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
+- Pendekatan C aktif: `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`.
 - Run #71 `m2/task1-grid-canvas2d-clean-20270102`, HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d`, ditolak visual dan dibekukan.
 
 Baca sebelum melanjutkan chat:
@@ -22,17 +22,29 @@ Baca sebelum melanjutkan chat:
 - [SPEC](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/SPEC.md)
 - [DECISION_LOG](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/DECISION_LOG.md)
 
-## Hasil Run #76
+## Validasi Run #76–#78
 
-Run #76 ID `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `pfp-m2-visual-previews-76`, ID `18458094821`, berisi tiga PNG paper-surface: idle grid, unwrapped texture, curl detail. [Buka run](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53282350372).
+Run #76 membuktikan mapping idle awal, bukan penerimaan Tahap 1. Unwrapped texture masih membawa shadow curl.
 
-Idle mesh tampak selaras dengan kertas pada background resmi. Namun unwrapped texture masih membawa gradien pencahayaan/bayangan foto di area bawah/curl; ini bukan tekstur dasar/albedo kertas yang bersih. Belum ada feed/occlusion dinamis yang dibuktikan. APK tidak dibuat (`BUILD_APK=false`).
+- Run #77 gagal analyzer dan diperbaiki dalam source commit final.
+- Run #78: formatter/analyzer lulus; 32 tests pass, 1 idle reconstruction fail. MAE aktual `25.504168175245514` versus target <1.5.
+- Artifact Run #78 tidak diunggah karena tes gagal; belum ada rekonstruksi idle yang dapat diterima.
+- C HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`. Implementasi dua map cache (base residual + illumination) masih dalam diagnosis; midpoint encoding bukan albedo fisik.
+- Baseline `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` tidak berubah. APK tidak dibuat.
+
+[Run #76](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53282350372) · [Run #77](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53287835704) · [Run #78](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53288015232).
 
 ## Pekerjaan berikutnya
 
-Pisahkan/estimasi base paper texture dari illumination/shadow baked-in pada foto, lalu rekonstruksi tampilan idle terhadap background resmi. Verifikasi warna/grain dan pixel-difference di mask kertas. Setelah idle dapat direproduksi tanpa ghost/seam/blur/repetisi, lanjutkan deformasi material, perubahan shading curl, underside, feed dan body occlusion tanpa artwork. Jangan memulai artwork sebelum Tahap 1 diterima.
+**Checkpoint berikutnya: diagnosis pixel reconstruction, bukan lanjut feed/artwork.**
 
-Satu foto tidak memisahkan albedo dan illumination secara unik tanpa asumsi. Gunakan piksel aset asli dan metode terukur; jangan mengarang material atau membuat texture/background via image generation.
+1. Jangan ulang audit 165 titik, Run #76, metode B atau Run #71. Baseline tetap immutable.
+2. Isolasi UV/material sampling, alpha/coverage, base-only draw, illumination-only draw, dua-pass compositing dan paper mask. MAE 25.504 belum mengungkap komponen penyebab.
+3. Ekspor preview base-only, illumination-only, composite, mask dan source dari `PrinterStagePainter` produksi via `Canvas(PictureRecorder)` dalam `test()` async biasa. Tambahkan nilai pixel sampel di area datar atas/tengah/bawah, transisi dan curl.
+4. Pertahankan ambang pixel-difference. Jangan mengubah rumus sebelum penyebab selisih terisolasi.
+5. Setelah idle match dan diterima, lanjutkan deformasi, curl shading, underside, feed dan body occlusion tanpa artwork. Tahap2/Run #53 dan gerakan cetak tetap terkunci.
+
+Pemisahan Gaussian sigma 5 saat ini adalah hipotesis frekuensi gambar, bukan pengukuran albedo. Satu foto tidak memisahkan reflectance dan illumination secara unik.
 
 ## Aturan kerja
 
