@@ -143,8 +143,9 @@ void main() {
     );
     expect(curlStart.dy, inInclusiveRange(1280, 1300));
     expect(curlEnd, isNotNull);
-    expect(curlEnd!.dy, inInclusiveRange(1425, 1435));
-    expect(curlEnd!.dx, greaterThan(curlStart.dx));
+    final visibleCurlEnd = curlEnd!;
+    expect(visibleCurlEnd.dy, inInclusiveRange(1425, 1435));
+    expect(visibleCurlEnd.dx, greaterThan(curlStart.dx));
     expect(
       PrinterArtworkToCurl.mapSheetPoint(
         const ui.Offset(400, 390),
@@ -316,8 +317,8 @@ void main() {
         'PFP Printer M2 Task 1 whole-sheet curl preview\n'
         'Six animated GIFs: Free/Small V3 T1-T6.\n'
         'Each GIF is generated from 17 full-resolution frames rendered by PrinterStagePainter.\n'
-        '0% shows the full approved sheet; the fold then advances as one continuous sheet surface.\n'
-        'The upper layout row remains on the curl; lower rows progressively wrap out of view.\n'
+        '0% shows the full approved sheet; artwork feeds toward the front using the background paper perspective.\n'
+        'The same sheet surface follows the fixed curl contour; upper rows remain visible while lower rows pass behind the body.\n'
         'GIFs are assembled from frames/ by app/tool/create_task1_gifs.py.\n'
         'No APK is built for this visual-preview gate.\n',
         flush: true,
