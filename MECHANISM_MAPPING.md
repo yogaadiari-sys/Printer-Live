@@ -3,12 +3,14 @@
 Status: **geometri, posisi standby, dan sambungan mekanik v2 DISETUJUI PENGGUNA 31 Desember 2026**. Dokumen ini menggantikan peta v1. Persetujuan ini mencakup anchor, titik sambungan crossbar ke kuping printhead/lubang slider, dan prinsip mekanis pemanjangan batang saat rakitan turun. Persetujuan ini **tidak** mengesahkan lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, atau reveal runtime. Semua parameter tersebut harus dirancang dari nol, dibahas, dan disetujui pengguna sebelum coding.
 
 ## Aset sumber
+
 - Latar resmi: `PFP_Printer_Static_Background_With_Paper.png`, 1536×1536, tidak diubah.
 - Aset gerak asli, tidak diubah: `01_crossbar.png`, `02_slider_left.png`, `03_slider_right.png`, `04_print_head.png`.
 - Susunan standby horizontal mengikuti preview v4 yang telah dikonfirmasi pengguna.
 - File v1 salah menentukan posisi batang berdasarkan tepi badan slider. Jangan gunakan peta v1 untuk coding.
 
 ## Titik sambungan pada PNG sumber
+
 - Lubang besar bagian dalam slider kiri: `(221.5, 132.5)`.
 - Lubang besar bagian dalam slider kanan: `(31.5, 132.5)`.
 - Kuping hitam kiri pada printhead: `(37, 87)`.
@@ -28,6 +30,7 @@ Garis tengah crossbar harus melewati pusat dua lubang slider dan pusat kedua kup
 Pusat lubang kedua slider berada pada sekitar `(206.3, 235.5)` dan `(1331.7, 235.5)`. Titik tengah kuping printhead berada pada garis Y sekitar `235.76`.
 
 ## Aturan gerak yang wajib dipertahankan
+
 1. Crossbar masuk ke lubang besar yang saling menghadap ke dalam pada slider kiri dan kanan.
 2. Crossbar terpasang pada dua kuping hitam di sisi printhead; printhead bergerak mendatar di sepanjang batang itu.
 3. Crossbar dan kedua slider bergerak bersama di atas rel samping yang merupakan bagian latar statis.
@@ -36,14 +39,16 @@ Pusat lubang kedua slider berada pada sekitar `(206.3, 235.5)` dan `(1331.7, 235
 6. Lingkungan printer, meja, dan rel pemandu tetap statis. Gambar latar resmi menjadi komposit posisi awal; selama fase feed, lembar kertas serta artwork kartu yang telah tercetak bergerak bersama menuju curl.
 
 ## Hasil pemeriksaan visual v2
+
 - `PFP_Mechanism_Standby_Composite_v2.png`: posisi standby dengan sambungan yang dikoreksi.
 - `PFP_Mechanism_Working_Composite_v2.png`: posisi kerja bawah; crossbar memanjang dan kedua ujung tetap tersambung.
-- `PFP_Mechanism_Motion_Study_v2.gif`: GIF 65 frame, sekitar 2,13 detik per putaran. Versi pertama 6 detik; GIF v2 sekitar 2,8 kali lebih cepat.
+- `PFP_Mechanism_Motion_Study_v2.gif`: GIF 65 frame, sekitar 2,13 detik per putaran.
 - `PFP_Mechanism_Motion_Study_v2_Contact_Sheet.jpg`: ringkasan beberapa keadaan gerak.
 
-GIF, contact sheet, dan nilai dalam `MECHANISM_MAPPING_v2.json` bagian `motion_study_only` hanya merupakan studi ilustratif untuk memahami hubungan mekanik. Nilai 65 frame, durasi 2130 ms, delta turun, clearance, jumlah/laju sapuan, dan nilai lain di sana **bukan** lintasan atau parameter runtime dan tidak boleh disalin ke aplikasi. Seluruh gerakan runtime harus dibuat dari nol dan disetujui pengguna. Ketebalan batang pada studi 2D dipertahankan konstan sementara panjangnya mengikuti jarak antarlubang slider.
+GIF, contact sheet, dan nilai dalam `MECHANISM_MAPPING_v2.json` bagian `motion_study_only` hanya studi ilustratif. Nilai 65 frame, durasi 2130 ms, delta turun, clearance, jumlah/laju sapuan, dan nilai lain di sana **bukan** parameter runtime dan tidak boleh disalin ke aplikasi. Ketebalan batang pada studi 2D dipertahankan konstan sementara panjangnya mengikuti jarak antarlubang slider.
 
 ## Batas integrasi
+
 Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komponen akan masuk ke satu renderer Canvas 2D yang sama. Kecepatan final, percepatan, batas lintasan, dan kelancaran di HP harus dikalibrasi di aplikasi. Jangan membuat renderer atau ticker tambahan.
 
 ## Addendum pengguna — gerak feed dan posisi akhir curl (2 Januari 2027)
@@ -53,3 +58,9 @@ Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komp
 - Kartu wajib mengikuti kontur, perspektif, dan permukaan curl secara realistis. Tidak boleh tampak seperti gambar datar/tempelan, melayang, menembus kertas, terpotong aneh, atau berubah bentuk secara tidak wajar.
 - Addendum ini mengganti aturan lama yang menyatakan kertas/curl selalu statis. Geometri, anchor, dan sambungan mekanik empat aset yang sudah disetujui tidak berubah.
 - Geometri ini adalah batas visual 2D, bukan ukuran fisik 3D. Radius/kedalaman dan metode deformasi belum ditetapkan; jangan menyalin parameter gerak dari GIF studi mekanisme.
+
+## Addendum kesinambungan — hubungan dengan grid kertas Task 1 (2 Januari 2027)
+
+- Persetujuan peta mekanisme v2 tetap berlaku dan terpisah dari pekerjaan permukaan kertas.
+- Grid helper pada branch Task 1 saat ini belum mengubah anchor, posisi standby, atau empat aset mekanik ini.
+- Persetujuan mekanisme v2 tidak berarti grid kertas, deformasi curl, feed, maupun occlusion sudah terimplementasi atau diterima. Status implementasi tersebut hanya dicatat di `CURRENT_STATE.md` dan `TASK1_PAPER_GEOMETRY.md`.

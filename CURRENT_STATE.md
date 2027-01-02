@@ -2,69 +2,75 @@
 
 Tanggal pembaruan: 2 Januari 2027
 
+## Status utama
 
-## Keputusan terbaru — baseline bersih dan grid final pengguna (2 Januari 2027)
-
-- Branch kerja baru: `m2/task1-grid-canvas2d-clean-20270102`, dibuat langsung dari commit bersih `40c493bc9db722150f525aff672908ae596ce8da`. Perbandingan GitHub menunjukkan branch baru **identik** dengan baseline (0 commit di depan/belakang).
-- Branch lama `m2/engine-player-foundation-20270101` berisi 4 commit percobaan Task 1 di atas baseline, termasuk geometri 8 penampang, modifikasi workflow, serta tes terkait. Jangan menambal atau melanjutkan source percobaan itu. Biarkan branch lama sebagai riwayat; implementasi Task 1 yang baru dimulai dari branch bersih.
-- Source pada branch bersih belum diubah dan GitHub Actions belum dijalankan. File `printer_paper_surface_geometry.dart` dari percobaan lama tidak ada pada branch bersih.
-- Grid pada gambar yang pengguna unggah adalah acuan final. Gunakan grid itu apa adanya; jangan menggantinya dengan overlay/mesh draft buatan asisten dari percobaan sebelumnya. Draft vektor/JSON/preview sebelumnya tidak disetujui sebagai pengganti grid pengguna.
-- Permukaan kertas dan seluruh artwork bergerak mengikuti grid tersebut melalui **satu Flutter Canvas 2D**. Tidak boleh menambah renderer 3D, physics engine, controller/Ticker, atau jalur render paralel.
-- Arah feed/curl yang benar: kertas terus masuk ke belakang printer dan tertutup bodi secara bertahap sampai menghilang. Tidak ada pembalikan keluar ke sisi depan.
-- Hindari tambal-sulam: jangan memperbaiki commit percobaan satu per satu. Lakukan audit baseline bersih, rancang satu implementasi utuh, audit statis dan tes secara menyeluruh, lalu satu commit koheren dan satu validasi PNG-only.
-
-## Status kerja
-
-- Repository resmi: \`yogaadiari-sys/Printer-Live\`.
-- \`main\`: M1, tidak disentuh.
-- \`m2/task1-grid-canvas2d-clean-20270102\`: branch kerja bersih Task 1 M2; basisnya tepat commit \`40c493bc9db722150f525aff672908ae596ce8da\`.
-- \`project-notes\`: dokumentasi proyek.
+- Repository resmi: `yogaadiari-sys/Printer-Live`.
+- `main`: aplikasi M1. Source aplikasi tidak diubah oleh pekerjaan Task 1 terbaru.
+- Branch implementasi aktif: `m2/task1-grid-canvas2d-clean-20270102`.
+- Branch dokumentasi: `project-notes`.
 - M1 selesai; M2 Task 1 Free/Gift Small aktif.
-- **Fokus saat ini: geometri kertas, diringkas menjadi dua tahap saja.** Gerakan mencetak baru dimulai setelah keduanya disetujui pengguna.
-- Dokumen utama: \`TASK1_PAPER_GEOMETRY.md\`. Jangan memecahnya lagi menjadi tahap perantara atau pekerjaan kecil.
+- Fokus aktif adalah **Tahap 1 geometri kertas**. Tahap 1 belum selesai dan belum disetujui pengguna. Tahap 2 belum dimulai. Gerakan mencetak belum dimulai.
 
-## Dua tahap geometri
+## HEAD, baseline, dan bukti Git
 
-1. **Tahap 1 — Rekonstruksi grid dan pembentukan permukaan kertas:** rekonstruksi semua garis/persilangan grid dan perspektif dari gambar pengguna; bentuk bidang datar, transisi, muka curl, underside yang masuk ke dalam; pisahkan layer kertas dari lingkungan; bangun koordinat material, mesh bersama, dan kontinuitas segmen kertas. Tampilkan overlay dan crop untuk diperiksa.
-2. **Tahap 2 — Integrasi artwork Run #53 dan verifikasi:** pertahankan artwork yang sudah disetujui, terapkan mapping yang sama pada kertas/artwork, periksa proporsi, sambungan, tekstur, feed/curl, underside, dan occlusion. Buat paket PNG, perbaiki hasil sampai pengguna menyetujui.
+- Baseline bersih Task 1: `40c493bc9db722150f525aff672908ae596ce8da`.
+- Branch aktif terakhir diverifikasi pada HEAD `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`.
+- Branch aktif memiliki 2 commit di atas baseline dan 0 commit di belakangnya.
+- Commit source yang memicu validasi Run #66: `a53783f10af16a04c4eee4422dd1ede7a38a6238`.
+- Setelah validasi sukses, workflow menyinkronkan formatting/build inputs melalui commit otomatis `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`.
+- Perbandingan baseline ke HEAD menunjukkan perubahan hanya pada empat file: workflow validasi, grid helper, dan dua file tes grid. Tidak ada integrasi ke `PrinterStage`, runtime asset archive, atau konfigurasi asset Flutter.
+- Branch lama `m2/engine-player-foundation-20270101` adalah percobaan terdahulu. Jangan melanjutkan, cherry-pick, atau menyalin model geometri dari branch tersebut. Branch itu disimpan sebagai riwayat.
 
-Pemisahan layer, rincian mesh, seam, artwork, curl, dan PNG adalah checklist internal di dalam dua tahap tersebut, bukan subtask terpisah.
+## Validasi terakhir — GitHub Actions Run #66
 
-## Progress Tahap 1 — belum diimplementasikan pada branch bersih
+- Run: [Dart core validation #66](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53226829983).
+- Run ID: `53226829983`; trigger SHA: `a53783f10af16a04c4eee4422dd1ede7a38a6238`.
+- Status: **SUCCESS**, selesai 2 Januari 2027.
+- Formatter, Flutter dependency resolution, Flutter analyzer, seluruh Flutter tests, dan ekspor/upload PNG diagnostik berhasil.
+- Langkah root Dart dan package PirateTok dilewati karena perubahan berada pada jalur aplikasi Flutter M2.
+- Build APK dan upload APK dilewati karena workflow menetapkan `BUILD_APK=false`.
+- Artifact visual: `pfp-m2-visual-previews-66`, ID `18436422321`, masa simpan 7 hari. [Run dan artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53226829983).
+- Makna hasil: kode yang ada lulus pemeriksaan statis/tes dan proses ekspor preview. Hasil itu **bukan** bukti visual telah diterima, aplikasi telah diuji di HP, atau Tahap 1 selesai.
 
-- Ekstraksi 165 titik dan overlay vektor yang dibuat sebelumnya adalah bahan analisis, bukan grid final yang diterima. Jangan memakai paket preview/JSON lama sebagai pengganti gambar grid pengguna.
-- Gambar grid asli pengguna tetap menjadi peta visual final; gunakan bentuk dan arah garis pada gambar tersebut secara langsung untuk implementasi Canvas 2D.
-- Pekerjaan layer/paper split dan pemetaan Canvas 2D belum dilakukan pada branch bersih.
-- Belum ada perubahan source pada branch bersih dan belum ada Actions baru.
-- Langkah berikutnya: implementasi ulang geometri kertas secara utuh dari baseline bersih, kemudian hasilkan PNG diagnostik untuk pemeriksaan. Jangan mulai gerakan mencetak.
+## Implementasi grid yang benar-benar ada
 
-## Referensi dan batas yang dipertahankan
+File baru: `app/lib/engine/printer_paper_surface_grid.dart`.
 
-- Baseline bersih: \`40c493bc9db722150f525aff672908ae596ce8da\`.
-- Run #53, source \`1c76e81c3cde6fbad6103f2888f7cfb4f9922516\`, diterima untuk komposisi statis saja.
-- Grid utama pengguna tersimpan di Library: \`/PFP Printer - Aset APK Baru/Task1_Paper_Surface_Grid_Reference.webp\`, WEBP RGB 1536×1536.
-- Pengguna menduga bagian bawah curl mungkin perlu lebih menjorok ke dalam. Belum ada angka kedalaman yang disetujui; tunjukkan lewat overlay.
-- Artwork Run #53 dipertahankan, tidak dibuat ulang. Baseline memisahkan raster transparan \`PrinterArtworkComposer\` dari background yang digambar \`PrinterStage\`.
-- Background resmi, layout Free/Small T1–T6 V3, Large+ V2, Dedication V2, geometri standby/anchor mekanisme v2 tetap dipertahankan.
-- Perbaikan lifecycle callback awal engine dan tes regresi dari evaluasi Run #58 tetap dipertahankan.
+- Artboard 1536×1536.
+- 15 baris × 11 kolom = 165 control points.
+- 14 × 10 = 140 sel; 2 segitiga per sel = 840 triangle indices.
+- Menyediakan koordinat X terukur per baris, bilinear material-coordinate lookup, outline path, triangle mesh, dan painter diagnostik.
+- `buildVertices(feedOffsetY)` saat ini hanya menambahkan offset Y seragam ke seluruh node. Ini **belum** mendeformasi permukaan menjadi transisi/curl dan belum membangun underside yang masuk ke belakang printer.
+- Tes grid memverifikasi struktur/pemetaan; tes preview mengekspor PNG diagnostik. Keduanya lulus di Run #66.
 
-## Setelah dua tahap geometri — gerakan mencetak
+## Yang belum terintegrasi / belum selesai
 
-Gerakan baru dikerjakan setelah pengguna menyetujui geometri. Perilaku cetak yang sudah dikunci tetap di \`M2_MOTION_DESIGN.md\`: satu event satu kartu tuntas, lima sapuan zig-zag aktif, nama kiri→kanan dengan sedikit stutter, bingkai clockwise, slot acak sekali per lembar, kertas tidak feed antar-kartu, return standby sebelum satu feed setelah lembar penuh.
+- `app/lib/engine/printer_stage.dart` belum berubah dari baseline: `PrinterStageImages` tetap menggunakan satu bitmap background gabungan yang sudah memuat kertas. Painter belum menggambar mesh paper surface.
+- `app/lib/engine/runtime_asset_archive.dart` belum ditambah loader asset layer tambahan.
+- `app/pubspec.yaml` masih hanya mendaftarkan runtime ZIP dan font; paket layer terpisah belum didaftarkan.
+- Layer environment-without-paper, paper texture, dan front-lip/occlusion mask belum dikomit atau dipakai runtime. Kandidat paket layer dan preview komposisi statis sempat dibuat di lingkungan kerja lokal, tetapi belum menjadi bagian repository dan belum diuji sebagai render feed dinamis.
+- Belum ada preview dari `PrinterStage` aktual pada beberapa posisi feed yang membuktikan sambungan segmen, tekstur, perspektif, curl, underside, atau occlusion.
+- Grid mesh yang ada masih tahap implementasi diagnostik. Jangan menyebutnya renderer kertas atau geometri final yang disetujui.
 
-## Riwayat source dan Actions
+## Dua tahap geometri yang disepakati
 
-- M2 README terakhir diperbarui pada commit \`edc4cff2b64d19ecfe4b8ce5a8f182d81e7c8e1d\`; cek HEAD live sebelum bekerja.
-- Percobaan Run #63 disimpan pada branch arsip \`archive/rejected-m2-task1-attempt-20270102\`, bukan baseline.
-- Model delapan penampang hanya berada pada branch percobaan lama; tidak menjadi bagian branch kerja bersih.
-- Run #64 (\`53219021836\`) gagal analyzer di \`printer_paper_surface_geometry.dart:249\`, dua error tipe \`double\` vs \`int?\`. Tes/PNG dilewati; tidak ada APK atau PNG valid.
-- Kedua tahap geometri PNG-only, tanpa APK dan tanpa \`[device-eval]\`.
-- Sebelum validasi source, audit penuh dan siapkan satu batch koheren, satu commit, satu Actions run. Periksa trigger SHA dan \`VALIDATED_SOURCE_SHA\`. Jangan menjalankan Actions untuk dokumentasi-only atau sebagai alat coba-coba.
+1. **Tahap 1 — Rekonstruksi grid dan pembentukan permukaan kertas.** Kerjakan grid sesuai gambar acuan pengguna, perspektif, pemisahan layer, koordinat material, mesh Canvas 2D, kontinuitas sambungan kertas, transisi, muka curl, underside yang masuk ke belakang printer, serta occlusion. Buktikan dengan PNG aktual.
+2. **Tahap 2 — Integrasi artwork Run #53 dan verifikasi.** Pertahankan artwork apa adanya, gunakan mapping material/mesh yang sama pada kertas dan raster artwork, verifikasi proporsi, tekstur, seam, feed/curl, underside, serta occlusion melalui PNG.
 
-## Batas scope
+Semua pemeriksaan mesh, split layer, sambungan, transisi, curl, underside, dan PNG merupakan bagian dari dua tahap ini, bukan subtask baru. Tahap 2 baru dimulai setelah Tahap 1 disetujui. Gerakan mencetak baru dimulai setelah kedua tahap diterima pengguna.
 
-Satu Canvas, satu controller/timebase/Ticker, satu player/decoder, satu audio manager. Jangan mengubah \`main\`, M1, artwork/layout, mekanisme standby/anchor v2, Task 2/3, M3, atau M4. \`commonMsgIdVerified=false\`; Gift LIVE produksi dan auto-print tetap nonaktif. Video pendamping serta efek suara final belum tersedia.
+## Referensi dan keputusan yang tidak boleh dibuka ulang
+
+- Grid acuan: Library `/PFP Printer - Aset APK Baru/Task1_Paper_Surface_Grid_Reference.webp`, WEBP RGB 1536×1536. Ambil ulang melalui Library jika tidak tersedia di sesi chat baru; jangan mengganti dengan mesh generik atau grid seragam.
+- Komposisi statis Run #53 diterima pengguna. Itu referensi artwork/komposisi statis saja, bukan gerakan atau deformasi feed/curl.
+- Pertahankan background resmi, Free/Small T1–T6 V3, Gift Large+ V2, Dedication V2, artwork, mekanisme v2, anchor, sambungan, dan posisi standby.
+- Feed harus membawa kertas serta artwork yang sudah tercetak bersama-sama masuk ke belakang printer dan tertutup bodi secara bertahap. Jangan membalik kertas keluar ke depan.
+- Bibir curl boleh menutupi bagian kartu secara progresif bila kontur dan perspektifnya benar; kartu tidak boleh tampak terpotong secara acak, melayang, menembus, atau berubah proporsi secara tidak wajar.
+- Gunakan satu Flutter Canvas 2D; jangan menambah renderer 3D, physics engine, controller/Ticker, atau jalur render paralel.
+- Dua tahap geometri PNG-only. APK baru dibuat ketika gerakan aktual siap dinilai di perangkat.
+- Run #58 APK/PNG ditolak pengguna dan tidak boleh dipakai sebagai target visual atau kalibrasi. Run #64 merupakan kegagalan analyzer pada branch percobaan lama; Run #66 adalah validasi branch bersih saat ini.
+- `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap fail-closed. Task 2/3, M3, dan M4 di luar cakupan aktif.
 
 ## Langkah berikutnya
 
-Mulai Tahap 1 pada branch \`m2/task1-grid-canvas2d-clean-20270102\` dari baseline bersih. Pakai gambar grid pengguna apa adanya dan Flutter Canvas 2D; kertas harus terus masuk ke belakang hingga tertutup bodi printer. Implementasikan satu batch utuh tanpa tambal-sulam, lalu tampilkan PNG diagnostik. Setelah Tahap 1 disetujui, lanjut Tahap 2 dengan artwork Run #53. Jangan memulai gerakan cetak sebelum keduanya disetujui.
+Lanjutkan satu batch implementasi Tahap 1 pada branch `m2/task1-grid-canvas2d-clean-20270102`: audit source baseline dan helper grid yang sudah ada, integrasikan pemisahan layer serta mesh ke painter Canvas 2D yang benar-benar merender kertas, lalu hasilkan dan inspeksi PNG diagnostik pada beberapa posisi feed. Perbaiki dalam satu rangkaian koheren dan minta penilaian visual pengguna setelah bukti aktual tersedia. Jangan memulai Tahap 2, gerakan mencetak, APK, atau mengubah `main` sebelum gate yang sesuai.

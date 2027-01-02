@@ -1,45 +1,63 @@
 # START_HERE — PFP Printer Android
 
 ## Repository dan branch
-- Repository resmi: `yogaadiari-sys/Printer-Live`.
-- `main`: aplikasi dan fondasi M1.
-- `m2/engine-player-foundation-20270101`: implementasi M2; jangan gabungkan ke `main` tanpa keputusan.
-- `project-notes`: dokumentasi proyek.
-- Selalu periksa HEAD live. SHA di catatan adalah bukti checkpoint, bukan pengganti pemeriksaan branch saat ini.
 
-## Urutan mulai kerja
-1. Periksa branch, HEAD, perubahan terakhir, workflow, dan status Actions secara langsung di GitHub.
-2. Baca `CURRENT_STATE.md`.
-3. Baca hanya bagian `SPEC.md` dan `DECISION_LOG.md` yang berkaitan dengan pekerjaan.
-4. Untuk Task 1, baca `TASK1_PAPER_GEOMETRY.md` terlebih dahulu. Ikuti dua tahap geometri saja; gerakan mencetak menunggu persetujuan kedua tahap. Baca `M2_MOTION_DESIGN.md`, `MECHANISM_MAPPING.md`, dan `MECHANISM_MAPPING_v2.json` bila relevan.
-5. Audit source, aset, tes, dan workflow yang benar-benar akan disentuh. Dokumentasi tidak membuktikan fitur sudah ada di source.
+- Repository resmi: `yogaadiari-sys/Printer-Live`.
+- `main`: source aplikasi M1. Jangan mengubah source M1 atau menggabungkan M2 tanpa keputusan terpisah.
+- Branch kerja Task 1 aktif: `m2/task1-grid-canvas2d-clean-20270102`.
+- Branch dokumentasi: `project-notes`.
+- Branch `m2/engine-player-foundation-20270101` adalah percobaan Task 1 terdahulu; jangan meneruskan atau menyalin model geometri dari sana.
+- Selalu periksa HEAD live. SHA yang ditulis di dokumen adalah checkpoint, bukan pengganti pemeriksaan branch aktual.
+
+## Urutan awal untuk setiap chat
+
+1. Periksa branch, HEAD, perubahan terakhir, workflow, Actions run terakhir, dan artifact yang tersedia secara langsung di GitHub.
+2. Baca `README.md` pada `main`, lalu dokumen ini dan `CURRENT_STATE.md` dari `project-notes`.
+3. Baca `TASK1_PAPER_GEOMETRY.md` untuk pekerjaan Task 1. Baca bagian relevan `SPEC.md` dan `DECISION_LOG.md`; jangan mengulang keputusan yang sudah dikunci.
+4. Baca `M2_MOTION_DESIGN.md`, `MECHANISM_MAPPING.md`, dan `MECHANISM_MAPPING_v2.json` bila menyentuh gerakan atau mekanisme.
+5. Audit source, aset, tes, dan workflow aktual yang akan disentuh. Catatan status tidak membuktikan fitur sudah terintegrasi ke aplikasi.
+
+## Kondisi pekerjaan yang wajib dipahami
+
+- M1 selesai. M2 Task 1 Free/Gift Small aktif.
+- Task 1 geometri hanya mempunyai **dua tahap besar**:
+  1. Rekonstruksi grid dan pembentukan permukaan kertas sampai sambungan, transisi, curl, underside, dan occlusion benar.
+  2. Integrasi artwork Run #53 tanpa membuat ulang artwork, lalu verifikasi mapping bersama, proporsi, tekstur, curl, dan occlusion.
+- Jangan memecah dua tahap ini menjadi subtask/commit kecil buatan. Periksa bagian teknis sebagai satu batch yang koheren.
+- Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima pengguna.
+- Tahap geometri memakai PNG-only; jangan membuat APK atau mengaktifkan `[device-eval]`.
+- Pengguna tidak perlu menentukan detail teknis implementasi. Tentukan metode teknis yang paling tepat berdasarkan spesifikasi, pertahankan kualitas dan performa, lalu minta persetujuan pengguna hanya pada gate visual yang memang membutuhkan penilaian.
+- Jangan menanyakan ulang keputusan produk yang sudah tercatat. Jangan meminta pengguna melakukan Git, terminal, atau pekerjaan teknis yang dapat dijalankan langsung melalui GitHub.
+
+## Status implementasi terbaru
+
+Rujuk `CURRENT_STATE.md`. Fakta penting yang tidak boleh terlewat:
+- Branch Task 1 aktif dibuat dari baseline bersih `40c493bc9db722150f525aff672908ae596ce8da`.
+- Grid helper Canvas 2D dan tesnya sudah ada di branch aktif. GitHub Actions Run #66 SUCCESS, tetapi hanya membuktikan formatter/analyzer/tes/ekspor preview berhasil.
+- Mesh masih berupa helper diagnostik dan translasi vertikal seragam; belum menjadi renderer permukaan kertas yang terintegrasi.
+- `PrinterStage` masih memakai background gabungan. Pemisahan layer environment/paper/front-lip belum masuk repository/runtime.
+- Karena itu Tahap 1 belum selesai dan belum disetujui. Tahap 2 belum dimulai.
+- Run #66 tidak membangun APK. Artifact visual tersedia untuk pemeriksaan, tetapi CI SUCCESS bukan persetujuan visual.
+
+## Aturan teknis dan batas scope
+
+- Pertahankan satu Flutter Canvas 2D; jangan tambah renderer 3D, physics engine, ticker/controller, atau jalur render paralel.
+- Lingkungan printer/meja/rel tetap statis. Kertas dan artwork bergerak bersama menuju belakang printer dan tertutup bodi secara bertahap sampai menghilang. Jangan membalikkan kertas keluar ke sisi depan.
+- Jaga background resmi, layout yang diterima, artwork Run #53, geometri mekanisme/anchor v2, dan posisi standby.
+- Semua lintasan, timing, speed, acceleration, durasi, return, dan parameter gerak runtime harus dibuat untuk implementasi baru serta disetujui sebelum coding gerak. Jangan memakai angka dari GIF studi, APK/run lama, branch percobaan, akun GitHub lama, atau repository lama.
+- Jangan mengubah `main`, M1, Task 2/3, M3, atau M4 untuk menyelesaikan Task 1.
+- `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap nonaktif.
+- Jangan membangun APK sampai pengguna siap menilai gerakan aktual pada perangkat. Jangan menyebut performa ringan tanpa pengukuran di perangkat sasaran.
 
 ## Fungsi tiap catatan
-- `CURRENT_STATE.md`: status terkini, bukti terakhir, batas implementasi, dan satu langkah berikutnya. Bukan jurnal harian.
-- `SPEC.md`: kebutuhan dan aturan produk yang masih berlaku.
-- `DECISION_LOG.md`: keputusan pengguna yang sudah dikunci, keputusan yang ditolak, dan hal yang tidak boleh dibuka ulang.
-- `M2_MOTION_DESIGN.md`: arahan gerak tiga task, terutama detail Task 1 yang sedang dikerjakan.
-- `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`: geometri mekanik yang disetujui. Gunakan v2; peta v1 sudah salah dan tidak dipakai.
 
-## Aturan kerja penting
-- Fokus aktif: M2 Task 1 Free/Gift Small. Geometri kertas diringkas menjadi dua tahap saja: (1) rekonstruksi grid dan pembentukan permukaan kertas; (2) integrasi artwork Run #53, pemeriksaan sambungan/curl, dan verifikasi PNG sampai disetujui. Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima. Jangan memecahnya lagi menjadi banyak subtask/commit kecil.
-- Jangan menanyakan ulang keputusan yang sudah tercatat. Ketidaklengkapan catatan tidak membuktikan pengguna belum pernah menjelaskan sesuatu. Periksa percakapan yang tersedia terlebih dahulu; jangan mengganti penjelasan pengguna dengan rancangan generik.
-- Jangan mengubah layout, artwork, geometri, anchor, atau posisi standby yang sudah disetujui.
-- Semua lintasan dan parameter gerak runtime harus mengikuti arahan pengguna serta dibuat untuk implementasi baru. Angka dari GIF/studi ilustratif atau eksperimen lama bukan parameter runtime.
-- Percobaan geometri Task 1 terbaru belum disetujui dan Run #64 gagal analyzer. Jangan menganggap source geometri saat ini final. APK dan preview PNG Run #58 juga telah DITOLAK pengguna: APK dilaporkan gagal saat dicoba dan PNG dinilai rusak. Jangan menganggap implementasi itu diterima atau memakai preview Run #58 sebagai target visual. Jangan pula membangun ulang seluruh proyek tanpa diagnosis; tunggu penjelasan gejala, cocokkan dengan source/artefak, lalu tentukan perbaikan berdasarkan bukti.
-- Pertahankan satu alur mesin cetak: satu queue/consumer saat tahapnya aktif, satu Canvas renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager. Jangan membuat jalur paralel.
-- Kualitas visual dan gerak tidak boleh dikurangi demi menekan RAM/CPU. Ukur performa pada APK dan perangkat sasaran sebelum membuat klaim.
-- Tahap geometri kertas Task 1 memakai PNG-only tanpa APK; tahap ini baru selesai setelah persetujuan visual pengguna. APK hanya dibuat pada gate evaluasi gerakan di perangkat ketika pengguna siap. Workflow M2 memformat dan meng-commit source sebelum analyzer/test/preview; gunakan VALIDATED_SOURCE_SHA untuk seluruh hasil. Perubahan dokumentasi saja tidak memerlukan Actions.
-- Sebelum Actions, audit seluruh batch, format, import, dependensi, tes, dan workflow. Jalankan satu validasi gabungan yang siap; hindari run kecil/duplikat.
+- `CURRENT_STATE.md`: snapshot fakta status aktif, HEAD/source, hasil Actions, batas implementasi, dan satu langkah kerja berikutnya.
+- `SPEC.md`: kebutuhan produk dan roadmap.
+- `DECISION_LOG.md`: keputusan pengguna yang dikunci dan penolakan penting; bukan log harian.
+- `TASK1_PAPER_GEOMETRY.md`: spesifikasi dan status dua tahap geometri Task 1.
+- `M2_MOTION_DESIGN.md`: keputusan gerakan yang sudah dikonfirmasi serta status kesiapan implementasi gerak.
+- `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`: geometri mekanisme/anchor yang disetujui. Jangan gunakan peta v1.
 
-## Checkpoint evaluasi terakhir — Run #58 ditolak pengguna
+## Setelah pekerjaan
 
-- Pipeline GitHub Actions Run #58 lulus formatter/analyzer/tes/build pada `VALIDATED_SOURCE_SHA=3040e1516d011c7c53e086d5b8c463f047f968d9`, tetapi ini hanya keberhasilan CI.
-- Pengguna telah mengunduh APK Run #58 dan menyatakan APK gagal saat dicoba. Tahap/gejala belum dijelaskan; jangan menebak penyebab atau meminta instal ulang artifact yang sama.
-- Pengguna menilai tiga PNG Task 1 Run #58 yang diserahkan sebagai preview `ancur`; ketiganya ditolak sebagai hasil visual dan tidak boleh dipakai sebagai referensi yang diterima.
-- Chat lanjutan harus membaca `CURRENT_STATE.md` dan `M2_MOTION_DESIGN.md`, memeriksa HEAD aktual branch M2/workflow/source, lalu menerima penjelasan gejala pengguna dan melakukan diagnosis terarah. Jangan mengulang Run #58, audit M1, desain statis Run #53, atau fondasi yang tidak relevan.
-
-## Catatan kesinambungan
-Perbarui `CURRENT_STATE.md` setelah perubahan source atau hasil validasi yang mengubah status. Tambahkan ke `DECISION_LOG.md` hanya keputusan baru yang benar-benar dikunci atau penolakan penting. Jangan menyalin seluruh checkpoint ke banyak dokumen. Jaga catatan singkat, spesifik, dan bebas pengulangan.
-
-Gunakan Bahasa Indonesia yang sederhana. Jelaskan hasil dan blocker secara langsung; jangan meminta pengguna membaca log atau mengulang jawaban yang sudah diberikan.
+Perbarui `CURRENT_STATE.md` setelah perubahan source atau validasi yang mengubah status. Tambahkan `DECISION_LOG.md` hanya jika ada keputusan pengguna baru atau penolakan penting. Jangan menyalin checkpoint panjang ke semua dokumen. Perubahan dokumentasi saja tidak memerlukan workflow aplikasi.
