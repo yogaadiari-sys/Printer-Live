@@ -27,13 +27,13 @@ Dokumen eksperimen lama adalah arsip, bukan instruksi implementasi. Jangan ulang
 Verifikasi HEAD aktual setiap branch di GitHub saat chat baru dimulai. SHA di ACTIVE_WORK.md adalah checkpoint, bukan pengganti pemeriksaan live.
 
 ## Klarifikasi Task 1 yang wajib diikuti
-- **Kertas, curl, printer, meja, rel, dan background resmi tetap diam.** Tidak ada simulasi fisik kertas bergerak, deformasi seluruh lembar, atau physics engine.
-- Yang berubah hanya tampilan artwork kartu. Artwork ditransformasikan di Canvas 2D agar **terlihat seolah-olah kartu mengikuti kertas yang menggulung ke area curl**.
-- Kartu terakhir tetap terlihat pada muka curl di dalam kotak oranye; tepi atasnya tidak boleh melewati sekitar Y=1300.
-- Kartu-kartu sebelumnya tertutup dan hilang secara progresif di balik badan printer.
-- Gunakan clipping, perspektif/lengkung artwork, dan occlusion dari bagian badan printer yang memang terlihat pada aset resmi. Background master tidak boleh diedit atau diganti.
-- Tidak diperlukan clean plate, backing buatan, atau gambar lingkungan tambahan. Jangan gunakan aset model-generated sebagai backing.
-- Preview yang dinilai harus memperlihatkan artwork kartu sebenarnya pada beberapa posisi transformasi, bukan hanya grid, mesh, atau permukaan kertas kosong.
+**Baca TASK1_FREE_SMALL_CURL_INTERPRETATION.md terlebih dahulu. Dokumen itu adalah spesifikasi visual otoritatif Task 1.**
+- T1/T2 berisi 4 kartu, T3/T4 5 kartu, dan T5/T6 6 kartu. Semua kartu menempati slot V3 yang telah disetujui sebelum satu lembar penuh menjalani fase curl.
+- Yang menggulung secara visual adalah satu lembar beserta satu komposit artwork-nya. Transformasi/pemetaan berlaku ke seluruh raster secara kontinu; bukan loop transformasi untuk setiap kartu.
+- Kartu pada posisi/baris atas layout menjadi yang masih terlihat pada curl; kartu di bawahnya berangsur tertutup dan hilang. Jangan memilih kartu berdasarkan slot terakhir/indeks array.
+- Ukuran dan proporsi kartu dipertahankan semaksimal mungkin; perspektif harus konsisten dengan kontur kertas/curl. Tidak boleh ada kartu melayang atau muncul di dalam mesin.
+- Background, kertas, curl, printer, meja, dan rel tetap diam. Ini ilusi 2D pada artwork, bukan simulasi fisik kertas.
+- Preview wajib berupa enam GIF animasi T1–T6 dari lembar penuh ke akhir curl, dibuat dari artwork dan painter nyata. CI bukan penerimaan visual.
 
 ## Aturan kerja
 - Jangan mengubah source M1 pada main.
@@ -42,8 +42,8 @@ Verifikasi HEAD aktual setiap branch di GitHub saat chat baru dimulai. SHA di AC
 - Jangan menambah renderer, controller, ticker, queue, consumer, player, atau audio manager paralel.
 - Tim menentukan detail teknis; jangan membebankan pilihan Canvas/mesh/algoritme kepada pengguna. Tanyakan hanya bila perilaku produk memang belum jelas.
 - Gabungkan perubahan teknis yang saling terkait dalam satu batch yang bisa diuji. Jangan membuat micro-task atau dokumen status baru untuk setiap eksperimen.
-- Preview visual harus memakai artwork Free/Small nyata, dari painter produksi, pada state 0%, 25%, 50%, 75%, dan 100%. Sertakan contact sheet dan PNG resolusi penuh.
-- Preview ini PNG-only; APK diperlukan nanti saat pengguna diminta menguji gerakan/audio aktual di perangkat.
+- Preview visual Task 1 harus berupa enam GIF (T1–T6), dengan frame perantara yang cukup. Sertakan contact sheet/still pembanding dan README. GIF wajib menjadi media utama penilaian gerak.
+- Jangan buat APK hanya untuk preview visual; APK diperlukan nanti saat pengguna diminta menguji gerakan/audio aktual di perangkat.
 
 ## Urutan otoritas
 1. Instruksi terbaru pengguna yang eksplisit.
