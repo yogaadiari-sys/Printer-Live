@@ -12,7 +12,7 @@ env:
   BUILD_APK: 'false'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: m2-task1-artwork-to-curl-${{ github.ref }}
@@ -66,27 +66,6 @@ jobs:
       - name: Test Flutter app and export Task 1 PNGs
         working-directory: app
         run: flutter test --no-pub
-
-      - name: Synchronize formatted Task 1 files
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add -- \
-            app/lib/engine/printer_stage.dart \
-            app/lib/engine/printer_artwork_to_curl.dart \
-            app/test/engine/printer_artwork_to_curl_preview_test.dart \
-            app/test/engine/printer_stage_geometry_test.dart \
-            app/test/engine/runtime_asset_archive_test.dart
-          if git diff --cached --quiet; then
-            echo "Task 1 Dart files are already formatted."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "style(m2): format Task 1 artwork preview source [skip ci]"
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload PNG previews
         if: success()

@@ -79,18 +79,17 @@ class PrinterArtworkToCurl {
       return;
     }
 
-    // Follow the visible paper silhouette in the official 1536² background.
-    // Keep this clip wider than the approved V3 safe-print area so outer slots
-    // in T3-T6 are not clipped as their artwork approaches the curl.
+    // Match the paper silhouette in the immutable official background.
+    // This clip covers the flat sheet and the visible curl face only.
     final surface = ui.Path()
-      ..moveTo(190, 154)
-      ..lineTo(1348, 154)
-      ..lineTo(1515, 1265)
-      ..lineTo(1480, 1340)
-      ..lineTo(1460, 1435)
-      ..lineTo(76, 1435)
-      ..lineTo(56, 1340)
-      ..lineTo(20, 1265)
+      ..moveTo(292, 154)
+      ..lineTo(1240, 154)
+      ..lineTo(1491, 1265)
+      ..lineTo(1485, 1340)
+      ..lineTo(1458, 1435)
+      ..lineTo(78, 1435)
+      ..lineTo(51, 1340)
+      ..lineTo(45, 1265)
       ..close();
     final sourceRect = const ui.Rect.fromLTWH(0, 0, 1536, 1536);
     final paint = ui.Paint()
@@ -122,26 +121,32 @@ class PrinterArtworkToCurl {
   }
 
   static List<ui.Offset> _mouthTarget(List<ui.Offset> source) {
-    final b = _bounds(source);
-    const scale = 0.94;
+    // Every preceding card follows the same continuous paper-feed direction.
+    // Keeping one shared displacement field preserves all physical slot gaps;
+    // independently converging every card on the mouth caused visible overlap.
     return source
-        .map(
-          (p) => ui.Offset(
-            curlCenterX + (p.dx - curlCenterX) * scale,
-            bodyMouthY - (b.bottom - p.dy) * scale,
-          ),
-        )
+        .map((p) {
+          final depth = ((p.dy - 250) / 850).clamp(0.0, 1.0).toDouble();
+          final horizontalScale = 0.88 + depth * 0.06;
+          final x =
+              curlCenterX +
+              (p.dx - curlCenterX) * horizontalScale +
+              (p.dy - 250) * 0.012;
+          final y = 250 + (p.dy - 250) * 0.94 - 850;
+          return ui.Offset(x, y);
+        })
         .toList(growable: false);
   }
 
   static List<ui.Offset> _curlTarget(List<ui.Offset> source) {
-    final width = _bounds(source).width.clamp(260.0, 360.0).toDouble();
-    final half = width / 2;
+    final sourceWidth = _bounds(source).width;
+    final topHalfWidth = sourceWidth * 0.45;
+    final bottomHalfWidth = sourceWidth * 0.40;
     return [
-      ui.Offset(curlCenterX - half, curlTopY),
-      ui.Offset(curlCenterX + half, curlTopY),
-      ui.Offset(curlCenterX + half - 22, curlBottomY),
-      ui.Offset(curlCenterX - half + 22, curlBottomY),
+      ui.Offset(curlCenterX - topHalfWidth, curlTopY),
+      ui.Offset(curlCenterX + topHalfWidth, curlTopY),
+      ui.Offset(curlCenterX + bottomHalfWidth, curlBottomY),
+      ui.Offset(curlCenterX - bottomHalfWidth, curlBottomY),
     ];
   }
 
