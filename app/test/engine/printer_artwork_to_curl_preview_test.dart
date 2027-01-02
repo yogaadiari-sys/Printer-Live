@@ -135,7 +135,7 @@ void main() {
     expect(topRowTop, isNotNull);
     expect(upperRight!.dx - upperLeft!.dx, greaterThan(190));
     expect(topRowBottom!.dy - topRowTop!.dy, inInclusiveRange(140, 180));
-    expect(topRowTop.dy, greaterThanOrEqualTo(1260));
+    expect(topRowTop!.dy, greaterThanOrEqualTo(1260));
     expect(topRowBottom.dy, lessThanOrEqualTo(1435));
   });
 
@@ -168,11 +168,11 @@ void main() {
       try {
         for (var pattern = 1; pattern <= 6; pattern++) {
           final sheet = 'T$pattern';
-          final slots = PrinterArtworkToCurl.readSlotQuads(archive, sheet);
+          final slotCount = PrinterArtworkToCurl.readSlotCount(archive, sheet);
           final artwork = await composer.prepareFreeSmallSheet(
             sheetTemplateId: sheet,
             cards: [
-              for (var i = 0; i < slots.length; i++)
+              for (var i = 0; i < slotCount; i++)
                 PrinterCardArtworkInput(
                   templateId: profiles[i % profiles.length],
                   avatarBytes: avatar,
@@ -303,7 +303,7 @@ void main() {
               .length,
           6 * framesPerTemplate,
         );
-        expect(output.listSync().whereType<File>().length, 19);
+        expect(output.listSync().whereType<File>().length, 20);
       } finally {
         for (final image in thumbs) {
           image.dispose();
