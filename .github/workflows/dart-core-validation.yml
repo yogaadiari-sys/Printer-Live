@@ -26,7 +26,7 @@ permissions:
 
 concurrency:
   group: dart-core-validation-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102' }}
+  cancel-in-progress: true
 
 jobs:
   validate:
