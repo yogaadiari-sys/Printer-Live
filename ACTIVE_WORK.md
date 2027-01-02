@@ -46,6 +46,12 @@ Branch B, Run #71, baseline lama, eksperimen C, dan hasil dari repository/akun l
 - [Run #118](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53320381544) — SUCCESS pada SHA sebelumnya \`ab044eb6ef296262a07384e96254591f5015ea39\`; preview kandidat, superseded oleh artifact Run #120.
 - Run #116–#117: kegagalan analyzer/format yang tercatat sebagai pelajaran preflight. Run #114–#115: analyzer membaca salinan file Dart di direktori build. Jangan mengulang SHA gagal tersebut.
 
+## Aset dan referensi kerja
+
+- Folder aset kerja yang disediakan pengguna: Library ChatGPT `/PFP Printer - Aset APK Baru`. Gunakan background statis resmi, empat PNG mekanisme v4, paket artwork Free/Small T1–T6 V3, dan mapping/layout yang sudah disetujui. Aset runtime yang dipakai aplikasi harus berada di repository, bukan bergantung pada Library saat runtime.
+- Video referensi gerak: Library root, `Screenrecorder-2026-12-10-05-44-04-957.mp4` (sekitar 4 menit 26 detik). Gunakan untuk menganalisis lintasan dan perilaku mekanisme. Track audio rekaman tersebut bukan sumber efek suara printer.
+- Jangan mencari/menarik ulang aset dari Dropbox. Jangan memakai file backing/clean-plate atau aset mekanisme model-generated yang sebelumnya ditolak.
+
 ## Status source M2 saat ini
 
 Source HEAD \`23a1e20666fec4623f28e6c30221b7e675978985\` berisi:

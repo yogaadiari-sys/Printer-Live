@@ -33,7 +33,7 @@
 - Gunakan artwork Free/Small nyata hasil komposisi template dan painter Canvas yang sama dengan jalur aplikasi. Jangan mengganti preview dengan grid kosong atau gambar ilustrasi buatan.
 - Sertakan contact sheet/frame still yang membantu membandingkan T1–T6, serta README yang menyatakan template dan parameter frame.
 - GIF harus memperlihatkan bahwa tata letak relatif tetap terikat pada satu lembar, kartu bawah berangsur hilang, kartu atas yang tersisa mengikuti kontur curl, skala tidak mengecil secara arbitrer, dan tidak ada kartu di dalam mesin.
-- Lulus formatter, analyzer, test, atau CI bukan persetujuan visual pengguna. Jangan menyatakan Task 1 diterima sebelum GIF dinilai pengguna.
+- Lulus formatter, analyzer, test, atau CI bukan persetujuan visual pengguna. Status penerimaan preview GIF dicatat pada bagian 5; status penyelesaian seluruh Task 1 dicatat di ACTIVE_WORK.md.
 - Preview visual tidak memerlukan APK. Jangan membuat APK sampai gate uji gerakan/audio aktual di perangkat memang diperlukan.
 
 ## 5. Status penerimaan preview — 2 Januari 2027
