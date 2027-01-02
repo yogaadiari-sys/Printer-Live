@@ -152,11 +152,11 @@ void main() {
       0.6,
     );
     final upperLeftAtEnd = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(535.4, 425.2),
+      const ui.Offset(535.4, 360),
       1,
     );
     final upperRightAtEnd = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(939.3, 416.3),
+      const ui.Offset(939.3, 360),
       1,
     );
 
@@ -188,6 +188,22 @@ void main() {
     expect(lowerRowEdgeDuringFeed, isNotNull);
     expect(upperLeftAtEnd, isNotNull);
     expect(upperRightAtEnd, isNotNull);
+    // The card centers pass behind the printer, but the upper-row portions
+    // touching the visible curl face must remain mapped on the sheet surface.
+    expect(
+      PrinterArtworkToCurl.mapSheetPoint(
+        const ui.Offset(535.4, 425.2),
+        1,
+      ),
+      isNull,
+    );
+    expect(
+      PrinterArtworkToCurl.mapSheetPoint(
+        const ui.Offset(939.3, 416.3),
+        1,
+      ),
+      isNull,
+    );
     expect(
       PrinterArtworkToCurl.mapSheetPoint(const ui.Offset(600, 636), 1),
       isNull,
