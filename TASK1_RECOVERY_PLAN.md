@@ -121,3 +121,12 @@ Arah aktif Task 1 adalah **Pendekatan C: selesaikan geometri dan material permuk
 - Actions Run #74: `53280995948`, head `a9eaf3c`. Formatter, Flutter setup, dependency resolution, dan `flutter analyze` sudah SUCCESS. Saat catatan ini dibuat, `flutter test` masih IN_PROGRESS; belum ada artifact PNG. `BUILD_APK=false`; APK tidak dibangun.
 - Run #73 pada `c7f2a59` gagal analyzer karena helper import dan dua resource material diwajibkan oleh fixture synthetic lama. Kedua masalah diperbaiki pada `a9eaf3c`; jangan mengulang error tersebut.
 - Setelah Run #74 selesai, periksa artifact PNG satu per satu: idle-grid dari painter runtime, paper-material-unwrapped, dan curl-detail. Periksa apakah kertas cocok dengan latar statis, tidak double/ghost/seam, dan tekstur tidak blur/warp. Jangan anggap tahap geometri diterima hanya karena CI lulus.
+
+
+## Aturan tes visual Task 1 — wajib async biasa
+
+- Semua tes diagnostik/ekspor PNG untuk geometri kertas wajib memakai `test('...', () async { ... })`, bukan `testWidgets`.
+- Jangan memakai fake widget scheduler, `pumpWidget`, `tester.runAsync`, `RenderRepaintBoundary.toImage`, atau capture berbasis widget test. Pendekatan tersebut berulang kali macet pada pengujian sebelumnya.
+- Untuk PNG painter runtime, panggil kelas `PrinterStagePainter` produksi secara langsung pada `Canvas(PictureRecorder)`, lalu gunakan `Picture.toImage` dan encode PNG. Ini tetap painter yang sama dengan runtime aplikasi, bukan renderer alternatif.
+- Hindari tes widget tambahan hanya untuk mengambil screenshot. Satu async test boleh menghasilkan semua bukti PNG yang dibutuhkan.
+- Pada HEAD branch C `f2b65aecf00e6486a27c23090ce0a5ce1976c5cb`, file `printer_paper_surface_material_preview_test.dart` sudah memakai pola ini. Run #74 `53280995948` masih menjalankan commit sebelumnya `a9eaf3c`, yang memiliki testWidgets lama; hasil run tersebut bukan validasi tes async terbaru.
