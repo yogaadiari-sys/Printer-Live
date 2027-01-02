@@ -14,7 +14,7 @@ Checkpoint: **2 Januari 2027**
 
 | Branch | HEAD | Status |
 |---|---|---|
-| `main` | `7e2c5e644804e55628722ac25c6a2779eb4aac04` | README status proyek; source M1 tidak berubah. |
+| `main` | `0756163a47c6781f136c67fd1058f1a969e29370` | README status proyek; source M1 tidak berubah. |
 | `project-notes` | Verifikasi live HEAD | Dokumentasi kanonis. |
 | `m2/task1-paper-surface-rebuild-20270102` | `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` | Baseline bersih, immutable. |
 | `m2/task1-approach-b-artwork-mesh-20270102` | `dd8b0d237da589741c84a751c2845e6f64ffeee1` | Dihentikan/superseded; jangan port. |
