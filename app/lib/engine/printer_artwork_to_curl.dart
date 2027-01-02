@@ -67,9 +67,7 @@ class PrinterArtworkToCurl {
     final curlEndSourceY = foldY + curlSourceSpan;
     if (source.dy > curlEndSourceY) return null;
 
-    final v = ((source.dy - foldY) / curlSourceSpan)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    final v = ((source.dy - foldY) / curlSourceSpan).clamp(0.0, 1.0).toDouble();
     final arc = 0.65 * v + 0.35 * math.sin(v * math.pi / 2);
     final sideCompression =
         1 - (1 - paperWidthScaleAtBottom) * math.sin(v * math.pi / 2);
@@ -85,11 +83,7 @@ class PrinterArtworkToCurl {
   /// The horizontal strips are only tessellation bands of the same full
   /// raster. They share one continuous point mapping and do not correspond to
   /// card boundaries or template slots.
-  static void draw(
-    ui.Canvas canvas,
-    ui.Image artwork,
-    double progress,
-  ) {
+  static void draw(ui.Canvas canvas, ui.Image artwork, double progress) {
     if (artwork.width != 1536 || artwork.height != 1536) {
       throw ArgumentError('Expected one complete 1536² sheet artwork raster.');
     }
@@ -119,9 +113,7 @@ class PrinterArtworkToCurl {
     // Flat portion: the whole raster translates together, clipped at the
     // moving fold line. This preserves all approved slot positions and gaps.
     canvas.save();
-    canvas.clipRect(
-      const ui.Rect.fromLTWH(0, 0, 1536, flatToCurlY),
-    );
+    canvas.clipRect(const ui.Rect.fromLTWH(0, 0, 1536, flatToCurlY));
     canvas.translate(0, feedOffset);
     canvas.drawImageRect(artwork, _artboard, _artboard, paint);
     canvas.restore();
@@ -153,12 +145,7 @@ class PrinterArtworkToCurl {
         bottomLeft,
       ];
 
-      final sourceRect = ui.Rect.fromLTRB(
-        0,
-        clippedTop,
-        1536,
-        clippedBottom,
-      );
+      final sourceRect = ui.Rect.fromLTRB(0, clippedTop, 1536, clippedBottom);
 
       canvas.save();
       canvas.transform(_quadTransform(source, destination));
