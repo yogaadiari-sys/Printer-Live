@@ -41,13 +41,17 @@ Dokumen ini berisi keputusan produk yang masih berlaku dan penolakan penting. St
 - Preview Run #89 dan implementasi pada SHA `b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5` ditolak secara konsep: tiap slot kartu ditransformasikan terpisah dan slot terakhir dipaksa ke curl. Jangan gunakan ulang algoritme atau asumsi tersebut.
 
 
-## 5. Validasi dan APK
-- Preview visual Task 1 wajib enam GIF animasi T1–T6 dari satu komposit artwork lembar pada painter produksi; sertakan still 0/50/100%, contact sheet dan README.
-- Lulus CI/analyzer/test bukan penerimaan visual. GIF dinilai pengguna sebelum Task 1 dianggap diterima.
-- Preview artwork-to-curl GIF-only sebagai deliverable utama, tanpa APK dan tanpa [device-eval].
-- APK debug dibuat saat pengguna akan menguji gerakan/audio aktual di HP; satu run menghasilkan APK+PNG relevan dari satu SHA tervalidasi.
+## 5. Validasi, efisiensi Actions, dan APK
+- Preview visual Task 1 wajib enam GIF animasi T1–T6 dari satu komposit artwork lembar pada painter produksi; sertakan still 0/50/100%, contact sheet dan README. Preview ini GIF-only; tidak memerlukan APK.
+- Sebelum setiap GitHub Actions run, audit WAJIB seluruh diff dan kode hasil kerja. Periksa source secara menyeluruh, termasuk import, API, tipe/null-safety, async, lifecycle, koordinat, integrasi antar-file, tes, workflow YAML, path trigger, dan output artifact.
+- Jalankan lokal sebelum push: `git diff --check`, formatter check, analyzer, tes terdampak, seluruh test suite bila workflow menjalankannya, serta generator/validasi artifact yang diperlukan. Jangan memindahkan pemeriksaan yang dapat dilakukan lokal ke Actions.
+- Jika ada error yang bisa diketahui/diperbaiki lokal, jangan menjalankan workflow. Perbaiki dan ulangi preflight. Setiap perubahan setelah preflight membatalkan hasil pemeriksaan sebelumnya.
+- Satukan perubahan terkait dalam satu batch dan satu SHA; jalankan satu workflow gabungan setelah preflight. Docs-only tidak memakai Actions. Jangan menggunakan Actions untuk menguji setiap perubahan kecil atau hipotesis.
+- Setelah run gagal, baca log dahulu. Jangan rerun SHA yang sama untuk error kode; perbaiki semua penyebab, preflight ulang, lalu jalankan satu run baru. Retry tanpa perubahan hanya untuk masalah infrastruktur/transien yang terbukti.
+- CI sukses bukan penerimaan visual dan bukan bukti performa HP. Artifact harus diperiksa isi, tipe, jumlah, dimensi/frame, unduhan, dan SHA-nya.
+- APK debug **hanya** dibuat untuk review gerakan aktual printer ketika mencetak dan kualitas/sinkronisasi audio melalui HP. Bukan untuk GIF, still, layout, atau pemeriksaan kode. Ketika gate itu siap, gabungkan validasi, APK dan PNG diagnostik yang relevan dalam satu run dari satu SHA.
+- Workflow saat ini masih `BUILD_APK=false` dan belum menerapkan gate `[device-eval]`; jangan menganggap marker sudah membangun APK. Gate tersebut harus benar-benar diimplementasikan dan diaudit sebelum review perangkat dilakukan.
 - Jangan klaim APK/performa berhasil sebelum artifact dan hasil uji perangkat diperiksa.
-- Hindari Actions untuk perubahan docs-only dan eksperimen kecil yang dapat dicegah dengan audit.
 
 ## 6. Bisnis, antrean, dan LIVE
 - Threshold default harga satu Gift: Small 1–49; Large 50–299; Very Large 300–499; Super 500+ Coins. Pengguna dapat mengubah batas lewat Pengaturan.
