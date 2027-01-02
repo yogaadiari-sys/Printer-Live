@@ -39,9 +39,9 @@ Spesifikasi terperinci dan aturan anti-salah-tafsir: [TASK1_FREE_SMALL_CURL_INTE
 
 ## Langkah berikutnya
 
-Audit M2 dependencies di branch baru yang berasal dari main, ambil hanya fondasi yang diperlukan (misalnya artwork composer, asset archive, painter, timeline/controller), lalu implementasikan satu jalur Canvas 2D artwork-to-curl. Buat PNG painter produksi dengan artwork Free/Small nyata pada state 0/25/50/75/100%, beberapa variasi layout T1–T6, contact sheet, dan PNG resolusi penuh. Jangan mengubah source M1 atau menggabungkan seluruh eksperimen lama.
+Task aktif: ganti transformasi slot-per-slot dengan satu pemetaan permukaan global untuk komposit artwork seluruh lembar. Pertahankan posisi V3 T1–T6, tampilkan kartu-kartu posisi atas pada curl, dan biarkan kartu di bawahnya tertutup progresif tanpa kartu melayang atau pengecilan arbitrer. Jangan mengubah source M1 atau menghidupkan eksperimen lama.
 
-Preview visual Task 1 memakai PNG-only. APK hanya dibuat pada gate ketika pengguna diminta menguji gerakan/audio aktual di perangkat.
+Preview penerimaan Task 1 wajib berupa enam GIF animasi T1–T6 dari painter Canvas dan artwork Free/Small nyata, dari lembar penuh hingga keadaan akhir curl. Sertakan still 0/50/100%, contact sheet, dan README sebagai pendamping. PNG statis bukan pengganti GIF. APK hanya dibuat pada gate ketika pengguna diminta menguji gerakan/audio aktual di perangkat.
 
 ## Batas arsitektur
 
