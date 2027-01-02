@@ -53,3 +53,11 @@ Setelah seluruh slot satu lembar selesai dicetak, printhead kembali standby, lal
 
 Satu Canvas, satu renderer, satu controller/timebase/Ticker, satu jalur gambar. Cache resource; tidak ada decode/komposisi bitmap per frame, engine 3D/physics penuh atau renderer/ticker kedua.
 Tes preview wajib `test()` async biasa dan memanggil `PrinterStagePainter` produksi pada `Canvas(PictureRecorder)`. Jangan `testWidgets`/widget scheduler untuk ekspor PNG. PNG-only, `BUILD_APK=false`, tanpa `[device-eval]`.
+
+
+## Checkpoint material split — 2 Januari 2027
+
+- C HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`; baseline `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` tidak berubah.
+- Run #78: formatter/analyzer lulus, 32 tests pass/1 fail; idle reconstruction MAE `25.504168175245514` (target <1.5). Preview tidak terunggah.
+- Belum diketahui apakah selisih berasal dari UV/sampling, alpha/coverage, compositing atau mask. Jangan mengarang akar masalah.
+- Jangan lanjut deformasi, feed, underside, occlusion atau artwork sebelum idle lolos dan diterima.

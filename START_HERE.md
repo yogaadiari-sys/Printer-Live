@@ -21,7 +21,7 @@ Repository resmi: https://github.com/yogaadiari-sys/Printer-Live
 | `project-notes` | Verifikasi live HEAD | Dokumentasi kanonis. |
 | `m2/task1-paper-surface-rebuild-20270102` | `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` | Baseline bersih immutable. |
 | `m2/task1-approach-b-artwork-mesh-20270102` | `dd8b0d237da589741c84a751c2845e6f64ffeee1` | Dihentikan/superseded; jangan dilanjutkan/port. |
-| `m2/task1-approach-c-paper-surface-first-20270102` | `fd22b43388493118bb545e5e60d3a683ae2e9cdc` | Branch eksperimen aktif. |
+| `m2/task1-approach-c-paper-surface-first-20270102` | `bba886f0ffc79fade9f739878683cbf21aad5a29` | Branch eksperimen aktif. |
 | `m2/task1-grid-canvas2d-clean-20270102` | `826884467a72cf627e6c5b4b949d2344aea39a4d` | Run #71 ditolak visual; dibekukan. |
 | `archive/rejected-m2-task1-attempt-20270102` | `4d6e884303bc26dde3867d6463d2ea55daeb7c33` | Arsip; jangan port. |
 | `m2/engine-player-foundation-20270101` | `cd5f5d52ddc61222b4ab3a819a1d17c8b797eb9e` | Percobaan lama; jangan port. |
@@ -36,31 +36,29 @@ Baseline `d43810d` bukan baseline kosong: berisi helper grid 15×11 dan tes diag
 - Belum ada artwork kartu pada jalur paper-surface C, deformasi/feed dinamis atau occlusion dinamis yang diterima. Tahap 1 belum selesai/diterima; Tahap 2 belum dimulai.
 - Jangan menggunakan raster artwork yang sudah diproyeksikan ke artboard sebagai input geometri Tahap 1. Jangan mengulang pendekatan B.
 
-## Run #76 dan tiga PNG
+## Run #76–#78 dan bukti material split
 
-- Actions Run #76 ID `53282350372`: SUCCESS; formatter, analyzer, dan 33 tests lulus.
-- Commit yang divalidasi `6a3e268888d6c3da8061d82c7c0368ac0f7c20f5f`; workflow sync formatting menghasilkan HEAD branch C `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
-- Artifact `pfp-m2-visual-previews-76`, ID `18458094821`, sekitar 21,7 MB. Folder paper-surface berisi **tiga PNG**:
-  - `paper-surface-idle-grid.png` — 1536×1536.
-  - `paper-material-unwrapped.png` — 1536×1187.
-  - `paper-surface-curl-detail.png` — 1536×536.
-- Preview idle tampak selaras dengan bidang/kontur kertas pada background; ini hanya pemeriksaan visual idle, bukan penerimaan feed/curl dinamis.
-- Unwrapped texture membawa gradien terang-gelap pencahayaan/bayangan foto yang kuat di bawah/curl. Ini bukan albedo kertas murni. Jangan gunakan langsung sebagai tekstur dasar bergerak karena shadow akan ikut bergerak bersama material.
-- APK tidak dibuat: `BUILD_APK=false`, tanpa `[device-eval]`.
-- Link run: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53282350372
+Run #76 (`53282350372`) lulus formatter/analyzer/33 tests; tiga PNG awal tersedia. Idle mapping statis selaras, tetapi unwrap membawa shadow curl.
+
+- Run #77 ID `53287835704` pada commit percobaan gagal di analyzer; lokasi ColorFilter dan dua null assertion diperbaiki pada commit final.
+- Run #78 ID `53288015232` pada SHA final: formatter SUCCESS, analyzer SUCCESS (No issues found), dependency resolution SUCCESS; Flutter test 32 passed / 1 failed.
+- Tes `reconstructs idle paper from separate base and illumination maps` mencatat MAE RGB `25.504168175245514` (batas <1.5). Rekonstruksi idle BELUM cocok; threshold tidak boleh diturunkan.
+- Preview dibuat di runner sebelum assertion, tetapi upload artifact dilewati karena job gagal. Tidak ada PNG Run #78 yang dapat diperiksa.
+- APK tidak dibuat (`BUILD_APK=false`); tanpa `[device-eval]`.
+
+Source C sekarang `bba886f0ffc79fade9f739878683cbf21aad5a29`. Implementasi menguji dua texture cache (base high-frequency residual dan low-frequency illumination) pada mesh yang sama. Encoding midpoint `[220,210,190]` hanya headroom numerik, bukan albedo. [Run #76](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53282350372) · [Run #77](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53287835704) · [Run #78](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53288015232).
 
 ## Pekerjaan berikutnya — mulai dari sini
 
-**Pisahkan base paper appearance dari pencahayaan/bayangan baked-in, kemudian rekonstruksi idle. Jangan mulai feed dinamis atau artwork dulu.**
+**Checkpoint berikutnya: diagnosis pixel reconstruction, bukan lanjut feed/artwork.**
 
-1. Audit source C HEAD dan file background resmi serta PNG unwrap. Jangan mengulang audit 165 titik.
-2. Identifikasi area kertas datar yang paling sedikit terpengaruh curl/shadow. Ukur warna, grain dan variasinya; jangan menganggap satu crop otomatis mewakili seluruh permukaan.
-3. Estimasi dua komponen: (a) base paper texture/appearance, (b) illumination/shading/occlusion map. Satu gambar tidak memisahkan reflectance dan illumination secara unik tanpa asumsi; pilih metode sederhana yang bisa diuji terhadap piksel sumber.
-4. Rekonstruksi tampilan idle dari base texture + shading map melalui mesh yang sama. Bandingkan pada mask kertas secara visual dan dengan metrik pixel-difference yang dilaporkan. Hindari seam, ghost, blur, perubahan warna atau tekstur berulang yang tampak.
-5. Setelah reproduksi idle memadai, lanjutkan deformasi material dan lighting di bidang datar → transisi → muka curl → underside serta body occlusion tanpa artwork.
-6. Ekspor PNG dari painter runtime aktual pada keadaan penting dan periksa setiap file. Tahap 1 baru diminta dinilai pengguna setelah bukti lengkap.
+1. Jangan ulang audit 165 titik, Run #76, metode B atau Run #71. Baseline tetap immutable.
+2. Isolasi UV/material sampling, alpha/coverage, base-only draw, illumination-only draw, dua-pass compositing dan paper mask. MAE 25.504 belum mengungkap komponen penyebab.
+3. Ekspor preview base-only, illumination-only, composite, mask dan source dari `PrinterStagePainter` produksi via `Canvas(PictureRecorder)` dalam `test()` async biasa. Tambahkan nilai pixel sampel di area datar atas/tengah/bawah, transisi dan curl.
+4. Pertahankan ambang pixel-difference. Jangan mengubah rumus sebelum penyebab selisih terisolasi.
+5. Setelah idle match dan diterima, lanjutkan deformasi, curl shading, underside, feed dan body occlusion tanpa artwork. Tahap2/Run #53 dan gerakan cetak tetap terkunci.
 
-Jangan membuat texture dengan image generation, jangan mengedit background resmi, dan jangan membuat clean plate/meja sintetis tanpa bukti. Jika satu foto tidak cukup memisahkan komponen material/lighting dengan yakin, jelaskan batasnya dan uji kandidat secara terukur; jangan menyajikan tebakan sebagai fakta.
+Pemisahan Gaussian sigma 5 saat ini adalah hipotesis frekuensi gambar, bukan pengukuran albedo. Satu foto tidak memisahkan reflectance dan illumination secara unik.
 
 ## Aturan tetap
 

@@ -4,28 +4,29 @@ Checkpoint: 2 Januari 2027. Repository live adalah sumber kebenaran; baca `START
 
 ## Branch dan checkpoint
 
-- Baseline bersih immutable: `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, branch `m2/task1-paper-surface-rebuild-20270102`.
-- Run #71 `m2/task1-grid-canvas2d-clean-20270102`, HEAD `8268844`, ditolak visual; freeze.
-- B `m2/task1-approach-b-artwork-mesh-20270102`, HEAD `dd8b0d2`, dihentikan; jangan lanjut/port.
-- C aktif `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `fd22b43`; surface mapping dasar sudah ada.
-- Metode berikutnya, bila C gagal, wajib dibuat langsung dari SHA baseline `d43810d`.
+- C aktif: `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`.
+- Baseline immutable tetap `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`. B/Run #71 tetap beku.
 
-## Run #76 dan bukti
+## Run #76–#78
 
-Run `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `18458094821`, berisi tiga PNG paper-surface: idle grid 1536×1536, material unwrapped 1536×1187, curl detail 1536×536. APK tidak dibuat (`BUILD_APK=false`).
+- Run #76: mapping statis awal, 33 tests, tiga PNG; idle mapping selaras, unwrapped texture membawa shadow curl.
+- Run #77 gagal analyzer; diperbaiki pada commit final.
+- Run #78: formatter/analyzer lulus; 32 tests pass, 1 gagal; idle reconstruction MAE `25.504168175245514` (target <1.5). Preview tidak terunggah.
+- Implementasi dua map cache sudah ada, tetapi hasil compositing belum terbukti cocok.
 
-Idle mesh tampak selaras dengan gambar kertas statis. Unwrapped texture membawa gradien pencahayaan/bayangan foto yang kuat pada area bawah/curl. Jadi preview ini hanya membuktikan mapping idle awal, bukan base material murni, feed dinamis, underside atau occlusion.
+## Langkah pemulihan sekarang
 
-## Langkah selanjutnya
+**Checkpoint berikutnya: diagnosis pixel reconstruction, bukan lanjut feed/artwork.**
 
-**Kerjakan pemisahan material dasar dan pencahayaan/shadow, kemudian rekonstruksi idle.**
+1. Jangan ulang audit 165 titik, Run #76, metode B atau Run #71. Baseline tetap immutable.
+2. Isolasi UV/material sampling, alpha/coverage, base-only draw, illumination-only draw, dua-pass compositing dan paper mask. MAE 25.504 belum mengungkap komponen penyebab.
+3. Ekspor preview base-only, illumination-only, composite, mask dan source dari `PrinterStagePainter` produksi via `Canvas(PictureRecorder)` dalam `test()` async biasa. Tambahkan nilai pixel sampel di area datar atas/tengah/bawah, transisi dan curl.
+4. Pertahankan ambang pixel-difference. Jangan mengubah rumus sebelum penyebab selisih terisolasi.
+5. Setelah idle match dan diterima, lanjutkan deformasi, curl shading, underside, feed dan body occlusion tanpa artwork. Tahap2/Run #53 dan gerakan cetak tetap terkunci.
 
-1. Baca source C HEAD dan file background resmi serta PNG unwrapped. Jangan ulang ukur grid 165 titik.
-2. Cari ROI kertas datar paling sedikit terpengaruh curl/shadow. Ukur warna, texture grain, variasi lokal; buktikan apakah cukup representatif.
-3. Uji pemisahan base paper appearance dari illumination/shadow. Satu foto tidak memberi solusi unik tanpa asumsi; pilih metode yang sederhana dan bisa diverifikasi.
-4. Rekonstruksi tampilan idle dengan base texture + shading/illumination map melalui mesh yang sama. Bandingkan pada mask kertas ke source resmi dengan inspeksi visual dan pixel-difference.
-5. Jika rekonstruksi idle cocok, lanjutkan perubahan shading sesuai geometri curl, deformasi/feed material, underside dan body occlusion tanpa artwork.
-6. Hanya setelah seluruh Tahap 1 diterima, mulai Tahap 2 menempatkan artwork Run #53 pada koordinat material yang sama.
+Pemisahan Gaussian sigma 5 saat ini adalah hipotesis frekuensi gambar, bukan pengukuran albedo. Satu foto tidak memisahkan reflectance dan illumination secara unik.
+
+
 
 ## Dua tahap produk
 

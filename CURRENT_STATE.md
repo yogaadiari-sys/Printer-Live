@@ -1,64 +1,48 @@
 # CURRENT_STATE — PFP Printer Android
 
-Checkpoint: **2 Januari 2027**
-
 ## Status utama
 
 - M1 selesai; M2 Task 1 Free/Gift Small aktif.
-- Pendekatan aktif: **C — paper-surface-first**.
-- Tahap 1 belum selesai/diterima. Tahap 2 belum dimulai. Gerakan mencetak belum dimulai.
-- Run #76 lulus formatter, analyzer, dan 33 tests. Tiga PNG geometri diekspor dari painter produksi dan diperiksa.
-- Tidak ada APK atau evaluasi perangkat.
+- Pendekatan C paper-surface-first aktif. Tahap 1 belum selesai/diterima; Tahap 2 belum dimulai.
+- Branch `m2/task1-approach-c-paper-surface-first-20270102` HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`; parent `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
+- Baseline immutable `m2/task1-paper-surface-rebuild-20270102` tetap `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`; tidak diubah.
+- B dan Run #71 tetap dihentikan/dibekukan; jangan port atau ulangi.
 
-## Branch dan SHA
+## Source C yang tersedia
 
-| Branch | HEAD | Status |
-|---|---|---|
-| `main` | `0756163a47c6781f136c67fd1058f1a969e29370` | README status proyek; source M1 tidak berubah. |
-| `project-notes` | Verifikasi live HEAD | Dokumentasi kanonis. |
-| `m2/task1-paper-surface-rebuild-20270102` | `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` | Baseline bersih, immutable. |
-| `m2/task1-approach-b-artwork-mesh-20270102` | `dd8b0d237da589741c84a751c2845e6f64ffeee1` | Dihentikan/superseded; jangan port. |
-| `m2/task1-approach-c-paper-surface-first-20270102` | `fd22b43388493118bb545e5e60d3a683ae2e9cdc` | Branch kerja aktif. |
-| `m2/task1-grid-canvas2d-clean-20270102` | `826884467a72cf627e6c5b4b949d2344aea39a4d` | Run #71 ditolak visual; freeze. |
-| `archive/rejected-m2-task1-attempt-20270102` | `4d6e884303bc26dde3867d6463d2ea55daeb7c33` | Arsip; jangan port. |
-| `m2/engine-player-foundation-20270101` | `cd5f5d52ddc61222b4ab3a819a1d17c8b797eb9e` | Percobaan lama; jangan port. |
+- Grid 15×11/165 titik, mapping unwrap/projection, material-local coords dan satu mesh sama dipertahankan.
+- Background resmi tidak diedit.
+- `prepareMaterialTextures` membuat dua map cache: base high-frequency residual dan low-frequency illumination; Gaussian sigma 5, encoding midpoint `[220,210,190]` hanya headroom, bukan albedo.
+- `PrinterStageImages` menyimpan dua image/shader cache; `PrinterStagePainter` menggambar dua pass dengan mesh sama. Tidak ada feed/artwork/animasi baru.
+- Model split adalah dekomposisi frekuensi visual, bukan pemulihan reflectance/albedo fisik dari satu foto.
 
-Baseline pembanding sebelum helper grid: `40c493bc9db722150f525aff672908ae596ce8da`.
+## Validasi Actions
 
-## Source C yang sudah ada
+- Run #77 ID `53287835704` pada commit percobaan gagal di analyzer; lokasi ColorFilter dan dua null assertion diperbaiki pada commit final.
+- Run #78 ID `53288015232` pada SHA final: formatter SUCCESS, analyzer SUCCESS (No issues found), dependency resolution SUCCESS; Flutter test 32 passed / 1 failed.
+- Tes `reconstructs idle paper from separate base and illumination maps` mencatat MAE RGB `25.504168175245514` (batas <1.5). Rekonstruksi idle BELUM cocok; threshold tidak boleh diturunkan.
+- Preview dibuat di runner sebelum assertion, tetapi upload artifact dilewati karena job gagal. Tidak ada PNG Run #78 yang dapat diperiksa.
+- APK tidak dibuat (`BUILD_APK=false`); tanpa `[device-eval]`.
 
-- `app/lib/engine/printer_paper_surface_grid.dart`: grid 15×11/165 titik, koordinat material lokal, mapping material ↔ screen, unwrap/projection mesh, inverse screen-to-material dan pembuatan material texture dari background asli.
-- `app/lib/engine/printer_stage.dart`: load/decode resource saat init, cache paper texture/shader dan render mesh melalui `PrinterStagePainter` yang sama.
-- Tes: `printer_paper_surface_grid_test.dart`, `printer_paper_surface_grid_preview_test.dart`, `printer_paper_surface_material_preview_test.dart`, `printer_artwork_composer_test.dart`, `printer_visual_preview_test.dart`.
-- Tidak ada artwork kartu pada jalur paper-surface C. Belum ada feed/deformasi dinamis atau occlusion dinamis yang diterima.
+## Langkah berikutnya
 
-## Run #76
+**Checkpoint berikutnya: diagnosis pixel reconstruction, bukan lanjut feed/artwork.**
 
-- Run ID `53282350372`, SUCCESS. SHA yang divalidasi `6a3e268888d6c3da8061d82c7c0368ac0f7c20f5f`; commit sync formatter otomatis `fd22b43388493118bb545e5e60d3a683ae2e9cdc` menjadi HEAD C.
-- 33 tests lulus; artifact `pfp-m2-visual-previews-76`, ID `18458094821`.
-- Folder paper-surface berisi tiga PNG: idle grid 1536×1536, unwrapped texture 1536×1187, curl detail 1536×536.
-- Idle mapping tampak selaras dengan background. Unwrapped texture menunjukkan gradien pencahayaan/bayangan foto kuat di bagian bawah/curl; bukan albedo dasar bersih.
-- Bukti hanya mencakup mapping idle statis; belum mencakup feed, perubahan shading, underside dinamis, occlusion atau perilaku kartu akhir.
+1. Jangan ulang audit 165 titik, Run #76, metode B atau Run #71. Baseline tetap immutable.
+2. Isolasi UV/material sampling, alpha/coverage, base-only draw, illumination-only draw, dua-pass compositing dan paper mask. MAE 25.504 belum mengungkap komponen penyebab.
+3. Ekspor preview base-only, illumination-only, composite, mask dan source dari `PrinterStagePainter` produksi via `Canvas(PictureRecorder)` dalam `test()` async biasa. Tambahkan nilai pixel sampel di area datar atas/tengah/bawah, transisi dan curl.
+4. Pertahankan ambang pixel-difference. Jangan mengubah rumus sebelum penyebab selisih terisolasi.
+5. Setelah idle match dan diterima, lanjutkan deformasi, curl shading, underside, feed dan body occlusion tanpa artwork. Tahap2/Run #53 dan gerakan cetak tetap terkunci.
 
-## Pekerjaan berikutnya
-
-**Material/illumination separation + idle reconstruction.**
-
-1. Audit source C HEAD dan piksel background asli serta unwrapped PNG.
-2. Cari/ukur area kertas datar yang paling sedikit terpengaruh shadow/curl. Pastikan crop cukup representatif terhadap warna dan grain.
-3. Pisahkan/estimasi base paper appearance dari illumination/shadow map. Satu foto tidak memberikan dekomposisi unik tanpa asumsi; metode harus divalidasi terhadap source.
-4. Rekonstruksi idle melalui base texture + shading map pada mesh yang sama; bandingkan terhadap background pada mask kertas secara visual dan pixel-difference.
-5. Jika idle cocok, lanjutkan deformasi material, perubahan shading curl, underside dan occlusion menggunakan grid diagnostik tanpa artwork. Jangan mulai artwork sebelum Tahap 1 diterima.
+Pemisahan Gaussian sigma 5 saat ini adalah hipotesis frekuensi gambar, bukan pengukuran albedo. Satu foto tidak memisahkan reflectance dan illumination secara unik.
 
 ## Aturan tes, CI dan performa
 
-- Ekspor preview gunakan `test()` async biasa dan panggil `PrinterStagePainter` produksi langsung melalui `Canvas(PictureRecorder)`.
-- Jangan pakai `testWidgets`, `tester.runAsync`, `pump`, atau `RenderRepaintBoundary.toImage` untuk preview/ekspor PNG. Pola itu berulang kali macet/timeout.
-- Widget tests hanya untuk UI/lifecycle widget yang memang diuji.
-- Satu Canvas, satu controller/timebase/Ticker, satu pipeline render; cache resource. Tidak ada decode/komposisi bitmap per frame.
-- Tahap geometri PNG-only: `BUILD_APK=false`, tanpa `[device-eval]`. Satu batch → preflight → satu commit → satu Actions validation.
-- CI SUCCESS bukan penerimaan visual atau bukti performa perangkat.
+- Satu Canvas renderer, satu controller/timebase/Ticker, satu pipeline; cache texture/shader. Tidak ada decode/komposisi bitmap per frame.
+- Preview: `test()` async biasa dan painter produksi via `Canvas(PictureRecorder)`. Hindari `testWidgets`, `tester.runAsync`, `pump` dan `RenderRepaintBoundary.toImage`.
+- PNG-only: `BUILD_APK=false`, tanpa `[device-eval]`. CI SUCCESS bukan penerimaan visual/performa perangkat.
+- Setelah diagnosis, satu batch koheren, audit teknis dan satu validasi; jangan micro-commit.
 
 ## Perilaku produk
 
-Kartu terakhir lembar tetap terlihat di kotak oranye muka curl, batas atas sekitar Y=1300. Kartu sebelumnya masuk ke balik body dan menghilang progresif. Tidak ada pembalikan ke luar. Background resmi, artwork/layout statis dan geometri mekanisme v2 dipertahankan.
+Kartu terakhir tetap terlihat pada muka curl di kotak oranye (batas atas sekitar Y=1300); kartu sebelumnya tertutup progresif ke balik body. Tidak ada curl balik keluar. Pertahankan background resmi, Run #53, layout T1–T6 V3, Large+ V2, Dedication V2 dan mekanisme v2.

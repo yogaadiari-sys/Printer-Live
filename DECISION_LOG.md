@@ -151,3 +151,12 @@ Arah aktif Task 1 adalah **Pendekatan C: geometri dan material permukaan kertas 
 - Langkah selanjutnya adalah menganalisis piksel aset, memisahkan base paper texture dari illumination/shadow map, dan merekonstruksi idle. Baru setelah itu lanjutkan feed/deformasi/shading dan occlusion tanpa artwork.
 - Tes ekspor preview/komposisi Task 1 wajib memakai `test()` async biasa dan memanggil painter produksi via `Canvas(PictureRecorder)`. Jangan gunakan `testWidgets`/`tester.runAsync` untuk preview; pola tersebut berulang kali macet/timeout.
 - APK tidak dibangun; `BUILD_APK=false`.
+
+
+## Checkpoint validasi material split — 2 Januari 2027
+
+- Source C aktif pada HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`; parent fd22 checkpoint. Baseline `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` tetap immutable.
+- Run #77 gagal analyzer; kesalahan penempatan ColorFilter dan null assertion diperbaiki pada source final.
+- Run #78: formatter/analyzer SUCCESS; 32 pass, 1 idle reconstruction fail; MAE `25.504168175245514` (target <1.5). Artifact preview tidak diunggah.
+- Keputusan: idle split belum diterima; jangan turunkan threshold, jangan mulai artwork/feed/underside/motion. Isolasi UV/sampling, alpha/coverage, compositing dan mask sebelum perubahan metode berikutnya.
+- Gaussian sigma5 adalah hipotesis frequency split, bukan albedo fisik. APK tidak dibuat (`BUILD_APK=false`).

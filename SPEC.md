@@ -918,7 +918,7 @@ Status rinci ada pada `CURRENT_STATE.md`, `TASK1_APPROACH_EXPERIMENTS.md`, `TASK
 - Baseline eksperimen: `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, branch `m2/task1-paper-surface-rebuild-20270102`; immutable.
 - Semua metode baru harus dibuat langsung dari SHA baseline. Metode gagal dibekukan, bukan ditambal.
 - Run #71 ditolak visual. B `m2/task1-approach-b-artwork-mesh-20270102` pada `dd8b0d2` dihentikan; jangan port.
-- C `m2/task1-approach-c-paper-surface-first-20270102` aktif, HEAD `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
+- C `m2/task1-approach-c-paper-surface-first-20270102` aktif, HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`.
 - Run #76 ID `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `18458094821` berisi tiga PNG paper-surface: idle grid 1536×1536, material unwrapped 1536×1187, curl detail 1536×536.
 - Idle mesh tampak selaras dengan kertas background. Unwrapped texture masih membawa gradien pencahayaan/bayangan foto bawah/curl; bukan albedo murni.
 - Pekerjaan aktif berikutnya: pisahkan/estimasi base paper appearance dari illumination/shading, lalu rekonstruksi idle ke background resmi. Setelah itu baru feed/deformasi/lighting/underside/occlusion tanpa artwork.
@@ -928,3 +928,8 @@ Status rinci ada pada `CURRENT_STATE.md`, `TASK1_APPROACH_EXPERIMENTS.md`, `TASK
 - Pertahankan satu Canvas renderer, satu controller/timebase/Ticker dan cache resource. Tahap 1/2 PNG-only, `BUILD_APK=false`, tanpa `[device-eval]`.
 
 Run #76 adalah bukti teknis awal, bukan penerimaan visual Tahap 1 atau bukti performa perangkat.
+
+
+### Checkpoint aktual material split — Run #78 (2 Januari 2027)
+
+Source C HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`. Pemisahan dua map frekuensi (Gaussian sigma 5) sudah dianalyzer, tetapi idle reconstruction gagal pixel-match: MAE `25.504168175245514` (target <1.5). Formatter/analyzer lulus; Flutter tests 32 passed / 1 failed. Preview tidak diunggah karena test fail. Jangan turunkan threshold. Diagnosa UV/sampling, alpha/coverage, compositing dan mask dengan PNG painter produksi. Satu foto tidak menentukan albedo fisik secara unik. Tahap 1 belum diterima.
