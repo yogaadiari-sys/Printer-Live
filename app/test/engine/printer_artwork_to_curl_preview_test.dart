@@ -68,7 +68,6 @@ Future<Uint8List> _avatarFixture() async {
 Future<ui.Image> _renderStage(
   PrinterStageImages images,
   ui.Image artwork,
-  List<List<ui.Offset>> slots,
   double progress,
 ) async {
   final recorder = ui.PictureRecorder();
@@ -79,7 +78,6 @@ Future<ui.Image> _renderStage(
     rightSliderRect: PrinterStageGeometry.rightSliderRect,
     printHeadRect: PrinterStageGeometry.printHeadRect,
     preparedArtworkLayer: artwork,
-    artworkSlotQuads: slots,
     artworkToCurlProgress: progress,
   );
   PrinterStagePainter(images, frame).paint(canvas, const ui.Size(1536, 1536));
@@ -102,8 +100,47 @@ Future<Uint8List> _pngBytes(ui.Image image) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('one continuous whole-sheet mapping preserves slot relationships', () {
+    final initial = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(510, 420),
+      0,
+    );
+    expect(initial, const ui.Offset(510, 420));
+
+    final upperLeft = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(400, 300),
+      1,
+    );
+    final upperRight = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(600, 300),
+      1,
+    );
+    final lowerRow = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(600, 700),
+      1,
+    );
+    final topRowBottom = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(600, 583),
+      1,
+    );
+    final topRowTop = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(600, 266),
+      1,
+    );
+
+    expect(upperLeft, isNotNull);
+    expect(upperRight, isNotNull);
+    expect(lowerRow, isNull);
+    expect(topRowBottom, isNotNull);
+    expect(topRowTop, isNotNull);
+    expect(upperRight!.dx - upperLeft!.dx, greaterThan(190));
+    expect(topRowBottom!.dy - topRowTop!.dy, inInclusiveRange(140, 180));
+    expect(topRowTop.dy, greaterThanOrEqualTo(1260));
+    expect(topRowBottom.dy, lessThanOrEqualTo(1435));
+  });
+
   test(
-    'exports real Free/Small artwork through all five curl states',
+    'exports six real full-sheet animations from the production Canvas painter',
     () async {
       await _loadFonts();
       final archive = await RuntimeAssetArchive.load();
@@ -113,15 +150,15 @@ void main() {
       final output = Directory('build/visual-previews');
       if (output.existsSync()) output.deleteSync(recursive: true);
       output.createSync(recursive: true);
+      final framesRoot = Directory('${output.path}/frames')
+        ..createSync(recursive: true);
 
-      const thumbSize = 307.2;
+      const thumbSize = 512.0;
       const labelHeight = 32.0;
-      final contactRecorder = ui.PictureRecorder();
-      final contactCanvas = ui.Canvas(contactRecorder);
-      contactCanvas.drawColor(const ui.Color(0xFFE9EDF0), ui.BlendMode.src);
+      const framesPerTemplate = 17;
+      const keyFrames = <int>[0, 8, 16];
       final thumbs = <ui.Image>[];
       final labels = <String>[];
-      const states = <double>[0, 0.25, 0.5, 0.75, 1];
       const profiles = <String>[
         '01_free_classic',
         '02_small_rose',
@@ -143,33 +180,44 @@ void main() {
                 ),
             ],
           );
+          final templateFrames = Directory('${framesRoot.path}/$sheet')
+            ..createSync(recursive: true);
+
           try {
-            for (final progress in states) {
+            for (var frameIndex = 0;
+                frameIndex < framesPerTemplate;
+                frameIndex++) {
+              final progress =
+                  frameIndex / (framesPerTemplate - 1);
               final image = await _renderStage(
                 stageImages,
                 artwork,
-                slots,
                 progress,
               );
               try {
-                final state = (progress * 100).round().toString().padLeft(
-                  3,
-                  '0',
-                );
-                final fileName = 'free-small-$sheet-$state.png';
                 final bytes = await _pngBytes(image);
-                await File('${output.path}/$fileName')
+                final frameName =
+                    'frame-${frameIndex.toString().padLeft(3, '0')}.png';
+                await File('${templateFrames.path}/$frameName')
                     .writeAsBytes(bytes, flush: true);
-                final codec = await ui.instantiateImageCodec(
-                  bytes,
-                  targetWidth: thumbSize.round(),
-                );
-                try {
-                  thumbs.add((await codec.getNextFrame()).image);
-                } finally {
-                  codec.dispose();
+
+                if (keyFrames.contains(frameIndex)) {
+                  final percent = (progress * 100).round();
+                  final stillName =
+                      'free-small-$sheet-${percent.toString().padLeft(3, '0')}.png';
+                  await File('${output.path}/$stillName')
+                      .writeAsBytes(bytes, flush: true);
+                  final codec = await ui.instantiateImageCodec(
+                    bytes,
+                    targetWidth: thumbSize.round(),
+                  );
+                  try {
+                    thumbs.add((await codec.getNextFrame()).image);
+                  } finally {
+                    codec.dispose();
+                  }
+                  labels.add('$sheet  $percent%');
                 }
-                labels.add('$sheet  $state%');
               } finally {
                 image.dispose();
               }
@@ -179,9 +227,16 @@ void main() {
           }
         }
 
+        final contactRecorder = ui.PictureRecorder();
+        final contactCanvas = ui.Canvas(contactRecorder);
+        contactCanvas.drawColor(
+          const ui.Color(0xFFE9EDF0),
+          ui.BlendMode.src,
+        );
         for (var i = 0; i < thumbs.length; i++) {
-          final x = (i % 5) * thumbSize;
-          final row = i ~/ 5;
+          final column = i % 3;
+          final row = i ~/ 3;
+          final x = column * thumbSize;
           final y = row * (thumbSize + labelHeight) + labelHeight;
           contactCanvas.drawImageRect(
             thumbs[i],
@@ -208,36 +263,47 @@ void main() {
           )..layout(maxWidth: thumbSize);
           painter.paint(
             contactCanvas,
-            ui.Offset(x + 8, row * (thumbSize + labelHeight) + 5),
+            ui.Offset(x + 8, row * (thumbSize + labelHeight) + 6),
           );
           painter.dispose();
         }
 
         final picture = contactRecorder.endRecording();
         try {
-          final sheet = await picture.toImage(
+          final contact = await picture.toImage(
             1536,
             (6 * (thumbSize + labelHeight)).round(),
           );
           try {
             await File('${output.path}/preview-contact-sheet.png')
-                .writeAsBytes(await _pngBytes(sheet), flush: true);
+                .writeAsBytes(await _pngBytes(contact), flush: true);
           } finally {
-            sheet.dispose();
+            contact.dispose();
           }
         } finally {
           picture.dispose();
         }
 
         await File('${output.path}/README.txt').writeAsString(
-          'PFP Printer M2 Task 1 artwork-to-curl preview\n'
-          'Free/Small V3 T1-T6, each in 0/25/50/75/100 percent states.\n'
-          'Full-size PNGs contain the official static background, original card ornament layers, sample avatar and sample text.\n'
-          'PNG-only validation: no APK is built.\n',
+          'PFP Printer M2 Task 1 whole-sheet curl preview\n'
+          'Six animated GIFs: Free/Small V3 T1-T6.\n'
+          'Each GIF is generated from 17 full-resolution frames rendered by PrinterStagePainter.\n'
+          '0% shows the full approved sheet; the fold then advances as one continuous sheet surface.\n'
+          'The upper layout row remains on the curl; lower rows progressively wrap out of view.\n'
+          'GIFs are assembled from frames/ by app/tool/create_task1_gifs.py.\n'
+          'No APK is built for this visual-preview gate.\n',
           flush: true,
         );
-        expect(thumbs.length, 30);
-        expect(output.listSync().whereType<File>().length, 32);
+
+        expect(thumbs.length, 18);
+        expect(
+          framesRoot
+              .listSync(recursive: true)
+              .whereType<File>()
+              .length,
+          6 * framesPerTemplate,
+        );
+        expect(output.listSync().whereType<File>().length, 19);
       } finally {
         for (final image in thumbs) {
           image.dispose();
