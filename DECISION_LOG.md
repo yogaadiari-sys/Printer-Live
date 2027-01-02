@@ -4,7 +4,7 @@ Dokumen ini berisi keputusan produk yang masih berlaku dan penolakan penting. St
 
 ## 1. Milestone dan arsitektur
 - Urutan proyek: M1 fondasi → M2 mesin cetak/gerak/media → M3 queue/consumer produksi → M4 integrasi LIVE dan pengelolaan video → M5 uji perangkat → M6 APK final.
-- M1 selesai. Fokus aktif M2 Task 1 Free/Gift Small. Preview visual whole-sheet curl Task 1 telah diterima. Baseline runtime awal diimplementasikan pada SHA b6160d63e58bf94ee1f16967ba5e603fc33fb958 dan lulus Actions run #3 (analyzer bersih, 17 tes); gerak runtime belum diterima secara visual/perangkat, audio/player/catalog/gate device-eval belum selesai. Task 2 Gift Large+ dan Task 3 Dedication tetap menunggu penerimaan Task 1 secara keseluruhan.
+- M1 selesai; M2 Task 1 Free/Gift Small masih aktif. Whole-sheet curl T1–T6 telah diterima, runtime dasar telah divalidasi, dan APK device-eval gerakan berhasil dibuat/diunggah pada Actions run #5. Gerakan masih menunggu review HP pengguna; audio dan player/catalog M2 belum selesai. Task 2 Gift Large+ dan Task 3 Dedication tetap menunggu penerimaan Task 1 secara keseluruhan. Branch/SHA/run/artifact dan langkah berikutnya hanya dirinci di ACTIVE_WORK.md.
 - Satu mesin/Canvas renderer/controller-timebase-Ticker/artwork pipeline/player-decoder/audio manager. Satu queue/consumer produksi saat milestone terkait diaktifkan.
 - Tim memilih detail teknis sederhana dan terukur; jangan meminta pengguna memilih algoritme atau detail implementasi.
 
