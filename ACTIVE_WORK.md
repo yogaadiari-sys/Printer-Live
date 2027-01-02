@@ -1,138 +1,102 @@
 # ACTIVE_WORK — PFP Printer Android
 
-Checkpoint terakhir: setelah Actions run #3 selesai pada 2027-01-02T17:21:40Z.
-Repository adalah sumber kebenaran. Catatan ini memisahkan hasil yang sudah diterima dari pekerjaan implementasi yang masih harus dilakukan.
+**Pembaruan checkpoint: 3 Januari 2027.** Dokumen ini adalah sumber status implementasi, branch, Actions, artifact, dan pekerjaan berikutnya. Selalu verifikasi HEAD live sebelum mengubah source.
 
-## Status ringkas
+## Status sekarang
 
-- **M1 selesai.** Pertahankan source aplikasi M1 pada branch `main`; jangan mengerjakan M2 langsung di sana.
-- **M2 masih berlangsung — Task 1 Free/Gift Small.**
-- **Subdeliverable visual artwork-to-curl Task 1: DITERIMA pengguna pada 2 Januari 2027**, berdasarkan enam GIF T1–T6 pada Run #120. Persetujuan ini menetapkan hasil visual whole-sheet curl sebagai baseline yang diterima. Jangan mengulang preview atau membuka kembali desain ini tanpa bug konkret/perubahan perilaku yang memang membutuhkan penilaian visual ulang.
-- **Task 1 secara keseluruhan BELUM selesai.** Baseline runtime pertama kini tersedia dan lulus CI pada SHA b6160d63e58bf94ee1f16967ba5e603fc33fb958, tetapi gerakan printhead/scan/nama/bingkai/return belum diterima secara visual atau diuji performanya di HP. Audio manager, player/catalog M2, dan gate device-eval juga belum selesai. Persetujuan GIF hanya menerima perilaku visual artwork-to-curl.
-- Task 2 Gift Large+ dan Task 3 Dedication **belum dimulai**; tunggu Task 1 runtime selesai dan diterima secara keseluruhan.
-- M3 queue/consumer produksi, integrasi LIVE/auto-print, UI impor video M4, dan APK release belum menjadi pekerjaan aktif.
-- APK belum dibuat. APK hanya diperlukan pada gate saat pengguna akan menilai gerakan printer ketika mencetak serta kualitas/sinkronisasi audio melalui HP.
+- **M1 selesai.** Source aplikasi M1 di main dipertahankan. Jangan mengerjakan source M2 langsung pada main.
+- **M2 aktif — Task 1 Free/Gift Small.** Runtime dasar sudah ada pada branch M2 dan telah lulus validasi hosted. Task 1 secara keseluruhan **belum diterima/selesai**.
+- **Subdeliverable visual whole-sheet curl T1–T6 sudah diterima pengguna** pada 2 Januari 2027 melalui Run #120. Jangan membuat ulang GIF atau membuka ulang keputusan itu tanpa bug konkret/perubahan visual yang memang membutuhkan pemeriksaan ulang.
+- **APK debug Device Eval Task 1 berhasil dibuat, diverifikasi, dan diunggah** pada Run #5, 2 Januari 2027. APK itu disiapkan untuk pengguna menilai gerakan runtime melalui HP. APK belum berarti gerakan sudah diterima atau sudah diuji pada perangkat.
+- **Audio belum terintegrasi.** APK Run #5 adalah evaluasi gerakan saja; tidak boleh diklaim memiliki efek suara printer, kualitas audio, atau sinkronisasi audio yang sudah diuji.
+- **Player/decoder video 16:9 dan test catalog M2 belum selesai.**
+- Task 2 Gift Large+ dan Task 3 Dedication **belum dimulai**. Keduanya menunggu Task 1 Free/Gift Small diterima penuh.
+- M3 queue/consumer produksi, integrasi LIVE/auto-print, UI impor video M4, dan APK release bukan pekerjaan aktif saat ini.
 
 ## Repository dan branch
 
-| Item | Branch / SHA | Peran |
+| Area | Branch / checkpoint | Aturan |
 |---|---|---|
-| Repository | [yogaadiari-sys/Printer-Live](https://github.com/yogaadiari-sys/Printer-Live) | Repository resmi |
-| Source M1 | `main` — app source baseline `d588b510fdca233ef6fb659fe047720992bd9477` | Source aplikasi M1; jangan ubah |
-| README | `main` — pembaruan dokumentasi terbaru | Hanya status dan petunjuk proyek; bukan perubahan source aplikasi |
-| Workspace M2 | `m2/task1-artwork-to-curl-20270102` @ `b6160d63e58bf94ee1f16967ba5e603fc33fb958` | Runtime Task 1 awal; formatter/analyzer/17 tes lulus pada Actions run #3 |
-| Dokumentasi | `project-notes` | Catatan kanonis; verifikasi HEAD live saat memulai chat baru |
-| Baseline lama | `m2/task1-paper-surface-rebuild-20270102` @ `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` | Immutable; jangan port |
-| Eksperimen C | `m2/task1-approach-c-paper-surface-first-20270102` @ `b1dc65523c87cd22167cab1117c005c4c0981b1a` | Dibekukan; jangan port |
+| Repository resmi | [yogaadiari-sys/Printer-Live](https://github.com/yogaadiari-sys/Printer-Live) | Sumber kebenaran tunggal |
+| Source M1 | main — HEAD terverifikasi sebelum pembaruan README: 09415d39ec382af579c201b6e5c3df94334b25bc | Pertahankan source M1; hanya README dokumentasi yang boleh diperbarui untuk status proyek |
+| Workspace source M2 | m2/task1-artwork-to-curl-20270102 — HEAD terverifikasi: 00775d130609181c9d6d591976cb5d88ec630f00 | Branch implementasi aktif Task 1; Run #5 memakai SHA ini |
+| Dokumentasi | project-notes | Semua dokumen kanonis berada di **root branch ini**, bukan di folder project-notes/. Periksa HEAD live setelah sinkronisasi dokumen |
+| Baseline eksperimen lama | m2/task1-paper-surface-rebuild-20270102 @ d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Immutable; jangan commit/reset/port |
+| Eksperimen C | m2/task1-approach-c-paper-surface-first-20270102 @ b1dc65523c87cd22167cab1117c005c4c0981b1a | Dibekukan; jangan lanjutkan/port |
+| Eksperimen lain yang ditolak | Branch B, Run #71, dan arsip archive/rejected | Sejarah saja; jangan hidupkan kembali |
 
-Branch B, Run #71, baseline lama, eksperimen C, dan hasil dari repository/akun lama yang ditangguhkan hanya merupakan sejarah. Jangan menghidupkan kembali atau mem-port kode tersebut.
+Branch M2 dan main sengaja tidak disatukan. Jangan merge/rebase main secara otomatis hanya karena ada commit dokumentasi yang lebih baru. Audit setiap perbedaan dan pertahankan batas source M1/M2.
 
-## Penerimaan visual Task 1 — Run #120
+## Penerimaan visual yang tetap berlaku — Run #120
 
-**STATUS: DITERIMA PENGGUNA**
+- [Actions Run #120](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747) — SUCCESS, SHA 23a1e20666fec4623f28e6c30221b7e675978985.
+- [Artifact GIF T1–T6](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747/artifacts/18474209338), artifact ID 18474209338.
+- Pengguna menerima enam GIF pada 2 Januari 2027. Cakupan penerimaan hanya whole-sheet artwork-to-curl: satu komposit raster global, perspektif mengikuti kontur curl, kartu bagian atas masih terlihat pada muka curl, kartu di bawah tertutup progresif, dan tidak ada transformasi kartu satu per satu.
+- T1/T2 berisi 4 kartu, T3/T4 5 kartu, T5/T6 6 kartu. Ikuti seluruh interpretasi pada [TASK1_FREE_SMALL_CURL_INTERPRETATION.md](TASK1_FREE_SMALL_CURL_INTERPRETATION.md).
+- Background, gambar kertas/curl, printer, meja, dan rel tetap diam; ini ilusi 2D pada artwork, bukan simulasi fisik kertas.
+- Penerimaan Run #120 **tidak** menerima lintasan printhead/crossbar-slider, reveal scan, penulisan nama, bingkai, return, audio, performa HP, atau Task 1 secara keseluruhan. Timing GIF bukan timing runtime.
 
-- [GitHub Actions Run #120](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747) — **SUCCESS** pada SHA `23a1e20666fec4623f28e6c30221b7e675978985`.
-- Artifact: [`pfp-task1-whole-sheet-curl-gifs-120`](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747/artifacts/18474209338), ID `18474209338`, ukuran 41,530,698 bytes.
-- SHA-256 ZIP: `82297e6f20777fe02f88f0651af08de9b737383e382ad713ebc3519ce939e939`.
-- Isi yang diverifikasi: 6 GIF T1–T6 (17 frame, 768×768, loop, 90 ms/frame), 18 still PNG 1536×1536 (0/50/100%), satu contact sheet PNG 1536×3264, dan README; total 26 file.
-- Formatter, whitespace check, analyzer, seluruh Flutter test, render enam template, perakitan/validasi GIF, dan upload artifact berhasil.
-- Pengguna menyatakan setuju setelah melihat hasil Run #120 pada 2 Januari 2027. **Status visual whole-sheet curl: diterima.**
-- Batas penerimaan: gerak artwork satu lembar, perspektif/pelebaran, kontur curl tetap, kartu bawah tertutup progresif, dan bagian kartu posisi atas tersisa pada muka curl. Penerimaan ini tidak mengesahkan detail runtime gerakan mekanik atau kualitas audio/perangkat.
-- Timing preview 17 × 90 ms adalah parameter GIF preview, bukan durasi runtime yang disetujui. Jangan menyalinnya menjadi timing gerakan aplikasi.
+## Runtime Task 1 yang sudah tersedia
 
-### Run historis yang tidak boleh disalahartikan
+Source pada branch M2 mencakup fondasi berikut:
 
-- [Run #119](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53320485720) — FAILURE pada SHA `e028e6df496794e95930cafe876fdbfccdeafd33`; satu assertion tes salah mengharuskan pusat kartu atas masih terlihat sampai frame akhir. Tes diperbaiki sebelum Run #120. Ini bukan status source saat ini.
-- [Run #118](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53320381544) — SUCCESS pada SHA sebelumnya `ab044eb6ef296262a07384e96254591f5015ea39`; preview kandidat, superseded oleh artifact Run #120.
-- Run #116–#117: kegagalan analyzer/format yang tercatat sebagai pelajaran preflight. Run #114–#115: analyzer membaca salinan file Dart di direktori build. Jangan mengulang SHA gagal tersebut.
+- Satu timeline dan satu SingleTickerPrintController; event awaitingNextCard menghentikan progres di batas kartu, lalu sinyal berikutnya melanjutkan timeline yang sama.
+- Satu Canvas renderer melalui PrinterEngineCanvas.task1FreeSmall.
+- Satu raster sheet Free/Small T1–T6 dengan metadata geometri slot. Whole-sheet curl tetap menggunakan pemetaan global yang diterima pada Run #120.
+- Urutan per kartu: lima sapuan artwork aktif L→R, R→L, L→R, R→L, L→R; name/footer L→R dengan stutter ringan; bingkai clockwise.
+- Setelah slot penuh, return mekanisme melalui dua tahap lalu satu fase whole-sheet curl.
+- Lampu hanya aktif saat fase cetak yang ditetapkan; bukan saat standby, posisi, wait, transfer, return, atau curl.
+- APK Device Eval menyediakan pilihan T1–T6 serta variasi Free/Gift Small dan menjalankan jalur sintetis. APK tidak mengaktifkan LIVE, queue/consumer produksi, atau auto-print.
 
-## Aset dan referensi kerja
+Kode dan tes harus tetap diperiksa langsung; daftar ini menjelaskan cakupan yang telah ditambahkan, bukan bukti penerimaan visual gerak.
 
-- Folder aset kerja yang disediakan pengguna: Library ChatGPT `/PFP Printer - Aset APK Baru`. Gunakan background statis resmi, empat PNG mekanisme v4, paket artwork Free/Small T1–T6 V3, dan mapping/layout yang sudah disetujui. Aset runtime yang dipakai aplikasi harus berada di repository, bukan bergantung pada Library saat runtime.
-- Video referensi gerak: Library root, `Screenrecorder-2026-12-10-05-44-04-957.mp4` (sekitar 4 menit 26 detik). Gunakan untuk menganalisis lintasan dan perilaku mekanisme. Track audio rekaman tersebut bukan sumber efek suara printer.
-- Jangan mencari/menarik ulang aset dari Dropbox. Jangan memakai file backing/clean-plate atau aset mekanisme model-generated yang sebelumnya ditolak.
+## Bukti validasi runtime dan APK — Run #5
 
-## Status source M2 saat ini
+<badge>SUCCESS</badge> [GitHub Actions Run #5](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53333101571)
 
-HEAD branch M2: b6160d63e58bf94ee1f16967ba5e603fc33fb958. Implementasi awal Task 1 berada di branch kerja; source M1 pada main tidak diubah.
+- Workflow: M2 Task 1 runtime validation and device-evaluation APK.
+- Branch: m2/task1-artwork-to-curl-20270102.
+- Source SHA tervalidasi: 00775d130609181c9d6d591976cb5d88ec630f00.
+- Setup Flutter 3.50.4, dependency resolution, formatter runner, git diff --check, dan flutter analyze --no-pub selesai; analyzer melaporkan No issues found.
+- Test suite engine: **17 tests passed**.
+- Test diagnostik khusus device-eval T1–T6: **1 test passed** dan menghasilkan PNG contact sheet dari production Canvas painter.
+- Debug APK berhasil dibuat pada app/build/app/outputs/flutter-apk/app-debug.apk, ukuran **173,751,993 bytes**.
+- APK diverifikasi memiliki runtime asset archive assets/pfp_m2_runtime_assets_bundle.zip.
+- PNG diagnostik: task1-device-eval-diagnostics.png, ukuran **1,847,554 bytes**.
+- File SHA diagnostik menyatakan VALIDATED_SOURCE_SHA=00775d130609181c9d6d591976cb5d88ec630f00, sama dengan source yang diuji dan APK yang dibuat.
+- Artifact berhasil diunggah: pfp-task1-device-eval-5, ID 18480635975, ukuran ZIP **94,273,529 bytes**, SHA-256 280038d08bacd4ad021b28cc9c4fb382dcd263d7c410aafb88c69c090a87bdd0.
+- [Unduh artifact APK + PNG diagnostik](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53333101571/artifacts/18480635975). Masa simpan 7 hari; waktu kedaluwarsa GitHub: **9 Januari 2027 17:41:36 UTC** (10 Januari 2027 00:41:36 WIB).
 
-### Yang sudah tersedia dan lulus tes CI
+**Batas pembuktian Run #5:**
+- Run #5 membuktikan APK berhasil dikompilasi, file/asset utama terverifikasi, diagnostik berhasil dirender, dan artifact berhasil diunggah. Run ini tidak membuktikan APK sudah terpasang atau berjalan benar pada HP pengguna.
+- APK Run #5 adalah **debug device-evaluation build**, bukan APK release/produksi.
+- APK ini hanya untuk penilaian gerakan Task 1. Efek suara printer belum diintegrasikan; jangan meminta pengguna menilai audio dari APK ini.
+- CI sukses bukan penerimaan visual atau bukti performa perangkat. Tunggu hasil pemeriksaan pengguna pada HP sebelum menandai gerakan diterima.
+- Workflow saat ini menjalankan dart format dalam mode write pada workspace runner sebelum analyzer/test. Jangan menyimpulkan source commit di GitHub telah lolos pemeriksaan formatter strict hanya dari langkah itu. Flutter/Dart CLI lokal tidak tersedia pada sesi sebelumnya, sehingga tidak ada klaim formatter-check lokal. Pada batch source berikutnya, audit dan rapikan seluruh source yang tersentuh lalu pastikan hasil format masuk ke commit; gunakan pemeriksaan format mode check bila tersedia.
 
-- RuntimeAssetArchive memuat bundle aset runtime 32 file.
-- PrinterArtworkComposer menyiapkan satu raster sheet Free/Small T1–T6 serta metadata geometri tiap slot. Raster tetap satu komposit global; metadata slot hanya untuk klip reveal dan posisi printhead.
-- PrinterArtworkToCurl mempertahankan pemetaan perspektif global whole-sheet. Baseline visual Run #120 tetap diterima dan tidak dibuat ulang.
-- PrintTimeline memiliki fase artworkSweep, nameSweep, frameTrace, awaitingNextCard, cardTransfer, returnToStandby, dan wholeSheetCurl.
-- SingleTickerPrintController berhenti pada batas awaitingNextCard dan melanjutkan timeline yang sama ketika pemanggil memberi sinyal kartu berikutnya. Tidak memakai durasi tunggu tetap atau Ticker kedua.
-- Task1FreeSmallRuntime dan Task1FreeSmallFrameResolver menyatukan pose mekanisme, reveal, lampu, return, dan curl. Crossbar mengikuti jarak bore slider; kedua slider mengikuti rel statis yang dipetakan dari background.
-- Tiap kartu: lima sapuan aktif L→R/R→L/L→R/R→L/L→R; nama dan footer L→R dengan stutter ringan; bingkai clockwise. Lampu hanya aktif selama fase artwork/name/frame.
-- Setelah kartu nonfinal selesai, runtime menunggu event kartu berikutnya. Setelah seluruh slot terisi, rakitan naik di rel, kembali ke tengah standby, lalu satu kali menjalankan curl whole-sheet.
-- PrinterEngineCanvas.task1FreeSmall menghubungkan profile/resolver ke Canvas dan controller yang sudah ada.
-- Tes mencakup urutan lima sapuan, nama/bingkai, wait event antar-kartu, satu return dan satu curl akhir, phase-gated lamp, geometri mekanisme, penolakan sheet belum penuh, serta komposisi nyata T1 dengan empat slot V3.
+## Pekerjaan yang belum selesai
 
-### Bukti validasi runtime
+1. **Review gerakan pada perangkat pengguna.** Gunakan APK Run #5 dan periksa alur Free/Gift Small pada seluruh layout T1–T6. Periksa gerakan printhead, hubungan head/slider/crossbar, lima sapuan/reveal, name/footer, bingkai, pause/event antar-kartu, return ke standby, dan satu whole-sheet curl akhir. Catat umpan balik pengguna; jangan menganggap diterima sebelum dikonfirmasi.
+2. **Perbaikan gerakan jika ada temuan konkret.** Tim memilih solusi teknis berdasarkan spesifikasi dan bukti. Gabungkan perbaikan yang saling terkait, tambahkan tes, audit penuh, lalu satu Actions run yang relevan. Jangan membuat ulang GIF Run #120 untuk hal yang tidak berubah.
+3. **Audio M2.** Implementasikan satu audio manager dengan sumber suara natural dan hak penggunaan jelas; suara mengikuti event timeline yang sama. Tidak ada suara feed kertas fisik. Sesudah integrasi, siapkan APK/device-eval baru bila perlu menilai suara dan sinkronisasi pada HP.
+4. **Player/decoder dan test catalog M2.** Satu player/decoder 16:9 dan katalog uji; jangan membuat UI impor/pengelolaan video M4 atau player kedua.
+5. Setelah gerakan, audio, dan fondasi media Task 1 diterima penuh, baru mulai Task 2 Gift Large+ dan Task 3 Dedication dengan mesin/timeline/renderer yang sama.
 
-- [Actions run #3](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53331069243) — SUCCESS, commit SHA b6160d63e58bf94ee1f16967ba5e603fc33fb958.
-- Flutter 3.50.4, flutter pub get, dart format, git diff --check, dan flutter analyze --no-pub lulus; analyzer melaporkan No issues found.
-- flutter test --no-pub --exclude-tags=task1-curl-preview: 17 tests passed. Exporter GIF Run #120 sengaja dikecualikan.
-- Run sebelumnya: 53330426329 berhenti pada formatter; 53330802243 menemukan impor dart:typed_data yang tidak diperlukan. Penyebab diperbaiki sebelum run #3; jangan ulang SHA gagal.
-- Artifact format runner: pfp-task1-runtime-formatted-sources-3, ID 18478353550. Karena Flutter/Dart CLI tidak tersedia lokal, dart format dijalankan pada workspace runner sebelum analyzer/tes; artefak menyimpan snapshot sumber setelah formatter. Formatter mengubah empat dari enam file yang diproses. Jangan mengklaim formatter lokal lulus. Snapshot hasil formatter tersebut belum disalin kembali ke blob source branch; commit source saat ini belum dinyatakan strict-format-clean.
-- Semua run runtime memakai BUILD_APK=false. Tidak ada APK dibuat.
+## Aset dan referensi
 
-### Yang belum selesai / belum diterima
+- Aset kerja yang diberikan pengguna berada di ChatGPT Library /PFP Printer - Aset APK Baru. Aset runtime yang digunakan aplikasi harus dibundel di repository dan tidak boleh bergantung pada Library saat runtime.
+- Video referensi mekanisme: Library root, Screenrecorder-2026-12-10-05-44-04-957.mp4. Gunakan sebagai referensi gerak visual/mekanik, bukan sumber audio efek printer.
+- Jangan menarik ulang aset dari Dropbox. Jangan memakai clean-plate/backing atau aset mekanisme model-generated yang sebelumnya ditolak.
+- Jangan mengambil gerak dari repository/akun lama yang ditangguhkan atau menjadikan Run SCAN #63/#64 sebagai dasar lintasan. Detail gerak runtime harus dibangun dari spesifikasi dan pengukuran yang berlaku pada repository aktif.
 
-- Review visual lintasan printhead, perubahan tinggi lintasan, hubungan head-slider-crossbar, reveal lima sapuan, stutter nama/footer, bingkai, transfer antar-kartu, return, dan sambungan curl pada seluruh T1–T6.
-- Durasi dan kemiringan rel runtime masih kalibrasi awal tim; CI tidak membuktikan gerak natural atau performa HP.
-- Audio manager dengan efek natural berlisensi dan pemicu sinkron timeline belum dibuat.
-- Player/decoder tunggal 16:9 dan test catalog M2 belum dibuat.
-- Gate [device-eval] untuk satu run yang menghasilkan validasi, APK debug, dan PNG diagnostik dari SHA sama belum dibuat.
-- APK belum dibuat dan review perangkat belum dilakukan.
+## Aturan kerja
 
-## Pekerjaan berikutnya — urutan wajib
-
-### Tahap aktif: review visual dan kalibrasi runtime Task 1
-
-1. Jangan mengulang enam GIF whole-sheet curl Run #120. Pertahankan painter/mapping tersebut; gunakan fase curl final yang sudah ada pada siklus runtime.
-2. Tinjau gerak printhead/crossbar-slider pada jalur visual runtime untuk T1–T6. Pastikan lima sapuan benar-benar reveal, head tetap menempel pada batang, slider mengikuti rel, lampu hanya menyala saat cetak, name/footer terbaca bertahap, frame clockwise tanpa jeda, dan tidak ada sapuan balik kosong.
-3. Perbaiki masalah lintasan/koordinat/reveal dalam satu batch teknis yang saling terkait. Tambahkan tes untuk perilaku yang ditemukan; jangan memakai angka GIF motion-study lama.
-4. Pastikan siklus sheet empat/lima/enam slot mengikuti urutan acak satu kali, menunggu event kartu berikutnya tanpa timer tetap, tidak curl antar-kartu, melakukan return alami sampai standby, lalu curl satu kali.
-5. Setelah gerak stabil, implementasikan satu audio manager dengan sumber suara natural dan hak penggunaan jelas. Audio video LIVE bukan efek printer dan tidak boleh ada suara feed kertas fisik.
-6. Sediakan satu player/decoder video 16:9 dan test catalog M2 sesuai SPEC. Video test dibisukan; UI impor/pengelolaan video tetap pekerjaan M4.
-7. Sebelum review HP, implementasikan gate [device-eval] yang secara eksplisit menghasilkan validasi, APK debug, dan PNG diagnostik relevan dari satu SHA/run. Jangan membuat APK sebelum gate diaudit dan gerak/audio siap dinilai.
-8. Minta review pengguna hanya untuk gerakan runtime yang belum diterima. CI sukses atau test desktop bukan penerimaan visual/performa perangkat.
-
-### Setelah Task 1 runtime diterima
-
-- Task 2 Gift Large+ memakai mesin, timeline, Canvas renderer, player/decoder, dan audio manager yang sama.
-- Task 3 Dedication memakai fondasi yang sama.
-- Setelah Task 1–3 stabil, uji katalog/media dan semua profil sintetis; kemudian lanjut M3 queue/consumer produksi tunggal, M4 integrasi LIVE dan UI impor video, M5 uji performa/perangkat, M6 APK release.
-
-## Batas APK dan status workflow
-
-- GIF/still/contact sheet untuk preview artwork tidak membutuhkan APK.
-- APK debug dibuat hanya untuk review gerakan printer saat mencetak dan audio pada HP.
-- Workflow M2 saat ini menjalankan formatter, analyzer, test, ekspor GIF, dan upload artifact; `BUILD_APK=false`. Workflow belum memiliki kondisi build berdasarkan `[device-eval]`. **Jangan menganggap menulis marker tersebut sudah menghasilkan APK.**
-- Sebelum review perangkat, implementasikan dan audit gate APK secara eksplisit agar satu run menghasilkan validasi, APK debug, dan PNG diagnostik dari SHA yang sama. Jangan build APK untuk eksperimen kode atau preview statis.
-- Lingkungan kerja sebelumnya tidak menyediakan Flutter/Dart CLI lokal. Bila toolchain lokal tetap tidak tersedia pada sesi berikut, nyatakan keterbatasan itu; lakukan audit statis dan gunakan satu hosted workflow hanya setelah pemeriksaan yang tersedia selesai. Jangan mengklaim preflight lokal lulus bila tidak dijalankan.
-
-## Aturan kerja wajib
-
-- Baca README pada `main`, START_HERE, dokumen ini, SPEC terkait, DECISION_LOG, M2_MOTION_DESIGN, TASK1_FREE_SMALL_CURL_INTERPRETATION, dan MECHANISM_MAPPING sebelum mengubah source.
-- Verifikasi HEAD live branch `main`, `m2/task1-artwork-to-curl-20270102`, dan `project-notes`. Jangan memakai checkpoint chat untuk menggantikan pemeriksaan repository.
-- Jangan mengubah source aplikasi M1. Jangan menghidupkan eksperimen/branch yang dibekukan.
-- Tim menentukan detail teknis implementasi. Jangan membebankan pemilihan Canvas/mesh/algoritme, lintasan, speed, acceleration, struktur kelas, atau nilai koordinat kepada pengguna. Minta konfirmasi hanya bila perilaku produk benar-benar belum jelas.
-- Sebelum setiap GitHub Actions run, audit seluruh diff dan kode yang dibuat/diubah; jalankan `git diff --check`, formatter check, analyzer, tes yang terdampak/seluruh suite yang dipakai, serta validasi generator/output secara lokal bila tool tersedia. Periksa import, null-safety, API, async, lifecycle, integrasi file, koordinat, workflow, dan artifact path.
-- Jangan jalankan Actions bila masih ada error source-level yang bisa ditemukan/diperbaiki dengan pemeriksaan yang tersedia. Perubahan setelah preflight membatalkan hasil preflight.
-- Gabungkan perubahan yang terkait menjadi satu batch, satu SHA, dan satu workflow run yang diperlukan. Docs-only tidak memakai Actions. Setelah run gagal, baca log, perbaiki seluruh penyebab, audit ulang, lalu baru run berikutnya; jangan rerun SHA yang sama untuk error kode.
-- CI sukses bukan penerimaan visual/perangkat. Periksa artifact dan SHA sebelum membagikan.
-- Satu queue/consumer produksi, satu Canvas renderer, satu controller/timebase/Ticker, satu player/decoder, satu audio manager. Tidak ada duplikasi atau paper physics.
-
-## Dokumen otoritatif
-
-- [README.md pada main](https://github.com/yogaadiari-sys/Printer-Live/blob/main/README.md) — status tingkat atas.
-- [START_HERE.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/START_HERE.md) — pintu masuk/urutan baca.
-- [SPEC.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/SPEC.md) — spesifikasi produk dan milestone.
-- [DECISION_LOG.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/DECISION_LOG.md) — keputusan pengguna.
-- [M2_MOTION_DESIGN.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/M2_MOTION_DESIGN.md) — gerakan Task 1–3.
-- [TASK1_FREE_SMALL_CURL_INTERPRETATION.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/TASK1_FREE_SMALL_CURL_INTERPRETATION.md) — visual whole-sheet curl yang sudah diterima.
-- [MECHANISM_MAPPING.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/MECHANISM_MAPPING.md) — geometri mekanisme yang disetujui.
-- [ARCHIVE_TASK1_EXPERIMENTS.md](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/ARCHIVE_TASK1_EXPERIMENTS.md) — sejarah eksperimen saja, bukan instruksi aktif.
+- Baca README.md pada main, lalu START_HERE.md, dokumen ini, bagian SPEC yang relevan, DECISION_LOG, M2_MOTION_DESIGN, MECHANISM_MAPPING, dan TASK1_FREE_SMALL_CURL_INTERPRETATION sebelum mengubah source.
+- Verifikasi HEAD live main, branch M2, dan project-notes; periksa run/artifact yang relevan. SHA di dokumen ini adalah checkpoint, bukan pengganti pemeriksaan live.
+- Jangan mengubah source M1. Kerjakan implementasi M2 hanya pada branch kerja M2.
+- Jangan menghidupkan eksperimen/branch yang dibekukan atau mengulang eksperimen gagal yang sudah dicatat.
+- Tim menentukan detail teknis implementasi; jangan membebankan pilihan algoritme, Canvas/mesh, lintasan, speed, acceleration, struktur class, atau koordinat kepada pengguna. Tanyakan hanya bila perilaku produk benar-benar belum jelas.
+- Gabungkan perubahan yang saling bergantung menjadi satu batch yang dapat diuji. Jangan memecah pekerjaan teknis menjadi micro-task/commit yang tidak memberi manfaat.
+- Sebelum Actions, audit seluruh diff/source, workflow, tes, path dan output artifact. Jalankan pemeriksaan lokal yang tersedia; bila Flutter/Dart CLI tidak tersedia, nyatakan keterbatasan dan gunakan hosted run sebagai validasi akhir setelah audit statis.
+- Docs-only tidak membutuhkan Actions. Jika run gagal, baca log, perbaiki penyebab, audit ulang, lalu jalankan satu run untuk batch perbaikan.
+- Satu Canvas renderer, satu controller/timebase/Ticker, satu artwork pipeline, satu player/decoder, satu audio manager. Queue/consumer produksi baru di milestone berikutnya.
