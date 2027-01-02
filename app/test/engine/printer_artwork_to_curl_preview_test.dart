@@ -136,7 +136,7 @@ void main() {
     expect(upperRight!.dx - upperLeft!.dx, greaterThan(190));
     expect(topRowBottom!.dy - topRowTop!.dy, inInclusiveRange(140, 180));
     expect(topRowTop!.dy, greaterThanOrEqualTo(1260));
-    expect(topRowBottom.dy, lessThanOrEqualTo(1435));
+    expect(topRowBottom!.dy, lessThanOrEqualTo(1435));
   });
 
   test(
