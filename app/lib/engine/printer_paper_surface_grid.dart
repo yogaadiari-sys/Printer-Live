@@ -482,10 +482,7 @@ class PrinterPaperSurfaceGrid {
   }
 
   /// Exports the measured grid over the approved static background for review.
-  static void paintDiagnosticGrid(
-    ui.Canvas canvas, {
-    double feedProgress = 0,
-  }) {
+  static void paintDiagnosticGrid(ui.Canvas canvas, {double feedProgress = 0}) {
     final offset = feedOffsetPixels(feedProgress);
     final horizontal = ui.Paint()
       ..color = const ui.Color(0xFFE84436)
@@ -508,10 +505,7 @@ class PrinterPaperSurfaceGrid {
       final first = pointAt(u: 0, v: v);
       final path = ui.Path()..moveTo(first.dx, first.dy);
       for (var column = 1; column < columnCount; column++) {
-        final point = pointAt(
-          u: column / (columnCount - 1),
-          v: v,
-        );
+        final point = pointAt(u: column / (columnCount - 1), v: v);
         path.lineTo(point.dx, point.dy);
       }
       canvas.drawPath(path, horizontal);
@@ -528,10 +522,7 @@ class PrinterPaperSurfaceGrid {
         final materialY = materialPositions[row * columnCount].dy;
         final screenY = materialY + offset;
         if (screenY > materialHeight - 1) break;
-        final point = pointAt(
-          u: u,
-          v: screenY / (materialHeight - 1),
-        );
+        final point = pointAt(u: u, v: screenY / (materialHeight - 1));
         path.lineTo(point.dx, point.dy);
       }
       canvas.drawPath(path, vertical);

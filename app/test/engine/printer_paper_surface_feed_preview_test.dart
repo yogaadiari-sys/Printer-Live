@@ -65,8 +65,7 @@ void main() {
       try {
         for (final progress in progressValues) {
           final label = (progress * 100).round().toString().padLeft(3, '0');
-          final offset =
-              PrinterPaperSurfaceGrid.feedOffsetPixels(progress);
+          final offset = PrinterPaperSurfaceGrid.feedOffsetPixels(progress);
           report.writeln(
             'progress=${progress.toStringAsFixed(2)} offset=$offset',
           );
@@ -78,9 +77,7 @@ void main() {
             );
             try {
               final suffix = showGrid ? 'grid' : 'surface';
-              final file = File(
-                '${output.path}/paper-feed-$label-$suffix.png',
-              );
+              final file = File('${output.path}/paper-feed-$label-$suffix.png');
               final bytes = await _encodePng(image);
               await file.writeAsBytes(bytes, flush: true);
               if (bytes.length < 1000) {
@@ -92,10 +89,8 @@ void main() {
             }
           }
         }
-        await File('${output.path}/README.txt').writeAsString(
-          report.toString(),
-          flush: true,
-        );
+        await File('${output.path}/README.txt')
+            .writeAsString(report.toString(), flush: true);
         expect(exported, 10);
         expect(
           File('${output.path}/README.txt').lengthSync(),

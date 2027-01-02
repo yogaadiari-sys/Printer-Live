@@ -66,8 +66,7 @@ void main() {
       expect(PrinterPaperSurfaceGrid.feedOffsetPixels(0), 0);
       expect(
         PrinterPaperSurfaceGrid.feedOffsetPixels(1),
-        PrinterPaperSurfaceGrid.rowY.last -
-            PrinterPaperSurfaceGrid.rowY[10],
+        PrinterPaperSurfaceGrid.rowY.last - PrinterPaperSurfaceGrid.rowY[10],
       );
       expect(
         () => PrinterPaperSurfaceGrid.feedOffsetPixels(-0.01),
