@@ -49,10 +49,10 @@ jobs:
             test/engine/printer_artwork_to_curl_preview_test.dart \
             test/engine/printer_stage_geometry_test.dart \
             test/engine/runtime_asset_archive_test.dart
-          mkdir -p build/task1-formatted-source/lib/engine
-          mkdir -p build/task1-formatted-source/test/engine
-          cp lib/engine/printer_artwork_to_curl.dart build/task1-formatted-source/lib/engine/
-          cp test/engine/printer_artwork_to_curl_preview_test.dart build/task1-formatted-source/test/engine/
+          mkdir -p ../.task1-formatted-source/lib/engine
+          mkdir -p ../.task1-formatted-source/test/engine
+          cp lib/engine/printer_artwork_to_curl.dart ../.task1-formatted-source/lib/engine/
+          cp test/engine/printer_artwork_to_curl_preview_test.dart ../.task1-formatted-source/test/engine/
 
       - name: Verify no whitespace errors
         run: git diff --check
@@ -76,7 +76,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pfp-task1-formatted-source-${{ github.run_number }}
-          path: app/build/task1-formatted-source/
+          path: .task1-formatted-source/
           if-no-files-found: warn
           retention-days: 7
 
