@@ -914,3 +914,15 @@ Riwayat eksperimen hingga 2 Januari 2027 diringkas di ARCHIVE_TASK1_EXPERIMENTS.
 ## 18. Status Task 1
 
 Arah aktif, branch, checkpoint, pekerjaan berikutnya, dan validasi terkini hanya dicatat di ACTIVE_WORK.md. Ikuti klarifikasi terbaru pengguna bila ada perbedaan dengan catatan historis.
+
+
+## 5.3 Koreksi perilaku curl Task 1 Free/Gift Small — 2 Januari 2027
+
+Bagian ini mengikat implementasi Task 1 dan mengoreksi interpretasi yang salah pada preview awal. Baca juga TASK1_FREE_SMALL_CURL_INTERPRETATION.md sebagai rincian perilaku visual.
+
+- Template T1/T2 berisi 4 kartu, T3/T4 5 kartu, dan T5/T6 6 kartu. Semua kartu sudah menempati posisi V3 masing-masing ketika satu lembar penuh selesai dicetak.
+- Yang tampak menggulung adalah satu lembar utuh dengan seluruh artwork terikat pada lembar. Gunakan satu pemetaan permukaan global untuk komposit raster keseluruhan, bukan animasi/transformasi kartu per kartu.
+- Posisi/baris kartu bagian atas yang masih berada pada sisi curl menjadi kartu yang terlihat. Kartu di bawahnya berangsur tertutup/tergulung dan menghilang. Jangan memilih slot terakhir atau satu kartu tertentu secara artifisial.
+- Kartu tidak boleh melayang di dalam mesin. Ukuran dan proporsinya dijaga; perspektif mengikuti kontur curl secara seragam, tanpa pengecilan arbitrer.
+- Background, kertas/curl, printer, meja, dan rel tidak bergerak. Ini ilusi 2D pada artwork, bukan simulasi fisik kertas.
+- Preview penerimaan wajib berupa enam GIF animasi T1–T6 dari painter/artwork nyata. GIF menunjukkan lembar penuh, transisi, dan kondisi akhir. APK tidak diperlukan untuk gate visual.
