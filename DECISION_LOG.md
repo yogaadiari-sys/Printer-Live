@@ -91,7 +91,16 @@ Dokumen ini hanya menyimpan keputusan yang masih berlaku dan penolakan penting. 
 - Pengguna menduga bagian paling bawah curl mungkin perlu lebih menjorok ke dalam. Ini belum merupakan ukuran/kedalaman final; tampilkan hasil rekonstruksi dan minta penilaian visual.
 - Artwork/komposisi statis Run #53 tetap dipertahankan. Jangan membuat ulang layout, foto, font, teks, ornament, frame, rasio, atau posisi kartu. Yang diperbaiki adalah pemetaan permukaan sehingga artwork Run #53 bergerak melekat pada kertas.
 - Tahap A adalah PNG-only; APK tidak dibangun sampai tahap gerakan benar-benar siap dievaluasi di perangkat.
-- Rincian operasional, subtask A0–A7, kriteria acceptance, batas teknis, dan langkah chat berikutnya menjadi isi TASK1_PAPER_GEOMETRY.md.
+- Rincian operasional, dua tahap geometri dan kriteria penerimaan, batas teknis, dan langkah chat berikutnya menjadi isi TASK1_PAPER_GEOMETRY.md.
 
 ## Cara memperbarui
 Tambahkan entri hanya untuk keputusan baru yang dikonfirmasi pengguna, perubahan keputusan yang disetujui, atau penolakan yang perlu mencegah pengulangan. Jangan menyalin log Actions, audit source, atau checkpoint status ke sini; tempatkan status singkat di `CURRENT_STATE.md`.
+
+
+## Klarifikasi pengguna — geometri Task 1 diringkas menjadi dua tahap (2 Januari 2027)
+
+- Pengguna meminta isi geometri yang sebelumnya dijabarkan sebagai A1–A7 diringkas menjadi dua tahap pengerjaan saja agar aman, tidak terlalu lama, dan tidak berlebihan.
+- Tahap 1: rekonstruksi grid dan pembentukan seluruh permukaan kertas, termasuk perspektif, layer, mesh/koordinat material, sambungan, transisi, curl, dan underside.
+- Tahap 2: integrasi artwork Run #53 tanpa membuat ulang, pemetaan artwork/kertas bersama, verifikasi sambungan/proporsi/curl/occlusion, dan PNG sampai pengguna menyetujui hasilnya.
+- Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima pengguna.
+- Rincian pemeriksaan adalah checklist internal, bukan subtask terpisah, commit kecil, atau rangkaian approval tambahan.

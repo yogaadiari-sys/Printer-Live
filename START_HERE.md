@@ -11,7 +11,7 @@
 1. Periksa branch, HEAD, perubahan terakhir, workflow, dan status Actions secara langsung di GitHub.
 2. Baca `CURRENT_STATE.md`.
 3. Baca hanya bagian `SPEC.md` dan `DECISION_LOG.md` yang berkaitan dengan pekerjaan.
-4. Untuk Task 1, baca `TASK1_PAPER_GEOMETRY.md` terlebih dahulu. Tahap kertas adalah prioritas dan menjadi penghalang sebelum gerakan mencetak. Setelah itu baca `M2_MOTION_DESIGN.md`, `MECHANISM_MAPPING.md`, dan `MECHANISM_MAPPING_v2.json` bila relevan.
+4. Untuk Task 1, baca `TASK1_PAPER_GEOMETRY.md` terlebih dahulu. Ikuti dua tahap geometri saja; gerakan mencetak menunggu persetujuan kedua tahap. Baca `M2_MOTION_DESIGN.md`, `MECHANISM_MAPPING.md`, dan `MECHANISM_MAPPING_v2.json` bila relevan.
 5. Audit source, aset, tes, dan workflow yang benar-benar akan disentuh. Dokumentasi tidak membuktikan fitur sudah ada di source.
 
 ## Fungsi tiap catatan
@@ -22,7 +22,7 @@
 - `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`: geometri mekanik yang disetujui. Gunakan v2; peta v1 sudah salah dan tidak dipakai.
 
 ## Aturan kerja penting
-- Fokus aktif: M2 Task 1 Free/Gift Small, dengan urutan wajib paper-first. Selesaikan dan dapatkan persetujuan pengguna untuk seluruh subtask A0–A7 pada TASK1_PAPER_GEOMETRY.md sebelum memulai gerakan mencetak. Jangan membuka Task 2, Task 3, M3, atau M4 kecuali diminta.
+- Fokus aktif: M2 Task 1 Free/Gift Small. Geometri kertas diringkas menjadi dua tahap saja: (1) rekonstruksi grid dan pembentukan permukaan kertas; (2) integrasi artwork Run #53, pemeriksaan sambungan/curl, dan verifikasi PNG sampai disetujui. Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima. Jangan memecahnya lagi menjadi banyak subtask/commit kecil.
 - Jangan menanyakan ulang keputusan yang sudah tercatat. Ketidaklengkapan catatan tidak membuktikan pengguna belum pernah menjelaskan sesuatu. Periksa percakapan yang tersedia terlebih dahulu; jangan mengganti penjelasan pengguna dengan rancangan generik.
 - Jangan mengubah layout, artwork, geometri, anchor, atau posisi standby yang sudah disetujui.
 - Semua lintasan dan parameter gerak runtime harus mengikuti arahan pengguna serta dibuat untuk implementasi baru. Angka dari GIF/studi ilustratif atau eksperimen lama bukan parameter runtime.
