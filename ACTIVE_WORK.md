@@ -14,14 +14,14 @@ Checkpoint dokumentasi: 2 Januari 2027. Ini satu-satunya dokumen status/operasio
 |---|---|---|
 | Repository | yogaadiari-sys/Printer-Live | Repository resmi. |
 | Source M1 | main | Jangan kerjakan M2 di sini. |
-| Branch kerja | m2/task1-artwork-to-curl-20270102 | Dibuat dari main pada SHA 2c59025c962c40a3b46e410e2a81af26b0532181. Workspace M2 terpisah. |
+| Branch kerja | m2/task1-artwork-to-curl-20270102 | Dibuat dari main pada SHA 2c59025c962c40a3b46e410e2a81af26b0532181, lalu fast-forward ke d588b510fdca233ef6fb659fe047720992bd9477 (README docs-only; source M1 tidak berubah). Branch saat ini berbasis main terbaru. |
 | Branch docs | project-notes | Semua dokumen aktif berada di root branch. |
 | Baseline lama | m2/task1-paper-surface-rebuild-20270102 @ d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Immutable; berisi grid helper 15×11/165 titik, bukan source M1 kosong. |
 | Eksperimen C | m2/task1-approach-c-paper-surface-first-20270102 @ b1dc65523c87cd22167cab1117c005c4c0981b1a | Dibekukan. Jangan port. |
 | Run #82 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53290243791 | 33 tests pass; idle pixel gate MAE 0.262744086808187, P95=1, P99=1, max=20. Hanya idle reconstruction teknis; bukan penerimaan Task 1 atau bukti performa HP. |
 | Run #83 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53295990430 | Workflow/tests/artifact sukses, tetapi hanya menggeser sampling UV pada mesh layar tetap. Siluet, curl, dan occlusion tidak berubah. Bukan solusi artwork-to-curl. |
 
-Branch B, Run #71 dan archive/rejected dipertahankan sebagai sejarah; jangan hapus, reset, atau port. Verifikasi HEAD live sebelum coding. Branch kerja baru harus tetap bersumber dari main, dan source M1 harus identik dengan main.
+Branch B, Run #71 dan archive/rejected dipertahankan sebagai sejarah; jangan hapus, reset, atau port. Verifikasi HEAD live sebelum coding. HEAD aktif setelah fast-forward: d588b510fdca233ef6fb659fe047720992bd9477. Fast-forward ini hanya menyertakan pembaruan README; source aplikasi M1 tidak berubah. Branch kerja baru harus tetap bersumber dari main, dan source M1 harus identik dengan main.
 
 ## Arah visual Task 1 — keputusan terbaru pengguna
 **Ini ilusi visual 2D, bukan simulasi gerak fisik kertas.**
