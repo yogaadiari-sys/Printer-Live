@@ -52,7 +52,7 @@ Kode dan tes harus tetap diperiksa langsung; daftar ini menjelaskan cakupan yang
 
 ## Bukti validasi runtime dan APK — Run #5
 
-<badge>SUCCESS</badge> [GitHub Actions Run #5](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53333101571)
+**SUCCESS** [GitHub Actions Run #5](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53333101571)
 
 - Workflow: M2 Task 1 runtime validation and device-evaluation APK.
 - Branch: m2/task1-artwork-to-curl-20270102.
