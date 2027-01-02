@@ -24,7 +24,7 @@ Checkpoint dokumentasi: 2 Januari 2027. Repository dan branch aktif adalah sumbe
 | Run #89 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53305107533 | Formatter/analyzer/11 test sukses, tetapi preview dan algoritme ditolak karena kartu ditransformasikan per slot dan slot terakhir dipaksa ke curl. Artefak hanya arsip histori. |
 
 - Run #110: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53309476995 — formatter, analyzer, 12 tes, ekspor 6 GIF T1–T6, pemeriksaan GIF, dan unggah artifact sukses. Artifact ID 18469588957. Ini preview awal sebelum perubahan kurva terbaru; gunakan hanya sebagai pembanding, bukan GIF final.
-- Run #111: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53311686227 — memvalidasi formula kurva quarter-arc terbaru pada SHA 2cc9818df8d145b21cec48abda6155df73e2c006. Status terakhir ketika catatan dibuat: berjalan; cek Actions untuk kesimpulan dan artifact.
+- Run #111: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53311686227 — **SUCCESS** pada SHA 2cc9818df8d145b21cec48abda6155df73e2c006. Formatter, analyzer, 12 tes, render 102 frame resolusi penuh, encoder GIF, pemeriksaan enam GIF, dan unggah artifact seluruhnya sukses. Artifact ID 18471321492, `pfp-task1-whole-sheet-curl-gifs-111`, 40.5 MB. Berisi enam GIF T1–T6 (17 frame, 768×768, loop), 18 still PNG 0/50/100%, contact sheet, dan README.
 - Run #89 tetap ditolak secara konsep seperti dijelaskan di atas.
 
 Branch B, Run #71, branch archive/rejected, baseline lama, dan eksperimen C dipertahankan sebagai sejarah; jangan hapus, reset, lanjutkan, atau port. Verifikasi HEAD branch langsung di GitHub sebelum coding. Main/M1 harus tetap tidak berubah.
@@ -68,3 +68,9 @@ Baca dokumen lengkap **TASK1_FREE_SMALL_CURL_INTERPRETATION.md** dan bagian 6 pa
 - Tidak ada transformasi per kartu, paper physics, bitmap besar baru per frame, renderer/ticker/controller paralel, atau decode gambar/JSON per frame.
 - Tes engine async memakai test() biasa dan Canvas(PictureRecorder), bukan testWidgets/tester.runAsync.
 - Lulus test/CI tidak sama dengan penerimaan visual dan bukan bukti performa HP.
+
+## Status preview terkini — Run #111
+- Enam GIF dari SHA 2cc9818df8d145b21cec48abda6155df73e2c006 sudah dihasilkan dan diperiksa. Contact sheet mencakup T1–T6; frame awal/tengah/akhir T1/T3/T5/T6 juga diperiksa.
+- Pemeriksaan struktur: setiap GIF 17 frame, 768×768, looping; artefak menyertakan still 0/50/100% per template, contact sheet, dan README.
+- Penilaian teknis: satu komposit sheet dipetakan secara global; layout V3 tidak diubah, kartu tidak ditransformasikan satu per satu, dan kartu bawah menghilang saat batas gulung melewatinya. Kartu baris atas tetap tampak di curl. Ini belum berarti persetujuan visual pengguna.
+- **Task 1 tetap belum diterima.** GIF Run #111 adalah preview untuk pemeriksaan visual pengguna; jangan lanjut ke Task 2/3 sebelum penerimaan.
