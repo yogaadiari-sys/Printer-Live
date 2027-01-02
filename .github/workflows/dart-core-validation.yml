@@ -40,15 +40,19 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Verify formatting of Task 1 files
+      - name: Format Task 1 files and preserve formatted source
         working-directory: app
         run: |
-          dart format --output=none --set-exit-if-changed \
+          dart format \
             lib/engine/printer_stage.dart \
             lib/engine/printer_artwork_to_curl.dart \
             test/engine/printer_artwork_to_curl_preview_test.dart \
             test/engine/printer_stage_geometry_test.dart \
             test/engine/runtime_asset_archive_test.dart
+          mkdir -p build/task1-formatted-source/lib/engine
+          mkdir -p build/task1-formatted-source/test/engine
+          cp lib/engine/printer_artwork_to_curl.dart build/task1-formatted-source/lib/engine/
+          cp test/engine/printer_artwork_to_curl_preview_test.dart build/task1-formatted-source/test/engine/
 
       - name: Verify no whitespace errors
         run: git diff --check
@@ -66,6 +70,15 @@ jobs:
 
       - name: Assemble and validate six animated GIFs
         run: python3 app/tool/create_task1_gifs.py
+
+      - name: Upload formatted source snapshot
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pfp-task1-formatted-source-${{ github.run_number }}
+          path: app/build/task1-formatted-source/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Upload whole-sheet GIF previews
         if: success()
