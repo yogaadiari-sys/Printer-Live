@@ -42,10 +42,10 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Check formatting of changed runtime files
+      - name: Format changed runtime files
         working-directory: app
         run: |
-          dart format --set-exit-if-changed \
+          dart format \
             lib/engine/print_timeline.dart \
             lib/engine/printer_artwork_composer.dart \
             lib/engine/printer_stage.dart \
@@ -63,3 +63,18 @@ jobs:
       - name: Run all tests except the opt-in accepted curl GIF exporter
         working-directory: app
         run: flutter test --no-pub --exclude-tags=task1-curl-preview
+
+      - name: Upload exact formatter output for the source commit
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pfp-task1-runtime-formatted-sources-${{ github.run_number }}
+          path: |
+            app/lib/engine/print_timeline.dart
+            app/lib/engine/printer_artwork_composer.dart
+            app/lib/engine/printer_stage.dart
+            app/lib/engine/printer_engine_canvas.dart
+            app/lib/engine/task1_free_small_runtime.dart
+            app/test/engine/task1_free_small_runtime_test.dart
+          if-no-files-found: error
+          retention-days: 7

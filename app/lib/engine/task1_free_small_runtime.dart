@@ -643,7 +643,7 @@ class Task1FreeSmallFrameResolver {
     final crossbarRect = ui.Rect.fromLTRB(
       leftBore.dx,
       y - PrinterStageGeometry.crossbarRect.height / 2,
-      math.max(leftBore.dx + 1, rightBore.dx),
+      math.max(leftBore.dx + 1, rightBore.dx).toDouble(),
       y + PrinterStageGeometry.crossbarRect.height / 2,
     );
 
