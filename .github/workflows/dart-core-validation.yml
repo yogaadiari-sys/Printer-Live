@@ -89,6 +89,14 @@ jobs:
           channel: stable
           cache: false
 
+      - name: Generate separated paper and environment layers
+        if: github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102'
+        run: |
+          python -m pip install --disable-pip-version-check --no-cache-dir numpy==2.3.5 Pillow==12.3.0
+          python app/tools/generate_paper_surface_assets.py \
+            --bundle app/assets/pfp_m2_runtime_assets_bundle.zip \
+            --grid app/lib/engine/printer_paper_surface_grid.dart
+
       - name: Generate Android scaffold when missing
         run: |
           if [ ! -f app/android/settings.gradle.kts ]; then

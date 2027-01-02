@@ -11,6 +11,12 @@ void main() {
       expect(PrinterPaperSurfaceGrid.points, hasLength(165));
       expect(PrinterPaperSurfaceGrid.cellCount, 140);
       expect(PrinterPaperSurfaceGrid.triangleIndices, hasLength(840));
+      expect(PrinterPaperSurfaceGrid.surfaceRowCount, 17);
+      expect(PrinterPaperSurfaceGrid.surfacePoints, hasLength(187));
+      expect(PrinterPaperSurfaceGrid.surfaceCellCount, 160);
+      expect(PrinterPaperSurfaceGrid.surfaceTriangleIndices, hasLength(960));
+      expect(PrinterPaperSurfaceGrid.surfaceRowY.first, 155.0);
+      expect(PrinterPaperSurfaceGrid.surfaceRowY.last, 1536.0);
     });
 
     test('retains measured perspective rows and lower curl', () {
@@ -24,8 +30,8 @@ void main() {
     });
 
     test('every measured cell has consistent triangle winding', () {
-      final points = PrinterPaperSurfaceGrid.points;
-      final indices = PrinterPaperSurfaceGrid.triangleIndices;
+      final points = PrinterPaperSurfaceGrid.surfacePoints;
+      final indices = PrinterPaperSurfaceGrid.surfaceTriangleIndices;
       for (var offset = 0; offset < indices.length; offset += 3) {
         final a = points[indices[offset]];
         final b = points[indices[offset + 1]];
@@ -62,12 +68,35 @@ void main() {
       );
     });
 
-    test('mesh supports feed translation without changing topology', () {
+    test('surface grid follows one monotonic path into the hidden roller mouth', () {
+      for (var row = 1; row < PrinterPaperSurfaceGrid.surfaceRowCount; row++) {
+        expect(
+          PrinterPaperSurfaceGrid.surfaceRowY[row],
+          greaterThan(PrinterPaperSurfaceGrid.surfaceRowY[row - 1]),
+        );
+      }
+      for (final row in PrinterPaperSurfaceGrid.surfaceRowX) {
+        for (var column = 1; column < row.length; column++) {
+          expect(row[column], greaterThan(row[column - 1]));
+        }
+      }
+    });
+
+    test('feed keeps one material mesh connected and moves it through the underside', () {
       expect(PrinterPaperSurfaceGrid.buildVertices(), isA<ui.Vertices>());
       expect(
         PrinterPaperSurfaceGrid.buildVertices(feedOffsetY: 24),
         isA<ui.Vertices>(),
       );
+      final standby = PrinterPaperSurfaceGrid.buildScreenPositions();
+      final fed = PrinterPaperSurfaceGrid.buildScreenPositions(
+        feedOffsetY: 24,
+      );
+      expect(fed, hasLength(standby.length));
+      for (var index = 0; index < standby.length; index++) {
+        expect(fed[index].dx, standby[index].dx);
+        expect(fed[index].dy, standby[index].dy + 24);
+      }
       expect(
         () => PrinterPaperSurfaceGrid.buildVertices(feedOffsetY: double.nan),
         throwsArgumentError,

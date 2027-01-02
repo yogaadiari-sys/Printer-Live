@@ -65,6 +65,8 @@ class RuntimeAssetArchive {
   void _validate() {
     const required = <String>[
       'background/PFP_Printer_Static_Background_With_Paper.png',
+      'background/PFP_Printer_Environment_No_Paper.png',
+      'background/PFP_Printer_Paper_Texture.png',
       'mechanism/01_crossbar.png',
       'mechanism/02_slider_left.png',
       'mechanism/03_slider_right.png',
@@ -88,7 +90,7 @@ class RuntimeAssetArchive {
         throw FormatException('Runtime bundle is missing $path');
       }
     }
-    if (_files.length != 32) {
+    if (_files.length != 34) {
       throw FormatException('Unexpected runtime bundle size: ${_files.length}');
     }
   }

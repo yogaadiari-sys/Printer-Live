@@ -1,10 +1,11 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'printer_paper_surface_grid.dart';
 import 'runtime_asset_archive.dart';
 
-/// Geometry is fixed in the approved 1536 x 1536 standby artboard.
 class PrinterStageGeometry {
   static const Size canvasSize = Size(1536, 1536);
 
@@ -60,14 +61,16 @@ class PrinterStageGeometry {
 
 class PrinterStageImages {
   const PrinterStageImages({
-    required this.background,
+    required this.environmentWithoutPaper,
+    required this.paperTexture,
     required this.crossbar,
     required this.leftSlider,
     required this.rightSlider,
     required this.printHead,
   });
 
-  final ui.Image background;
+  final ui.Image environmentWithoutPaper;
+  final ui.Image paperTexture;
   final ui.Image crossbar;
   final ui.Image leftSlider;
   final ui.Image rightSlider;
@@ -75,25 +78,26 @@ class PrinterStageImages {
 
   static Future<PrinterStageImages> load(RuntimeAssetArchive archive) async {
     final images = await Future.wait<ui.Image>([
-      archive.decodeImage(
-        'background/PFP_Printer_Static_Background_With_Paper.png',
-      ),
+      archive.decodeImage('background/PFP_Printer_Environment_No_Paper.png'),
+      archive.decodeImage('background/PFP_Printer_Paper_Texture.png'),
       archive.decodeImage('mechanism/01_crossbar.png'),
       archive.decodeImage('mechanism/02_slider_left.png'),
       archive.decodeImage('mechanism/03_slider_right.png'),
       archive.decodeImage('mechanism/04_print_head.png'),
     ]);
     return PrinterStageImages(
-      background: images[0],
-      crossbar: images[1],
-      leftSlider: images[2],
-      rightSlider: images[3],
-      printHead: images[4],
+      environmentWithoutPaper: images[0],
+      paperTexture: images[1],
+      crossbar: images[2],
+      leftSlider: images[3],
+      rightSlider: images[4],
+      printHead: images[5],
     );
   }
 
   void dispose() {
-    background.dispose();
+    environmentWithoutPaper.dispose();
+    paperTexture.dispose();
     crossbar.dispose();
     leftSlider.dispose();
     rightSlider.dispose();
@@ -113,11 +117,17 @@ class PrinterStageFrame {
     required this.leftSliderRect,
     required this.rightSliderRect,
     required this.printHeadRect,
+    this.paperFeedOffsetY = 0,
+    this.showPaperGrid = false,
     this.preparedArtworkLayer,
     this.revealClip,
     this.lampGlow,
     this.lampGlowRect,
   }) : assert(
+         paperFeedOffsetY.isFinite && paperFeedOffsetY >= 0,
+         'Paper feed must continue through the lower hidden underside (positive Y).',
+       ),
+       assert(
          preparedArtworkLayer == null ||
              (preparedArtworkLayer.width == 1536 &&
                  preparedArtworkLayer.height == 1536),
@@ -128,6 +138,8 @@ class PrinterStageFrame {
       leftSliderRect = PrinterStageGeometry.leftSliderRect,
       rightSliderRect = PrinterStageGeometry.rightSliderRect,
       printHeadRect = PrinterStageGeometry.printHeadRect,
+      paperFeedOffsetY = 0,
+      showPaperGrid = false,
       preparedArtworkLayer = null,
       revealClip = null,
       lampGlow = null,
@@ -137,6 +149,13 @@ class PrinterStageFrame {
   final Rect leftSliderRect;
   final Rect rightSliderRect;
   final Rect printHeadRect;
+
+  /// Positive Y carries the same connected sheet through the curl and beneath
+  /// the lower printer body; no visible return curve is introduced.
+  final double paperFeedOffsetY;
+
+  /// Diagnostic-only grid overlay, painted by this same application painter.
+  final bool showPaperGrid;
 
   /// One precomposed full-artboard layer; no artwork decode occurs per frame.
   final ui.Image? preparedArtworkLayer;
@@ -174,6 +193,20 @@ class PrinterStage extends StatelessWidget {
 class _PrinterStagePainter extends CustomPainter {
   const _PrinterStagePainter(this.images, this.frame);
 
+  static const Rect _artboardRect = Rect.fromLTWH(0, 0, 1536, 1536);
+  static const Rect _topOcclusionRect = Rect.fromLTWH(
+    0,
+    0,
+    1536,
+    PrinterPaperSurfaceGrid.topCapY,
+  );
+  static const Rect _bottomOcclusionRect = Rect.fromLTRB(
+    0,
+    1436.5,
+    1536,
+    PrinterPaperSurfaceGrid.bottomCapY,
+  );
+
   final PrinterStageImages images;
   final PrinterStageFrame frame;
 
@@ -197,8 +230,36 @@ class _PrinterStagePainter extends CustomPainter {
       target.height / PrinterStageGeometry.canvasSize.height,
     );
 
-    const artboardRect = Rect.fromLTWH(0, 0, 1536, 1536);
-    _draw(canvas, images.background, artboardRect);
+    _draw(canvas, images.environmentWithoutPaper, _artboardRect);
+
+    final paperShader = ui.ImageShader(
+      images.paperTexture,
+      ui.TileMode.clamp,
+      ui.TileMode.clamp,
+      Float64List.fromList([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1,
+      ]),
+    );
+    canvas.drawVertices(
+      PrinterPaperSurfaceGrid.buildVertices(
+        feedOffsetY: frame.paperFeedOffsetY,
+      ),
+      ui.BlendMode.srcOver,
+      Paint()
+        ..shader = paperShader
+        ..filterQuality = FilterQuality.high
+        ..isAntiAlias = true,
+    );
+
+    if (frame.showPaperGrid) {
+      PrinterPaperSurfaceGrid.paintDiagnosticGrid(
+        canvas,
+        feedOffsetY: frame.paperFeedOffsetY,
+      );
+    }
 
     final artwork = frame.preparedArtworkLayer;
     if (artwork != null) {
@@ -207,9 +268,23 @@ class _PrinterStagePainter extends CustomPainter {
       if (revealClip != null) {
         canvas.clipPath(revealClip);
       }
-      _draw(canvas, artwork, artboardRect);
+      _draw(canvas, artwork, _artboardRect);
       canvas.restore();
     }
+
+    // The unchanged real roller/front housing hides the sheet as it enters.
+    canvas.drawImageRect(
+      images.environmentWithoutPaper,
+      _topOcclusionRect,
+      _topOcclusionRect,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    canvas.drawImageRect(
+      images.environmentWithoutPaper,
+      _bottomOcclusionRect,
+      _bottomOcclusionRect,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
 
     // The transparent slider-bore openings reveal the crossbar beneath them.
     _draw(canvas, images.crossbar, frame.crossbarRect);

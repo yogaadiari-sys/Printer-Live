@@ -8,7 +8,7 @@ void main() {
   test('loads the approved 32-entry runtime archive and layout JSON', () async {
     final archive = await RuntimeAssetArchive.load();
 
-    expect(archive.fileCount, 32);
+    expect(archive.fileCount, 34);
     expect(
       archive.readJson(
         'layout/mapping/PFP_NewPaper_Layout_Mapping_Revision_v3.json',
@@ -27,8 +27,10 @@ void main() {
     final archive = await RuntimeAssetArchive.load();
     final images = await PrinterStageImages.load(archive);
 
-    expect(images.background.width, 1536);
-    expect(images.background.height, 1536);
+    expect(images.environmentWithoutPaper.width, 1536);
+    expect(images.environmentWithoutPaper.height, 1536);
+    expect(images.paperTexture.width, 1536);
+    expect(images.paperTexture.height, 1536);
     expect(images.crossbar.width, 1490);
     expect(images.leftSlider.width, 252);
     expect(images.rightSlider.width, 253);

@@ -24,6 +24,19 @@ void main() {
     );
   });
 
+  test('negative paper offset is rejected instead of feeding back outward', () {
+    expect(
+      () => PrinterStageFrame(
+        crossbarRect: PrinterStageGeometry.crossbarRect,
+        leftSliderRect: PrinterStageGeometry.leftSliderRect,
+        rightSliderRect: PrinterStageGeometry.rightSliderRect,
+        printHeadRect: PrinterStageGeometry.printHeadRect,
+        paperFeedOffsetY: -1,
+      ),
+      throwsAssertionError,
+    );
+  });
+
   test('standby printhead ears align to crossbar and lamp remains off', () {
     final barY = PrinterStageGeometry.crossbarRect.center.dy;
 

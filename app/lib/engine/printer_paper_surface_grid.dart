@@ -11,6 +11,13 @@ class PrinterPaperSurfaceGrid {
   static const int columnCount = 11;
   static const int cellCount = (rowCount - 1) * (columnCount - 1);
 
+  // Hidden continuations under the upper roller and lower printer body.
+  // They do not alter the measured 15 x 11 reference grid.
+  static const double topCapY = 155.0;
+  static const double bottomCapY = 1536.0;
+  static const int surfaceRowCount = rowCount + 2;
+  static const int surfaceCellCount = (surfaceRowCount - 1) * (columnCount - 1);
+
   static const List<double> rowY = [
     250.50,
     320.50,
@@ -52,6 +59,70 @@ class PrinterPaperSurfaceGrid {
     for (final row in _encodedRows)
       List<double>.unmodifiable(row.split(',').map(double.parse)),
   ]);
+
+  // The first and last rows continue the same sheet under the fixed housings.
+  static const List<double> surfaceRowY = [topCapY, ...rowY, bottomCapY];
+
+  static final List<List<double>> surfaceRowX =
+      List<List<double>>.unmodifiable([
+        List<double>.unmodifiable([
+          for (var column = 0; column < columnCount; column++)
+            rowX[0][column] +
+                (rowX[0][column] - rowX[1][column]) *
+                    (rowY[0] - topCapY) /
+                    (rowY[1] - rowY[0]),
+        ]),
+        ...rowX,
+        List<double>.unmodifiable([
+          for (var column = 0; column < columnCount; column++)
+            rowX[rowCount - 1][column] +
+                (rowX[rowCount - 1][column] -
+                        rowX[rowCount - 2][column]) *
+                    (bottomCapY - rowY[rowCount - 1]) /
+                    (rowY[rowCount - 1] - rowY[rowCount - 2]),
+        ]),
+      ]);
+
+  static final List<ui.Offset> surfacePoints = List<ui.Offset>.unmodifiable([
+    for (var row = 0; row < surfaceRowCount; row++)
+      for (var column = 0; column < columnCount; column++)
+        ui.Offset(surfaceRowX[row][column], surfaceRowY[row]),
+  ]);
+
+  // Hidden rows sample the nearest measured material edge to avoid texture gaps.
+  static final List<ui.Offset> surfaceTexturePoints =
+      List<ui.Offset>.unmodifiable([
+        for (var row = 0; row < surfaceRowCount; row++)
+          for (var column = 0; column < columnCount; column++)
+            ui.Offset(
+              surfaceRowX[row][column],
+              row == 0
+                  ? rowY.first
+                  : row == surfaceRowCount - 1
+                  ? rowY.last
+                  : rowY[row - 1],
+            ),
+      ]);
+
+  static final List<int> surfaceTriangleIndices = () {
+    final result = <int>[];
+    for (var row = 0; row < surfaceRowCount - 1; row++) {
+      for (var column = 0; column < columnCount - 1; column++) {
+        final a = row * columnCount + column;
+        final b = a + 1;
+        final c = a + columnCount;
+        final d = c + 1;
+        result
+          ..add(a)
+          ..add(b)
+          ..add(c)
+          ..add(b)
+          ..add(d)
+          ..add(c);
+      }
+    }
+    return List<int>.unmodifiable(result);
+  }();
 
   static final List<ui.Offset> points = List<ui.Offset>.unmodifiable([
     for (var row = 0; row < rowCount; row++)
@@ -117,35 +188,48 @@ class PrinterPaperSurfaceGrid {
 
   /// Generates the 2D triangle mesh. The image texture coordinates stay
   /// attached to the paper while the screen positions move during feed.
-  static ui.Vertices buildVertices({double feedOffsetY = 0}) {
+  /// Positive Y carries the connected sheet through the curl/underside.
+  static List<ui.Offset> buildScreenPositions({double feedOffsetY = 0}) {
     if (!feedOffsetY.isFinite) {
       throw ArgumentError.value(feedOffsetY, 'feedOffsetY');
     }
+    return [
+      for (final point in surfacePoints)
+        ui.Offset(point.dx, point.dy + feedOffsetY),
+    ];
+  }
+
+  static ui.Vertices buildVertices({double feedOffsetY = 0}) {
     return ui.Vertices(
       ui.VertexMode.triangles,
-      [for (final point in points) ui.Offset(point.dx, point.dy + feedOffsetY)],
-      textureCoordinates: points,
-      indices: triangleIndices,
+      buildScreenPositions(feedOffsetY: feedOffsetY),
+      textureCoordinates: surfaceTexturePoints,
+      indices: surfaceTriangleIndices,
     );
   }
 
-  /// Measured closed outline, including the visible lower curl portion.
+  /// Closed surface silhouette includes hidden continuations under both housings.
   static ui.Path get boundaryPath {
-    final path = ui.Path()..moveTo(rowX[0][0], rowY[0]);
-    for (var row = 1; row < rowCount; row++) {
-      path.lineTo(rowX[row][0], rowY[row]);
+    final lastRow = surfaceRowCount - 1;
+    final path = ui.Path()
+      ..moveTo(surfaceRowX[0][0], surfaceRowY[0]);
+    for (var row = 1; row < surfaceRowCount; row++) {
+      path.lineTo(surfaceRowX[row][0], surfaceRowY[row]);
     }
     for (var column = 1; column < columnCount; column++) {
-      path.lineTo(rowX[rowCount - 1][column], rowY[rowCount - 1]);
+      path.lineTo(surfaceRowX[lastRow][column], surfaceRowY[lastRow]);
     }
-    for (var row = rowCount - 2; row >= 0; row--) {
-      path.lineTo(rowX[row][columnCount - 1], rowY[row]);
+    for (var row = lastRow - 1; row >= 0; row--) {
+      path.lineTo(surfaceRowX[row][columnCount - 1], surfaceRowY[row]);
     }
     return path..close();
   }
 
   /// Exports the measured grid over the approved static background for review.
-  static void paintDiagnosticGrid(ui.Canvas canvas) {
+  static void paintDiagnosticGrid(
+    ui.Canvas canvas, {
+    double feedOffsetY = 0,
+  }) {
     final horizontal = ui.Paint()
       ..color = const ui.Color(0xFFE84436)
       ..style = ui.PaintingStyle.stroke
@@ -157,17 +241,22 @@ class PrinterPaperSurfaceGrid {
       ..strokeWidth = 2
       ..isAntiAlias = true;
 
-    for (var row = 0; row < rowCount; row++) {
-      final path = ui.Path()..moveTo(rowX[row][0], rowY[row]);
+    for (var row = 0; row < surfaceRowCount; row++) {
+      final y = surfaceRowY[row] + feedOffsetY;
+      final path = ui.Path()..moveTo(surfaceRowX[row][0], y);
       for (var column = 1; column < columnCount; column++) {
-        path.lineTo(rowX[row][column], rowY[row]);
+        path.lineTo(surfaceRowX[row][column], y);
       }
       canvas.drawPath(path, horizontal);
     }
     for (var column = 0; column < columnCount; column++) {
-      final path = ui.Path()..moveTo(rowX[0][column], rowY[0]);
-      for (var row = 1; row < rowCount; row++) {
-        path.lineTo(rowX[row][column], rowY[row]);
+      final path = ui.Path()
+        ..moveTo(surfaceRowX[0][column], surfaceRowY[0] + feedOffsetY);
+      for (var row = 1; row < surfaceRowCount; row++) {
+        path.lineTo(
+          surfaceRowX[row][column],
+          surfaceRowY[row] + feedOffsetY,
+        );
       }
       canvas.drawPath(path, vertical);
     }
