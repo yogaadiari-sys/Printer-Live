@@ -33,6 +33,17 @@ Bukti visual tahap ini:
 
 Jangan mengunci mesh runtime hanya karena angka sudah ditulis ke source. Periksa overlay terlebih dahulu dan tunjukkan kepada pengguna.
 
+## Checkpoint rekonstruksi grid — 2 Januari 2027 (DRAFT, menunggu pemeriksaan pengguna)
+
+- Grid dari gambar pengguna telah diekstrak sebagai kandidat jaringan kontrol **11 garis vertikal × 15 garis horizontal** (10 kolom × 14 baris bidang), total **165 titik persilangan / 140 sel**.
+- Pusat garis vektor hasil rekonstruksi umumnya berada dalam sekitar 1 piksel dari garis referensi. Semua 140 sel mempunyai orientasi yang sama; belum ditemukan foldover pada proyeksi 2D.
+- Batas luar grid cocok dengan batas kertas pada background resmi dalam 2 piksel maksimum di 12 baris yang dapat diperiksa langsung (rata-rata selisih absolut sekitar 0,83 px).
+- Koordinat tersebut masih **DRAFT 2D**, bukan ukuran 3D atau geometri runtime yang disetujui. Overlay penuh, tampilan 165 control point, crop curl, comparison, dan JSON draft telah dibuat pada chat 2 Januari 2027 sebagai paket `task1_stage1_grid_review_bundle.zip`.
+- Bagian paling bawah grid berhenti pada baris R14 sekitar Y=1436,47. Gambar referensi menunjukkan bidang depan yang menyempit ke bawah, tetapi tidak menunjukkan jalur permukaan yang kembali berbelok ke bawah/belakang setelah R14. Jangan mengarang underside itu atau menganggapnya selesai.
+- Audit aset: paket `PFP_Printer_Dynamic_Transparent_v4.zip` hanya berisi crossbar, slider kiri/kanan, dan printhead transparan; tidak ada layer kertas atau background printer tanpa kertas. Pemisahan layer kertas masih harus dibangun dari background resmi.
+- **Belum ada perubahan source runtime, belum ada commit source, dan tidak ada GitHub Actions baru.** Model delapan penampang `e49d863/c7b5dc4` tetap belum disetujui.
+- Status saat ini: rekonstruksi 2D awal tersedia untuk pemeriksaan; Tahap 1 belum selesai karena geometri underside dan pemisahan layer belum difinalkan.
+
 ## Tahap 2 — Integrasi artwork Run #53 dan verifikasi geometri menyeluruh
 
 Tahap ini menggabungkan artwork yang sudah disetujui dengan permukaan baru, lalu memeriksa seluruh hasil kertas/feed/curl sampai pengguna menyetujuinya.

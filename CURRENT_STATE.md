@@ -19,6 +19,15 @@ Tanggal pembaruan: 2 Januari 2027
 
 Pemisahan layer, rincian mesh, seam, artwork, curl, dan PNG adalah checklist internal di dalam dua tahap tersebut, bukan subtask terpisah.
 
+## Progress Tahap 1 — draft grid hasil ekstraksi (2 Januari 2027)
+
+- Kandidat grid dari gambar pengguna: 11 garis vertikal × 15 garis horizontal, 165 titik kontrol, 140 sel. Jarak dan perspektif mengikuti referensi; bukan grid seragam.
+- Overlay vektor dibandingkan dengan sumber; garis pusat umumnya berada dalam sekitar 1 px. Perimeter grid mengikuti tepi kertas pada background resmi dalam maksimum 2 px pada 12 baris yang diperiksa.
+- Baris paling bawah yang terlihat adalah R14 sekitar Y=1436,47. Referensi tidak menggambar permukaan yang kembali berbelok di bawah/belakang sesudah batas itu. Underside yang lebih menjorok ke dalam masih belum diselesaikan.
+- Aset transparan v4 hanya menyediakan mekanisme printer, bukan layer kertas/background bersih. Pemisahan layer belum dilakukan.
+- Hasil PNG/JSON review dibuat dalam paket `task1_stage1_grid_review_bundle.zip` pada chat ini. Koordinat masih draft 2D, belum untuk runtime.
+- Belum ada perubahan source aplikasi atau Actions. Langkah berikutnya tetap pemeriksaan overlay dan penyelesaian bentuk underside, bukan gerakan mencetak.
+
 ## Referensi dan batas yang dipertahankan
 
 - Baseline bersih: \`40c493bc9db722150f525aff672908ae596ce8da\`.
