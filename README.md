@@ -6,9 +6,11 @@ Repository resmi: https://github.com/yogaadiari-sys/Printer-Live
 
 ## Arah Task 1 yang berlaku
 
-Klarifikasi pengguna terbaru: **background, kertas, curl, printer, meja, dan rel tetap diam. Hanya artwork kartu yang ditransformasikan agar tampak seolah-olah menggulung ke area curl.** Ini ilusi visual 2D, bukan simulasi gerakan fisik kertas.
+Klarifikasi eksplisit pengguna 2 Januari 2027: template Free/Gift Small T1/T2 berisi 4 kartu, T3/T4 5 kartu, dan T5/T6 6 kartu. Setelah satu lembar penuh tercetak, **seluruh artwork pada lembar diperlakukan sebagai satu permukaan utuh**. Transformasi curl harus berupa satu pemetaan kontinu untuk satu raster komposit, bukan transformasi kartu satu per satu. Kartu-kartu pada posisi/baris atas layout menjadi bagian yang tetap terlihat pada curl; kartu di bawahnya berangsur tertutup/tergulung dan menghilang. Tidak ada asumsi "kartu terakhir", tidak ada kartu melayang di dalam mesin, dan ukuran kartu tidak boleh mengecil secara arbitrer.
 
-Kartu terakhir harus tetap terlihat dalam kotak oranye muka curl dengan batas atas sekitar Y=1300. Kartu sebelumnya tertutup badan printer secara progresif. Preview yang harus dinilai adalah artwork kartu nyata pada beberapa posisi transformasi, bukan grid kosong.
+Background resmi, gambar kertas/curl, printer, meja, dan rel tetap diam. Ini ilusi visual 2D pada artwork, bukan simulasi fisik kertas. Perspektif artwork harus mengikuti kontur curl secara seragam dan mempertahankan skala/proporsi kartu semaksimal mungkin.
+
+Spesifikasi terperinci dan aturan anti-salah-tafsir: [TASK1_FREE_SMALL_CURL_INTERPRETATION](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/TASK1_FREE_SMALL_CURL_INTERPRETATION.md). Preview penerimaan wajib berupa enam GIF animasi T1–T6 dari artwork/painter nyata, bukan hanya PNG statis.
 
 ## Branch
 
