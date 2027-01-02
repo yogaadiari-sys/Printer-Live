@@ -1,3 +1,29 @@
+# CHECKPOINT TERBARU — 2 Januari 2027, 23:00 WIB
+
+**Sumber kebenaran:** branch kerja `m2/task1-artwork-to-curl-20270102` HEAD `23a1e20666fec4623f28e6c30221b7e675978985`. Branch `main` tidak disentuh. Kebijakan efisiensi Actions wajib di `SPEC.md` §16, `START_HERE.md`, dan `DECISION_LOG.md` §5.
+
+## Status Actions terbaru
+- **Run #118** — [SUCCESS](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53320381544), SHA `ab044eb6ef296262a07384e96254591f5015ea39`. Formatter, whitespace check, analyzer, seluruh Flutter tests, frame render, GIF assemble/validation, dan upload berhasil. Artifact `pfp-task1-whole-sheet-curl-gifs-118`, ID `18474243109`, ukuran 41,530,698 bytes. ZIP diperiksa: 6 GIF T1–T6 (17 frames, 768×768, looping, 90 ms/frame), 18 still PNG (1536×1536; 0/50/100%), contact sheet, README.
+- Run #118 merupakan preview kandidat; bukan persetujuan visual pengguna. Inspeksi T1 menunjukkan lembar bergerak melebar mengikuti perspektif dan bagian bawah tertutup progresif. Pada frame akhir, hanya bagian dari kartu baris atas yang tetap tampak pada muka curl; pusat kartu sudah tertutup. Gerak waktunya belum dikalibrasi terhadap durasi video secara presisi.
+- **Run #119** — [FAILURE](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53320485720), SHA `e028e6df496794e95930cafe876fdbfccdeafd33`. Formatter/analyzer lolos, satu tes geometri whole-sheet gagal; GIF tidak dibuat. Penyebab penambahan tes yang mengharuskan titik pusat dua kartu atas tetap terlihat sampai frame akhir. Persyaratan itu terlalu ketat: yang harus tersisa adalah bagian kartu pada muka curl, bukan seluruh kartu atau pusatnya.
+- **Run #120** — [IN PROGRESS](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747), memvalidasi SHA terbaru `23a1e20666fec4623f28e6c30221b7e675978985`. Tes telah dikoreksi untuk memeriksa bagian atas kartu pada koordinat `y=360` tetap terpetakan di curl, sementara titik pusat kartu pada `(535.4,425.2)` dan `(939.3,416.3)` telah melewati batas dan tersembunyi. Belum ada hasil atau artifact sampai run selesai.
+- Run #116–#117 mencatat kegagalan analyzer dan format yang seharusnya dicegah preflight. Run #114–#115 memperlihatkan masalah analyzer akibat salinan sumber Dart di dalam direktori build. Semua itu dicatat sebagai kegagalan historis; jangan rerun SHA lama.
+
+## Status source dan batas validasi
+- Renderer masih satu komposit raster whole-sheet, satu pemetaan perspektif global, dan satu kontur curl. Source renderer blob `e4b69bb9fde75bfd578eee1a4fdd63df78ab14ee`; test blob saat ini `e7d2491210b687629fff1acb1415594b52bba315`; workflow blob `18c8f14f6e68b4b00ae03e9de3c2ac11b7558fe7`.
+- Titik atas pada `y=360` dipetakan ke area curl sekitar `y=1428` pada frame akhir. Titik pusat kartu di `y≈416–425` sudah di balik bibir printer. Ini sesuai perilaku “bagian kartu atas yang masih berada pada sisi curl tetap terlihat; bagian lain tertutup”.
+- Lingkungan kerja tidak menyediakan Flutter/Dart CLI lokal. Karena itu formatter/analyzer/test lokal tidak dapat dijalankan di sini. Sebelum run #120, audit statis dan hitung geometri dilakukan; formatter, analyzer, dan tes terkonfirmasi melalui hosted run. Jangan catat preflight lokal sebagai lulus.
+- Workflow melakukan formatting pada checkout runner sebelum analyzer/test. Ia tidak lagi menyalin file Dart ke `app/build`. Ini workaround untuk menjaga format konsisten, bukan pengganti preflight lokal saat Flutter tersedia.
+
+## Langkah berikutnya
+1. Ambil hasil dan log Run #120. Jika gagal, tentukan assertion/penyebab persis sebelum mengubah kode; jangan rerun SHA yang sama.
+2. Bila sukses, unduh dan inspeksi keenam GIF pada SHA terbaru, bukan mengandalkan artifact #118. Bandingkan urutan gerak, arah perpindahan, perspektif, kontur, clipping, dan occlusion terhadap video referensi.
+3. Minta penilaian visual pengguna; Task 1 belum diterima sampai GIF terbaru disetujui.
+4. APK tidak diperlukan untuk Task 1 GIF. Build APK hanya ketika pengguna perlu menilai gerakan printer aktual saat mencetak dan kualitas/sinkronisasi audio di HP. Workflow saat ini belum mengimplementasikan gate `[device-eval]`; jangan mengklaim APK tersedia.
+5. Jangan lanjut ke Task 2/3 sebelum Task 1 diterima.
+
+---
+
 # ACTIVE_WORK — PFP Printer Android
 
 Checkpoint dokumentasi: 2 Januari 2027. Repository dan branch aktif adalah sumber kebenaran. Perbarui checkpoint setelah setiap batch implementasi/validasi yang mengubah status.
@@ -14,7 +40,7 @@ Checkpoint dokumentasi: 2 Januari 2027. Repository dan branch aktif adalah sumbe
 |---|---|---|
 | Repository | yogaadiari-sys/Printer-Live | Repository resmi. |
 | Source M1 | main @ d588b510fdca233ef6fb659fe047720992bd9477 | Jangan mengubah source aplikasi M1. Perubahan README boleh dokumentasi saja. |
-| Branch kerja | m2/task1-artwork-to-curl-20270102 @ 783aa559a04110f6fec91debe0a3f0cb4573011f | HEAD terkonfirmasi dari checkout Run #116. Kode whole-sheet global terbaru belum lolos analyzer; jangan gunakan Run #111 sebagai status validasi kode ini. |
+| Branch kerja | m2/task1-artwork-to-curl-20270102 @ 23a1e20666fec4623f28e6c30221b7e675978985 | HEAD terkonfirmasi dari checkout Run #116. Kode whole-sheet global terbaru belum lolos analyzer; jangan gunakan Run #111 sebagai status validasi kode ini. |
 | Branch docs | project-notes | Dokumen otoritatif berada di root branch ini. |
 | Spesifikasi koreksi | TASK1_FREE_SMALL_CURL_INTERPRETATION.md | Prioritas tertinggi untuk perilaku curl Task 1. |
 | Baseline lama | m2/task1-paper-surface-rebuild-20270102 @ d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Immutable. Jangan port eksperimen 15×11/165 titik. |
@@ -72,7 +98,7 @@ Baca dokumen lengkap **TASK1_FREE_SMALL_CURL_INTERPRETATION.md** dan bagian 6 pa
 - Tes engine async memakai test() biasa dan Canvas(PictureRecorder), bukan testWidgets/tester.runAsync.
 - Lulus test/CI tidak sama dengan penerimaan visual dan bukan bukti performa HP.
 
-## Status validasi terkini — setelah Run #116
+## Arsip status sebelumnya — digantikan checkpoint terbaru di bagian awal dokumen
 - Run #111 adalah arsip preview dari SHA lama, bukan hasil kode aktif. GIF-nya tidak boleh dianggap sebagai output final maupun bukti algoritme terbaru.
 - Run #116 gagal pada analyzer akibat `curlEnd` nullable diakses langsung pada baris 144–145 test. Tidak ada GIF baru yang dihasilkan. Penyebab sudah diketahui dan wajib diperbaiki sebelum Actions berikutnya.
 - Preflight lokal wajib dilakukan untuk seluruh diff: whitespace, formatter check, analyzer, tes terkait/seluruh suite yang dipakai workflow, dan generator + validasi enam GIF. Periksa kode yang dibuat sebelum workflow, bukan sesudahnya.
