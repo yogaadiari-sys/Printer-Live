@@ -911,25 +911,20 @@ Status branch, kode yang sudah ada, validasi terbaru, artifact, dan pekerjaan ak
 Persyaratan produk dan urutan dua tahap Task 1 tidak berubah. Status implementasi setelah Run #71, checkpoint pemulihan, metode 2.5D textured mesh Canvas 2D, batas performa, dan aturan penghematan Actions dirinci dalam `TASK1_RECOVERY_PLAN.md` dan `TASK1_PAPER_GEOMETRY.md`. Dokumen ini tetap menjadi spesifikasi produk/roadmap; jangan memperlakukan kegagalan implementasi Run #71 sebagai perubahan kebutuhan produk.
 
 
-## 18. Isolasi percobaan geometri Task 1
+## 18. Status Task 1 dan isolasi percobaan — checkpoint 2 Januari 2027
 
-- Baseline seluruh pendekatan adalah checkpoint d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65, ditandai oleh branch bersih m2/task1-paper-surface-rebuild-20270102. Branch baseline tidak boleh menerima commit percobaan.
-- Setiap pendekatan wajib memiliki branch yang dibuat langsung dari SHA baseline tersebut. Bila percobaan gagal, bekukan branch gagal dan buat pendekatan berikutnya dari baseline, bukan dari branch gagal.
-- Pendekatan B (m2/task1-approach-b-artwork-mesh-20270102) adalah eksperimen artwork-mesh di atas background resmi statis. Ia belum menjadi keputusan teknis final atau penerimaan visual. Jangan mengedit/menghapus background atau membuat clean plate untuk eksperimen ini.
-- Tujuan Tahap 1 adalah membuktikan grid/mapping/occlusion dengan PNG runtime aktual. Tahap 2 baru mengintegrasikan artwork Run #53 setelah Tahap 1 diterima.
-- Detail branch, prosedur uji, dan kriteria penolakan ada di TASK1_APPROACH_EXPERIMENTS.md. Perubahan dokumen ini tidak mengubah kontrak produk lain.
+Status rinci ada pada `CURRENT_STATE.md`, `TASK1_APPROACH_EXPERIMENTS.md`, `TASK1_RECOVERY_PLAN.md`, dan `TASK1_PAPER_GEOMETRY.md`.
 
+- Baseline eksperimen: `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, branch `m2/task1-paper-surface-rebuild-20270102`; immutable.
+- Semua metode baru harus dibuat langsung dari SHA baseline. Metode gagal dibekukan, bukan ditambal.
+- Run #71 ditolak visual. B `m2/task1-approach-b-artwork-mesh-20270102` pada `dd8b0d2` dihentikan; jangan port.
+- C `m2/task1-approach-c-paper-surface-first-20270102` aktif, HEAD `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
+- Run #76 ID `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `18458094821` berisi tiga PNG paper-surface: idle grid 1536×1536, material unwrapped 1536×1187, curl detail 1536×536.
+- Idle mesh tampak selaras dengan kertas background. Unwrapped texture masih membawa gradien pencahayaan/bayangan foto bawah/curl; bukan albedo murni.
+- Pekerjaan aktif berikutnya: pisahkan/estimasi base paper appearance dari illumination/shading, lalu rekonstruksi idle ke background resmi. Setelah itu baru feed/deformasi/lighting/underside/occlusion tanpa artwork.
+- Satu foto tidak memisahkan albedo dan illumination secara unik tanpa asumsi. Metode harus dibuktikan dari piksel, bukan ditebak atau image-generated.
+- Tahap 2 baru setelah Tahap 1 diterima: tempatkan artwork Run #53 pada koordinat material sama tanpa pre-projection ke artboard dan tanpa redraw.
+- Kartu terakhir tetap terlihat di kotak oranye muka curl (batas atas sekitar Y=1300); kartu sebelumnya masuk ke balik body dan menghilang progresif.
+- Pertahankan satu Canvas renderer, satu controller/timebase/Ticker dan cache resource. Tahap 1/2 PNG-only, `BUILD_APK=false`, tanpa `[device-eval]`.
 
-## Keputusan terbaru — paper-surface-first (2 Januari 2027)
-
-Arah aktif Task 1 adalah **Pendekatan C: selesaikan geometri dan material permukaan kertas dahulu, baru tempatkan artwork**. Bagian lama dokumen yang menyebut Pendekatan B sebagai kandidat aktif atau mengarahkan pre-projection artwork ke artboard telah superseded oleh keputusan ini.
-
-- Branch aktif: m2/task1-approach-c-paper-surface-first-20270102, dibuat langsung dari SHA baseline d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65. Source branch C belum diubah.
-- Branch baseline m2/task1-paper-surface-rebuild-20270102 tetap di d43810d dan tidak boleh menerima implementasi percobaan.
-- Branch B m2/task1-approach-b-artwork-mesh-20270102 berakhir pada dd8b0d237da589741c84a751c2845e6f64ffeee1 dan dihentikan/superseded. Actions 53279546557 gagal saat flutter analyze; test dan ekspor PNG tidak berjalan. Jangan menambal atau port B ke C.
-- Tahap 1 membangun mesh satu permukaan kertas dalam koordinat material/lokal, dengan UV/material mapping kontinu. Gunakan grid/pola diagnostik dan tekstur kertas saja; jangan gunakan raster artwork yang sudah diproyeksikan ke artboard.
-- Tekstur kertas bersumber dari media kertas pada gambar statis resmi. Gambar background resmi tidak diedit. Mesh harus mereproduksi posisi/kontur/perspektif kertas pada idle dan menutup seluruh area kertas statis tanpa offset, ghost, double-paper atau seam.
-- Jika deformasi membuka meja yang sebelumnya tertutup, jangan mengarang meja. Buktikan dahulu kebutuhan layer environment/clean plate dari aset nyata.
-- Tahap 2 baru dimulai setelah Tahap 1 diterima: tempatkan artwork asli Run #53 pada koordinat material yang sama, tanpa pre-projection ke artboard dan tanpa redraw. Satu mesh permukaan memetakan tekstur kertas dan artwork ke layar.
-- Perilaku akhir tetap: kartu terakhir terlihat dan berhenti di muka curl dalam kotak oranye dengan batas atas sekitar Y=1300; kartu sebelumnya masuk ke balik body dan menghilang progresif.
-- Tetap satu Canvas renderer, satu controller/timebase/Ticker, cache texture, PNG-only, BUILD_APK=false, tanpa [device-eval]. Jika C gagal, bekukan branch dan mulai pendekatan berikutnya dari SHA baseline d43810d.
+Run #76 adalah bukti teknis awal, bukan penerimaan visual Tahap 1 atau bukti performa perangkat.

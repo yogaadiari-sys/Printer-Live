@@ -76,67 +76,29 @@ Dokumen ini menyimpan keputusan perilaku gerak yang sudah disetujui pengguna. Pa
 - Efek suara harus dipicu pada transisi fase melalui satu audio manager, bukan dipanggil tiap frame. Suara printer final yang natural/realistis belum tersedia; audio insidental dari screen recording LIVE bukan aset efek printer dan bukan alasan menghentikan pekerjaan geometri.
 - Tidak ada video pendamping maupun aset audio efek printer final saat ini. Video pendamping nantinya diimpor/dikelola pengguna melalui Pengaturan M4, bukan dibundel sebagai konten permanen.
 
-## 8. Status implementasi terbaru — 2 Januari 2027
+## 8. Status implementasi Task 1 — checkpoint 2 Januari 2027
 
-- Branch `m2/task1-grid-canvas2d-clean-20270102` mencapai HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d` setelah Run #71.
-- Run #71 (ID `53267999723`) PASS formatter, analyzer, dan 30 Flutter tests; artifact `pfp-m2-visual-previews-71` (ID `18453297723`) berisi 32 PNG.
-- Preview Run #71 sudah diperiksa dan **tidak diterima**. Mesh memakai translasi vertikal seragam; permukaan tidak benar-benar berubah menjadi transisi, curl face, dan underside kontinu yang masuk ke balik body.
-- Run #71 juga menggunakan clean plate meja sintetis yang belum divalidasi dan pendekatan crop untuk front-lip/occlusion. Jangan jadikan implementasi tersebut basis final.
-- Tidak ada APK dan belum ada hasil pengukuran perangkat.
+- Run #71 ditolak visual; branch dibekukan. Jangan port translasi grid seragam atau clean plate sintetis.
+- Baseline eksperimen `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, branch `m2/task1-paper-surface-rebuild-20270102`, immutable.
+- B (artwork pre-projected → mesh) dihentikan. C paper-surface-first aktif di `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
+- C memiliki local material coordinates, mesh surface, unwrap texture dari background resmi dan satu painter Canvas. Artwork/feed/occlusion dinamis belum diterima.
+- Run #76 `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `18458094821` memuat tiga PNG paper-surface. Idle terlihat selaras, tetapi unwrapped texture masih mengandung gradien lighting/shadow foto di bawah/curl.
+- Pekerjaan selanjutnya: pisahkan/estimasi base paper texture dari lighting/shadow dan rekonstruksi idle terhadap background asli. Setelah itu lanjutkan geometri feed, perubahan shading curl, underside dan body occlusion tanpa artwork.
+- Tahap 2 baru setelah Tahap 1 diterima: artwork Run #53 pada koordinat material yang sama tanpa pre-projection ke artboard/redraw.
+- Tes preview wajib `test()` async biasa, memanggil painter produksi via `Canvas(PictureRecorder)`. Jangan gunakan `testWidgets`/widget scheduler untuk ekspor PNG.
+- PNG-only, `BUILD_APK=false`, tanpa [device-eval]. Jangan klaim FPS/RAM tanpa pengukuran.
 
-## 9. Pemulihan yang disetujui
+## 9. Baseline, isolasi dan bukti
 
-- Jangan menambal branch Run #71. Bekukan branch tersebut pada HEAD `8268844`.
-- Bangun ulang pada branch baru dari checkpoint pre-Run #71 `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, setelah audit read-only. Checkpoint ini memuat helper grid 15×11/tes Run #66 dan bukan baseline kosong; validasi titik terukurnya terhadap grid asli. Baseline pembanding `40c493bc9db722150f525aff672908ae596ce8da`.
-- Branch m2/task1-paper-surface-rebuild-20270102 sudah dibuat dari SHA d43810d sebagai baseline bersih dan dibekukan; jangan commit percobaan ke sana.
-- Branch m2/task1-approach-b-artwork-mesh-20270102 sudah dibuat dari SHA d43810d untuk eksperimen B; belum ada perubahan source.
-- Jangan port kode dari `m2/engine-player-foundation-20270101` atau `archive/rejected-m2-task1-attempt-20270102`.
+- Baseline `d43810d` tidak boleh menerima eksperimen. Setiap metode baru dimulai langsung dari SHA baseline.
+- B dihentikan pada `dd8b0d2`; C satu-satunya branch eksperimen aktif.
+- PNG berasal dari painter runtime aktual dan diperiksa satu per satu. CI SUCCESS tidak sama dengan penerimaan visual.
+- Jangan port metode dari branch lama/arsip atau mengulang strategi yang ditolak.
 
-## 10. Metode geometri dan batas performa
+## 10. Batas teknis dan perilaku produk
 
-- Pendekatan B yang sedang diuji: satu raster artwork transparan dipetakan melalui satu 2.5D textured mesh pada Flutter Canvas 2D, sedangkan background resmi tetap utuh dan statis. Ini eksperimen, bukan keputusan teknis final.
-- Mesh harus memakai pemetaan koordinat material dan posisi titik yang benar-benar berubah; translasi seragam seluruh raster bukan solusi.
-- Uji apakah artwork dapat tampak tercetak menyatu pada bidang kertas dan mengikuti transisi/muka curl tanpa mengubah background. Occlusion harus membuat kartu-kartu sebelumnya menghilang di balik body, tetapi kartu terakhir tetap terlihat di kotak oranye curl.
-- Tidak diperlukan clean plate pada pendekatan B. Jangan edit, pisahkan atau buat ulang background resmi.
-- Cache gambar/tekstur setelah load/decode. Jangan membuat bitmap, decode asset, atau raster ulang artwork setiap frame. Tidak menambah renderer, controller/timebase/Ticker, physics engine, blur/saveLayer mahal, atau jalur gambar paralel.
-- Pilih kerapatan mesh secukupnya berdasarkan grid asli. Tidak perlu engine 3D atau simulasi fisika penuh.
-- Metode ini dipilih karena berpotensi menjaga biaya rendering tetap rendah, tetapi performa APK **belum terbukti**. Jangan membuat klaim FPS/RAM tanpa pengukuran pada HP.
-- Dua tahap geometri tetap PNG-only; APK/device evaluation dilakukan hanya pada tahap yang sudah mengizinkannya.
+Satu Canvas renderer, satu controller/timebase/Ticker, satu jalur gambar, cache resource. Tidak ada decode/komposisi bitmap besar setiap frame, engine 3D/physics penuh, renderer atau ticker kedua. Background resmi dan mekanisme v2 tidak berubah.
 
-## 11. Validasi dan efisiensi Actions
+Tahap 1 menyelesaikan material/geometri kertas, idle reconstruction, flat→transition→curl→underside, feed dan occlusion dengan PNG tanpa artwork. Tahap 2 mengintegrasikan artwork Run #53 pada koordinat material sama setelah Tahap 1 diterima.
 
-- PNG harus berasal dari painter runtime aktual pada beberapa posisi feed dan diperiksa seluruhnya sebelum dikirim kepada pengguna.
-- CI SUCCESS dan tes otomatis tidak menggantikan penerimaan visual.
-- Satu batch implementasi koheren → audit source/import/assets/tests/workflow → satu commit → satu Actions run. Hindari micro-commit dan run untuk masalah yang dapat ditangkap sebelum push.
-- Jangan mengubah konfigurasi concurrency workflow untuk mengatasi eksperimen yang saling tumpang tindih.
-- `BUILD_APK=false`, tanpa `[device-eval]` selama Tahap 1/2.
-- Status rinci, branch/checkpoint, dan urutan langkah berikutnya berada pada `CURRENT_STATE.md` dan `TASK1_RECOVERY_PLAN.md`.
-
-## 12. Gerbang penerimaan yang tetap berlaku
-
-- Tahap 1 diterima hanya setelah grid, komposit idle, transisi, curl, underside, arah feed, dan occlusion terlihat benar dalam PNG dari painter runtime aktual.
-- Tahap 2 baru dimulai setelah Tahap 1 diterima; artwork Run #53 harus dipertahankan tanpa redraw.
-- Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima.
-- Urutan gerak, parameter runtime, dan geometri mekanisme yang sudah disetujui tetap mengikuti dokumen ini dan peta mekanisme v2; keputusan teknis baru tidak boleh membuka ulang desain yang sudah diterima.
-
-
-## 13. Isolasi pendekatan eksperimen Task 1
-
-- Baseline bersih d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 ditandai branch m2/task1-paper-surface-rebuild-20270102 dan harus dibiarkan tidak berubah.
-- Eksperimen B hanya di branch m2/task1-approach-b-artwork-mesh-20270102, dibuat langsung dari baseline tersebut. Pendekatan baru setelah B gagal juga harus dibuat dari SHA baseline, bukan dari branch gagal.
-- Pendekatan B memetakan raster artwork transparan dengan mesh di atas background resmi statis; background tidak diubah dan tidak diperlukan clean plate.
-- Kartu terakhir di lembar tetap terlihat dan berhenti di kotak oranye muka curl; kartu sebelumnya yang masuk ke balik body menghilang progresif.
-- Dua tahap geometri tetap PNG-only; Tahap 2 menunggu penerimaan Tahap 1. Gerakan mencetak menunggu kedua tahap diterima.
-
-
-## Keputusan terbaru — paper-surface-first (2 Januari 2027)
-
-Arah aktif Task 1 adalah **Pendekatan C: geometri dan material permukaan kertas diselesaikan lebih dahulu; artwork ditempatkan kemudian**. Keputusan ini supersedes deskripsi lebih lama yang mengarahkan raster artwork hasil pre-projection untuk diuji pada Tahap 1.
-
-- Branch C aktif: m2/task1-approach-c-paper-surface-first-20270102, dibuat langsung dari SHA baseline d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65; source belum diubah.
-- Baseline m2/task1-paper-surface-rebuild-20270102 harus tetap di d43810d. Branch B m2/task1-approach-b-artwork-mesh-20270102 pada dd8b0d2 dihentikan/superseded. Actions 53279546557 gagal saat flutter analyze; test dan preview tidak berjalan. Jangan lanjutkan, tambal, atau port B.
-- Tahap 1 memakai sistem koordinat material/lokal kertas, mesh/UV kontinu dan tekstur kertas asli dari area kertas pada background resmi. Background tidak diedit. Uji dengan grid/pola diagnostik, tanpa artwork yang sudah diproyeksikan ke artboard.
-- Idle mesh wajib menutup tepat area kertas statis, tanpa double-paper, ghost, offset atau seam. Bila area meja yang tadinya tertutup terekspos oleh deformasi, jangan mengarang meja; buktikan kebutuhan layer lingkungan dari aset asli.
-- Tahap 2 baru setelah Tahap 1 diterima: masukkan artwork Run #53 pada koordinat material yang sama, tanpa pre-projection ke artboard dan tanpa redraw. Kertas dan artwork dipetakan oleh mesh permukaan yang sama.
-- Kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl, batas atas sekitar Y=1300; kartu sebelumnya menghilang progresif di balik body.
-- Satu Canvas, satu controller/timebase/Ticker, cache asset, PNG-only, BUILD_APK=false, tanpa [device-eval]. Jika C gagal, branch C dibekukan dan pendekatan selanjutnya dibuat dari SHA baseline yang sama.
+Setelah satu lembar selesai, printhead kembali standby lalu satu feed. Kartu terakhir tetap terlihat di kotak oranye muka curl (batas atas sekitar Y=1300); kartu sebelumnya masuk ke balik body dan menghilang progresif. Tidak ada curl balik keluar. Gerakan mencetak menunggu kedua tahap geometri diterima.

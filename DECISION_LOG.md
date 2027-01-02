@@ -112,7 +112,7 @@ Tambahkan entri hanya untuk keputusan baru yang dikonfirmasi pengguna, perubahan
 - Run #71 lulus CI tetapi preview visual tidak diterima. Implementasi yang menggeser seluruh node mesh secara seragam bukan deformasi permukaan dan tidak boleh menjadi dasar solusi final.
 - Branch `m2/task1-grid-canvas2d-clean-20270102` tetap disimpan pada HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d` sebagai rekam jejak; jangan force-reset, tambahkan patch, atau port kode darinya.
 - Checkpoint pemulihan yang dipilih adalah `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`. SHA ini adalah checkpoint sebelum Run #71, bukan baseline kosong: ia memuat helper grid 15×11/tes Run #66. Data grid harus dicocokkan kembali dengan aset referensi sebelum dipakai. `40c493bc9db722150f525aff672908ae596ce8da` tetap menjadi baseline pembanding.
-- Pendekatan B yang sedang diuji adalah satu 2.5D textured mesh pada satu Canvas 2D untuk raster artwork transparan di atas background resmi yang tetap utuh. Ini eksperimen, bukan metode final yang sudah disetujui. Tidak menambah engine 3D/physics/renderer/controller/Ticker kedua.
+- Pendekatan B artwork-only mesh pada raster yang sudah diproyeksikan ke artboard dihentikan/superseded. Pendekatan C paper-surface-first aktif; geometri/material kertas diselesaikan sebelum artwork. Tetap satu Canvas 2D dan satu controller/timebase/Ticker.
 - Saat satu lembar penuh di-feed, kartu-kartu sebelumnya masuk ke belakang body dan menghilang secara progresif; kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl dengan batas atas sekitar Y=1300. Tidak ada pembalikan ke luar di akhir grid.
 - Performa ringan adalah syarat. Cache tekstur; hindari decode/komposisi bitmap setiap frame dan efek mahal yang tidak diperlukan. Tidak ada klaim performa sebelum pengukuran di perangkat.
 - Tahap 1 dan 2 tetap PNG-only; satu batch koheren, audit lengkap sebelum satu commit/Actions run. Dokumentasi ini tidak memerlukan Actions.
@@ -133,10 +133,21 @@ Tambahkan entri hanya untuk keputusan baru yang dikonfirmasi pengguna, perubahan
 
 Arah aktif Task 1 adalah **Pendekatan C: geometri dan material permukaan kertas diselesaikan lebih dahulu; artwork ditempatkan kemudian**. Keputusan ini supersedes deskripsi lebih lama yang mengarahkan raster artwork hasil pre-projection untuk diuji pada Tahap 1.
 
-- Branch C aktif: m2/task1-approach-c-paper-surface-first-20270102, dibuat langsung dari SHA baseline d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65; source belum diubah.
+- Branch C aktif: m2/task1-approach-c-paper-surface-first-20270102, HEAD fd22b43388493118bb545e5e60d3a683ae2e9cdc. Fondasi local-material mesh dan unwrap texture sudah terimplementasi; Run #76 lulus 33 tests. Tahap 1 belum diterima.
 - Baseline m2/task1-paper-surface-rebuild-20270102 harus tetap di d43810d. Branch B m2/task1-approach-b-artwork-mesh-20270102 pada dd8b0d2 dihentikan/superseded. Actions 53279546557 gagal saat flutter analyze; test dan preview tidak berjalan. Jangan lanjutkan, tambal, atau port B.
 - Tahap 1 memakai sistem koordinat material/lokal kertas, mesh/UV kontinu dan tekstur kertas asli dari area kertas pada background resmi. Background tidak diedit. Uji dengan grid/pola diagnostik, tanpa artwork yang sudah diproyeksikan ke artboard.
 - Idle mesh wajib menutup tepat area kertas statis, tanpa double-paper, ghost, offset atau seam. Bila area meja yang tadinya tertutup terekspos oleh deformasi, jangan mengarang meja; buktikan kebutuhan layer lingkungan dari aset asli.
 - Tahap 2 baru setelah Tahap 1 diterima: masukkan artwork Run #53 pada koordinat material yang sama, tanpa pre-projection ke artboard dan tanpa redraw. Kertas dan artwork dipetakan oleh mesh permukaan yang sama.
 - Kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl, batas atas sekitar Y=1300; kartu sebelumnya menghilang progresif di balik body.
 - Satu Canvas, satu controller/timebase/Ticker, cache asset, PNG-only, BUILD_APK=false, tanpa [device-eval]. Jika C gagal, branch C dibekukan dan pendekatan selanjutnya dibuat dari SHA baseline yang sama.
+
+
+## Keputusan/checkpoint — paper-surface-first dan Run #76 (2 Januari 2027)
+
+- Urutan yang dipilih pengguna: geometri dan material kertas diselesaikan dahulu; artwork baru ditempatkan setelahnya. Raster artwork yang sudah diproyeksikan ke artboard bukan input geometri Tahap 1.
+- B dihentikan. C aktif pada branch `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `fd22b43388493118bb545e5e60d3a683ae2e9cdc`, dibuat langsung dari baseline bersih `d43810d`.
+- Run #76 `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `18458094821` berisi tiga PNG paper-surface yang sudah diperiksa.
+- Idle mapping tampak selaras dengan background statis. Unwrapped texture menunjukkan gradien lighting/shadow kuat pada bagian bawah/curl; belum menjadi base paper albedo.
+- Langkah selanjutnya adalah menganalisis piksel aset, memisahkan base paper texture dari illumination/shadow map, dan merekonstruksi idle. Baru setelah itu lanjutkan feed/deformasi/shading dan occlusion tanpa artwork.
+- Tes ekspor preview/komposisi Task 1 wajib memakai `test()` async biasa dan memanggil painter produksi via `Canvas(PictureRecorder)`. Jangan gunakan `testWidgets`/`tester.runAsync` untuk preview; pola tersebut berulang kali macet/timeout.
+- APK tidak dibangun; `BUILD_APK=false`.
