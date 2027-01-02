@@ -14,10 +14,10 @@ import 'runtime_asset_archive.dart';
 class PrinterArtworkToCurl {
   PrinterArtworkToCurl._();
 
-  static const double flatToCurlY = 1260;
+  static const double flatToCurlY = 1300;
   static const double finalFoldSourceY = 250;
   static const double initialFoldSourceY = flatToCurlY;
-  static const double curlSourceSpan = 350;
+  static const double curlSourceSpan = 300;
   static const double curlBottomY = 1435;
   static const double paperCenterX = 768;
   static const double paperWidthScaleAtBottom = 0.955;
