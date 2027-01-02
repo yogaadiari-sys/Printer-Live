@@ -214,11 +214,7 @@ class PrinterStagePainter extends CustomPainter {
         canvas.clipPath(revealClip);
       }
       if (frame.artworkToCurlProgress > 0) {
-        PrinterArtworkToCurl.draw(
-          canvas,
-          artwork,
-          frame.artworkToCurlProgress,
-        );
+        PrinterArtworkToCurl.draw(canvas, artwork, frame.artworkToCurlProgress);
       } else {
         _draw(canvas, artwork, artboardRect);
       }
