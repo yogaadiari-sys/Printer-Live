@@ -106,6 +106,11 @@ void main() {
       0,
     );
     expect(initial, const ui.Offset(510, 420));
+    final lowerAtRest = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(510, 1400),
+      0,
+    );
+    expect(lowerAtRest, const ui.Offset(510, 1400));
 
     final upperLeft = PrinterArtworkToCurl.mapSheetPoint(
       const ui.Offset(400, 300),
