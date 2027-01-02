@@ -120,7 +120,7 @@ void main() {
       1,
     );
     final topRowBottom = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(600, 583),
+      const ui.Offset(600, 530),
       1,
     );
     final topRowTop = PrinterArtworkToCurl.mapSheetPoint(
@@ -134,8 +134,8 @@ void main() {
     expect(topRowBottom, isNotNull);
     expect(topRowTop, isNotNull);
     expect(upperRight!.dx - upperLeft!.dx, greaterThan(190));
-    expect(topRowBottom!.dy - topRowTop!.dy, inInclusiveRange(140, 180));
-    expect(topRowTop!.dy, greaterThanOrEqualTo(1260));
+    expect(topRowBottom!.dy - topRowTop!.dy, inInclusiveRange(110, 135));
+    expect(topRowTop!.dy, greaterThanOrEqualTo(1300));
     expect(topRowBottom!.dy, lessThanOrEqualTo(1435));
   });
 
