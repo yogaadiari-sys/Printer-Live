@@ -2,11 +2,22 @@
 
 Tanggal pembaruan: 2 Januari 2027
 
+
+## Keputusan terbaru — baseline bersih dan grid final pengguna (2 Januari 2027)
+
+- Branch kerja baru: `m2/task1-grid-canvas2d-clean-20270102`, dibuat langsung dari commit bersih `40c493bc9db722150f525aff672908ae596ce8da`. Perbandingan GitHub menunjukkan branch baru **identik** dengan baseline (0 commit di depan/belakang).
+- Branch lama `m2/engine-player-foundation-20270101` berisi 4 commit percobaan Task 1 di atas baseline, termasuk geometri 8 penampang, modifikasi workflow, serta tes terkait. Jangan menambal atau melanjutkan source percobaan itu. Biarkan branch lama sebagai riwayat; implementasi Task 1 yang baru dimulai dari branch bersih.
+- Source pada branch bersih belum diubah dan GitHub Actions belum dijalankan. File `printer_paper_surface_geometry.dart` dari percobaan lama tidak ada pada branch bersih.
+- Grid pada gambar yang pengguna unggah adalah acuan final. Gunakan grid itu apa adanya; jangan menggantinya dengan overlay/mesh draft buatan asisten dari percobaan sebelumnya. Draft vektor/JSON/preview sebelumnya tidak disetujui sebagai pengganti grid pengguna.
+- Permukaan kertas dan seluruh artwork bergerak mengikuti grid tersebut melalui **satu Flutter Canvas 2D**. Tidak boleh menambah renderer 3D, physics engine, controller/Ticker, atau jalur render paralel.
+- Arah feed/curl yang benar: kertas terus masuk ke belakang printer dan tertutup bodi secara bertahap sampai menghilang. Tidak ada pembalikan keluar ke sisi depan.
+- Hindari tambal-sulam: jangan memperbaiki commit percobaan satu per satu. Lakukan audit baseline bersih, rancang satu implementasi utuh, audit statis dan tes secara menyeluruh, lalu satu commit koheren dan satu validasi PNG-only.
+
 ## Status kerja
 
 - Repository resmi: \`yogaadiari-sys/Printer-Live\`.
 - \`main\`: M1, tidak disentuh.
-- \`m2/engine-player-foundation-20270101\`: branch Task 1 M2.
+- \`m2/task1-grid-canvas2d-clean-20270102\`: branch kerja bersih Task 1 M2; basisnya tepat commit \`40c493bc9db722150f525aff672908ae596ce8da\`.
 - \`project-notes\`: dokumentasi proyek.
 - M1 selesai; M2 Task 1 Free/Gift Small aktif.
 - **Fokus saat ini: geometri kertas, diringkas menjadi dua tahap saja.** Gerakan mencetak baru dimulai setelah keduanya disetujui pengguna.
@@ -19,14 +30,13 @@ Tanggal pembaruan: 2 Januari 2027
 
 Pemisahan layer, rincian mesh, seam, artwork, curl, dan PNG adalah checklist internal di dalam dua tahap tersebut, bukan subtask terpisah.
 
-## Progress Tahap 1 — draft grid hasil ekstraksi (2 Januari 2027)
+## Progress Tahap 1 — belum diimplementasikan pada branch bersih
 
-- Kandidat grid dari gambar pengguna: 11 garis vertikal × 15 garis horizontal, 165 titik kontrol, 140 sel. Jarak dan perspektif mengikuti referensi; bukan grid seragam.
-- Overlay vektor dibandingkan dengan sumber; garis pusat umumnya berada dalam sekitar 1 px. Perimeter grid mengikuti tepi kertas pada background resmi dalam maksimum 2 px pada 12 baris yang diperiksa.
-- Baris paling bawah yang terlihat adalah R14 sekitar Y=1436,47. Referensi tidak menggambar permukaan yang kembali berbelok di bawah/belakang sesudah batas itu. Underside yang lebih menjorok ke dalam masih belum diselesaikan.
-- Aset transparan v4 hanya menyediakan mekanisme printer, bukan layer kertas/background bersih. Pemisahan layer belum dilakukan.
-- Hasil PNG/JSON review dibuat dalam paket `task1_stage1_grid_review_bundle.zip` pada chat ini. Koordinat masih draft 2D, belum untuk runtime.
-- Belum ada perubahan source aplikasi atau Actions. Langkah berikutnya tetap pemeriksaan overlay dan penyelesaian bentuk underside, bukan gerakan mencetak.
+- Ekstraksi 165 titik dan overlay vektor yang dibuat sebelumnya adalah bahan analisis, bukan grid final yang diterima. Jangan memakai paket preview/JSON lama sebagai pengganti gambar grid pengguna.
+- Gambar grid asli pengguna tetap menjadi peta visual final; gunakan bentuk dan arah garis pada gambar tersebut secara langsung untuk implementasi Canvas 2D.
+- Pekerjaan layer/paper split dan pemetaan Canvas 2D belum dilakukan pada branch bersih.
+- Belum ada perubahan source pada branch bersih dan belum ada Actions baru.
+- Langkah berikutnya: implementasi ulang geometri kertas secara utuh dari baseline bersih, kemudian hasilkan PNG diagnostik untuk pemeriksaan. Jangan mulai gerakan mencetak.
 
 ## Referensi dan batas yang dipertahankan
 
@@ -46,7 +56,7 @@ Gerakan baru dikerjakan setelah pengguna menyetujui geometri. Perilaku cetak yan
 
 - M2 README terakhir diperbarui pada commit \`edc4cff2b64d19ecfe4b8ce5a8f182d81e7c8e1d\`; cek HEAD live sebelum bekerja.
 - Percobaan Run #63 disimpan pada branch arsip \`archive/rejected-m2-task1-attempt-20270102\`, bukan baseline.
-- Source masih memuat model delapan penampang yang belum disetujui.
+- Model delapan penampang hanya berada pada branch percobaan lama; tidak menjadi bagian branch kerja bersih.
 - Run #64 (\`53219021836\`) gagal analyzer di \`printer_paper_surface_geometry.dart:249\`, dua error tipe \`double\` vs \`int?\`. Tes/PNG dilewati; tidak ada APK atau PNG valid.
 - Kedua tahap geometri PNG-only, tanpa APK dan tanpa \`[device-eval]\`.
 - Sebelum validasi source, audit penuh dan siapkan satu batch koheren, satu commit, satu Actions run. Periksa trigger SHA dan \`VALIDATED_SOURCE_SHA\`. Jangan menjalankan Actions untuk dokumentasi-only atau sebagai alat coba-coba.
@@ -57,4 +67,4 @@ Satu Canvas, satu controller/timebase/Ticker, satu player/decoder, satu audio ma
 
 ## Langkah berikutnya
 
-Mulai Tahap 1 dari grid Library. Tampilkan overlay dan underside untuk diperiksa sebelum mengunci geometri. Sesudah bentuk kertas benar, lakukan Tahap 2 dengan artwork Run #53 dan PNG diagnostik lengkap sampai pengguna menyetujui. Jangan memulai gerakan cetak sebelum itu.
+Mulai Tahap 1 pada branch \`m2/task1-grid-canvas2d-clean-20270102\` dari baseline bersih. Pakai gambar grid pengguna apa adanya dan Flutter Canvas 2D; kertas harus terus masuk ke belakang hingga tertutup bodi printer. Implementasikan satu batch utuh tanpa tambal-sulam, lalu tampilkan PNG diagnostik. Setelah Tahap 1 disetujui, lanjut Tahap 2 dengan artwork Run #53. Jangan memulai gerakan cetak sebelum keduanya disetujui.
