@@ -63,25 +63,25 @@ class PrinterPaperSurfaceGrid {
   // The first and last rows continue the same sheet under the fixed housings.
   static const List<double> surfaceRowY = [topCapY, ...rowY, bottomCapY];
 
-  static final List<List<double>> surfaceRowX =
-      List<List<double>>.unmodifiable([
-        List<double>.unmodifiable([
-          for (var column = 0; column < columnCount; column++)
-            rowX[0][column] +
-                (rowX[0][column] - rowX[1][column]) *
-                    (rowY[0] - topCapY) /
-                    (rowY[1] - rowY[0]),
-        ]),
-        ...rowX,
-        List<double>.unmodifiable([
-          for (var column = 0; column < columnCount; column++)
-            rowX[rowCount - 1][column] +
-                (rowX[rowCount - 1][column] -
-                        rowX[rowCount - 2][column]) *
-                    (bottomCapY - rowY[rowCount - 1]) /
-                    (rowY[rowCount - 1] - rowY[rowCount - 2]),
-        ]),
-      ]);
+  static final List<List<double>> surfaceRowX = List<List<double>>.unmodifiable(
+    [
+      List<double>.unmodifiable([
+        for (var column = 0; column < columnCount; column++)
+          rowX[0][column] +
+              (rowX[0][column] - rowX[1][column]) *
+                  (rowY[0] - topCapY) /
+                  (rowY[1] - rowY[0]),
+      ]),
+      ...rowX,
+      List<double>.unmodifiable([
+        for (var column = 0; column < columnCount; column++)
+          rowX[rowCount - 1][column] +
+              (rowX[rowCount - 1][column] - rowX[rowCount - 2][column]) *
+                  (bottomCapY - rowY[rowCount - 1]) /
+                  (rowY[rowCount - 1] - rowY[rowCount - 2]),
+      ]),
+    ],
+  );
 
   static final List<ui.Offset> surfacePoints = List<ui.Offset>.unmodifiable([
     for (var row = 0; row < surfaceRowCount; row++)
@@ -211,8 +211,7 @@ class PrinterPaperSurfaceGrid {
   /// Closed surface silhouette includes hidden continuations under both housings.
   static ui.Path get boundaryPath {
     final lastRow = surfaceRowCount - 1;
-    final path = ui.Path()
-      ..moveTo(surfaceRowX[0][0], surfaceRowY[0]);
+    final path = ui.Path()..moveTo(surfaceRowX[0][0], surfaceRowY[0]);
     for (var row = 1; row < surfaceRowCount; row++) {
       path.lineTo(surfaceRowX[row][0], surfaceRowY[row]);
     }
@@ -226,10 +225,7 @@ class PrinterPaperSurfaceGrid {
   }
 
   /// Exports the measured grid over the approved static background for review.
-  static void paintDiagnosticGrid(
-    ui.Canvas canvas, {
-    double feedOffsetY = 0,
-  }) {
+  static void paintDiagnosticGrid(ui.Canvas canvas, {double feedOffsetY = 0}) {
     final horizontal = ui.Paint()
       ..color = const ui.Color(0xFFE84436)
       ..style = ui.PaintingStyle.stroke
@@ -253,10 +249,7 @@ class PrinterPaperSurfaceGrid {
       final path = ui.Path()
         ..moveTo(surfaceRowX[0][column], surfaceRowY[0] + feedOffsetY);
       for (var row = 1; row < surfaceRowCount; row++) {
-        path.lineTo(
-          surfaceRowX[row][column],
-          surfaceRowY[row] + feedOffsetY,
-        );
+        path.lineTo(surfaceRowX[row][column], surfaceRowY[row] + feedOffsetY);
       }
       canvas.drawPath(path, vertical);
     }

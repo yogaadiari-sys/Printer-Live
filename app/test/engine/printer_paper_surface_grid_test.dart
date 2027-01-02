@@ -68,19 +68,26 @@ void main() {
       );
     });
 
-    test('surface grid follows one monotonic path into the hidden roller mouth', () {
-      for (var row = 1; row < PrinterPaperSurfaceGrid.surfaceRowCount; row++) {
-        expect(
-          PrinterPaperSurfaceGrid.surfaceRowY[row],
-          greaterThan(PrinterPaperSurfaceGrid.surfaceRowY[row - 1]),
-        );
-      }
-      for (final row in PrinterPaperSurfaceGrid.surfaceRowX) {
-        for (var column = 1; column < row.length; column++) {
-          expect(row[column], greaterThan(row[column - 1]));
+    test(
+      'surface grid follows one monotonic path into the hidden roller mouth',
+      () {
+        for (
+          var row = 1;
+          row < PrinterPaperSurfaceGrid.surfaceRowCount;
+          row++
+        ) {
+          expect(
+            PrinterPaperSurfaceGrid.surfaceRowY[row],
+            greaterThan(PrinterPaperSurfaceGrid.surfaceRowY[row - 1]),
+          );
         }
-      }
-    });
+        for (final row in PrinterPaperSurfaceGrid.surfaceRowX) {
+          for (var column = 1; column < row.length; column++) {
+            expect(row[column], greaterThan(row[column - 1]));
+          }
+        }
+      },
+    );
 
     test('feed keeps one material mesh connected and moves it through the underside', () {
       expect(PrinterPaperSurfaceGrid.buildVertices(), isA<ui.Vertices>());
@@ -89,9 +96,7 @@ void main() {
         isA<ui.Vertices>(),
       );
       final standby = PrinterPaperSurfaceGrid.buildScreenPositions();
-      final fed = PrinterPaperSurfaceGrid.buildScreenPositions(
-        feedOffsetY: 24,
-      );
+      final fed = PrinterPaperSurfaceGrid.buildScreenPositions(feedOffsetY: 24);
       expect(fed, hasLength(standby.length));
       for (var index = 0; index < standby.length; index++) {
         expect(fed[index].dx, standby[index].dx);

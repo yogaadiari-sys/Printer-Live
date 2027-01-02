@@ -236,12 +236,7 @@ class _PrinterStagePainter extends CustomPainter {
       images.paperTexture,
       ui.TileMode.clamp,
       ui.TileMode.clamp,
-      Float64List.fromList([
-        1, 0, 0, 0,
-        0, 1, 0, 0,
-        0, 0, 1, 0,
-        0, 0, 0, 1,
-      ]),
+      Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
     );
     canvas.drawVertices(
       PrinterPaperSurfaceGrid.buildVertices(

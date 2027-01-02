@@ -19,9 +19,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final archive = await tester.runAsync(
-        () => RuntimeAssetArchive.load(),
-      );
+      final archive = await tester.runAsync(() => RuntimeAssetArchive.load());
       if (archive == null) {
         throw StateError('Runtime paper asset archive failed to load.');
       }
@@ -77,17 +75,12 @@ void main() {
         final bytes = await tester.runAsync(() async {
           final image = await boundary.toImage(pixelRatio: 1);
           try {
-            final data = await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            );
+            final data = await image.toByteData(format: ui.ImageByteFormat.png);
             if (data == null) {
               throw StateError('PrinterStage PNG encoding failed.');
             }
             return Uint8List.fromList(
-              data.buffer.asUint8List(
-                data.offsetInBytes,
-                data.lengthInBytes,
-              ),
+              data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
             );
           } finally {
             image.dispose();
@@ -101,10 +94,7 @@ void main() {
 
       Future<void> save(String name, Uint8List bytes) async {
         final saved = await tester.runAsync(
-          () => File('${output.path}/$name').writeAsBytes(
-            bytes,
-            flush: true,
-          ),
+          () => File('${output.path}/$name').writeAsBytes(bytes, flush: true),
         );
         if (saved == null) {
           throw StateError('Could not save paper preview: $name');
@@ -168,16 +158,7 @@ void main() {
       final overlay = await capture(showGrid: true);
       await save('task1-grid-overlay.png', overlay);
 
-      const feedOffsets = <double>[
-        160,
-        320,
-        520,
-        720,
-        960,
-        1120,
-        1280,
-        1480,
-      ];
+      const feedOffsets = <double>[160, 320, 520, 720, 960, 1120, 1280, 1480];
       final feedPngs = <double, Uint8List>{};
       for (final offset in feedOffsets) {
         final bytes = await capture(feedOffsetY: offset);
@@ -188,12 +169,7 @@ void main() {
 
       await save(
         'task1-curl-transition-idle-crop.png',
-        await crop(
-          idle,
-          const ui.Rect.fromLTWH(0, 1060, 1536, 476),
-          1536,
-          476,
-        ),
+        await crop(idle, const ui.Rect.fromLTWH(0, 1060, 1536, 476), 1536, 476),
       );
       await save(
         'task1-feed-continuous-mesh-crop.png',
@@ -213,10 +189,7 @@ void main() {
           560,
         ),
       );
-      await save(
-        'task1-paper-hidden-behind-lower-body.png',
-        feedPngs[1480]!,
-      );
+      await save('task1-paper-hidden-behind-lower-body.png', feedPngs[1480]!);
 
       final readmeSaved = await tester.runAsync(
         () => File('${output.path}/README.txt').writeAsString(
