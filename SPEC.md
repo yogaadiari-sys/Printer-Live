@@ -222,7 +222,7 @@ Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terp
 
 ### Kecepatan sapuan
 
-Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terpisah. Seluruh lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, serta parameter reveal runtime harus dirancang dari nol untuk implementasi baru, lalu diuji dan dikalibrasi melalui APK pada tahap ini. Video referensi boleh membantu memahami rupa mekanisme dan kualitas gerak secara kualitatif; jangan menyalin lintasan, angka, atau timing darinya. APK lama, eksperimen/run lama, dan sumber dari akun/repository terdahulu tidak boleh menjadi acuan parameter. Rancangan harus dibahas bersama pengguna dan memperoleh persetujuan eksplisit sebelum angka atau kode gerak ditetapkan.
+Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terpisah. Seluruh lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, serta parameter reveal runtime harus dirancang dari nol untuk implementasi baru, lalu diuji dan dikalibrasi melalui APK pada tahap ini. Video referensi boleh membantu memahami rupa mekanisme dan kualitas gerak secara kualitatif; jangan menyalin lintasan, angka, atau timing darinya. APK lama, eksperimen/run lama, dan sumber dari akun/repository terdahulu tidak boleh menjadi acuan parameter. Parameter teknis dipilih oleh tim dan diuji melalui preview/APK. Jangan meminta pengguna memilih lintasan, algoritme, speed, acceleration, atau angka teknis. Tanyakan hanya bila perilaku produk yang diminta belum jelas.
 
 Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menyatakan angka kecepatan pasti sebelum perbandingan hasil uji langsung melalui APK mendukungnya.
 
