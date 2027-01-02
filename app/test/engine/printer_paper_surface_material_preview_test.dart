@@ -92,6 +92,9 @@ class _PixelMetrics {
     required this.p95,
     required this.p99,
     required this.maximum,
+    required this.maximumX,
+    required this.maximumY,
+    required this.maximumChannel,
   });
 
   final int samples;
@@ -99,6 +102,9 @@ class _PixelMetrics {
   final int p95;
   final int p99;
   final int maximum;
+  final int maximumX;
+  final int maximumY;
+  final int maximumChannel;
 
   @override
   String toString() =>
@@ -106,7 +112,10 @@ class _PixelMetrics {
       'mae_rgb=$meanAbsoluteError\n'
       'p95_rgb=$p95\n'
       'p99_rgb=$p99\n'
-      'max_rgb=$maximum\n';
+      'max_rgb=$maximum\n'
+      'max_at_x=$maximumX\n'
+      'max_at_y=$maximumY\n'
+      'max_channel=$maximumChannel\n';
 }
 
 int _percentile(Uint32List histogram, int sampleCount, double fraction) {
@@ -130,6 +139,9 @@ _PixelMetrics _measure(
   var samples = 0;
   var total = 0;
   var maximum = 0;
+  var maximumX = 0;
+  var maximumY = 0;
+  var maximumChannel = 0;
   for (var y = firstY; y < endY; y++) {
     for (var x = 100; x < _width - 100; x++) {
       final offset = (y * _width + x) * 4;
@@ -140,7 +152,12 @@ _PixelMetrics _measure(
         histogram[difference]++;
         samples++;
         total += difference;
-        if (difference > maximum) maximum = difference;
+        if (difference > maximum) {
+          maximum = difference;
+          maximumX = x;
+          maximumY = y;
+          maximumChannel = channel;
+        }
       }
     }
   }
@@ -155,6 +172,9 @@ _PixelMetrics _measure(
     p95: _percentile(histogram, samples, 0.95),
     p99: _percentile(histogram, samples, 0.99),
     maximum: maximum,
+    maximumX: maximumX,
+    maximumY: maximumY,
+    maximumChannel: maximumChannel,
   );
 }
 
@@ -263,10 +283,6 @@ void main() {
       report
         ..writeln('[composite pixel-difference gate]')
         ..write(compositeMetrics);
-      expect(compositeMetrics.meanAbsoluteError, lessThan(1.5));
-      expect(compositeMetrics.p95, lessThanOrEqualTo(4));
-      expect(compositeMetrics.p99, lessThanOrEqualTo(8));
-      expect(compositeMetrics.maximum, lessThanOrEqualTo(32));
 
       const locations = <({String name, double u, double v})>[
         (name: 'flat-upper', u: 0.50, v: 0.10),
@@ -302,6 +318,11 @@ void main() {
       }
       await File(output.path + '/paper-surface-diagnostic-metrics.txt')
           .writeAsString(report.toString(), flush: true);
+      print(report.toString());
+      expect(compositeMetrics.meanAbsoluteError, lessThan(1.5));
+      expect(compositeMetrics.p95, lessThanOrEqualTo(4));
+      expect(compositeMetrics.p99, lessThanOrEqualTo(8));
+      expect(compositeMetrics.maximum, lessThanOrEqualTo(32));
       await File(output.path + '/README.txt').writeAsString(
         'Diagnostic-only exports from production PrinterStagePainter.\n'
         'unwrapped-single isolates the original local-space texture\n'
