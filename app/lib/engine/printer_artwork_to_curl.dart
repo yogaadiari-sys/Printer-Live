@@ -2,202 +2,211 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'runtime_asset_archive.dart';
-
-/// Canvas-only artwork illusion. The scene and paper remain static.
+/// Applies one continuous surface mapping to the complete sheet artwork.
+///
+/// The source is one precomposed 1536 x 1536 raster containing every card in
+/// its approved T1-T6 slot. Cards are never transformed or selected
+/// individually. A moving fold boundary carries the lower portion of the
+/// sheet toward the stationary curl; the band at the fold is foreshortened
+/// onto the curl face, while artwork beyond that band is naturally occluded.
 class PrinterArtworkToCurl {
   PrinterArtworkToCurl._();
 
-  static const double curlTopY = 1300;
-  static const double curlBottomY = 1434;
-  static const double bodyMouthY = 150;
-  static const double curlCenterX = 768;
+  static const double flatToCurlY = 1260;
+  static const double finalFoldSourceY = 250;
+  static const double initialFoldSourceY = flatToCurlY;
+  static const double curlSourceSpan = 350;
+  static const double curlBottomY = 1435;
+  static const double paperCenterX = 768;
+  static const double paperWidthScaleAtBottom = 0.955;
 
-  static List<List<ui.Offset>> readSlotQuads(
-    RuntimeAssetArchive archive,
-    String sheetTemplateId,
-  ) {
-    if (!RegExp(r'^T[1-6]$').hasMatch(sheetTemplateId)) {
-      throw ArgumentError.value(sheetTemplateId, 'sheetTemplateId');
+  static const int _curlBands = 32;
+  static const ui.Rect _artboard = ui.Rect.fromLTWH(0, 0, 1536, 1536);
+
+  /// Shared mapping for any artwork point on the sheet.
+  ///
+  /// At progress 0 the sheet is unchanged. As progress approaches 1, the
+  /// fold advances from the lower edge toward the upper rows. The upper
+  /// template rows are carried onto the curl face; rows below them pass
+  /// underneath the curl and become invisible. This depends only on sheet
+  /// coordinates, never card identity or slot order.
+  static ui.Offset? mapSheetPoint(ui.Offset source, double progress) {
+    final t = _ease(progress);
+    final foldY =
+        initialFoldSourceY - (initialFoldSourceY - finalFoldSourceY) * t;
+    final feedOffset = flatToCurlY - foldY;
+
+    if (source.dy <= foldY) {
+      return ui.Offset(source.dx, source.dy + feedOffset);
     }
-    final mapping = archive.readJson(
-      'layout/mapping/PFP_NewPaper_Layout_Mapping_Revision_v3.json',
+
+    final curlEndSourceY = foldY + curlSourceSpan;
+    if (source.dy > curlEndSourceY) return null;
+
+    final v = ((source.dy - foldY) / curlSourceSpan)
+        .clamp(0.0, 1.0)
+        .toDouble();
+    final arc = 0.65 * v + 0.35 * math.sin(v * math.pi / 2);
+    final sideCompression =
+        1 - (1 - paperWidthScaleAtBottom) * math.sin(v * math.pi / 2);
+
+    return ui.Offset(
+      paperCenterX + (source.dx - paperCenterX) * sideCompression,
+      flatToCurlY + (curlBottomY - flatToCurlY) * arc,
     );
-    final fs = _asMap(mapping['free_small_patterns']);
-    final pattern = _asMap(_asMap(fs['patterns'])[sheetTemplateId]);
-    final slots = pattern['slots'];
-    if (slots is! List || slots.isEmpty) {
-      throw FormatException('No V3 slots for $sheetTemplateId.');
-    }
-    return slots
-        .map((item) {
-          final raw = _asMap(item)['target_frame_quad_new_background_px'];
-          if (raw is! List || raw.length != 4) {
-            throw FormatException('Invalid frame quad for $sheetTemplateId.');
-          }
-          return raw
-              .map((point) {
-                if (point is! List ||
-                    point.length != 2 ||
-                    point[0] is! num ||
-                    point[1] is! num) {
-                  throw FormatException(
-                    'Invalid frame point for $sheetTemplateId.',
-                  );
-                }
-                return ui.Offset(
-                  (point[0] as num).toDouble(),
-                  (point[1] as num).toDouble(),
-                );
-              })
-              .toList(growable: false);
-        })
-        .toList(growable: false);
   }
 
-  /// Draws a prepared transparent artwork raster. No image decode, layout,
-  /// composition or large bitmap allocation occurs while drawing a frame.
+  /// Draws the complete precomposed sheet as one surface.
+  ///
+  /// The 32 horizontal strips are only tessellation bands of the same full
+  /// raster. They share one continuous point mapping and do not correspond to
+  /// card boundaries or template slots.
   static void draw(
     ui.Canvas canvas,
     ui.Image artwork,
-    List<List<ui.Offset>> slotQuads,
     double progress,
   ) {
-    final t = progress.clamp(0.0, 1.0).toDouble();
-    if (artwork.width != 1536 || artwork.height != 1536 || slotQuads.isEmpty) {
-      throw ArgumentError('Expected a 1536² artwork layer and V3 slot quads.');
-    }
-    if (t == 0) {
-      canvas.drawImageRect(
-        artwork,
-        const ui.Rect.fromLTWH(0, 0, 1536, 1536),
-        const ui.Rect.fromLTWH(0, 0, 1536, 1536),
-        ui.Paint()
-          ..isAntiAlias = true
-          ..filterQuality = ui.FilterQuality.high,
-      );
-      return;
+    if (artwork.width != 1536 || artwork.height != 1536) {
+      throw ArgumentError('Expected one complete 1536² sheet artwork raster.');
     }
 
-    // Match the paper silhouette in the immutable official background.
-    // This clip covers the flat sheet and the visible curl face only.
-    final surface = ui.Path()
-      ..moveTo(292, 154)
-      ..lineTo(1240, 154)
-      ..lineTo(1491, 1265)
-      ..lineTo(1485, 1340)
-      ..lineTo(1458, 1435)
-      ..lineTo(78, 1435)
-      ..lineTo(51, 1340)
-      ..lineTo(45, 1265)
-      ..close();
-    final sourceRect = const ui.Rect.fromLTWH(0, 0, 1536, 1536);
+    final p = progress.clamp(0.0, 1.0).toDouble();
+    final surface = _paperSurface();
     final paint = ui.Paint()
       ..isAntiAlias = true
       ..filterQuality = ui.FilterQuality.high;
 
+    if (p == 0) {
+      canvas.save();
+      canvas.clipPath(surface);
+      canvas.drawImageRect(artwork, _artboard, _artboard, paint);
+      canvas.restore();
+      return;
+    }
+
+    final t = _ease(p);
+    final foldY =
+        initialFoldSourceY - (initialFoldSourceY - finalFoldSourceY) * t;
+    final feedOffset = flatToCurlY - foldY;
+
     canvas.save();
     canvas.clipPath(surface);
-    for (var index = 0; index < slotQuads.length; index++) {
-      final source = slotQuads[index];
-      if (source.length != 4) {
-        throw ArgumentError('Each V3 frame needs four corners.');
-      }
-      final target = index == slotQuads.length - 1
-          ? _curlTarget(source)
-          : _mouthTarget(source);
-      final destination = List<ui.Offset>.generate(
-        4,
-        (i) => ui.Offset.lerp(source[i], target[i], t)!,
-        growable: false,
+
+    // Flat portion: the whole raster translates together, clipped at the
+    // moving fold line. This preserves all approved slot positions/gaps.
+    canvas.save();
+    canvas.clipRect(
+      const ui.Rect.fromLTWH(0, 0, 1536, flatToCurlY),
+    );
+    canvas.translate(0, feedOffset);
+    canvas.drawImageRect(artwork, _artboard, _artboard, paint);
+    canvas.restore();
+
+    // Curl portion: tessellate the same raster into horizontal bands. Every
+    // band uses the same global surface function. No card-specific geometry,
+    // transform, scale, or final-slot branch exists here.
+    for (var band = 0; band < _curlBands; band++) {
+      final sourceTop =
+          foldY + curlSourceSpan * band / _curlBands;
+      final sourceBottom =
+          foldY + curlSourceSpan * (band + 1) / _curlBands;
+      final clippedTop = sourceTop.clamp(0.0, 1536.0).toDouble();
+      final clippedBottom = sourceBottom.clamp(0.0, 1536.0).toDouble();
+      if (clippedBottom <= clippedTop) continue;
+
+      final source = <ui.Offset>[
+        ui.Offset(0, clippedTop),
+        ui.Offset(1536, clippedTop),
+        ui.Offset(1536, clippedBottom),
+        ui.Offset(0, clippedBottom),
+      ];
+      final topLeft = mapSheetPoint(ui.Offset(0, clippedTop), p)!;
+      final topRight = mapSheetPoint(ui.Offset(1536, clippedTop), p)!;
+      final bottomRight = mapSheetPoint(ui.Offset(1536, clippedBottom), p)!;
+      final bottomLeft = mapSheetPoint(ui.Offset(0, clippedBottom), p)!;
+      final destination = <ui.Offset>[
+        topLeft,
+        topRight,
+        bottomRight,
+        bottomLeft,
+      ];
+
+      final sourceRect = ui.Rect.fromLTRB(
+        0,
+        clippedTop,
+        1536,
+        clippedBottom,
       );
+
       canvas.save();
       canvas.transform(_quadTransform(source, destination));
-      canvas.clipPath(_path(source));
       canvas.drawImageRect(artwork, sourceRect, sourceRect, paint);
       canvas.restore();
     }
+
     canvas.restore();
   }
 
-  static List<ui.Offset> _mouthTarget(List<ui.Offset> source) {
-    // Every preceding card follows the same continuous paper-feed direction.
-    // Keeping one shared displacement field preserves all physical slot gaps;
-    // independently converging every card on the mouth caused visible overlap.
-    return source
-        .map((p) {
-          final depth = ((p.dy - 250) / 850).clamp(0.0, 1.0).toDouble();
-          final horizontalScale = 0.88 + depth * 0.06;
-          final x =
-              curlCenterX +
-              (p.dx - curlCenterX) * horizontalScale +
-              (p.dy - 250) * 0.012;
-          final y = 250 + (p.dy - 250) * 0.94 - 850;
-          return ui.Offset(x, y);
-        })
-        .toList(growable: false);
+  static double _ease(double progress) {
+    final t = progress.clamp(0.0, 1.0).toDouble();
+    return t * t * (3 - 2 * t);
   }
 
-  static List<ui.Offset> _curlTarget(List<ui.Offset> source) {
-    final sourceWidth = _bounds(source).width;
-    final topHalfWidth = sourceWidth * 0.45;
-    final bottomHalfWidth = sourceWidth * 0.40;
-    return [
-      ui.Offset(curlCenterX - topHalfWidth, curlTopY),
-      ui.Offset(curlCenterX + topHalfWidth, curlTopY),
-      ui.Offset(curlCenterX + bottomHalfWidth, curlBottomY),
-      ui.Offset(curlCenterX - bottomHalfWidth, curlBottomY),
-    ];
-  }
-
-  static ui.Path _path(List<ui.Offset> q) => ui.Path()
-    ..moveTo(q[0].dx, q[0].dy)
-    ..lineTo(q[1].dx, q[1].dy)
-    ..lineTo(q[2].dx, q[2].dy)
-    ..lineTo(q[3].dx, q[3].dy)
+  static ui.Path _paperSurface() => ui.Path()
+    ..moveTo(292, 154)
+    ..lineTo(1240, 154)
+    ..lineTo(1491, 1265)
+    ..lineTo(1485, 1340)
+    ..lineTo(1458, 1435)
+    ..lineTo(78, 1435)
+    ..lineTo(51, 1340)
+    ..lineTo(45, 1265)
     ..close();
 
-  static ui.Rect _bounds(List<ui.Offset> q) {
-    var l = double.infinity,
-        t = double.infinity,
-        r = double.negativeInfinity,
-        b = double.negativeInfinity;
-    for (final p in q) {
-      l = math.min(l, p.dx);
-      t = math.min(t, p.dy);
-      r = math.max(r, p.dx);
-      b = math.max(b, p.dy);
-    }
-    return ui.Rect.fromLTRB(l, t, r, b);
-  }
-
-  static Float64List _quadTransform(List<ui.Offset> src, List<ui.Offset> dst) {
+  static Float64List _quadTransform(
+    List<ui.Offset> source,
+    List<ui.Offset> destination,
+  ) {
     final a = <List<double>>[];
     for (var i = 0; i < 4; i++) {
-      final x = src[i].dx, y = src[i].dy, u = dst[i].dx, v = dst[i].dy;
+      final x = source[i].dx;
+      final y = source[i].dy;
+      final u = destination[i].dx;
+      final v = destination[i].dy;
       a
         ..add([x, y, 1, 0, 0, 0, -u * x, -u * y, u])
         ..add([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
     }
+
     const n = 8;
-    for (var c = 0; c < n; c++) {
-      var pivot = c;
-      for (var r = c + 1; r < n; r++) {
-        if (a[r][c].abs() > a[pivot][c].abs()) pivot = r;
+    for (var column = 0; column < n; column++) {
+      var pivot = column;
+      for (var row = column + 1; row < n; row++) {
+        if (a[row][column].abs() > a[pivot][column].abs()) {
+          pivot = row;
+        }
       }
-      if (a[pivot][c].abs() < 1e-10)
-        throw ArgumentError('Degenerate V3 frame transform.');
-      final swap = a[c];
-      a[c] = a[pivot];
+      if (a[pivot][column].abs() < 1e-10) {
+        throw ArgumentError('Degenerate sheet-surface band transform.');
+      }
+
+      final swap = a[column];
+      a[column] = a[pivot];
       a[pivot] = swap;
-      final d = a[c][c];
-      for (var j = c; j <= n; j++) a[c][j] /= d;
-      for (var r = 0; r < n; r++) {
-        if (r == c) continue;
-        final f = a[r][c];
-        for (var j = c; j <= n; j++) a[r][j] -= f * a[c][j];
+
+      final divisor = a[column][column];
+      for (var entry = column; entry <= n; entry++) {
+        a[column][entry] /= divisor;
+      }
+      for (var row = 0; row < n; row++) {
+        if (row == column) continue;
+        final factor = a[row][column];
+        for (var entry = column; entry <= n; entry++) {
+          a[row][entry] -= factor * a[column][entry];
+        }
       }
     }
+
     final h = List<double>.generate(n, (i) => a[i][n]);
     return Float64List.fromList([
       h[0],
@@ -217,11 +226,5 @@ class PrinterArtworkToCurl {
       0,
       1,
     ]);
-  }
-
-  static Map<String, dynamic> _asMap(Object? v) {
-    if (v is Map<String, dynamic>) return v;
-    if (v is Map) return Map<String, dynamic>.from(v);
-    throw FormatException('Expected an object in V3 mapping.');
   }
 }
