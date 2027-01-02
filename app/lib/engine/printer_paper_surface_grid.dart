@@ -121,15 +121,16 @@ class PrinterPaperSurfaceGrid {
 
   /// Rectified paper-material coordinates, with equal local-space columns
   /// and rows. The source texture samples the untouched official background.
-  static final List<ui.Offset> materialPositions =
-      List<ui.Offset>.unmodifiable([
-        for (var row = 0; row < rowCount; row++)
-          for (var column = 0; column < columnCount; column++)
-            ui.Offset(
-              column * (materialWidth - 1) / (columnCount - 1),
-              row * (materialHeight - 1) / (rowCount - 1),
-            ),
-      ]);
+  static final List<ui.Offset> materialPositions = List<ui.Offset>.unmodifiable(
+    [
+      for (var row = 0; row < rowCount; row++)
+        for (var column = 0; column < columnCount; column++)
+          ui.Offset(
+            column * (materialWidth - 1) / (columnCount - 1),
+            row * (materialHeight - 1) / (rowCount - 1),
+          ),
+    ],
+  );
 
   /// Builds both directions of the paper material mapping:
   /// source photo -> rectified material image, then material -> screen surface.
@@ -161,8 +162,7 @@ class PrinterPaperSurfaceGrid {
       final b = points[ib];
       final c = points[ic];
       final denominator =
-          (b.dy - c.dy) * (a.dx - c.dx) +
-          (c.dx - b.dx) * (a.dy - c.dy);
+          (b.dy - c.dy) * (a.dx - c.dx) + (c.dx - b.dx) * (a.dy - c.dy);
       if (denominator.abs() < 1e-9) continue;
 
       final wa =
@@ -208,10 +208,22 @@ class PrinterPaperSurfaceGrid {
       ui.TileMode.decal,
       ui.TileMode.decal,
       Float64List.fromList(const <double>[
-        1, 0, 0, 0,
-        0, 1, 0, 0,
-        0, 0, 1, 0,
-        0, 0, 0, 1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
       ]),
     );
     canvas.drawVertices(

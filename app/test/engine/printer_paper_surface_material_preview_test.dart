@@ -31,10 +31,10 @@ void main() {
         // Use the exact same CustomPainter class as PrinterStage, but paint
         // directly into a PictureRecorder to avoid the widget-test fake clock,
         // pump cycle, and RenderRepaintBoundary.toImage path.
-        PrinterStagePainter(images, frame).paint(
-          canvas,
-          const ui.Size(1536, 1536),
-        );
+        PrinterStagePainter(
+          images,
+          frame,
+        ).paint(canvas, const ui.Size(1536, 1536));
 
         final picture = recorder.endRecording();
         try {
@@ -43,7 +43,9 @@ void main() {
             final fullBytes = await _encodePng(full);
             final materialTexture = images.paperMaterialTexture;
             if (materialTexture == null) {
-              throw StateError('The runtime paper material texture was not loaded.');
+              throw StateError(
+                'The runtime paper material texture was not loaded.',
+              );
             }
             final materialBytes = await _encodePng(materialTexture);
 
@@ -68,9 +70,8 @@ void main() {
               cropPicture.dispose();
             }
 
-            final output = Directory(
-              'build/paper-grid-preview/approach-c',
-            )..createSync(recursive: true);
+            final output = Directory('build/paper-grid-preview/approach-c')
+              ..createSync(recursive: true);
             await File('${output.path}/paper-surface-idle-grid.png')
                 .writeAsBytes(fullBytes, flush: true);
             await File('${output.path}/paper-material-unwrapped.png')

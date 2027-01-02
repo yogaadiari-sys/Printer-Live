@@ -102,33 +102,33 @@ Future<Uint8List> _capturePreview({
     ui.Paint()..color = const ui.Color(0xFFF0F3F5),
   );
 
-  final labelBuilder = ui.ParagraphBuilder(
-    ui.ParagraphStyle(
-      textDirection: ui.TextDirection.ltr,
-      fontFamily: 'Roboto',
-      fontSize: 23,
-      fontWeight: ui.FontWeight.w700,
-      maxLines: 1,
-    ),
-  )..pushStyle(
-      ui.TextStyle(color: const ui.Color(0xFF263746)),
-    )
-    ..addText(_fixtureLabel);
+  final labelBuilder =
+      ui.ParagraphBuilder(
+          ui.ParagraphStyle(
+            textDirection: ui.TextDirection.ltr,
+            fontFamily: 'Roboto',
+            fontSize: 23,
+            fontWeight: ui.FontWeight.w700,
+            maxLines: 1,
+          ),
+        )
+        ..pushStyle(ui.TextStyle(color: const ui.Color(0xFF263746)))
+        ..addText(_fixtureLabel);
   final label = labelBuilder.build()
     ..layout(const ui.ParagraphConstraints(width: _stageWidth - 60));
   canvas.drawParagraph(label, const ui.Offset(30, 10));
 
-  final titleBuilder = ui.ParagraphBuilder(
-    ui.ParagraphStyle(
-      textDirection: ui.TextDirection.ltr,
-      fontFamily: 'Roboto',
-      fontSize: 21,
-      maxLines: 1,
-    ),
-  )..pushStyle(
-      ui.TextStyle(color: const ui.Color(0xFF526575)),
-    )
-    ..addText(title);
+  final titleBuilder =
+      ui.ParagraphBuilder(
+          ui.ParagraphStyle(
+            textDirection: ui.TextDirection.ltr,
+            fontFamily: 'Roboto',
+            fontSize: 21,
+            maxLines: 1,
+          ),
+        )
+        ..pushStyle(ui.TextStyle(color: const ui.Color(0xFF526575)))
+        ..addText(title);
   final titleParagraph = titleBuilder.build()
     ..layout(const ui.ParagraphConstraints(width: _stageWidth - 60));
   canvas.drawParagraph(titleParagraph, const ui.Offset(30, 43));
@@ -144,10 +144,10 @@ Future<Uint8List> _capturePreview({
   canvas.translate(0, _bannerHeight);
   // Use the exact production CustomPainter. No widget tree, fake scheduler,
   // pump, tester.runAsync, or RenderRepaintBoundary capture is involved.
-  PrinterStagePainter(images, frame).paint(
-    canvas,
-    const ui.Size(_stageWidth, _stageHeight),
-  );
+  PrinterStagePainter(
+    images,
+    frame,
+  ).paint(canvas, const ui.Size(_stageWidth, _stageHeight));
   canvas.restore();
 
   final picture = recorder.endRecording();
@@ -378,8 +378,7 @@ void main() {
 
         expect(contactSheet, isNotEmpty);
         expect(
-          File('build/visual-previews/preview-contact-sheet.png')
-              .lengthSync(),
+          File('build/visual-previews/preview-contact-sheet.png').lengthSync(),
           greaterThan(1000),
         );
         expect(

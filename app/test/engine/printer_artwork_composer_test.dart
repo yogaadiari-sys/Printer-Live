@@ -221,54 +221,51 @@ void main() {
     },
   );
 
-  test(
-    'prepared artwork is painted by the existing Canvas stage',
-    () async {
-      final archive = await RuntimeAssetArchive.load();
-      final images = await PrinterStageImages.load(archive);
-      final composer = PrinterArtworkComposer(archive);
-      final avatar = await _avatarFixture();
-      ui.Image? artwork;
+  test('prepared artwork is painted by the existing Canvas stage', () async {
+    final archive = await RuntimeAssetArchive.load();
+    final images = await PrinterStageImages.load(archive);
+    final composer = PrinterArtworkComposer(archive);
+    final avatar = await _avatarFixture();
+    ui.Image? artwork;
+    try {
+      artwork = await composer.prepareFreeSmallSheet(
+        sheetTemplateId: 'T1',
+        cards: [
+          PrinterCardArtworkInput(
+            templateId: '01_free_classic',
+            avatarBytes: avatar,
+            displayName: 'CONTOH PENGGUNA',
+          ),
+        ],
+      );
+      final frame = PrinterStageFrame(
+        crossbarRect: PrinterStageGeometry.crossbarRect,
+        leftSliderRect: PrinterStageGeometry.leftSliderRect,
+        rightSliderRect: PrinterStageGeometry.rightSliderRect,
+        printHeadRect: PrinterStageGeometry.printHeadRect,
+        preparedArtworkLayer: artwork,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      PrinterStagePainter(
+        images,
+        frame,
+      ).paint(canvas, const ui.Size(1536, 1536));
+      final picture = recorder.endRecording();
       try {
-        artwork = await composer.prepareFreeSmallSheet(
-          sheetTemplateId: 'T1',
-          cards: [
-            PrinterCardArtworkInput(
-              templateId: '01_free_classic',
-              avatarBytes: avatar,
-              displayName: 'CONTOH PENGGUNA',
-            ),
-          ],
-        );
-        final frame = PrinterStageFrame(
-          crossbarRect: PrinterStageGeometry.crossbarRect,
-          leftSliderRect: PrinterStageGeometry.leftSliderRect,
-          rightSliderRect: PrinterStageGeometry.rightSliderRect,
-          printHeadRect: PrinterStageGeometry.printHeadRect,
-          preparedArtworkLayer: artwork,
-        );
-        final recorder = ui.PictureRecorder();
-        final canvas = ui.Canvas(recorder);
-        PrinterStagePainter(images, frame).paint(
-          canvas,
-          const ui.Size(1536, 1536),
-        );
-        final picture = recorder.endRecording();
+        final rendered = await picture.toImage(1536, 1536);
         try {
-          final rendered = await picture.toImage(1536, 1536);
-          try {
-            expect(rendered.width, 1536);
-            expect(rendered.height, 1536);
-          } finally {
-            rendered.dispose();
-          }
+          expect(rendered.width, 1536);
+          expect(rendered.height, 1536);
         } finally {
-          picture.dispose();
+          rendered.dispose();
         }
       } finally {
-        artwork?.dispose();
-        images.dispose();
+        picture.dispose();
       }
-    },
-  );
+    } finally {
+      artwork?.dispose();
+      images.dispose();
+    }
+  });
 }

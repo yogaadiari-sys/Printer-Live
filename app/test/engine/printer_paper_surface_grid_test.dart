@@ -62,25 +62,26 @@ void main() {
       );
     });
 
-    test('material mesh separates local coordinates from screen projection', () {
-      final mesh = PrinterPaperSurfaceGrid.materialMesh;
-      expect(mesh.materialPositions, hasLength(165));
-      expect(mesh.sourceTextureCoordinates, PrinterPaperSurfaceGrid.points);
-      expect(mesh.surfacePositions, PrinterPaperSurfaceGrid.points);
-      expect(mesh.surfaceTextureCoordinates, mesh.materialPositions);
-      expect(mesh.indices, hasLength(840));
-      expect(
-        mesh.materialPositions.first,
-        const ui.Offset(0, 0),
-      );
-      expect(
-        mesh.materialPositions.last,
-        const ui.Offset(1535, 1186),
-      );
-    });
+    test(
+      'material mesh separates local coordinates from screen projection',
+      () {
+        final mesh = PrinterPaperSurfaceGrid.materialMesh;
+        expect(mesh.materialPositions, hasLength(165));
+        expect(mesh.sourceTextureCoordinates, PrinterPaperSurfaceGrid.points);
+        expect(mesh.surfacePositions, PrinterPaperSurfaceGrid.points);
+        expect(mesh.surfaceTextureCoordinates, mesh.materialPositions);
+        expect(mesh.indices, hasLength(840));
+        expect(mesh.materialPositions.first, const ui.Offset(0, 0));
+        expect(mesh.materialPositions.last, const ui.Offset(1535, 1186));
+      },
+    );
 
     test('screen-to-material inverse maps measured grid nodes exactly', () {
-      for (var index = 0; index < PrinterPaperSurfaceGrid.points.length; index++) {
+      for (
+        var index = 0;
+        index < PrinterPaperSurfaceGrid.points.length;
+        index++
+      ) {
         final actual = PrinterPaperSurfaceGrid.materialCoordinateAtScreenPoint(
           PrinterPaperSurfaceGrid.points[index],
         );
@@ -90,54 +91,66 @@ void main() {
       }
     });
 
-    test('screen-to-material inverse preserves points inside measured cells', () {
-      const row = 7;
-      const column = 4;
-      final a = PrinterPaperSurfaceGrid.points[
-        row * PrinterPaperSurfaceGrid.columnCount + column
-      ];
-      final b = PrinterPaperSurfaceGrid.points[
-        row * PrinterPaperSurfaceGrid.columnCount + column + 1
-      ];
-      final c = PrinterPaperSurfaceGrid.points[
-        (row + 1) * PrinterPaperSurfaceGrid.columnCount + column
-      ];
-      final sample = ui.Offset(
-        a.dx * 0.2 + b.dx * 0.3 + c.dx * 0.5,
-        a.dy * 0.2 + b.dy * 0.3 + c.dy * 0.5,
-      );
-      final material =
-          PrinterPaperSurfaceGrid.materialCoordinateAtScreenPoint(sample);
-      final expected = ui.Offset(
-        PrinterPaperSurfaceGrid.materialPositions[
-              row * PrinterPaperSurfaceGrid.columnCount + column
-            ].dx *
-            0.2 +
-            PrinterPaperSurfaceGrid.materialPositions[
-                  row * PrinterPaperSurfaceGrid.columnCount + column + 1
-                ].dx *
-                0.3 +
-            PrinterPaperSurfaceGrid.materialPositions[
-                  (row + 1) * PrinterPaperSurfaceGrid.columnCount + column
-                ].dx *
-                0.5,
-        PrinterPaperSurfaceGrid.materialPositions[
-              row * PrinterPaperSurfaceGrid.columnCount + column
-            ].dy *
-            0.2 +
-            PrinterPaperSurfaceGrid.materialPositions[
-                  row * PrinterPaperSurfaceGrid.columnCount + column + 1
-                ].dy *
-                0.3 +
-            PrinterPaperSurfaceGrid.materialPositions[
-                  (row + 1) * PrinterPaperSurfaceGrid.columnCount + column
-                ].dy *
-                0.5,
-      );
-      expect(material.dx, closeTo(expected.dx, 0.001));
-      expect(material.dy, closeTo(expected.dy, 0.001));
-    });
-
-
+    test(
+      'screen-to-material inverse preserves points inside measured cells',
+      () {
+        const row = 7;
+        const column = 4;
+        final a = PrinterPaperSurfaceGrid
+            .points[row * PrinterPaperSurfaceGrid.columnCount + column];
+        final b = PrinterPaperSurfaceGrid
+            .points[row * PrinterPaperSurfaceGrid.columnCount + column + 1];
+        final c = PrinterPaperSurfaceGrid
+            .points[(row + 1) * PrinterPaperSurfaceGrid.columnCount + column];
+        final sample = ui.Offset(
+          a.dx * 0.2 + b.dx * 0.3 + c.dx * 0.5,
+          a.dy * 0.2 + b.dy * 0.3 + c.dy * 0.5,
+        );
+        final material =
+            PrinterPaperSurfaceGrid.materialCoordinateAtScreenPoint(sample);
+        final expected = ui.Offset(
+          PrinterPaperSurfaceGrid
+                      .materialPositions[row *
+                              PrinterPaperSurfaceGrid.columnCount +
+                          column]
+                      .dx *
+                  0.2 +
+              PrinterPaperSurfaceGrid
+                      .materialPositions[row *
+                              PrinterPaperSurfaceGrid.columnCount +
+                          column +
+                          1]
+                      .dx *
+                  0.3 +
+              PrinterPaperSurfaceGrid
+                      .materialPositions[(row + 1) *
+                              PrinterPaperSurfaceGrid.columnCount +
+                          column]
+                      .dx *
+                  0.5,
+          PrinterPaperSurfaceGrid
+                      .materialPositions[row *
+                              PrinterPaperSurfaceGrid.columnCount +
+                          column]
+                      .dy *
+                  0.2 +
+              PrinterPaperSurfaceGrid
+                      .materialPositions[row *
+                              PrinterPaperSurfaceGrid.columnCount +
+                          column +
+                          1]
+                      .dy *
+                  0.3 +
+              PrinterPaperSurfaceGrid
+                      .materialPositions[(row + 1) *
+                              PrinterPaperSurfaceGrid.columnCount +
+                          column]
+                      .dy *
+                  0.5,
+        );
+        expect(material.dx, closeTo(expected.dx, 0.001));
+        expect(material.dy, closeTo(expected.dy, 0.001));
+      },
+    );
   });
 }
