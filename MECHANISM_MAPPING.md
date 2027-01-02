@@ -36,7 +36,7 @@ Pusat lubang kedua slider berada pada sekitar `(206.3, 235.5)` dan `(1331.7, 235
 3. Crossbar dan kedua slider bergerak bersama di atas rel samping yang merupakan bagian latar statis.
 4. Ketika rakitan turun, kedua rel tampak semakin berjauhan karena perspektif. Posisi kedua ujung crossbar harus dihitung ulang dari pusat lubang slider pada setiap frame. Batang harus memanjang saat turun dan memendek saat kembali, sehingga kedua ujung tetap masuk ke lubang.
 5. Lampu di bawah printhead mati saat standby dan perjalanan non-cetak; hanya menyala selama sapuan cetak mendatar.
-6. Lingkungan printer, meja, dan rel pemandu tetap statis. Gambar latar resmi menjadi komposit posisi awal; selama fase feed, lembar kertas serta artwork kartu yang telah tercetak bergerak bersama menuju curl.
+6. Lingkungan printer, meja, rel, background, kertas, dan curl tetap statis. Setelah sheet penuh, hanya artwork kartu ditransformasikan agar tampak menggulung menuju curl.
 
 ## Hasil pemeriksaan visual v2
 
@@ -51,44 +51,8 @@ GIF, contact sheet, dan nilai dalam `MECHANISM_MAPPING_v2.json` bagian `motion_s
 
 Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komponen akan masuk ke satu renderer Canvas 2D yang sama. Kecepatan final, percepatan, batas lintasan, dan kelancaran di HP harus dikalibrasi di aplikasi. Jangan membuat renderer atau ticker tambahan.
 
-## Addendum pengguna — gerak feed dan posisi akhir curl (2 Januari 2027)
-
-- Peta tambahan pengguna berukuran 1536×1536 menandai zona transisi lengkung sekitar Y=1220–1300 dan kotak oranye `MUKA CURL / LENGKUNG DEPAN` sekitar Y=1300–1436.
-- Setelah tergulung, kartu harus berhenti dan diam di dalam kotak oranye `MUKA CURL / LENGKUNG DEPAN`. Batas tertinggi posisi akhir adalah garis oranye atas kotak muka curl (sekitar Y=1300); kartu tidak boleh melewati garis tersebut ke arah atas.
-- Kartu wajib mengikuti kontur, perspektif, dan permukaan curl secara realistis. Tidak boleh tampak seperti gambar datar/tempelan, melayang, menembus kertas, terpotong aneh, atau berubah bentuk secara tidak wajar.
-- Addendum ini mengganti aturan lama yang menyatakan kertas/curl selalu statis. Geometri, anchor, dan sambungan mekanik empat aset yang sudah disetujui tidak berubah.
-- Geometri ini adalah batas visual 2D, bukan ukuran fisik 3D. Radius/kedalaman dan metode deformasi belum ditetapkan; jangan menyalin parameter gerak dari GIF studi mekanisme.
-
-## Addendum kesinambungan — hubungan dengan grid kertas Task 1 (2 Januari 2027)
-
-- Persetujuan peta mekanisme v2 tetap berlaku dan terpisah dari pekerjaan permukaan kertas.
-- Grid helper pada branch Task 1 saat ini belum mengubah anchor, posisi standby, atau empat aset mekanik ini.
-- Persetujuan mekanisme v2 tidak berarti grid kertas, deformasi curl, feed, maupun occlusion sudah terimplementasi atau diterima. Status implementasi tersebut hanya dicatat di `CURRENT_STATE.md` dan `TASK1_PAPER_GEOMETRY.md`.
-
-
-## Addendum pemulihan Task 1 — 2 Januari 2027
-
-Peta mekanisme v2 tetap berlaku apa adanya. Persetujuan mekanisme ini tidak membuktikan atau menyetujui geometri kertas/curl Task 1. Implementasi permukaan kertas setelah Run #71 sedang dibangun ulang melalui satu 2.5D textured mesh pada Canvas 2D; lihat `TASK1_RECOVERY_PLAN.md`. Jangan mengubah anchor, asset bounds, posisi standby, atau sambungan v2 ketika memperbaiki geometri kertas.
-
-
-## Klarifikasi hasil akhir feed kartu — 2 Januari 2027
-
-Geometri mekanisme v2 dan posisi standby tidak berubah. Untuk perilaku feed lembar Free/Small: setelah semua slot dicetak dan rakitan kembali standby, satu feed dilakukan. Kartu terakhir yang dicetak tetap terlihat dan berhenti di kotak oranye muka curl (batas atas sekitar Y=1300). Kartu-kartu sebelumnya yang berada di bawah/di belakang kartu terakhir masuk ke balik body, tertutup progresif, lalu menghilang. Jangan menafsirkan bahwa seluruh lembar atau kartu terakhir ikut hilang. Klarifikasi ini hanya menjelaskan perilaku kartu/feed; tidak mengubah anchor, bounds, atau posisi mekanisme v2.
-
-
-## Keputusan terbaru — paper-surface-first (2 Januari 2027)
-
-Arah aktif Task 1 adalah **Pendekatan C: geometri dan material permukaan kertas diselesaikan lebih dahulu; artwork ditempatkan kemudian**. Keputusan ini supersedes deskripsi lebih lama yang mengarahkan raster artwork hasil pre-projection untuk diuji pada Tahap 1.
-
-- Branch C aktif: m2/task1-approach-c-paper-surface-first-20270102, HEAD fd22b43388493118bb545e5e60d3a683ae2e9cdc. Fondasi material mesh sudah ada; Run #76 lulus 33 tests. Geometri feed/curl dinamis belum diterima. Status rinci ada di CURRENT_STATE.md.
-- Baseline m2/task1-paper-surface-rebuild-20270102 harus tetap di d43810d. Branch B m2/task1-approach-b-artwork-mesh-20270102 pada dd8b0d2 dihentikan/superseded. Actions 53279546557 gagal saat flutter analyze; test dan preview tidak berjalan. Jangan lanjutkan, tambal, atau port B.
-- Tahap 1 memakai sistem koordinat material/lokal kertas, mesh/UV kontinu dan tekstur kertas asli dari area kertas pada background resmi. Background tidak diedit. Uji dengan grid/pola diagnostik, tanpa artwork yang sudah diproyeksikan ke artboard.
-- Idle mesh wajib menutup tepat area kertas statis, tanpa double-paper, ghost, offset atau seam. Bila area meja yang tadinya tertutup terekspos oleh deformasi, jangan mengarang meja; buktikan kebutuhan layer lingkungan dari aset asli.
-- Tahap 2 baru setelah Tahap 1 diterima: masukkan artwork Run #53 pada koordinat material yang sama, tanpa pre-projection ke artboard dan tanpa redraw. Kertas dan artwork dipetakan oleh mesh permukaan yang sama.
-- Kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl, batas atas sekitar Y=1300; kartu sebelumnya menghilang progresif di balik body.
-- Satu Canvas, satu controller/timebase/Ticker, cache asset, PNG-only, BUILD_APK=false, tanpa [device-eval]. Jika C gagal, branch C dibekukan dan pendekatan selanjutnya dibuat dari SHA baseline yang sama.
-
-
-## Status handoff Task 1 — 2 Januari 2027
-
-Peta mekanisme v2 tetap disetujui dan tidak berubah. Paper-surface-first dikerjakan di branch C `m2/task1-approach-c-paper-surface-first-20270102`. Run #76 membuktikan mapping idle awal; material unwrap masih membawa baked-in lighting/shadow dari latar. Langkah berikutnya memisahkan base paper material dari lighting map, bukan mengubah anchor/standby mekanisme v2. Rujuk `CURRENT_STATE.md` dan `TASK1_PAPER_GEOMETRY.md`.
+## Hubungan dengan Task 1 — klarifikasi 2 Januari 2027
+- Peta mekanisme v2, empat aset, anchor, ukuran, posisi standby, dan sambungan crossbar-slider-printhead tetap disetujui tanpa perubahan.
+- Kertas, curl, background, printer, meja, dan rel tetap diam. Perilaku kartu menuju curl ditangani dengan transformasi artwork 2D, bukan gerakan fisik kertas.
+- Kartu terakhir tetap terlihat di kotak oranye muka curl dengan batas atas sekitar Y=1300; kartu sebelumnya menghilang progresif di balik body.
+- Persetujuan mapping tidak menetapkan parameter speed/timing printhead. Status implementasi hanya dicatat di ACTIVE_WORK.md.
