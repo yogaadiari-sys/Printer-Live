@@ -76,29 +76,29 @@ Dokumen ini menyimpan keputusan perilaku gerak yang sudah disetujui pengguna. Pa
 - Efek suara harus dipicu pada transisi fase melalui satu audio manager, bukan dipanggil tiap frame. Suara printer final yang natural/realistis belum tersedia; audio insidental dari screen recording LIVE bukan aset efek printer dan bukan alasan menghentikan pekerjaan geometri.
 - Tidak ada video pendamping maupun aset audio efek printer final saat ini. Video pendamping nantinya diimpor/dikelola pengguna melalui Pengaturan M4, bukan dibundel sebagai konten permanen.
 
-## 8. Status implementasi Task 1 — checkpoint 2 Januari 2027
+## 8. Status implementasi Task 1 — checkpoint Run #82 (2 Januari 2027)
 
-- Run #71 ditolak visual; branch dibekukan. Jangan port translasi grid seragam atau clean plate sintetis.
-- Baseline eksperimen `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, branch `m2/task1-paper-surface-rebuild-20270102`, immutable.
-- B (artwork pre-projected → mesh) dihentikan. C paper-surface-first aktif di `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
-- C memiliki local material coordinates, mesh surface, unwrap texture dari background resmi dan satu painter Canvas. Artwork/feed/occlusion dinamis belum diterima.
-- Run #76 `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `18458094821` memuat tiga PNG paper-surface. Idle terlihat selaras, tetapi unwrapped texture masih mengandung gradien lighting/shadow foto di bawah/curl.
-- Pekerjaan selanjutnya: pisahkan/estimasi base paper texture dari lighting/shadow dan rekonstruksi idle terhadap background asli. Setelah itu lanjutkan geometri feed, perubahan shading curl, underside dan body occlusion tanpa artwork.
-- Tahap 2 baru setelah Tahap 1 diterima: artwork Run #53 pada koordinat material yang sama tanpa pre-projection ke artboard/redraw.
-- Tes preview wajib `test()` async biasa, memanggil painter produksi via `Canvas(PictureRecorder)`. Jangan gunakan `testWidgets`/widget scheduler untuk ekspor PNG.
-- PNG-only, `BUILD_APK=false`, tanpa [device-eval]. Jangan klaim FPS/RAM tanpa pengukuran.
+- Run #71 ditolak visual; branch dibekukan. Jangan port translasi grid seragam atau clean plate sintetis yang ditolak.
+- Baseline eksperimen d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 pada m2/task1-paper-surface-rebuild-20270102 tetap immutable.
+- B (artwork pre-projected → mesh) dihentikan. C paper-surface-first aktif pada m2/task1-approach-c-paper-surface-first-20270102, SHA 38eefb1c41e17e317395498760e3d66edebd4a09.
+- Grid 15×11, 165 titik, material-local coordinates 1536×1187, unwrap/projection dan satu mesh/painter dipertahankan.
+- Idle reconstruction lulus Run #82 #53290243791: formatter/analyzer lulus, 33 tests passed, pixel MAE 0.262744086808187, P95=1, P99=1, max=20. Artifact #18462198138.
+- Detail compositing: illumination mesh dirasterisasi sebagai satu nested layer sebelum dimodulate sekali terhadap base. Jangan gunakan blend modulate langsung per segitiga; Run #80/#81 membuktikan shared-vertex multiplikasi berulang.
+- Lulusnya pixel gate idle bukan penerimaan visual Tahap 1. Feed, deformasi, curl, underside, backing, occlusion dan posisi akhir belum dibuktikan.
+- Tidak ada APK atau pengujian HP; BUILD_APK=false.
 
-## 9. Baseline, isolasi dan bukti
+## 9. Pekerjaan Task 1 berikutnya — tahap geometri dinamis
 
-- Baseline `d43810d` tidak boleh menerima eksperimen. Setiap metode baru dimulai langsung dari SHA baseline.
-- B dihentikan pada `dd8b0d2`; C satu-satunya branch eksperimen aktif.
-- PNG berasal dari painter runtime aktual dan diperiksa satu per satu. CI SUCCESS tidak sama dengan penerimaan visual.
-- Jangan port metode dari branch lama/arsip atau mengulang strategi yang ditolak.
+- Lanjutkan dari source C SHA Run #82; jangan ulang audit grid, sampling idle atau patch Run #80/#81.
+- Baca video referensi Library Screenrecorder-2026-12-10-05-44-04-957.mp4; gunakan untuk mengamati jalur paper, transisi flat/curl, underside, feed masuk ke body dan urutan occlusion. Jangan salin angka speed/duration/radius dari video.
+- Periksa gambar Library Mekanisme Printer di Atas Meja Kayu.png sebagai kandidat layer backing tanpa kertas. Cocokkan sudut, skala, perspektif, printer/body dan meja ke background resmi sebelum digunakan. Gambar tersebut belum dinyatakan layer backing final sampai alignment dibuktikan.
+- Tahap 1 harus membuktikan permukaan dari bidang datar ke transisi (sekitar Y=1220–1300), muka curl (sekitar Y=1300–1436), underside dan bagian yang masuk di balik body.
+- Kertas terus bergerak/masuk ke belakang printer hingga tertutup dan hilang di balik body. Tidak ada lipatan balik/curl yang kembali keluar di akhir grid.
+- Preview painter produksi harus menunjukkan beberapa state feed, kontinuitas texture/width/perspective, shading, underside, backing saat meja terekspos, serta occlusion body. Hindari seam, gap, overlap, ghost dan distorsi.
+- Belum ada artwork final di Tahap 1. Batas kartu hanya untuk Tahap 2: kartu terakhir (raster yang sama, bukan kartu baru) berhenti terlihat pada muka curl dengan top sekitar Y=1300; kartu sebelumnya tertutup dan hilang progresif di balik body.
 
-## 10. Batas teknis dan perilaku produk
+## 10. Dua tahap dan batas implementasi
 
-Satu Canvas renderer, satu controller/timebase/Ticker, satu jalur gambar, cache resource. Tidak ada decode/komposisi bitmap besar setiap frame, engine 3D/physics penuh, renderer atau ticker kedua. Background resmi dan mekanisme v2 tidak berubah.
+Tahap 1 menyelesaikan material/geometri kertas, idle, transisi, curl/underside, feed, shading, backing dan occlusion dengan PNG tanpa artwork final. Tahap 2 menempatkan artwork Run #53 pada koordinat material yang sama tanpa pre-projection ke artboard dan tanpa redraw. Gerakan cetak/reveal menunggu kedua tahap diterima.
 
-Tahap 1 menyelesaikan material/geometri kertas, idle reconstruction, flat→transition→curl→underside, feed dan occlusion dengan PNG tanpa artwork. Tahap 2 mengintegrasikan artwork Run #53 pada koordinat material sama setelah Tahap 1 diterima.
-
-Setelah satu lembar selesai, printhead kembali standby lalu satu feed. Kartu terakhir tetap terlihat di kotak oranye muka curl (batas atas sekitar Y=1300); kartu sebelumnya masuk ke balik body dan menghilang progresif. Tidak ada curl balik keluar. Gerakan mencetak menunggu kedua tahap geometri diterima.
+Pertahankan satu Canvas renderer, satu controller/timebase/Ticker, satu pipeline dan cache resources. Tidak ada renderer/ticker kedua, decode/komposisi bitmap besar tiap frame, atau physics engine penuh. Tes preview memakai test() async dan Canvas(PictureRecorder) dengan painter produksi. PNG-only, BUILD_APK=false, tanpa [device-eval]. CI SUCCESS bukan penerimaan visual/performa perangkat.

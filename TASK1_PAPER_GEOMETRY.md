@@ -55,9 +55,27 @@ Satu Canvas, satu renderer, satu controller/timebase/Ticker, satu jalur gambar. 
 Tes preview wajib `test()` async biasa dan memanggil `PrinterStagePainter` produksi pada `Canvas(PictureRecorder)`. Jangan `testWidgets`/widget scheduler untuk ekspor PNG. PNG-only, `BUILD_APK=false`, tanpa `[device-eval]`.
 
 
-## Checkpoint material split — 2 Januari 2027
+## Checkpoint Run #82 — idle material reconstruction lulus (2 Januari 2027)
 
-- C HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`; baseline `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` tidak berubah.
-- Run #78: formatter/analyzer lulus, 32 tests pass/1 fail; idle reconstruction MAE `25.504168175245514` (target <1.5). Preview tidak terunggah.
-- Belum diketahui apakah selisih berasal dari UV/sampling, alpha/coverage, compositing atau mask. Jangan mengarang akar masalah.
-- Jangan lanjut deformasi, feed, underside, occlusion atau artwork sebelum idle lolos dan diterima.
+- Source aktif: branch m2/task1-approach-c-paper-surface-first-20270102, SHA 38eefb1c41e17e317395498760e3d66edebd4a09.
+- Baseline immutable: d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65.
+- Run #78 MAE 25.504; diagnosis Run #79 menemukan sampling unwrap tunggal sudah akurat, tetapi compositor dua shader salah.
+- Run #80–#81 menunjukkan blend per pemanggilan segitiga mengalikan shared vertices berulang; maksimum 61. Threshold tidak dilonggarkan.
+- Koreksi final: illumination seluruh mesh diraster ke nested saveLayer menggunakan src, lalu nested layer dimodulate satu kali pada restore terhadap base layer.
+- Run #82 ID 53290243791: formatter/analyzer SUCCESS; 33 tests passed; artifact SUCCESS; keseluruhan run SUCCESS. Composite MAE 0.262744086808187, P95=1, P99=1, max=20 (gate tetap MAE<1.5, P95≤4, P99≤8, max≤32).
+- Artifact pfp-m2-visual-previews-82, ID 18462198138: empat preview layer, raw unwrap, mask dan laporan metrik per zona. Ini membuktikan idle pixel reconstruction pada painter produksi, bukan penerimaan visual Tahap 1.
+- Tidak ada APK; BUILD_APK=false; tidak ada device evaluation.
+
+## Lanjutan Tahap 1 — pekerjaan untuk chat baru
+
+Idle reconstruction tidak perlu diulang. Lanjutkan seluruh geometri permukaan dinamis tanpa artwork:
+
+1. Analisis video Library Screenrecorder-2026-12-10-05-44-04-957.mp4 untuk jalur paper feed, perubahan perspektif, curl/underside dan occlusion oleh printer. Jangan menyalin angka gerak dari video.
+2. Evaluasi gambar Library Mekanisme Printer di Atas Meja Kayu.png sebagai calon backing/area meja tanpa kertas. Ukur kecocokan perspective, scale dan registration terhadap background resmi sebelum dipakai; jangan edit/ganti background atau menciptakan meja baru.
+3. Lanjutkan permukaan dari bidang datar ke transisi Y≈1220–1300, muka curl Y≈1300–1436, underside dan segmen yang masuk ke balik body.
+4. Kertas harus bergerak terus masuk ke belakang printer sampai tertutup dan hilang di balik body. Tidak ada lengkungan balik keluar di ujung grid.
+5. Ekspor PNG dari painter produksi pada idle, beberapa posisi feed, transisi, curl, underside, dan occlusion final. Periksa sambungan, lebar lokal, perspektif, tekstur, shading, seam/gap/overlap, backing dan body occlusion.
+6. Pertahankan satu mesh/pipeline Canvas 2D dan cache; jangan membuat bitmap besar per frame.
+7. Tahap 1 tetap tanpa artwork kartu final. Perilaku kartu menjadi batas Tahap 2: kartu terakhir adalah kelanjutan raster yang sama, terlihat pada muka curl dan tepi atasnya tidak melebihi sekitar Y=1300; kartu sebelumnya tertutup progresif dan menghilang di balik body.
+
+Tahap 2/Run #53 dan gerakan printhead/reveal tetap terkunci sampai Tahap 1 diterima. PNG-only, BUILD_APK=false, tanpa [device-eval].

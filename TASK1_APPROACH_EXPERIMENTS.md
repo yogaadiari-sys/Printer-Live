@@ -1,78 +1,59 @@
 # TASK1_APPROACH_EXPERIMENTS — Isolasi metode Task 1
 
-Setiap metode geometri diuji pada branch terpisah yang dibuat langsung dari baseline yang sama.
+Setiap pendekatan eksperimen dibuat pada branch terpisah dari baseline immutable yang sama.
 
 ## Baseline immutable
 
-- SHA `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`.
-- Branch `m2/task1-paper-surface-rebuild-20270102`; jangan commit eksperimen di sini.
-- Berisi helper grid 15×11/165 titik dan tes Run #66. Seluruh titik sudah dicocokkan terhadap persilangan garis pada referensi. Data ukur dipertahankan; translasi grid seragam bukan deformasi final.
-- Baseline pembanding sebelum helper grid: `40c493bc9db722150f525aff672908ae596ce8da`.
+- SHA d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65.
+- Branch m2/task1-paper-surface-rebuild-20270102; jangan commit eksperimen.
+- Baseline bukan kosong: berisi helper grid 15×11/165 titik dan tes Run #66. Titik terukur sudah dicocokkan dengan referensi; jangan ukur ulang tanpa bukti titik tertentu salah.
+- Baseline pembanding sebelum helper grid: 40c493bc9db722150f525aff672908ae596ce8da.
 
 ## Daftar metode
 
 | Metode | Branch | Base | Status |
 |---|---|---|---|
-| Run #71 — grid ditranslasi seragam | `m2/task1-grid-canvas2d-clean-20270102` | Riwayat sendiri | Ditolak visual; freeze. |
-| B — mesh pada artwork pre-projected | `m2/task1-approach-b-artwork-mesh-20270102` | `d43810d` | Dihentikan/superseded pada `dd8b0d2`; Actions gagal analyzer. Jangan port. |
-| C — paper-surface-first | `m2/task1-approach-c-paper-surface-first-20270102` | `d43810d` | Aktif; HEAD `fd22b43`; Run #76 sukses. Belum diterima sebagai geometri final. |
-| D — metode alternatif | Belum dibuat | Harus `d43810d` | Hanya jika C terbukti gagal. |
+| Run #71 — grid translasi seragam | m2/task1-grid-canvas2d-clean-20270102 | Riwayat sendiri | Ditolak visual; freeze. |
+| B — mesh pada artwork pre-projected | m2/task1-approach-b-artwork-mesh-20270102 | d43810d | Dihentikan/superseded pada dd8b0d2; jangan port. |
+| C — paper-surface-first | m2/task1-approach-c-paper-surface-first-20270102 | d43810d | Aktif; idle reconstruction lulus Run #82; Tahap 1 dinamis masih dikerjakan. |
+| D — metode alternatif | Belum dibuat | Harus d43810d | Tidak diperlukan saat ini; hanya bila C terbukti gagal. |
 
-## Aturan branch
+## C — fondasi aktif
 
-1. Metode baru dibuat langsung dari SHA `d43810d`, bukan dari branch eksperimen lain.
-2. Jika gagal, bekukan branch sebagai rekam jejak. Jangan mengubah branch gagal menjadi metode berbeda.
-3. Hanya kode yang lolos audit teknis dan diterima visual yang boleh dipertimbangkan untuk integrasi.
-4. Jangan mengubah baseline, main/M1, Run #71, branch B atau arsip.
+- Screen grid 15×11/165 titik terukur.
+- Koordinat material lokal 1536×1187 dipisahkan dari koordinat screen.
+- Official background di-unwrap satu kali menjadi material texture lokal.
+- Mesh unwrap/projection, vertices, shader, texture dan boundary dipakai ulang/cache.
+- Satu PrinterStagePainter Canvas; source tidak membuat renderer kedua.
+- Artwork, feed/deformasi dinamis, underside dan body occlusion belum diimplementasikan/diterima.
 
-## C — paper-surface-first (aktif)
+## Temuan split dan perbaikan komposit Run #78–#82
 
-### Sudah dibuat
+- Dua map cache: high-frequency base residual dan low-frequency illumination; Gaussian sigma 5; [220,210,190] adalah headroom encoding, bukan albedo fisik.
+- Run #78 #53288015232: MAE 25.504; gagal idle pixel gate.
+- Run #79 #53289096515: sampling single-texture terukur baik (MAE 0.0493), composite masih 25.504. Penyebab global ditemukan pada pemakaian drawVertices.blendMode: itu mencampur warna vertex dengan shader, bukan menggabungkan shader pass.
+- Run #80 #53289509385 dan #81 #53289806649: Paint.blendMode=modulate langsung pada setiap segitiga menimbulkan pengalian berulang pada shared mesh vertices; maksimum 61. Gate max 32 tetap dipertahankan.
+- Source final saat ini 38eefb1c41e17e317395498760e3d66edebd4a09: illumination dirasterisasi dahulu pada nested saveLayer dengan src, lalu hasil layer dimodulate sekali terhadap base ketika restore.
+- Run #82 #53290243791: formatter/analyzer lulus; 33 tests passed; pixel gate lulus. Composite MAE 0.262744086808187, P95=1, P99=1, max=20. Artifact ID 18462198138.
+- Artifact #82 adalah bukti idle reconstruction, bukan penerimaan visual keseluruhan Tahap 1.
+- Jangan mengulang patch blending Run #80/#81 atau mengubah thresholds yang kini telah lulus.
 
-- Koordinat layar memakai grid ukur 15×11/165 titik.
-- Koordinat material lokal 1536×1187 dipisah dari koordinat layar.
-- Background resmi di-unwrap satu kali menjadi material texture lokal.
-- Mesh unwrap/projection, vertices, shader dan boundary dipakai ulang/cache; satu `PrinterStagePainter` Canvas.
-- Run #76: formatter/analyzer/33 tests lulus; tiga PNG runtime diekspor.
+## Pekerjaan C berikutnya
 
-### Belum selesai
+Lanjutkan di branch C pada SHA 38eefb1c dengan geometri permukaan dinamis, bukan metode baru:
 
-- Base paper appearance/albedo masih bercampur dengan pencahayaan dan shadow foto.
-- Idle reconstruction berbasis base texture + shading terpisah belum dilakukan.
-- Feed/deformasi dinamis, perubahan lighting saat curl, underside dinamis, body occlusion dan posisi akhir belum diuji.
-- Tahap 1 belum diterima. Artwork belum masuk ke jalur C.
+1. Audit video referensi Library Screenrecorder-2026-12-10-05-44-04-957.mp4.
+2. Periksa gambar Mekanisme Printer di Atas Meja Kayu.png sebagai kandidat backing tanpa kertas dan ukur registrasinya ke background resmi sebelum dipakai.
+3. Bangun kontinuitas mesh flat → transition → curl face → underside → masuk di balik body.
+4. Paper terus feed/masuk ke belakang printer dan hilang tertutup body; tidak ada fold-back/curl balik keluar.
+5. Uji PNG dari painter produksi pada beberapa posisi feed; nilai sambungan, shading, lebar, perspective, backing, underside dan occlusion.
+6. Tahap 1 tanpa artwork final. Kartu terakhir di Tahap 2 nanti tetap di muka curl dengan batas atas sekitar Y=1300; kartu sebelumnya lenyap progresif.
 
-### Hasil percobaan split frekuensi / Run #77–#78
+## Aturan
 
-- Source final: `bba886f0ffc79fade9f739878683cbf21aad5a29`, parent `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
-- Metode: unwrap official pixels, Gaussian low-pass sigma 5, low-frequency illumination map dan base high-frequency residual normalized using `[220,210,190]` storage headroom. Bukan albedo fisik.
-- Dua image/shader dicache saat load, memakai mesh C yang sama. Tidak ada pemrosesan bitmap per frame.
-- - Run #77 ID `53287835704` pada commit percobaan gagal di analyzer; lokasi ColorFilter dan dua null assertion diperbaiki pada commit final.
-- Run #78 ID `53288015232` pada SHA final: formatter SUCCESS, analyzer SUCCESS (No issues found), dependency resolution SUCCESS; Flutter test 32 passed / 1 failed.
-- Tes `reconstructs idle paper from separate base and illumination maps` mencatat MAE RGB `25.504168175245514` (batas <1.5). Rekonstruksi idle BELUM cocok; threshold tidak boleh diturunkan.
-- Preview dibuat di runner sebelum assertion, tetapi upload artifact dilewati karena job gagal. Tidak ada PNG Run #78 yang dapat diperiksa.
-- APK tidak dibuat (`BUILD_APK=false`); tanpa `[device-eval]`.
-
-### Pekerjaan eksperimen berikutnya
-
-**Checkpoint berikutnya: diagnosis pixel reconstruction, bukan lanjut feed/artwork.**
-
-1. Jangan ulang audit 165 titik, Run #76, metode B atau Run #71. Baseline tetap immutable.
-2. Isolasi UV/material sampling, alpha/coverage, base-only draw, illumination-only draw, dua-pass compositing dan paper mask. MAE 25.504 belum mengungkap komponen penyebab.
-3. Ekspor preview base-only, illumination-only, composite, mask dan source dari `PrinterStagePainter` produksi via `Canvas(PictureRecorder)` dalam `test()` async biasa. Tambahkan nilai pixel sampel di area datar atas/tengah/bawah, transisi dan curl.
-4. Pertahankan ambang pixel-difference. Jangan mengubah rumus sebelum penyebab selisih terisolasi.
-5. Setelah idle match dan diterima, lanjutkan deformasi, curl shading, underside, feed dan body occlusion tanpa artwork. Tahap2/Run #53 dan gerakan cetak tetap terkunci.
-
-Pemisahan Gaussian sigma 5 saat ini adalah hipotesis frekuensi gambar, bukan pengukuran albedo. Satu foto tidak memisahkan reflectance dan illumination secara unik.
-
-### Tahap 2 — belum boleh dimulai
-
-Setelah Tahap 1 diterima, tempatkan artwork Run #53 pada koordinat material kertas yang sama. Jangan pre-project artwork ke artboard lalu deformasi kedua kali. Artwork dan tekstur kertas memakai surface mapping yang sama; desain tidak di-redraw.
-
-## Tes, performa dan Actions
-
-- Ekspor preview/geometri menggunakan `test()` async biasa dan `PrinterStagePainter` produksi pada `Canvas(PictureRecorder)`.
-- Jangan gunakan `testWidgets`, `tester.runAsync` atau `RenderRepaintBoundary.toImage` untuk PNG; pola itu berulang kali macet/timeout.
-- Satu Canvas, satu controller/timebase/Ticker, satu pipeline; cache semua image/texture. Tidak ada decode atau komposisi bitmap per frame.
-- Preflight formatter/analyzer/tests/assets/workflow sebelum push. Satu batch, satu commit, satu Actions validation.
-- PNG-only: `BUILD_APK=false`, tanpa `[device-eval]`. CI bukan penerimaan visual/performa.
+1. Metode baru dibuat langsung dari SHA d43810d, bukan dari branch eksperimen lain.
+2. Jika C terbukti gagal, bekukan sebagai rekam jejak; jangan ubah branch gagal menjadi metode berbeda.
+3. Jangan mengubah baseline, main/M1, Run #71, branch B atau arsip.
+4. Satu Canvas, satu controller/timebase/Ticker, cache semua resources; tidak ada decode/komposisi bitmap besar per frame.
+5. Preview PNG memakai test() async biasa dan PrinterStagePainter produksi melalui Canvas(PictureRecorder); tidak memakai widget scheduler.
+6. PNG-only, BUILD_APK=false, tanpa [device-eval]. CI SUCCESS bukan persetujuan visual/performa.

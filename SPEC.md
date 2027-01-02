@@ -933,3 +933,17 @@ Run #76 adalah bukti teknis awal, bukan penerimaan visual Tahap 1 atau bukti per
 ### Checkpoint aktual material split — Run #78 (2 Januari 2027)
 
 Source C HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`. Pemisahan dua map frekuensi (Gaussian sigma 5) sudah dianalyzer, tetapi idle reconstruction gagal pixel-match: MAE `25.504168175245514` (target <1.5). Formatter/analyzer lulus; Flutter tests 32 passed / 1 failed. Preview tidak diunggah karena test fail. Jangan turunkan threshold. Diagnosa UV/sampling, alpha/coverage, compositing dan mask dengan PNG painter produksi. Satu foto tidak menentukan albedo fisik secara unik. Tahap 1 belum diterima.
+
+
+## Checkpoint implementasi Task 1 setelah Run #82 — 2 Januari 2027
+
+Status repository saat ini: source C pada 38eefb1c41e17e317395498760e3d66edebd4a09; baseline d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 tetap immutable.
+
+- Run #82 53290243791: formatter/analyzer SUCCESS, 33 Flutter tests passed, preview artifact uploaded. Idle reconstruction MAE RGB 0.262744086808187, P95=1, P99=1, maximum=20. Ambang tidak diubah.
+- Compositing dua map telah diperbaiki dengan intermediate layer: semua triangle illumination dirasterisasi memakai src, lalu layer digabungkan sekali memakai Paint.blendMode=modulate pada restore. Jangan kembali ke modulate langsung pada setiap drawVertices.
+- Artifact diagnostik: pfp-m2-visual-previews-82, ID 18462198138. Pixel gate membuktikan idle match pada mask kertas; ini belum merupakan persetujuan visual seluruh Tahap 1.
+- Pekerjaan berikutnya tetap Tahap 1 tanpa artwork: analisis video referensi Screenrecorder-2026-12-10-05-44-04-957.mp4, evaluasi kandidat backing Mekanisme Printer di Atas Meja Kayu.png, lanjutkan geometri flat→transition→curl→underside, feed kertas masuk ke balik body, dan buktikan backing/occlusion lewat PNG painter produksi.
+- Aliran kertas tidak melengkung balik keluar: kertas masuk ke belakang printer dan tertutup/hilang di balik body. Kartu terakhir (baru relevan pada Tahap 2) tetap terlihat di kotak oranye muka curl, tepi atas sekitar Y=1300; kartu sebelumnya hilang progresif di balik body.
+- Tahap 2/Run #53 dan gerakan cetak belum dimulai. PNG-only, BUILD_APK=false, tanpa [device-eval].
+
+Lihat CURRENT_STATE.md, TASK1_PAPER_GEOMETRY.md dan TASK1_RECOVERY_PLAN.md untuk urutan kerja operasional. Status implementasi ini tidak mengubah spesifikasi produk atau persetujuan mekanisme v2.

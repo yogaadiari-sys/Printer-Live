@@ -3,46 +3,57 @@
 ## Status utama
 
 - M1 selesai; M2 Task 1 Free/Gift Small aktif.
-- Pendekatan C paper-surface-first aktif. Tahap 1 belum selesai/diterima; Tahap 2 belum dimulai.
-- Branch `m2/task1-approach-c-paper-surface-first-20270102` HEAD `bba886f0ffc79fade9f739878683cbf21aad5a29`; parent `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
-- Baseline immutable `m2/task1-paper-surface-rebuild-20270102` tetap `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`; tidak diubah.
-- B dan Run #71 tetap dihentikan/dibekukan; jangan port atau ulangi.
+- Pendekatan C paper-surface-first aktif. Source aplikasi C saat ini: m2/task1-approach-c-paper-surface-first-20270102, SHA 38eefb1c41e17e317395498760e3d66edebd4a09.
+- Baseline eksperimen immutable: branch m2/task1-paper-surface-rebuild-20270102, SHA d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65; tidak diubah.
+- B (dd8b0d2), Run #71 dan branch arsip tetap dihentikan/dibekukan; jangan port atau ulangi.
+- Idle paper reconstruction lulus gate pixel-difference Run #82, tetapi belum dinilai/diterima secara visual oleh pengguna. Tahap 1 belum selesai; Tahap 2 belum dimulai.
 
 ## Source C yang tersedia
 
-- Grid 15×11/165 titik, mapping unwrap/projection, material-local coords dan satu mesh sama dipertahankan.
+- Grid terukur 15×11/165 titik; mapping unwrap/projection dan koordinat material lokal 1536×1187 dipertahankan.
+- Mesh, vertices, material textures, shader dan boundary dicache; rendering melalui satu PrinterStagePainter Canvas.
 - Background resmi tidak diedit.
-- `prepareMaterialTextures` membuat dua map cache: base high-frequency residual dan low-frequency illumination; Gaussian sigma 5, encoding midpoint `[220,210,190]` hanya headroom, bukan albedo.
-- `PrinterStageImages` menyimpan dua image/shader cache; `PrinterStagePainter` menggambar dua pass dengan mesh sama. Tidak ada feed/artwork/animasi baru.
-- Model split adalah dekomposisi frekuensi visual, bukan pemulihan reflectance/albedo fisik dari satu foto.
+- Dua-map material split memakai low-frequency illumination dan high-frequency base residual (Gaussian sigma 5; midpoint storage [220,210,190]). Ini dekomposisi frekuensi visual, bukan albedo fisik.
+- Compositing aktif di printer_stage.dart: base dirender ke layer; illumination dirasterisasi utuh ke nested layer dengan src, lalu layer tersebut dimodulate satu kali saat restore. Jangan kembali ke drawVertices(... BlendMode.modulate ...) langsung per segitiga—itu mengalikan simpul bersama lebih dari sekali.
+- Satu image/shader cache saat load. Tidak ada decode/komposisi bitmap per frame.
+- Belum ada feed kertas, deformasi dinamis, underside dinamis, body occlusion atau artwork pada jalur C.
 
-## Validasi Actions
+## Validasi terakhir — Run #82
 
-- Run #77 ID `53287835704` pada commit percobaan gagal di analyzer; lokasi ColorFilter dan dua null assertion diperbaiki pada commit final.
-- Run #78 ID `53288015232` pada SHA final: formatter SUCCESS, analyzer SUCCESS (No issues found), dependency resolution SUCCESS; Flutter test 32 passed / 1 failed.
-- Tes `reconstructs idle paper from separate base and illumination maps` mencatat MAE RGB `25.504168175245514` (batas <1.5). Rekonstruksi idle BELUM cocok; threshold tidak boleh diturunkan.
-- Preview dibuat di runner sebelum assertion, tetapi upload artifact dilewati karena job gagal. Tidak ada PNG Run #78 yang dapat diperiksa.
-- APK tidak dibuat (`BUILD_APK=false`); tanpa `[device-eval]`.
+- Run 53290243791, nomor #82, commit 38eefb1c41e17e317395498760e3d66edebd4a09: formatter SUCCESS, Flutter analyzer SUCCESS (No issues found), 33 tests passed, artifact upload SUCCESS, keseluruhan run SUCCESS.
+- Composite reconstruction seluruh mask kertas: MAE RGB 0.262744086808187; P95=1; P99=1; maksimum=20.
+- Gate tidak diubah: MAE<1.5; P95≤4; P99≤8; maksimum≤32.
+- Metrik per zona composite: flat-upper MAE 0.2326; flat-middle 0.2458; transition 0.2601; curl 0.3180.
+- Artifact pfp-m2-visual-previews-82, ID 18462198138, memuat diagnostic PNG + laporan metrik; tersedia melalui Actions Run #82.
+- Run #79 mengisolasi sumber selisih global ke compositing; Run #80/#81 membuktikan blending per draw-vertices menyebabkan multiplikasi berulang pada simpul bersama. Solusi nested layer yang sekarang dipakai lulus Run #82.
+- BUILD_APK=false; APK tidak dibuat; tidak ada [device-eval].
 
-## Langkah berikutnya
+## Pekerjaan berikutnya — untuk chat baru
 
-**Checkpoint berikutnya: diagnosis pixel reconstruction, bukan lanjut feed/artwork.**
+**Lanjut Tahap 1: bentuk seluruh permukaan kertas dinamis dan buktikan jalur feed/occlusion tanpa artwork. Jangan ulang idle split.**
 
-1. Jangan ulang audit 165 titik, Run #76, metode B atau Run #71. Baseline tetap immutable.
-2. Isolasi UV/material sampling, alpha/coverage, base-only draw, illumination-only draw, dua-pass compositing dan paper mask. MAE 25.504 belum mengungkap komponen penyebab.
-3. Ekspor preview base-only, illumination-only, composite, mask dan source dari `PrinterStagePainter` produksi via `Canvas(PictureRecorder)` dalam `test()` async biasa. Tambahkan nilai pixel sampel di area datar atas/tengah/bawah, transisi dan curl.
-4. Pertahankan ambang pixel-difference. Jangan mengubah rumus sebelum penyebab selisih terisolasi.
-5. Setelah idle match dan diterima, lanjutkan deformasi, curl shading, underside, feed dan body occlusion tanpa artwork. Tahap2/Run #53 dan gerakan cetak tetap terkunci.
+1. Periksa video Library Screenrecorder-2026-12-10-05-44-04-957.mp4 (210,728,516 byte) untuk kontinuitas gerak kertas, curl, underside, bagian yang masuk ke printer dan occlusion.
+2. Periksa gambar Library Mekanisme Printer di Atas Meja Kayu.png (tanpa kertas) sebagai kandidat backing/lingkungan. Bandingkan alignment/perspektif dengan background resmi; jangan langsung dianggap clean plate yang cocok atau menimpa background resmi.
+3. Lanjutkan mesh dari bidang datar ke transisi, muka curl dan underside; kertas harus terus bergerak masuk ke belakang printer dan tertutup/hilang di balik body. Tidak ada lengkungan balik keluar.
+4. Bukti feed pada beberapa posisi antara, termasuk tepi kertas, lebar lokal, tekstur/shading, kontinuitas segmen, underside, backing saat meja terbuka, dan occlusion body. Hindari seam/gap/overlap/ghost/stretch.
+5. Perilaku kartu tetap menjadi batas untuk Tahap 2: kartu terakhir (raster yang sama, bukan kartu baru) berhenti terlihat di kotak oranye muka curl dengan tepi atas tidak lebih dari sekitar Y=1300; kartu sebelumnya tertutup progresif dan menghilang di balik body.
+6. Hasil PNG harus berasal dari PrinterStagePainter produksi, tanpa artwork kartu final. Selesaikan dalam batch teknis koheren; jangan pecah ke micro-task atau meminta pengguna memilih API/arsitektur.
 
-Pemisahan Gaussian sigma 5 saat ini adalah hipotesis frekuensi gambar, bukan pengukuran albedo. Satu foto tidak memisahkan reflectance dan illumination secara unik.
+## Sumber visual yang tersedia di Library
 
-## Aturan tes, CI dan performa
+- Video: Screenrecorder-2026-12-10-05-44-04-957.mp4.
+- Gambar mekanisme/area meja tanpa kertas: Mekanisme Printer di Atas Meja Kayu.png.
+- Grid reference: Task1_Paper_Surface_Grid_Reference.webp.
+- Background resmi yang tidak boleh diedit: PFP_Printer_Static_Background_With_Paper.png.
+- Layout Run #53 dan layout disetujui: Free/Small T1–T6 V3; Large+ V2; Dedication V2.
 
-- Satu Canvas renderer, satu controller/timebase/Ticker, satu pipeline; cache texture/shader. Tidak ada decode/komposisi bitmap per frame.
-- Preview: `test()` async biasa dan painter produksi via `Canvas(PictureRecorder)`. Hindari `testWidgets`, `tester.runAsync`, `pump` dan `RenderRepaintBoundary.toImage`.
-- PNG-only: `BUILD_APK=false`, tanpa `[device-eval]`. CI SUCCESS bukan penerimaan visual/performa perangkat.
-- Setelah diagnosis, satu batch koheren, audit teknis dan satu validasi; jangan micro-commit.
+## Perilaku produk yang tidak berubah
 
-## Perilaku produk
+Setelah semua slot satu lembar penuh dicetak, printhead/rakitan kembali standby dan baru satu feed berlangsung. Kartu terakhir tetap terlihat pada muka curl dalam kotak oranye; tepi atasnya tidak melewati sekitar Y=1300. Kartu sebelumnya bergerak masuk dan menghilang secara progresif di balik body. Tidak ada curl balik keluar. Gerakan mencetak baru setelah Tahap 1 dan Tahap 2 diterima.
 
-Kartu terakhir tetap terlihat pada muka curl di kotak oranye (batas atas sekitar Y=1300); kartu sebelumnya tertutup progresif ke balik body. Tidak ada curl balik keluar. Pertahankan background resmi, Run #53, layout T1–T6 V3, Large+ V2, Dedication V2 dan mekanisme v2.
+## Aturan teknis, tes dan performa
+
+- Satu Canvas renderer, satu controller/timebase/Ticker, satu pipeline gambar; cache semua texture/shader/image.
+- Tes preview: test() async biasa yang memanggil PrinterStagePainter di Canvas(PictureRecorder). Hindari testWidgets, tester.runAsync, pump, atau RenderRepaintBoundary.toImage untuk ekspor PNG.
+- PNG-only: BUILD_APK=false, tanpa [device-eval]. Jangan menyatakan FPS/RAM atau performa perangkat tanpa pengukuran.
+- CI SUCCESS membuktikan validasi teknis run tersebut, bukan penerimaan visual pengguna.
