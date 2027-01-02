@@ -349,13 +349,13 @@ Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip
 GIF tersebut hanya pergantian antar-preview layout untuk membandingkan template, bukan animasi mekanisme printer atau hasil renderer APK. Layout yang disetujui sudah dimasukkan ke bundle runtime M2 dan dibaca oleh `PrinterArtworkComposer`; Actions Run #53 menghasilkan preview full-scene aktual untuk semua kelompok template terkait. Preview statis masih menunggu penilaian pengguna dan belum menjadi penerimaan visual atau bukti uji APK/perangkat. Jangan revisi layout yang sudah disetujui tanpa instruksi baru. Pemetaan mekanisme empat aset bergerak adalah pekerjaan terpisah yang telah selesai pada tingkat geometri/sambungan di `MECHANISM_MAPPING.md` serta `MECHANISM_MAPPING_v2.json`; jangan mengulang pengukuran sambungan. Integrasi gerakan, reveal dinamis, dan kalibrasi performa tetap menjadi pekerjaan M2 setelah rancangan gerak disetujui.
  
 ### Persyaratan artwork pada curl
-- Background, kertas, dan curl tetap diam. Transformasikan raster artwork kartu melalui pemetaan 2D yang mengikuti perspektif bidang utama, transisi, dan muka curl.
+- Background, kertas, dan curl tetap diam. Transformasikan satu komposit raster seluruh artwork lembar melalui pemetaan permukaan global yang mengikuti perspektif bidang utama, transisi, dan muka curl.
 - Gunakan clipping/perspektif/lengkung 2D yang sederhana dan meyakinkan; eksperimen B/C bukan solusi wajib.
-- Kartu terakhir tetap tampak di muka curl pada kotak oranye (batas atas sekitar Y=1300); kartu sebelumnya tertutup progresif oleh body.
+- Kartu pada posisi/baris atas layout yang mencapai muka curl tetap tampak; kartu di bawahnya tertutup progresif oleh body. Jangan gunakan asumsi slot/kartu terakhir atau transformasi per-kartu.
 - Gunakan occlusion dari body yang benar-benar tampak pada aset resmi/mekanisme disetujui; jangan membuat clean plate atau merekonstruksi lingkungan tersembunyi.
-- Foto, teks, ornamen, dan bingkai tetap tajam serta proporsional. Hindari blur, deformasi tidak wajar, seam, gap, overlap, atau perubahan lebar.
+- Foto, teks, ornamen, dan bingkai tetap tajam serta proporsional. Hindari blur, deformasi tidak wajar, seam, gap, overlap, atau perubahan skala arbitrer.
 - Transform, parameter, dan cache disiapkan sebelum animasi. Hindari physics engine, deformasi paper mesh, decode ulang, dan bitmap besar setiap frame.
-- Komposisi statis Free/Small, Large+, dan Dedication Run #53 telah diterima pengguna pada 2 Januari 2027. Penerimaan itu hanya untuk komposisi diam; artwork-to-curl belum diterima dan harus ditunjukkan lewat preview PNG aktual.
+- Komposisi statis Free/Small, Large+, dan Dedication Run #53 telah diterima pengguna pada 2 Januari 2027. Penerimaan itu hanya untuk komposisi diam; artwork-to-curl belum diterima dan harus ditunjukkan melalui enam GIF animasi T1–T6 dari painter produksi.
 
 ### Performa ketika diam
 
