@@ -137,10 +137,7 @@ class PrinterArtworkToCurl {
 
     final feed = _maximumFeedDistance * _ease(p);
     final maximumVisiblePaperV = 1 + _curlSheetDepth - feed;
-    final maximumVisibleSourceY = _paperToStage(
-      0.5,
-      maximumVisiblePaperV,
-    ).dy;
+    final maximumVisibleSourceY = _paperToStage(0.5, maximumVisiblePaperV).dy;
     final sourceEndY = math
         .min(_stageHeight, maximumVisibleSourceY - 0.001)
         .toDouble();

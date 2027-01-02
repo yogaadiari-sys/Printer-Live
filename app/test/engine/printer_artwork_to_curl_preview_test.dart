@@ -123,6 +123,22 @@ void main() {
       const ui.Offset(600, 268),
       0.5,
     )!;
+    final leftSlotCenterBeforeFeed = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(535.4, 425.2),
+      0,
+    )!;
+    final rightSlotCenterBeforeFeed = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(939.3, 416.3),
+      0,
+    )!;
+    final leftSlotCenterDuringFeed = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(535.4, 425.2),
+      0.6,
+    )!;
+    final rightSlotCenterDuringFeed = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(939.3, 416.3),
+      0.6,
+    )!;
     final curlStart = PrinterArtworkToCurl.mapSheetPoint(
       const ui.Offset(400, 268),
       1,
@@ -131,47 +147,53 @@ void main() {
       const ui.Offset(400, 380),
       1,
     );
+    final lowerRowEdgeDuringFeed = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(600, 636),
+      0.6,
+    );
 
     expect(middleLeft.dy, greaterThan(650));
     expect(
       middleRight.dx - middleLeft.dx,
       greaterThan(originalRight.dx - originalLeft.dx),
     );
+    expect(middleRight.dx - middleLeft.dx, greaterThan(230));
     expect(
-      middleRight.dx - middleLeft.dx,
-      greaterThan(230),
+      leftSlotCenterDuringFeed.dx,
+      lessThan(leftSlotCenterBeforeFeed.dx),
+    );
+    expect(
+      rightSlotCenterDuringFeed.dx,
+      greaterThan(rightSlotCenterBeforeFeed.dx),
+    );
+    expect(
+      rightSlotCenterDuringFeed.dx - leftSlotCenterDuringFeed.dx,
+      greaterThan(
+        rightSlotCenterBeforeFeed.dx - leftSlotCenterBeforeFeed.dx,
+      ),
     );
     expect(curlStart.dy, inInclusiveRange(1280, 1300));
     expect(curlEnd, isNotNull);
-    final visibleCurlEnd = curlEnd;
+    final visibleCurlEnd = curlEnd!;
     expect(visibleCurlEnd.dy, inInclusiveRange(1425, 1435));
     expect(visibleCurlEnd.dx, greaterThan(curlStart.dx));
+    expect(lowerRowEdgeDuringFeed, isNotNull);
     expect(
-      PrinterArtworkToCurl.mapSheetPoint(
-        const ui.Offset(400, 390),
-        1,
-      ),
+      PrinterArtworkToCurl.mapSheetPoint(const ui.Offset(600, 636), 1),
       isNull,
     );
     expect(
-      PrinterArtworkToCurl.mapSheetPoint(
-        const ui.Offset(600, 700),
-        1,
-      ),
+      PrinterArtworkToCurl.mapSheetPoint(const ui.Offset(400, 390), 1),
       isNull,
     );
     expect(
-      PrinterArtworkToCurl.mapSheetPoint(
-            const ui.Offset(400, 268),
-            1,
-          )!
-          .dx,
+      PrinterArtworkToCurl.mapSheetPoint(const ui.Offset(600, 700), 1),
+      isNull,
+    );
+    expect(
+      PrinterArtworkToCurl.mapSheetPoint(const ui.Offset(400, 268), 1)!.dx,
       lessThan(
-        PrinterArtworkToCurl.mapSheetPoint(
-              const ui.Offset(600, 268),
-              1,
-            )!
-            .dx,
+        PrinterArtworkToCurl.mapSheetPoint(const ui.Offset(600, 268), 1)!.dx,
       ),
     );
   });
@@ -202,7 +224,7 @@ void main() {
 
     try {
       for (var pattern = 1; pattern <= 6; pattern++) {
-        final sheet = 'T$pattern';
+        final sheet = 'T${pattern}';
         final slotCount = PrinterArtworkToCurl.readSlotCount(archive, sheet);
         final artwork = await composer.prepareFreeSmallSheet(
           sheetTemplateId: sheet,
@@ -215,7 +237,7 @@ void main() {
               ),
           ],
         );
-        final templateFrames = Directory('${framesRoot.path}/$sheet')
+        final templateFrames = Directory('${framesRoot.path}/${sheet}')
           ..createSync(recursive: true);
 
         try {
@@ -230,14 +252,14 @@ void main() {
               final bytes = await _pngBytes(image);
               final frameName =
                   'frame-${frameIndex.toString().padLeft(3, '0')}.png';
-              await File('${templateFrames.path}/$frameName')
+              await File('${templateFrames.path}/${frameName}')
                   .writeAsBytes(bytes, flush: true);
 
               if (keyFrames.contains(frameIndex)) {
                 final percent = (progress * 100).round();
                 final stillName =
-                    'free-small-$sheet-${percent.toString().padLeft(3, '0')}.png';
-                await File('${output.path}/$stillName')
+                    'free-small-${sheet}-${percent.toString().padLeft(3, '0')}.png';
+                await File('${output.path}/${stillName}')
                     .writeAsBytes(bytes, flush: true);
                 final codec = await ui.instantiateImageCodec(
                   bytes,
@@ -248,7 +270,7 @@ void main() {
                 } finally {
                   codec.dispose();
                 }
-                labels.add('$sheet  $percent%');
+                labels.add('${sheet}  ${percent}%');
               }
             } finally {
               image.dispose();
