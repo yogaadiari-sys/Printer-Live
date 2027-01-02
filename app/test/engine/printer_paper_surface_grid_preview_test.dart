@@ -21,10 +21,7 @@ void main() {
         final baseTexture = base!;
         final illuminationTexture = illumination!;
         expect(baseTexture.width, 1536);
-        expect(
-          baseTexture.height,
-          PrinterPaperSurfaceGrid.materialHeight,
-        );
+        expect(baseTexture.height, PrinterPaperSurfaceGrid.materialHeight);
         expect(illuminationTexture.width, 1536);
         expect(
           illuminationTexture.height,

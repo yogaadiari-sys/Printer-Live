@@ -26,14 +26,24 @@ Future<Uint8List> _readRgba(ui.Image image) async {
   );
 }
 
-Float64List _identityTransform() => Float64List.fromList(
-  const <double>[
-    1, 0, 0, 0,
-    0, 1, 0, 0,
-    0, 0, 1, 0,
-    0, 0, 0, 1,
-  ],
-);
+Float64List _identityTransform() => Float64List.fromList(const <double>[
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+]);
 
 Future<ui.Image> _paintProductionStage(
   PrinterStageImages images, {
@@ -136,10 +146,7 @@ _PixelMetrics _measure(
   }
   if (samples == 0) {
     throw StateError(
-      'Empty paper mask for y=' +
-          firstY.toString() +
-          '..' +
-          endY.toString(),
+      'Empty paper mask for y=' + firstY.toString() + '..' + endY.toString(),
     );
   }
   return _PixelMetrics(
@@ -154,198 +161,168 @@ _PixelMetrics _measure(
 String _pixelAt(Uint8List pixels, int x, int y) {
   final offset = (y * _width + x) * 4;
   return '($x,$y)=' +
-      pixels[offset].toString() + ',' +
-      pixels[offset + 1].toString() + ',' +
+      pixels[offset].toString() +
+      ',' +
+      pixels[offset + 1].toString() +
+      ',' +
       pixels[offset + 2].toString();
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'diagnoses paper sampling and each material composite layer',
-    () async {
-      final archive = await RuntimeAssetArchive.load();
-      final images = await PrinterStageImages.load(archive);
-      final rawUnwrapped = await PrinterPaperSurfaceGrid.prepareMaterialTexture(
-        images.background,
-      );
-      final rawShader = ui.ImageShader(
-        rawUnwrapped,
-        ui.TileMode.decal,
-        ui.TileMode.decal,
-        _identityTransform(),
-      );
-      final maskImage = await _makePaperMask();
-      final rendered = <String, ui.Image>{};
-      try {
-        expect(images.background.width, _width);
-        expect(images.background.height, _height);
-        expect(rawUnwrapped.width, _width);
-        expect(rawUnwrapped.height, PrinterPaperSurfaceGrid.materialHeight);
+  test('diagnoses paper sampling and each material composite layer', () async {
+    final archive = await RuntimeAssetArchive.load();
+    final images = await PrinterStageImages.load(archive);
+    final rawUnwrapped = await PrinterPaperSurfaceGrid.prepareMaterialTexture(
+      images.background,
+    );
+    final rawShader = ui.ImageShader(
+      rawUnwrapped,
+      ui.TileMode.decal,
+      ui.TileMode.decal,
+      _identityTransform(),
+    );
+    final maskImage = await _makePaperMask();
+    final rendered = <String, ui.Image>{};
+    try {
+      expect(images.background.width, _width);
+      expect(images.background.height, _height);
+      expect(rawUnwrapped.width, _width);
+      expect(rawUnwrapped.height, PrinterPaperSurfaceGrid.materialHeight);
 
-        // All screen outputs use the production painter and the same material
-        // mesh. This single-texture shader isolates UV/sampling from split
-        // math.
-        rendered['unwrapped-single'] = await _paintProductionStage(
-          images,
-          mode: PrinterPaperSurfaceDiagnosticMode.unwrappedSingle,
-          diagnosticShader: rawShader,
-        );
-        rendered['base-only'] = await _paintProductionStage(
-          images,
-          mode: PrinterPaperSurfaceDiagnosticMode.baseOnly,
-        );
-        rendered['illumination-only'] = await _paintProductionStage(
-          images,
-          mode: PrinterPaperSurfaceDiagnosticMode.illuminationOnly,
-        );
-        rendered['composite'] = await _paintProductionStage(
-          images,
-          mode: PrinterPaperSurfaceDiagnosticMode.composite,
-        );
+      // All screen outputs use the production painter and the same material
+      // mesh. This single-texture shader isolates UV/sampling from split
+      // math.
+      rendered['unwrapped-single'] = await _paintProductionStage(
+        images,
+        mode: PrinterPaperSurfaceDiagnosticMode.unwrappedSingle,
+        diagnosticShader: rawShader,
+      );
+      rendered['base-only'] = await _paintProductionStage(
+        images,
+        mode: PrinterPaperSurfaceDiagnosticMode.baseOnly,
+      );
+      rendered['illumination-only'] = await _paintProductionStage(
+        images,
+        mode: PrinterPaperSurfaceDiagnosticMode.illuminationOnly,
+      );
+      rendered['composite'] = await _paintProductionStage(
+        images,
+        mode: PrinterPaperSurfaceDiagnosticMode.composite,
+      );
 
-        final reference = await _readRgba(images.background);
-        final mask = await _readRgba(maskImage);
-        final output = Directory(
-          'build/paper-grid-preview/approach-c-diagnostic',
-        )..createSync(recursive: true);
-        final report = StringBuffer()
-          ..writeln('PFP Printer — paper split diagnostic')
-          ..writeln('Source: official background, unchanged')
-          ..writeln(
-            'Painter: production PrinterStagePainter + same surface mesh',
+      final reference = await _readRgba(images.background);
+      final mask = await _readRgba(maskImage);
+      final output = Directory('build/paper-grid-preview/approach-c-diagnostic')
+        ..createSync(recursive: true);
+      final report = StringBuffer()
+        ..writeln('PFP Printer — paper split diagnostic')
+        ..writeln('Source: official background, unchanged')
+        ..writeln('Painter: production PrinterStagePainter + same surface mesh')
+        ..writeln('No artwork, feed, clean plate, generated texture or APK')
+        ..writeln('Mask: measured paper boundary path; x=100..1435')
+        ..writeln('Metric channels: RGB byte values; alpha excluded')
+        ..writeln('');
+      final pixelBuffers = <String, Uint8List>{};
+      for (final entry in rendered.entries) {
+        final pixels = await _readRgba(entry.value);
+        pixelBuffers[entry.key] = pixels;
+        final fileName = 'paper-diagnostic-' + entry.key + '.png';
+        await File(output.path + '/' + fileName)
+            .writeAsBytes(await _encodePng(entry.value), flush: true);
+        report
+          ..writeln('[' + entry.key + ']')
+          ..writeln('whole y=350..1535')
+          ..write(_measure(pixels, reference, mask, firstY: 350, endY: _height))
+          ..writeln('flat-upper y=350..650')
+          ..write(_measure(pixels, reference, mask, firstY: 350, endY: 650))
+          ..writeln('flat-middle y=650..900')
+          ..write(_measure(pixels, reference, mask, firstY: 650, endY: 900))
+          ..writeln('transition y=900..1220')
+          ..write(_measure(pixels, reference, mask, firstY: 900, endY: 1220))
+          ..writeln('curl y=1220..1535')
+          ..write(
+            _measure(pixels, reference, mask, firstY: 1220, endY: _height),
           )
-          ..writeln('No artwork, feed, clean plate, generated texture or APK')
-          ..writeln('Mask: measured paper boundary path; x=100..1435')
-          ..writeln('Metric channels: RGB byte values; alpha excluded')
           ..writeln('');
-        final pixelBuffers = <String, Uint8List>{};
-        for (final entry in rendered.entries) {
-          final pixels = await _readRgba(entry.value);
-          pixelBuffers[entry.key] = pixels;
-          final fileName = 'paper-diagnostic-' + entry.key + '.png';
-          await File(output.path + '/' + fileName)
-              .writeAsBytes(await _encodePng(entry.value), flush: true);
-          report
-            ..writeln('[' + entry.key + ']')
-            ..writeln('whole y=350..1535')
-            ..write(
-              _measure(
-                pixels,
-                reference,
-                mask,
-                firstY: 350,
-                endY: _height,
-              ),
-            )
-            ..writeln('flat-upper y=350..650')
-            ..write(_measure(pixels, reference, mask, firstY: 350, endY: 650))
-            ..writeln('flat-middle y=650..900')
-            ..write(
-              _measure(
-                pixels,
-                reference,
-                mask,
-                firstY: 650,
-                endY: 900,
-              ),
-            )
-            ..writeln('transition y=900..1220')
-            ..write(
-              _measure(
-                pixels,
-                reference,
-                mask,
-                firstY: 900,
-                endY: 1220,
-              ),
-            )
-            ..writeln('curl y=1220..1535')
-            ..write(
-              _measure(
-                pixels,
-                reference,
-                mask,
-                firstY: 1220,
-                endY: _height,
-              ),
-            )
-            ..writeln('');
-        }
-
-        await File(output.path + '/paper-diagnostic-raw-unwrapped.png')
-            .writeAsBytes(await _encodePng(rawUnwrapped), flush: true);
-        await File(output.path + '/paper-diagnostic-mask.png')
-            .writeAsBytes(await _encodePng(maskImage), flush: true);
-
-        const locations = <({String name, double u, double v})>[
-          (name: 'flat-upper', u: 0.50, v: 0.10),
-          (name: 'flat-middle', u: 0.50, v: 0.30),
-          (name: 'flat-lower', u: 0.50, v: 0.50),
-          (name: 'transition', u: 0.50, v: 0.68),
-          (name: 'curl', u: 0.50, v: 0.90),
-        ];
-        report.writeln('[sampled screen pixels]');
-        for (final location in locations) {
-          final screen = PrinterPaperSurfaceGrid.pointAt(
-            u: location.u,
-            v: location.v,
-          );
-          final x = screen.dx.round().clamp(0, _width - 1).toInt();
-          final y = screen.dy.round().clamp(0, _height - 1).toInt();
-          report.writeln(
-            location.name + ' material=(' + location.u.toString() + ',' +
-            location.v.toString() + ') screen=(' + x.toString() + ',' +
-            y.toString() + ')',
-          );
-          report.writeln('source ' + _pixelAt(reference, x, y));
-          for (final entry in pixelBuffers.entries) {
-            report.writeln(entry.key + ' ' + _pixelAt(entry.value, x, y));
-          }
-        }
-        await File(output.path + '/paper-surface-diagnostic-metrics.txt')
-            .writeAsString(report.toString(), flush: true);
-        await File(output.path + '/README.txt').writeAsString(
-          'Diagnostic-only exports from production PrinterStagePainter.\n'
-          'unwrapped-single isolates the original local-space texture\n'
-          'and mesh.\n'
-          'base-only shows normalized high-frequency residual.\n'
-          'illumination-only shows the low-frequency map independently.\n'
-          'composite is the current production two-map result.\n'
-          'Metrics compare each stage against the untouched official\n'
-          'background\n'
-          'inside the same rasterized paper boundary mask and split\n'
-          'y regions.\n'
-          'Passing this diagnostic test is not visual acceptance\n'
-          'of the material.\n',
-          flush: true,
-        );
-
-        expect(rendered.length, 4);
-        expect(report.length, greaterThan(1000));
-        for (final name in [
-          'paper-diagnostic-unwrapped-single.png',
-          'paper-diagnostic-base-only.png',
-          'paper-diagnostic-illumination-only.png',
-          'paper-diagnostic-composite.png',
-          'paper-diagnostic-raw-unwrapped.png',
-          'paper-diagnostic-mask.png',
-          'paper-surface-diagnostic-metrics.txt',
-        ]) {
-          expect(
-            File(output.path + '/' + name).lengthSync(),
-            greaterThan(1000),
-          );
-        }
-      } finally {
-        for (final image in rendered.values) {
-          image.dispose();
-        }
-        maskImage.dispose();
-        rawUnwrapped.dispose();
-        images.dispose();
       }
-    },
-  );
+
+      await File(output.path + '/paper-diagnostic-raw-unwrapped.png')
+          .writeAsBytes(await _encodePng(rawUnwrapped), flush: true);
+      await File(output.path + '/paper-diagnostic-mask.png')
+          .writeAsBytes(await _encodePng(maskImage), flush: true);
+
+      const locations = <({String name, double u, double v})>[
+        (name: 'flat-upper', u: 0.50, v: 0.10),
+        (name: 'flat-middle', u: 0.50, v: 0.30),
+        (name: 'flat-lower', u: 0.50, v: 0.50),
+        (name: 'transition', u: 0.50, v: 0.68),
+        (name: 'curl', u: 0.50, v: 0.90),
+      ];
+      report.writeln('[sampled screen pixels]');
+      for (final location in locations) {
+        final screen = PrinterPaperSurfaceGrid.pointAt(
+          u: location.u,
+          v: location.v,
+        );
+        final x = screen.dx.round().clamp(0, _width - 1).toInt();
+        final y = screen.dy.round().clamp(0, _height - 1).toInt();
+        report.writeln(
+          location.name +
+              ' material=(' +
+              location.u.toString() +
+              ',' +
+              location.v.toString() +
+              ') screen=(' +
+              x.toString() +
+              ',' +
+              y.toString() +
+              ')',
+        );
+        report.writeln('source ' + _pixelAt(reference, x, y));
+        for (final entry in pixelBuffers.entries) {
+          report.writeln(entry.key + ' ' + _pixelAt(entry.value, x, y));
+        }
+      }
+      await File(output.path + '/paper-surface-diagnostic-metrics.txt')
+          .writeAsString(report.toString(), flush: true);
+      await File(output.path + '/README.txt').writeAsString(
+        'Diagnostic-only exports from production PrinterStagePainter.\n'
+        'unwrapped-single isolates the original local-space texture\n'
+        'and mesh.\n'
+        'base-only shows normalized high-frequency residual.\n'
+        'illumination-only shows the low-frequency map independently.\n'
+        'composite is the current production two-map result.\n'
+        'Metrics compare each stage against the untouched official\n'
+        'background\n'
+        'inside the same rasterized paper boundary mask and split\n'
+        'y regions.\n'
+        'Passing this diagnostic test is not visual acceptance\n'
+        'of the material.\n',
+        flush: true,
+      );
+
+      expect(rendered.length, 4);
+      expect(report.length, greaterThan(1000));
+      for (final name in [
+        'paper-diagnostic-unwrapped-single.png',
+        'paper-diagnostic-base-only.png',
+        'paper-diagnostic-illumination-only.png',
+        'paper-diagnostic-composite.png',
+        'paper-diagnostic-raw-unwrapped.png',
+        'paper-diagnostic-mask.png',
+        'paper-surface-diagnostic-metrics.txt',
+      ]) {
+        expect(File(output.path + '/' + name).lengthSync(), greaterThan(1000));
+      }
+    } finally {
+      for (final image in rendered.values) {
+        image.dispose();
+      }
+      maskImage.dispose();
+      rawUnwrapped.dispose();
+      images.dispose();
+    }
+  });
 }

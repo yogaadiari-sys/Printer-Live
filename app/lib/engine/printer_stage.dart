@@ -84,24 +84,7 @@ class PrinterStageImages {
   final ui.Image printHead;
 
   static Float64List _identityTransform() => Float64List.fromList(
-    const <double>[
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-    ],
+    const <double>[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
   );
 
   static Future<PrinterStageImages> load(RuntimeAssetArchive archive) async {
