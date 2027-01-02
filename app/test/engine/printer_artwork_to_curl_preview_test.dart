@@ -151,6 +151,14 @@ void main() {
       const ui.Offset(600, 636),
       0.6,
     );
+    final upperLeftAtEnd = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(535.4, 425.2),
+      1,
+    );
+    final upperRightAtEnd = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(939.3, 416.3),
+      1,
+    );
 
     expect(middleLeft.dy, greaterThan(650));
     expect(
@@ -178,6 +186,8 @@ void main() {
     expect(visibleCurlEnd.dy, inInclusiveRange(1425, 1435));
     expect(visibleCurlEnd.dx, greaterThan(curlStart.dx));
     expect(lowerRowEdgeDuringFeed, isNotNull);
+    expect(upperLeftAtEnd, isNotNull);
+    expect(upperRightAtEnd, isNotNull);
     expect(
       PrinterArtworkToCurl.mapSheetPoint(const ui.Offset(600, 636), 1),
       isNull,
