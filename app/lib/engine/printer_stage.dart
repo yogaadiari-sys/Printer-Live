@@ -1,7 +1,9 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'printer_paper_surface_grid.dart';
 import 'runtime_asset_archive.dart';
 
 /// Geometry is fixed in the approved 1536 x 1536 standby artboard.
@@ -115,13 +117,18 @@ class PrinterStageFrame {
     required this.printHeadRect,
     this.preparedArtworkLayer,
     this.revealClip,
+    this.useArtworkMesh = false,
+    this.artworkMeshFeedOffsetPx = 0,
     this.lampGlow,
     this.lampGlowRect,
   }) : assert(
          preparedArtworkLayer == null ||
              (preparedArtworkLayer.width == 1536 &&
                  preparedArtworkLayer.height == 1536),
-       );
+       ),
+       assert(!useArtworkMesh || preparedArtworkLayer != null),
+       assert(artworkMeshFeedOffsetPx.isFinite && artworkMeshFeedOffsetPx >= 0),
+       assert(artworkMeshFeedOffsetPx <= PrinterPaperSurfaceGrid.maxArtworkFeedOffsetPx);
 
   const PrinterStageFrame.standby()
     : crossbarRect = PrinterStageGeometry.crossbarRect,
@@ -130,6 +137,8 @@ class PrinterStageFrame {
       printHeadRect = PrinterStageGeometry.printHeadRect,
       preparedArtworkLayer = null,
       revealClip = null,
+      useArtworkMesh = false,
+      artworkMeshFeedOffsetPx = 0,
       lampGlow = null,
       lampGlowRect = null;
 
@@ -143,6 +152,12 @@ class PrinterStageFrame {
 
   /// Optional reveal path in 1536 x 1536 artboard coordinates.
   final ui.Path? revealClip;
+
+  /// Approach B: texture-map the raster over the unmodified static background.
+  final bool useArtworkMesh;
+
+  /// Material-space artwork advance in artboard pixels (geometry diagnostic).
+  final double artworkMeshFeedOffsetPx;
 
   /// Optional preprepared lamp glow; no guessed glow geometry is generated.
   final ui.Image? lampGlow;
@@ -207,7 +222,33 @@ class _PrinterStagePainter extends CustomPainter {
       if (revealClip != null) {
         canvas.clipPath(revealClip);
       }
-      _draw(canvas, artwork, artboardRect);
+      if (frame.useArtworkMesh) {
+        canvas.clipPath(PrinterPaperSurfaceGrid.boundaryPath);
+        final meshData = PrinterPaperSurfaceGrid.buildArtworkMeshData(
+          feedOffsetPx: frame.artworkMeshFeedOffsetPx,
+        );
+        final shader = ui.ImageShader(
+          artwork,
+          ui.TileMode.decal,
+          ui.TileMode.decal,
+          Float64List.fromList(const <double>[
+            1, 0, 0, 0,
+            0, 1, 0, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1,
+          ]),
+        );
+        canvas.drawVertices(
+          meshData.toVertices(),
+          ui.BlendMode.srcOver,
+          ui.Paint()
+            ..shader = shader
+            ..filterQuality = ui.FilterQuality.medium
+            ..isAntiAlias = true,
+        );
+      } else {
+        _draw(canvas, artwork, artboardRect);
+      }
       canvas.restore();
     }
 

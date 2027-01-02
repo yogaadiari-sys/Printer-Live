@@ -62,6 +62,46 @@ void main() {
       );
     });
 
+    test('artwork mesh preserves measured screen nodes and advances source material', () {
+      final idle = PrinterPaperSurfaceGrid.buildArtworkMeshData(feedOffsetPx: 0);
+      final advanced = PrinterPaperSurfaceGrid.buildArtworkMeshData(feedOffsetPx: 180);
+      expect(idle.positions, PrinterPaperSurfaceGrid.points);
+      expect(idle.textureCoordinates, PrinterPaperSurfaceGrid.points);
+      expect(advanced.positions, PrinterPaperSurfaceGrid.points);
+      expect(advanced.textureCoordinates, hasLength(165));
+      expect(advanced.indices, hasLength(840));
+      for (var row = 0; row < PrinterPaperSurfaceGrid.rowCount; row++) {
+        for (var column = 0; column < PrinterPaperSurfaceGrid.columnCount; column++) {
+          final index = row * PrinterPaperSurfaceGrid.columnCount + column;
+          final sample = advanced.textureCoordinates[index];
+          expect(sample.dy, closeTo(PrinterPaperSurfaceGrid.rowY[row] - 180, 0.001));
+          expect(sample.dx.isFinite, isTrue);
+        }
+      }
+      final lowerLeft = 10 * PrinterPaperSurfaceGrid.columnCount;
+      expect(
+        advanced.textureCoordinates[lowerLeft].dx,
+        isNot(closeTo(idle.textureCoordinates[lowerLeft].dx, 0.01)),
+      );
+    });
+
+    test('artwork mesh rejects invalid material offsets', () {
+      expect(
+        () => PrinterPaperSurfaceGrid.buildArtworkMeshData(feedOffsetPx: double.nan),
+        throwsRangeError,
+      );
+      expect(
+        () => PrinterPaperSurfaceGrid.buildArtworkMeshData(feedOffsetPx: -1),
+        throwsRangeError,
+      );
+      expect(
+        () => PrinterPaperSurfaceGrid.buildArtworkMeshData(
+          feedOffsetPx: PrinterPaperSurfaceGrid.maxArtworkFeedOffsetPx + 1,
+        ),
+        throwsRangeError,
+      );
+    });
+
     test('mesh supports feed translation without changing topology', () {
       expect(PrinterPaperSurfaceGrid.buildVertices(), isA<ui.Vertices>());
       expect(

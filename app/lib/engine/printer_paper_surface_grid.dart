@@ -1,5 +1,25 @@
 import 'dart:ui' as ui;
 
+/// Immutable mesh input for one precomposed artwork raster.
+class PrinterPaperSurfaceMeshData {
+  const PrinterPaperSurfaceMeshData({
+    required this.positions,
+    required this.textureCoordinates,
+    required this.indices,
+  });
+
+  final List<ui.Offset> positions;
+  final List<ui.Offset> textureCoordinates;
+  final List<int> indices;
+
+  ui.Vertices toVertices() => ui.Vertices(
+    ui.VertexMode.triangles,
+    positions,
+    textureCoordinates: textureCoordinates,
+    indices: indices,
+  );
+}
+
 /// Measured 2D control grid from the user's 1536 x 1536 reference.
 /// This is a lightweight Canvas mesh; it is not a 3D renderer or physics model.
 class PrinterPaperSurfaceGrid {
@@ -82,6 +102,65 @@ class PrinterPaperSurfaceGrid {
 
   static double _lerp(double a, double b, double t) => a + (b - a) * t;
 
+  /// Spatial diagnostic bound, not a runtime duration or feed speed.
+  static const double maxArtworkFeedOffsetPx = 1186;
+
+  static double _xAtRow(int row, double u) {
+    final columnPosition = u * (columnCount - 1);
+    final columnFloor = columnPosition.floor();
+    final column = columnFloor < columnCount - 1 ? columnFloor : columnCount - 2;
+    final columnT = columnPosition - column;
+    return _lerp(rowX[row][column], rowX[row][column + 1], columnT);
+  }
+
+  /// Looks up measured material X at an arbitrary source Y using the
+  /// non-uniform measured row spacing rather than a uniform row index.
+  static ui.Offset materialPointAt({required double u, required double materialY}) {
+    if (!u.isFinite || u < 0 || u > 1) {
+      throw RangeError.range(u, 0, 1, 'u');
+    }
+    if (!materialY.isFinite) {
+      throw ArgumentError.value(materialY, 'materialY');
+    }
+    var row = 0;
+    if (materialY <= rowY.first) {
+      row = 0;
+    } else if (materialY >= rowY.last) {
+      row = rowCount - 2;
+    } else {
+      while (row < rowCount - 2 && materialY > rowY[row + 1]) {
+        row++;
+      }
+    }
+    final rowT = (materialY - rowY[row]) / (rowY[row + 1] - rowY[row]);
+    return ui.Offset(
+      _lerp(_xAtRow(row, u), _xAtRow(row + 1, u), rowT),
+      materialY,
+    );
+  }
+
+  /// Keeps screen nodes on the measured background surface and advances only
+  /// the material samples for the transparent artwork raster.
+  static PrinterPaperSurfaceMeshData buildArtworkMeshData({required double feedOffsetPx}) {
+    if (!feedOffsetPx.isFinite || feedOffsetPx < 0 || feedOffsetPx > maxArtworkFeedOffsetPx) {
+      throw RangeError.range(feedOffsetPx, 0, maxArtworkFeedOffsetPx, 'feedOffsetPx');
+    }
+    final textureCoordinates = <ui.Offset>[];
+    for (var row = 0; row < rowCount; row++) {
+      for (var column = 0; column < columnCount; column++) {
+        textureCoordinates.add(materialPointAt(
+          u: column / (columnCount - 1),
+          materialY: rowY[row] - feedOffsetPx,
+        ));
+      }
+    }
+    return PrinterPaperSurfaceMeshData(
+      positions: points,
+      textureCoordinates: List<ui.Offset>.unmodifiable(textureCoordinates),
+      indices: triangleIndices,
+    );
+  }
+
   /// Bilinear lookup using normalized paper-material coordinates.
   static ui.Offset pointAt({required double u, required double v}) {
     if (!u.isFinite || u < 0 || u > 1) {
@@ -115,8 +194,8 @@ class PrinterPaperSurfaceGrid {
     );
   }
 
-  /// Generates the 2D triangle mesh. The image texture coordinates stay
-  /// attached to the paper while the screen positions move during feed.
+  /// Run #66 diagnostic only: uniformly translates every grid point.
+  /// Approach B uses buildArtworkMeshData instead.
   static ui.Vertices buildVertices({double feedOffsetY = 0}) {
     if (!feedOffsetY.isFinite) {
       throw ArgumentError.value(feedOffsetY, 'feedOffsetY');
@@ -130,7 +209,11 @@ class PrinterPaperSurfaceGrid {
   }
 
   /// Measured closed outline, including the visible lower curl portion.
-  static ui.Path get boundaryPath {
+  static ui.Path get boundaryPath => _cachedBoundaryPath;
+
+  static final ui.Path _cachedBoundaryPath = _buildBoundaryPath();
+
+  static ui.Path _buildBoundaryPath() {
     final path = ui.Path()..moveTo(rowX[0][0], rowY[0]);
     for (var row = 1; row < rowCount; row++) {
       path.lineTo(rowX[row][0], rowY[row]);

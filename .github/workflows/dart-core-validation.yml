@@ -6,6 +6,7 @@ on:
       - main
       - m2/engine-player-foundation-20270101
       - m2/task1-grid-canvas2d-clean-20270102
+      - m2/task1-approach-b-artwork-mesh-20270102
     paths:
       - ".github/workflows/dart-core-validation.yml"
       - "pubspec.yaml"
@@ -100,7 +101,7 @@ jobs:
           fi
 
       - name: Create a debug-only H.264 playback fixture
-        if: (github.ref_name == 'm2/engine-player-foundation-20270101' || github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102')
+        if: (github.ref_name == 'm2/engine-player-foundation-20270101' || github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102' || github.ref_name == 'm2/task1-approach-b-artwork-mesh-20270102')
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update
@@ -120,7 +121,7 @@ jobs:
             -of default=noprint_wrappers=1 "$fixture"
 
       - name: Fetch pinned licensed variable fonts for artwork rendering
-        if: (github.ref_name == 'm2/engine-player-foundation-20270101' || github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102')
+        if: (github.ref_name == 'm2/engine-player-foundation-20270101' || github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102' || github.ref_name == 'm2/task1-approach-b-artwork-mesh-20270102')
         env:
           GOOGLE_FONTS_REVISION: d50d12f162efc7bde4ce60f64b03949c56c9f317
         run: |
@@ -165,7 +166,7 @@ jobs:
         run: flutter test --no-pub
 
       - name: Upload static visual preview PNGs
-        if: ${{ success() && (github.ref_name == 'm2/engine-player-foundation-20270101' || github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102') }}
+        if: ${{ success() && (github.ref_name == 'm2/engine-player-foundation-20270101' || github.ref_name == 'm2/task1-grid-canvas2d-clean-20270102' || github.ref_name == 'm2/task1-approach-b-artwork-mesh-20270102') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pfp-m2-visual-previews-${{ github.run_number }}
