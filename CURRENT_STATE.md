@@ -10,7 +10,7 @@ Tanggal pembaruan: 2 Januari 2027
 - \`project-notes\`: dokumentasi proyek.
 - M1 selesai; M2 Task 1 Free/Gift Small aktif.
 - **Fokus saat ini: geometri kertas, diringkas menjadi dua tahap saja.** Gerakan mencetak baru dimulai setelah keduanya disetujui pengguna.
-- Dokumen utama: \`TASK1_PAPER_GEOMETRY.md\`. Jangan mengubahnya menjadi A1–A7 atau daftar task kecil.
+- Dokumen utama: \`TASK1_PAPER_GEOMETRY.md\`. Jangan memecahnya lagi menjadi tahap perantara atau pekerjaan kecil.
 
 ## Dua tahap geometri
 
