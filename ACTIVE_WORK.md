@@ -18,7 +18,7 @@
 | Area | Branch / checkpoint | Aturan |
 |---|---|---|
 | Repository resmi | [yogaadiari-sys/Printer-Live](https://github.com/yogaadiari-sys/Printer-Live) | Sumber kebenaran tunggal |
-| Source M1 | main — HEAD terverifikasi sebelum pembaruan README: 09415d39ec382af579c201b6e5c3df94334b25bc | Pertahankan source M1; hanya README dokumentasi yang boleh diperbarui untuk status proyek |
+| Source M1 | main — HEAD setelah pembaruan README dokumentasi: c6bb201342150d2978bd8610b8665bce8a4ec8bf | Pertahankan source M1; hanya README dokumentasi yang boleh diperbarui untuk status proyek |
 | Workspace source M2 | m2/task1-artwork-to-curl-20270102 — HEAD terverifikasi: 00775d130609181c9d6d591976cb5d88ec630f00 | Branch implementasi aktif Task 1; Run #5 memakai SHA ini |
 | Dokumentasi | project-notes | Semua dokumen kanonis berada di **root branch ini**, bukan di folder project-notes/. Periksa HEAD live setelah sinkronisasi dokumen |
 | Baseline eksperimen lama | m2/task1-paper-surface-rebuild-20270102 @ d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Immutable; jangan commit/reset/port |
