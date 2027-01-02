@@ -436,8 +436,8 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 - Fase scan, jeda, return, perpindahan mekanisme, dan transformasi artwork-to-curl tersambung alami dalam satu timeline; artwork tampak menyatu dengan bidang kertas yang tetap statis.
 
 ### Kertas, curl, dan mekanik
-- Background resmi, kertas, curl, meja, rel, dan body printer tetap statis. Hanya artwork kartu ditransformasikan untuk ilusi visual menggulung.
-- Kartu terakhir harus tetap terlihat di kotak oranye muka curl; tepi atas sekitar Y=1300 atau lebih ke bawah. Kartu sebelumnya tertutup body dan hilang progresif.
+- Background resmi, kertas/curl, meja, rel, dan body printer tetap statis. Transformasi global berlaku pada satu komposit raster artwork seluruh lembar, bukan pada tiap kartu.
+- Kartu pada posisi/baris atas layout yang mencapai muka curl tetap tampak di area oranye; kartu di bawahnya tertutup body secara progresif. Tidak ada aturan khusus untuk kartu atau slot terakhir.
 - Artwork mengikuti perspektif curl tanpa tampak melayang, menembus body, seperti stiker datar, blur, atau berubah proporsi secara tak wajar.
 - Body menutupi artwork yang berada di belakangnya. Occlusion berasal dari area/aset resmi yang benar-benar terlihat; tidak membuat clean plate/backing/lingkungan tersembunyi.
 - Geometri mekanik tetap mengikuti v2: rol atas diam; crossbar masuk ke lubang dalam kedua slider dan terpasang pada kuping printhead; crossbar dan slider bergerak bersama di rel statis; panjang batang menyesuaikan jarak lubang; printhead bergerak kiri-kanan di crossbar.
