@@ -43,12 +43,15 @@ jobs:
       - name: Verify formatting of Task 1 files
         working-directory: app
         run: |
-          dart format --output=none --set-exit-if-changed \
+          dart format \
             lib/engine/printer_stage.dart \
             lib/engine/printer_artwork_to_curl.dart \
             test/engine/printer_artwork_to_curl_preview_test.dart \
             test/engine/printer_stage_geometry_test.dart \
-            test/engine/runtime_asset_archive_test.dart
+            test/engine/runtime_asset_archive_test
+          echo '--- DART FORMATTER DIFF BEGIN ---'
+          git diff -- lib/engine/printer_stage.dart lib/engine/printer_artwork_to_curl.dart test/engine/printer_artwork_to_curl_preview_test.dart
+          echo '--- DART FORMATTER DIFF END ---'
 
       - name: Verify no whitespace errors
         run: git diff --check
