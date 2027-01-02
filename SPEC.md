@@ -930,12 +930,12 @@ Sebelum membuat commit pemicu atau menjalankan workflow, tim WAJIB:
 
 ### 16.3. Batas APK — hanya untuk review gerakan cetak dan audio di HP
 
-- APK debug **hanya dibuat ketika pengguna memang perlu menilai gerakan aktual printer saat proses mencetak dan kualitas/sinkronisasi audio melalui HP**. Inilah alasan penggunaan APK pada gate M2; bukan untuk preview artwork statis, GIF, contact sheet, pemeriksaan kode, analyzer, atau sekadar melihat layout.
-- Preview artwork-to-curl Task 1 wajib menggunakan enam GIF animasi T1–T6 dari painter produksi, dengan still 0/50/100%, contact sheet, dan README sebagai pendamping. Gate ini GIF-only dan tidak membangun APK.
-- Jangan membangun APK untuk alasan lain atau sebagai kebiasaan pada setiap workflow. APK bukan keluaran otomatis setiap milestone kecil.
-- Ketika review gerakan cetak dan audio di HP memang siap dilakukan, gabungkan validasi akhir, build APK debug, PNG diagnostik relevan, dan upload dalam satu run dari satu `VALIDATED_SOURCE_SHA`. Jangan memisah build dan validasi ke run berbeda.
-- Workflow M2 yang diperiksa pada 2 Januari 2027 masih menetapkan `BUILD_APK: 'false'` dan belum memiliki kondisi build berdasarkan `[device-eval]`. Karena itu, penanda commit tersebut **belum mengaktifkan build APK** pada workflow saat ini. Gate APK harus diimplementasikan dan diperiksa secara eksplisit sebelum review perangkat itu dijadwalkan; jangan menganggap fitur itu sudah tersedia hanya karena tertulis di pesan commit.
-- Jika kelak diaktifkan untuk gate yang tepat, artifact debug yang diharapkan adalah `app/build/app/outputs/flutter-apk/app-debug.apk`, dengan nama artifact yang mencantumkan run number dan masa simpan 7 hari. Jangan menyatakan APK tersedia sebelum artifact run diperiksa.
+- APK debug **hanya dibuat ketika pengguna perlu menilai gerakan aktual printer saat proses mencetak dan/atau kualitas/sinkronisasi audio melalui HP**. APK bukan untuk preview artwork statis, GIF, contact sheet, pemeriksaan kode, analyzer, atau sekadar melihat layout.
+- Preview artwork-to-curl Task 1 menggunakan enam GIF animasi T1–T6 dari painter produksi, dengan still 0/50/100%, contact sheet, dan README sebagai pendamping. Gate preview ini GIF-only dan tidak membangun APK. Preview Run #120 sudah diterima; jangan ulang tanpa bug/perubahan visual konkret.
+- Jangan membangun APK sebagai kebiasaan pada setiap workflow. APK hanya dibuat ketika ada perilaku gerak/audio aktual yang perlu dinilai pada perangkat.
+- Saat gate review perangkat diperlukan, gabungkan validasi akhir, APK debug, PNG diagnostik relevan, dan upload dalam satu run dari satu VALIDATED_SOURCE_SHA. Jika build itu hanya mencakup gerakan karena audio belum tersedia, nyatakan audio belum terintegrasi dan jangan mengklaim kualitas/sinkronisasinya telah diuji.
+- Implementasi gate [device-eval] saat ini berada di .github/workflows/task1-runtime-validation.yml pada branch m2/task1-artwork-to-curl-20270102. Run #5 pada SHA 00775d130609181c9d6d591976cb5d88ec630f00 berhasil membangun APK debug dan PNG diagnostik T1–T6 dari SHA yang sama serta mengunggah artifact pfp-task1-device-eval-5. APK tersebut untuk review gerakan saja; audio belum terintegrasi. Status/artifact terkini dan tautan unduhan tercatat di ACTIVE_WORK.md.
+- Lokasi APK debug: app/build/app/outputs/flutter-apk/app-debug.apk. Nama artifact mencantumkan run number dan masa simpan 7 hari. Jangan menyebut APK siap sebelum run selesai, verifikasi APK/asset/SHA berhasil, dan artifact tersedia.
 - Action upload-artifact dipatok ke SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2). Jangan mengubah branch `main`; workflow M2 mengendalikan gate-nya sendiri.
 
 ## 17. Riwayat implementasi Task 1
