@@ -58,8 +58,8 @@ Pengguna menyatakan setuju terhadap enam GIF T1–T6 yang dihasilkan Run #120 pa
 - Satukan perubahan terkait dalam satu batch dan satu SHA; jalankan satu workflow gabungan setelah preflight. Docs-only tidak memakai Actions. Jangan menggunakan Actions untuk menguji setiap perubahan kecil atau hipotesis.
 - Setelah run gagal, baca log dahulu. Jangan rerun SHA yang sama untuk error kode; perbaiki semua penyebab, preflight ulang, lalu jalankan satu run baru. Retry tanpa perubahan hanya untuk masalah infrastruktur/transien yang terbukti.
 - CI sukses bukan penerimaan visual dan bukan bukti performa HP. Artifact harus diperiksa isi, tipe, jumlah, dimensi/frame, unduhan, dan SHA-nya.
-- APK debug **hanya** dibuat untuk review gerakan aktual printer ketika mencetak dan kualitas/sinkronisasi audio melalui HP. Bukan untuk GIF, still, layout, atau pemeriksaan kode. Ketika gate itu siap, gabungkan validasi, APK dan PNG diagnostik yang relevan dalam satu run dari satu SHA.
-- Workflow saat ini masih `BUILD_APK=false` dan belum menerapkan gate `[device-eval]`; jangan menganggap marker sudah membangun APK. Gate tersebut harus benar-benar diimplementasikan dan diaudit sebelum review perangkat dilakukan.
+- APK debug hanya dibuat ketika pengguna perlu menilai gerakan aktual printer saat mencetak dan/atau kualitas/sinkronisasi audio melalui HP. Bukan untuk GIF, still, layout, atau pemeriksaan kode. Validasi, APK, PNG diagnostik, dan upload harus berasal dari satu SHA dalam satu run.
+- Gate [device-eval] sudah diimplementasikan pada workflow M2 dan berhasil dijalankan pada Actions run #5, SHA 00775d130609181c9d6d591976cb5d88ec630f00. APK debug dan PNG diagnostik T1–T6 berasal dari SHA tervalidasi yang sama. APK Run #5 hanya mencakup review gerakan; audio printer belum terintegrasi. Status, ukuran, expiry, dan tautan artifact terkini ada di ACTIVE_WORK.md.
 - Jangan klaim APK/performa berhasil sebelum artifact dan hasil uji perangkat diperiksa.
 
 ## 6. Bisnis, antrean, dan LIVE
