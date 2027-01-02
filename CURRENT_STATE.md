@@ -82,3 +82,17 @@ Gerakan mencetak tidak dimulai sebelum Tahap 1 dan Tahap 2 diterima. Tahap geome
 Arah Task 1 kini Pendekatan C. Selesaikan geometri dan material permukaan kertas terlebih dahulu, menggunakan koordinat material/lokal dan grid/pola diagnostik. Jangan memakai artwork yang sudah diproyeksikan ke artboard pada Tahap 1. Background resmi tidak diedit. Pada posisi idle, mesh kertas harus menutup persis area kertas yang sudah ada pada background agar tidak timbul double-paper/ghost/seam. Jika deformasi membuka meja yang sebelumnya tertutup, jangan mengarang meja; buktikan kebutuhan dan sumber layer lingkungan terlebih dahulu. Artwork Run #53 baru ditempatkan pada koordinat material yang sama setelah geometri disetujui.
 
 Branch aktif C: m2/task1-approach-c-paper-surface-first-20270102 dari d43810d. Branch B: dd8b0d2, eksperimen dihentikan. Actions 53279546557 gagal di flutter analyze; test dan PNG tidak dijalankan. Jangan menambal/port B ke C. Baseline m2/task1-paper-surface-rebuild-20270102 tetap tidak berubah di d43810d.
+
+
+## Implementasi C — status kerja 2 Januari 2027
+
+- Branch aktif C: `m2/task1-approach-c-paper-surface-first-20270102`.
+- Commit implementasi awal: `c7f2a591904eeed9da10a07aae8b9a80687cf301`.
+- Commit perbaikan kompatibilitas test fixtures: `a9eaf3cf1204fad38da376c8e519bacac549c49b` (HEAD aktif saat catatan ini dibuat).
+- Branch baseline `m2/task1-paper-surface-rebuild-20270102` tetap `d43810d`; tidak ada source berubah di baseline. Branch B tetap beku di `dd8b0d2`.
+- Source C saat ini memisahkan koordinat lokal/material kertas dari koordinat layar berdasarkan grid ukur 15×11; membangun unwrap mesh dan projection mesh; membuat tekstur lokal dari piksel kertas dalam background resmi satu kali saat `PrinterStageImages.load`; menyimpan texture, shader, mesh dan boundary path untuk dipakai ulang; serta menggambar permukaan dengan painter `PrinterStage` yang sama.
+- Grid helper Run #66 dipertahankan sebagai data pengukuran; fungsi translasi uniform lama `buildVertices(feedOffsetY)` sudah dihapus dari C.
+- Belum ada artwork kartu di jalur C. Belum ada deformasi/feed animasi atau penerimaan visual Tahap 1. Implementasi ini merupakan fondasi mapping paper-surface, bukan geometri final yang sudah disetujui.
+- Actions Run #74: `53280995948`, head `a9eaf3c`. Formatter, Flutter setup, dependency resolution, dan `flutter analyze` sudah SUCCESS. Saat catatan ini dibuat, `flutter test` masih IN_PROGRESS; belum ada artifact PNG. `BUILD_APK=false`; APK tidak dibangun.
+- Run #73 pada `c7f2a59` gagal analyzer karena helper import dan dua resource material diwajibkan oleh fixture synthetic lama. Kedua masalah diperbaiki pada `a9eaf3c`; jangan mengulang error tersebut.
+- Setelah Run #74 selesai, periksa artifact PNG satu per satu: idle-grid dari painter runtime, paper-material-unwrapped, dan curl-detail. Periksa apakah kertas cocok dengan latar statis, tidak double/ghost/seam, dan tekstur tidak blur/warp. Jangan anggap tahap geometri diterima hanya karena CI lulus.
