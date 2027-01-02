@@ -14,14 +14,24 @@ Checkpoint dokumentasi: 2 Januari 2027. Ini satu-satunya dokumen status/operasio
 |---|---|---|
 | Repository | yogaadiari-sys/Printer-Live | Repository resmi. |
 | Source M1 | main | Jangan kerjakan M2 di sini. |
-| Branch kerja | m2/task1-artwork-to-curl-20270102 | Dibuat dari main pada SHA 2c59025c962c40a3b46e410e2a81af26b0532181, lalu fast-forward ke d588b510fdca233ef6fb659fe047720992bd9477 (README docs-only; source M1 tidak berubah). Branch saat ini berbasis main terbaru. |
+| Branch kerja | m2/task1-artwork-to-curl-20270102 @ b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5 | Dibuat dari main pada SHA 2c59025c962c40a3b46e410e2a81af26b0532181, lalu fast-forward ke d588b510fdca233ef6fb659fe047720992bd9477. Implementasi Task 1 dan workflow preview terisolasi di branch ini; source M1 tetap tidak diubah. |
 | Branch docs | project-notes | Semua dokumen aktif berada di root branch. |
 | Baseline lama | m2/task1-paper-surface-rebuild-20270102 @ d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Immutable; berisi grid helper 15×11/165 titik, bukan source M1 kosong. |
 | Eksperimen C | m2/task1-approach-c-paper-surface-first-20270102 @ b1dc65523c87cd22167cab1117c005c4c0981b1a | Dibekukan. Jangan port. |
 | Run #82 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53290243791 | 33 tests pass; idle pixel gate MAE 0.262744086808187, P95=1, P99=1, max=20. Hanya idle reconstruction teknis; bukan penerimaan Task 1 atau bukti performa HP. |
 | Run #83 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53295990430 | Workflow/tests/artifact sukses, tetapi hanya menggeser sampling UV pada mesh layar tetap. Siluet, curl, dan occlusion tidak berubah. Bukan solusi artwork-to-curl. |
+| Run #89 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53305107533 | SHA `b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5`; formatter 5 file (0 berubah), analyzer bersih, 11 tes lulus, PNG artifact `pfp-task1-artwork-to-curl-89` berisi 30 PNG resolusi penuh (T1–T6 × 5 state) dan contact sheet. `BUILD_APK=false`; artifact berasal dari SHA run yang sama. Preview belum diterima pengguna. |
 
 Branch B, Run #71 dan archive/rejected dipertahankan sebagai sejarah; jangan hapus, reset, atau port. Verifikasi HEAD live sebelum coding. HEAD aktif setelah fast-forward: d588b510fdca233ef6fb659fe047720992bd9477. Fast-forward ini hanya menyertakan pembaruan README; source aplikasi M1 tidak berubah. Branch kerja baru harus tetap bersumber dari main, dan source M1 harus identik dengan main.
+
+## Checkpoint implementasi artwork-to-curl (2 Januari 2027)
+- Workspace baru tetap berawal dari `main` @ `d588b510fdca233ef6fb659fe047720992bd9477`. HEAD branch kerja saat ini: `b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5`.
+- Fondasi yang diambil selektif: runtime asset archive, Free/Small artwork composer, single Canvas stage, timeline/controller sintetis, bundle runtime 32 file, dan font resmi. Tidak mengambil paper-grid/mesh engine, branch B/C, media bridge/queue/consumer, atau perubahan M1.
+- Implementasi `PrinterArtworkToCurl` mengubah raster artwork saja. Kartu sebelumnya memakai displacement/perspective field bersama agar jarak slot terjaga saat bergerak ke occlusion; kartu terakhir diproyeksikan ke muka curl dengan tepi atas Y=1300. Paper/background tidak digerakkan.
+- Preview terbaru adalah kandidat visual, bukan persetujuan pengguna. Contact sheet dan 30 PNG full-resolution tersedia dalam artifact Run #89. Audit visual internal: kartu sebelumnya tidak lagi bertumpuk, kartu terakhir tetap terlihat di curl, dan kertas/background tetap statis. Kualitas perspektif/foreshortening kartu terakhir tetap menunggu penilaian pengguna.
+- Jangan mengulang preview pertama yang menumpuk; penyebabnya adalah setiap kartu sebelumnya diarahkan ke titik mouth yang sama. Perbaikannya sudah masuk pada SHA terbaru.
+- Workflow branch M2 kini hanya memeriksa formatting (tidak memutasi source), menjalankan analyzer/tests, lalu mengunggah PNG. Gate APK tetap false.
+
 
 ## Arah visual Task 1 — keputusan terbaru pengguna
 **Ini ilusi visual 2D, bukan simulasi gerak fisik kertas.**
@@ -49,12 +59,10 @@ Branch B, Run #71 dan archive/rejected dipertahankan sebagai sejarah; jangan hap
 - Mekanisme Printer di Atas Meja Kayu.png dan pfp_paper_surface_layers.zip adalah aset model-generated yang tidak disetujui sebagai backing/runtime asset. Jangan gunakan.
 
 ## Pekerjaan berikutnya
-1. Verifikasi branch kerja masih berdasarkan main terbaru dan source M1 identik dengan main.
-2. Audit source/assets/tests/workflow di main, workspace baru, baseline lama. Petakan dependensi M2 yang benar-benar dibutuhkan (misalnya RuntimeAssetArchive, ArtworkComposer, StagePainter, timeline/controller). Ambil hanya komponen/fondasi yang relevan; jangan merge seluruh baseline atau C.
-3. Implementasikan satu jalur artwork-to-curl pada Canvas 2D. Pakai raster artwork yang sama dari layout disetujui; siapkan transformasi perspektif/lengkung, clipping permukaan yang tampak, dan occlusion body.
-4. Buat preview dari painter produksi memakai artwork nyata. Target semua pola T1–T6 bila aset siap, minimal 4–6 variasi; setiap variasi dalam lima state 0/25/50/75/100%. Hasilkan contact sheet dan PNG full-resolution.
-5. Audit PNG terhadap kriteria visual sebelum Actions. Satukan source, tests, dan preview dalam satu batch koheren lalu jalankan satu Actions validation pada SHA sama. Perubahan dokumentasi saja tidak memerlukan Actions.
-6. Setelah pengguna menerima hasil artwork-to-curl, lanjutkan integrasi scan/printhead/return/timeline Task 1. APK dibuat pada gate uji perangkat saat pengguna memang diminta menilai gerakan/audio aktual.
+1. Minta pengguna menilai contact sheet/PNG Run #89. Jangan menyatakan Task 1 diterima hanya karena CI sukses.
+2. Bila visual diterima, lanjutkan integrasi scan/printhead/return/timeline Task 1 pada branch yang sama. Jangan mulai Task 2 Gift Large+ atau Task 3 Dedication.
+3. Bila ada koreksi visual, ubah hanya transformasi artwork/clipping/occlusion terkait, ekspor ulang lima state untuk T1–T6, audit semua PNG, lalu jalankan validasi Actions pada satu SHA yang sama.
+4. APK debug tetap ditunda sampai pengguna diminta mengevaluasi gerakan/audio aktual pada perangkat.
 
 ## Kriteria visual
 - Sambungan bidang datar → transisi → curl kontinu; tidak ada seam, gap, overlap atau lompatan.
