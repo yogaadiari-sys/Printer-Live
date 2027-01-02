@@ -10,7 +10,7 @@ Repository resmi: https://github.com/yogaadiari-sys/Printer-Live
 - project-notes: spesifikasi, keputusan, status dan panduan handoff.
 - Baseline bersih immutable: d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 pada m2/task1-paper-surface-rebuild-20270102.
 - Pendekatan B m2/task1-approach-b-artwork-mesh-20270102 dihentikan pada dd8b0d2; jangan dilanjutkan/port.
-- Pendekatan C aktif: m2/task1-approach-c-paper-surface-first-20270102, source SHA 38eefb1c41e17e317395498760e3d66edebd4a09.
+- Pendekatan C aktif: m2/task1-approach-c-paper-surface-first-20270102, current HEAD b1dc65523c87cd22167cab1117c005c4c0981b1a (Run #83 tested commit b131afba3737f06848466d9b43992ee9ba1fb619).
 - Run #71 m2/task1-grid-canvas2d-clean-20270102 ditolak visual dan dibekukan.
 
 Baca sebelum melanjutkan chat:
@@ -24,7 +24,7 @@ Baca sebelum melanjutkan chat:
 - [SPEC](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/SPEC.md)
 - [DECISION_LOG](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/DECISION_LOG.md)
 
-## Validasi terbaru — Run #79 sampai #82
+## Validasi terbaru — Run #79 sampai #83
 
 Idle reconstruction memakai material-local texture dan dua cached maps pada satu mesh/painter.
 
@@ -34,19 +34,22 @@ Idle reconstruction memakai material-local texture dan dua cached maps pada satu
 - Composite MAE RGB 0.262744086808187; P95=1; P99=1; maksimum=20. Gate tidak dilonggarkan: MAE<1.5, P95≤4, P99≤8, maksimum≤32.
 - Perbaikannya merasterisasi illumination seluruh mesh pada nested layer lalu melakukan modulate satu kali pada restore.
 - Artifact pfp-m2-visual-previews-82, ID 18462198138, berisi PNG diagnostic dan metrik per zona.
+- Run #83 (ID 53295990430), source test SHA b131afba: formatter, analyzer, seluruh Flutter tests dan unggah artifact SUCCESS. Actions menyelaraskan formatter saja ke HEAD b1dc655. Artifact pfp-m2-visual-previews-83, ID 18465380596, berisi 10 PNG (5 posisi feed × surface/grid).
+- Temuan visual Run #83: eksperimen hanya menggeser sampling UV pada vertex layar yang tetap. Siluet kertas, batas curl, underside dan occlusion tidak bergerak. Ini bukan feed geometris dan bukan penerimaan Tahap 1.
+- Parameter paperFeedProgress yang ada saat ini adalah scaffolding percobaan; jangan memperluas UV-only shift sebagai solusi final. Implementasi berikutnya harus memindahkan/deformasi vertex permukaan secara nyata dengan bukti visual, bukan hanya mengubah tekstur.
 - Ini membuktikan idle pixel reconstruction pada painter produksi, bukan penerimaan visual seluruh Tahap 1 atau bukti performa perangkat.
 
-[Run #79](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53289096515) · [Run #80](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53289509385) · [Run #81](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53289806649) · [Run #82](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53290243791).
+[Run #79](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53289096515) · [Run #80](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53289509385) · [Run #81](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53289806649) · [Run #82](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53290243791) · [Run #83](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53295990430).
 
 ## Pekerjaan selanjutnya — mulai dari sini
 
 Lanjutkan Tahap 1 geometri permukaan dinamis tanpa artwork. Jangan ulang audit 165 titik, pixel split, atau perbaikan compositor Run #79–#82.
 
 1. Analisis video referensi Library Screenrecorder-2026-12-10-05-44-04-957.mp4 untuk jalur kertas, transisi, curl/underside, feed dan occlusion.
-2. Evaluasi gambar Library Mekanisme Printer di Atas Meja Kayu.png sebagai kandidat backing tanpa kertas. Ukur kecocokan perspektif/registrasi dengan background resmi sebelum digunakan.
-3. Buktikan kontinuitas kertas dari bidang datar → transition Y≈1220–1300 → muka curl Y≈1300–1436 → underside → masuk dan tertutup di balik body.
-4. Kertas harus terus masuk ke belakang printer dan menghilang di balik body. Tidak ada curl balik keluar. Kartu terakhir kelak tetap tampak di kotak oranye muka curl dengan batas atas sekitar Y=1300; kartu sebelumnya tertutup progresif.
-5. Ekspor dan periksa PNG dari painter produksi pada beberapa posisi feed, termasuk backing, underside dan occlusion. Jangan masukkan artwork final pada Tahap 1.
+2. Jangan gunakan gambar meja dari perspektif lain atau aset generatif sebagai backing; tidak ada backing/clean plate resmi yang disetujui.
+3. Lanjutkan dari hasil Run #83 hanya sebagai bukti arah UV. Implementasikan geometri layar dinamis flat → transisi Y≈1220–1300 → muka curl Y≈1300–1436, dengan kontur yang terus masuk ke belakang body.
+4. Jangan mengarang underside di luar bagian yang dapat dibuktikan dari video/background resmi. Gunakan body asli sebagai occluder; jika bentuk tersembunyi tidak dapat dibuktikan, tandai sebagai batas visual yang belum terselesaikan.
+5. Ekspor dan periksa PNG painter produksi pada beberapa posisi feed untuk membuktikan vertex/siluet permukaan dan occlusion berubah. Jangan masukkan artwork final pada Tahap 1.
 
 ## Aturan kerja
 
