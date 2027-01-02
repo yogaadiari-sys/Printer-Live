@@ -115,7 +115,6 @@ class PrinterStageFrame {
     required this.rightSliderRect,
     required this.printHeadRect,
     this.preparedArtworkLayer,
-    this.artworkSlotQuads,
     this.artworkToCurlProgress = 0,
     this.revealClip,
     this.lampGlow,
@@ -132,7 +131,6 @@ class PrinterStageFrame {
       rightSliderRect = PrinterStageGeometry.rightSliderRect,
       printHeadRect = PrinterStageGeometry.printHeadRect,
       preparedArtworkLayer = null,
-      artworkSlotQuads = null,
       artworkToCurlProgress = 0,
       revealClip = null,
       lampGlow = null,
@@ -145,9 +143,6 @@ class PrinterStageFrame {
 
   /// One precomposed full-artboard layer; no artwork decode occurs per frame.
   final ui.Image? preparedArtworkLayer;
-
-  /// Approved V3 slot frames in physical slot order.
-  final List<List<ui.Offset>>? artworkSlotQuads;
 
   /// Normalized artwork-to-curl progress [0, 1].
   final double artworkToCurlProgress;
@@ -218,12 +213,10 @@ class PrinterStagePainter extends CustomPainter {
       if (revealClip != null) {
         canvas.clipPath(revealClip);
       }
-      final slotQuads = frame.artworkSlotQuads;
-      if (slotQuads != null && frame.artworkToCurlProgress > 0) {
+      if (frame.artworkToCurlProgress > 0) {
         PrinterArtworkToCurl.draw(
           canvas,
           artwork,
-          slotQuads,
           frame.artworkToCurlProgress,
         );
       } else {
