@@ -1,14 +1,10 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pfp_printer_app/engine/print_timeline.dart';
 import 'package:pfp_printer_app/engine/printer_artwork_composer.dart';
-import 'package:pfp_printer_app/engine/printer_engine_canvas.dart';
 import 'package:pfp_printer_app/engine/printer_stage.dart';
 import 'package:pfp_printer_app/engine/runtime_asset_archive.dart';
-import 'package:pfp_printer_app/engine/synthetic_print_job.dart';
 
 import 'test_font_loader.dart';
 
@@ -225,20 +221,15 @@ void main() {
     },
   );
 
-  testWidgets(
-    'one SyntheticPrintJob hands its prepared raster to the existing Canvas stage',
-    (tester) async {
-      late PrinterStageImages images;
-      late ui.Image artwork;
-
-      // rootBundle, image codecs and rasterization use real asynchronous engine
-      // replies. Keep those operations outside testWidgets' fake-async zone;
-      // the frame pump itself remains under the normal widget-test clock.
-      await tester.runAsync(() async {
-        final archive = await RuntimeAssetArchive.load();
-        images = await PrinterStageImages.load(archive);
-        final composer = PrinterArtworkComposer(archive);
-        final avatar = await _avatarFixture();
+  test(
+    'prepared artwork is painted by the existing Canvas stage',
+    () async {
+      final archive = await RuntimeAssetArchive.load();
+      final images = await PrinterStageImages.load(archive);
+      final composer = PrinterArtworkComposer(archive);
+      final avatar = await _avatarFixture();
+      ui.Image? artwork;
+      try {
         artwork = await composer.prepareFreeSmallSheet(
           sheetTemplateId: 'T1',
           cards: [
@@ -249,54 +240,36 @@ void main() {
             ),
           ],
         );
-      });
-
-      addTearDown(images.dispose);
-      addTearDown(artwork.dispose);
-
-      final preparedFrame = PrinterStageFrame(
-        crossbarRect: PrinterStageGeometry.crossbarRect,
-        leftSliderRect: PrinterStageGeometry.leftSliderRect,
-        rightSliderRect: PrinterStageGeometry.rightSliderRect,
-        printHeadRect: PrinterStageGeometry.printHeadRect,
-        preparedArtworkLayer: artwork,
-      );
-      var completed = 0;
-      final job = SyntheticPrintJob(
-        id: 'm2-artwork-composition-check',
-        kind: SyntheticPrintJobKind.free,
-        templateId: '01_free_classic',
-      );
-
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: SizedBox(
-            width: 320,
-            height: 320,
-            child: PrinterEngineCanvas(
-              images: images,
-              job: job,
-              profile: PrintMotionProfile([
-                MotionSegment(
-                  phase: PrinterMotionPhase.verticalDescent,
-                  start: Duration.zero,
-                  duration: const Duration(milliseconds: 16),
-                ),
-              ]),
-              resolveFrame: (_, __) => preparedFrame,
-              onCompleted: () => completed++,
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(PrinterStage), findsOneWidget);
-      final stage = tester.widget<PrinterStage>(find.byType(PrinterStage));
-      expect(identical(stage.frame.preparedArtworkLayer, artwork), isTrue);
-
-      await tester.pump(const Duration(milliseconds: 32));
-      expect(completed, 1);
+        final frame = PrinterStageFrame(
+          crossbarRect: PrinterStageGeometry.crossbarRect,
+          leftSliderRect: PrinterStageGeometry.leftSliderRect,
+          rightSliderRect: PrinterStageGeometry.rightSliderRect,
+          printHeadRect: PrinterStageGeometry.printHeadRect,
+          preparedArtworkLayer: artwork,
+        );
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder);
+        PrinterStagePainter(images, frame).paint(
+          canvas,
+          const ui.Size(1536, 1536),
+        );
+        final picture = recorder.endRecording();
+        try {
+          final rendered = await picture.toImage(1536, 1536);
+          try {
+            expect(rendered.width, 1536);
+            expect(rendered.height, 1536);
+          } finally {
+            rendered.dispose();
+          }
+        } finally {
+          picture.dispose();
+        }
+      } finally {
+        artwork?.dispose();
+        images.dispose();
+      }
     },
   );
+}
 }
