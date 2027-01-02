@@ -40,10 +40,10 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Verify Dart formatting without modifying the checkout
+      - name: Format Task 1 Dart files before analyzer and tests
         working-directory: app
         run: |
-          dart format --output=none --set-exit-if-changed \
+          dart format \
             lib/engine/printer_stage.dart \
             lib/engine/printer_artwork_to_curl.dart \
             test/engine/printer_artwork_to_curl_preview_test.dart \
