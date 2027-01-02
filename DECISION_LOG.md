@@ -25,22 +25,26 @@ Dokumen ini berisi keputusan produk yang masih berlaku dan penolakan penting. St
 - Layout T1/T2 untuk sheet 4 kartu, T3/T4 untuk 5, T5/T6 untuk 6. Layout dipilih acak 50:50 sekali saat sheet disiapkan dan dikunci selama sheet aktif. Urutan slot diacak sekali per sheet; setiap slot digunakan sekali tanpa mengubah posisi fisiknya.
 - Tidak ada fase artwork-to-curl antar-kartu. Setelah semua slot sheet penuh, printhead/rakitan kembali standby; setelah return selesai, jalankan satu fase visual artwork-to-curl.
 
-## 4. Klarifikasi pengguna — ilusi visual artwork-to-curl (2 Januari 2027)
-**Background, kertas, curl, printer, meja, dan rel tetap diam. Hanya artwork kartu ditransformasikan untuk membuat ilusi kartu seolah-olah menggulung bersama kertas.**
-- Jangan menggerakkan seluruh lembar, paper mesh, atau background. Tidak ada simulasi fisika kertas.
-- Transformasi artwork kontinu dari bidang datar melalui transisi kira-kira Y=1220–1300 ke muka curl kira-kira Y=1300–1436.
-- Kartu terakhir tetap terlihat dalam kotak oranye muka curl; batas atas sekitar Y=1300 atau lebih ke bawah.
-- Kartu sebelumnya yang berada di bawah/di belakang kartu terakhir tertutup badan printer progresif lalu hilang. Jangan menghilangkan semuanya serentak atau menghilangkan kartu terakhir.
-- Artwork tidak boleh tampak seperti stiker datar yang hanya digeser, melayang, menembus body, seam, gap, overlap, atau putus perspektif.
-- Gunakan Canvas 2D, transformasi artwork, clipping dan occlusion yang sederhana. Background master tidak diubah.
-- Occlusion harus memakai bagian badan printer yang benar-benar terlihat pada aset resmi/disetujui. Jangan merekonstruksi lingkungan tersembunyi.
-- Tidak diperlukan clean plate/backing/aset lingkungan baru. Aset model-generated tidak disetujui untuk produksi.
-- Preview penilaian wajib memperlihatkan artwork nyata, bukan sekadar grid/surface diagnostic.
+## 4. Keputusan eksplisit pengguna — whole-sheet Free/Small curl (2 Januari 2027)
+
+**Koreksi ini menggantikan seluruh interpretasi sebelumnya tentang kartu terakhir dan transformasi per-kartu.** Spesifikasi anti-salah-tafsir wajib dibaca: `TASK1_FREE_SMALL_CURL_INTERPRETATION.md`.
+
+- T1/T2 berisi 4 kartu; T3/T4 berisi 5; T5/T6 berisi 6. Semua kartu berada di slot, ukuran, jarak, orientasi, dan tata letak V3 yang disetujui saat satu lembar penuh selesai dicetak.
+- Gerak curl berlangsung satu kali setelah satu lembar penuh tercetak, bukan di antara kartu.
+- Satu komposit raster yang memuat semua artwork kartu pada lembar dipetakan sebagai **satu permukaan utuh** dengan satu pemetaan global yang kontinu. Hubungan relatif antarkartu tetap terikat pada lembar. Jangan melakukan loop transformasi kartu satu per satu.
+- Kartu-kartu pada posisi/baris bagian atas layout yang masih berada pada sisi curl menjadi kartu yang terlihat pada muka curl. Kartu-kartu di bawahnya berangsur tertutup/tergulung lalu menghilang. Jangan memilih kartu berdasarkan slot terakhir atau indeks array.
+- Skala dan proporsi kartu dipertahankan semaksimal mungkin. Perspektif/foreshortening harus mengikuti satu kontur permukaan global secara konsisten, bukan mengecilkan kartu arbitrer atau memaksa masing-masing kartu masuk ke bidang curl.
+- Tidak boleh ada kartu melayang di ruang bagian dalam printer, terpisah dari lembar, berpindah sendiri ke mulut printer, atau menembus badan printer.
+- Background resmi, kertas/curl pada gambar, printer, meja, dan rel tetap diam. Ini ilusi 2D pada artwork, bukan simulasi kertas bergerak, deformasi fisik lembar, atau paper physics.
+- Gunakan satu Canvas renderer/painter. Pemetaan raster boleh ditessellate sebagai bagian dari satu permukaan, tetapi bukan mengikuti batas kartu. Tidak ada renderer/controller/ticker kedua, clean plate, backing baru, atau aset lingkungan model-generated.
+- **Preview utama yang wajib dinilai adalah enam GIF animasi T1–T6**, masing-masing dari lembar penuh sampai keadaan akhir curl, memakai artwork V3 nyata dan painter yang digunakan aplikasi. Sertakan still/contact sheet dan README sebagai pendamping. PNG statis bukan pengganti GIF.
+- Preview Run #89 dan implementasi pada SHA `b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5` ditolak secara konsep: tiap slot kartu ditransformasikan terpisah dan slot terakhir dipaksa ke curl. Jangan gunakan ulang algoritme atau asumsi tersebut.
+
 
 ## 5. Validasi dan APK
-- Preview PNG dari painter produksi pada posisi transformasi 0/25/50/75/100%; variasi nyata beberapa pola Free/Small T1–T6 (target semua jika siap, minimal 4–6 kasus). Sertakan contact sheet dan PNG resolusi penuh.
-- Lulus CI/analyzer/test bukan penerimaan visual. Preview dinilai pengguna sebelum Task 1 dianggap diterima.
-- Preview artwork-to-curl PNG-only, tanpa APK dan tanpa [device-eval].
+- Preview visual Task 1 wajib enam GIF animasi T1–T6 dari satu komposit artwork lembar pada painter produksi; sertakan still 0/50/100%, contact sheet dan README.
+- Lulus CI/analyzer/test bukan penerimaan visual. GIF dinilai pengguna sebelum Task 1 dianggap diterima.
+- Preview artwork-to-curl GIF-only sebagai deliverable utama, tanpa APK dan tanpa [device-eval].
 - APK debug dibuat saat pengguna akan menguji gerakan/audio aktual di HP; satu run menghasilkan APK+PNG relevan dari satu SHA tervalidasi.
 - Jangan klaim APK/performa berhasil sebelum artifact dan hasil uji perangkat diperiksa.
 - Hindari Actions untuk perubahan docs-only dan eksperimen kecil yang dapat dicegah dengan audit.
