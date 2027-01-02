@@ -1,4 +1,4 @@
-name: M2 Task 1 print runtime validation
+name: M2 Task 1 runtime validation and device-evaluation APK
 
 on:
   push:
@@ -6,12 +6,11 @@ on:
       - m2/task1-artwork-to-curl-20270102
     paths:
       - ".github/workflows/task1-runtime-validation.yml"
-      - "app/lib/engine/**"
-      - "app/test/engine/**"
-      - "app/pubspec.yaml"
+      - "app/**"
 
 env:
-  BUILD_APK: 'false'
+  DEVICE_EVAL: ${{ contains(github.event.head_commit.message, '[device-eval]') && 'true' || 'false' }}
+  BUILD_APK: ${{ contains(github.event.head_commit.message, '[device-eval]') && 'true' || 'false' }}
 
 permissions:
   contents: read
@@ -21,12 +20,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-runtime:
-    name: Format, analyze and test Task 1 runtime without re-exporting curl GIFs
+  validate-and-device-eval:
+    name: Validate Task 1; build APK and diagnostics only for [device-eval]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - name: Check out triggering commit
+      - name: Check out the exact source commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -42,39 +41,76 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Format changed runtime files
+      - name: Format all changed Task 1 application and test sources
         working-directory: app
         run: |
           dart format \
-            lib/engine/print_timeline.dart \
-            lib/engine/printer_artwork_composer.dart \
-            lib/engine/printer_stage.dart \
-            lib/engine/printer_engine_canvas.dart \
-            lib/engine/task1_free_small_runtime.dart \
-            test/engine/task1_free_small_runtime_test.dart
+            lib/main.dart \
+            lib/task1_device_eval_screen.dart \
+            lib/engine \
+            test/engine/task1_free_small_runtime_test.dart \
+            test/engine/task1_device_eval_diagnostics_test.dart
 
-      - name: Verify no whitespace errors
+      - name: Verify whitespace integrity
         run: git diff --check
 
-      - name: Analyze Flutter app
+      - name: Analyze the complete Flutter app
         working-directory: app
         run: flutter analyze --no-pub
 
-      - name: Run all tests except the opt-in accepted curl GIF exporter
+      - name: Run the full engine suite except opt-in visual exporters
         working-directory: app
-        run: flutter test --no-pub --exclude-tags=task1-curl-preview
+        run: flutter test --no-pub --exclude-tags=task1-curl-preview,task1-device-eval
 
-      - name: Upload exact formatter output for the source commit
-        if: always()
+      - name: Render Task 1 device diagnostics for T1-T6 from the production Canvas painter
+        if: env.DEVICE_EVAL == 'true'
+        working-directory: app
+        run: >-
+          flutter test --no-pub
+          --dart-define=PFP_VALIDATED_SOURCE_SHA=${{ github.sha }}
+          --tags=task1-device-eval
+          test/engine/task1_device_eval_diagnostics_test.dart
+
+      - name: Build debug APK with the M2 Task 1 device-evaluation launcher
+        if: env.BUILD_APK == 'true'
+        working-directory: app
+        run: >-
+          flutter build apk --debug --no-pub
+          --dart-define=PFP_DEVICE_EVAL=true
+          --dart-define=PFP_VALIDATED_SOURCE_SHA=${{ github.sha }}
+
+      - name: Verify APK, embedded runtime assets and one-source SHA
+        if: env.DEVICE_EVAL == 'true'
+        working-directory: app
+        run: |
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          test -s "$APK"
+          printf '%s\n' "$GITHUB_SHA" > build/device-eval-diagnostics/VALIDATED_SOURCE_SHA.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apk = Path('build/app/outputs/flutter-apk/app-debug.apk')
+          with ZipFile(apk) as bundle:
+              names = set(bundle.namelist())
+              asset = 'assets/flutter_assets/assets/pfp_m2_runtime_assets_bundle.zip'
+              if asset not in names:
+                  raise SystemExit('Runtime asset archive is missing from the APK')
+          png = Path('build/device-eval-diagnostics/task1-device-eval-diagnostics.png')
+          if not png.is_file() or png.stat().st_size < 10000:
+              raise SystemExit('Task 1 diagnostic PNG is missing or too small')
+          sha = Path('build/device-eval-diagnostics/VALIDATED_SOURCE_SHA.txt').read_text().strip()
+          print(f'APK bytes: {apk.stat().st_size}')
+          print(f'Diagnostic PNG bytes: {png.stat().st_size}')
+          print(f'VALIDATED_SOURCE_SHA: {sha}')
+          PY
+
+      - name: Upload APK and PNG diagnostics from the same validated source
+        if: success() && env.DEVICE_EVAL == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pfp-task1-runtime-formatted-sources-${{ github.run_number }}
+          name: pfp-task1-device-eval-${{ github.run_number }}
           path: |
-            app/lib/engine/print_timeline.dart
-            app/lib/engine/printer_artwork_composer.dart
-            app/lib/engine/printer_stage.dart
-            app/lib/engine/printer_engine_canvas.dart
-            app/lib/engine/task1_free_small_runtime.dart
-            app/test/engine/task1_free_small_runtime_test.dart
+            app/build/app/outputs/flutter-apk/app-debug.apk
+            app/build/device-eval-diagnostics/
           if-no-files-found: error
           retention-days: 7

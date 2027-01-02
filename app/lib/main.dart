@@ -4,9 +4,16 @@ import 'package:sqflite/sqflite.dart' show databaseFactory, getDatabasesPath;
 
 import 'queue_settings_screen.dart';
 import 'settings_repository.dart';
+import 'task1_device_eval_screen.dart';
+
+const _deviceEvalBuild = bool.fromEnvironment('PFP_DEVICE_EVAL');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (_deviceEvalBuild) {
+    runApp(const Task1DeviceEvalApp());
+    return;
+  }
 
   final databasePath = '${await getDatabasesPath()}/pfp_printer.db';
   final store = await SqliteGiftEventStore.open(
