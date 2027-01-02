@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'printer_paper_surface_grid.dart';
 import 'runtime_asset_archive.dart';
 
 /// Geometry is fixed in the approved 1536 x 1536 standby artboard.
@@ -62,8 +63,8 @@ class PrinterStageGeometry {
 class PrinterStageImages {
   const PrinterStageImages({
     required this.background,
-    required this.paperMaterialTexture,
-    required this.paperMaterialShader,
+    this.paperMaterialTexture,
+    this.paperMaterialShader,
     required this.crossbar,
     required this.leftSlider,
     required this.rightSlider,
@@ -71,8 +72,8 @@ class PrinterStageImages {
   });
 
   final ui.Image background;
-  final ui.Image paperMaterialTexture;
-  final ui.Shader paperMaterialShader;
+  final ui.Image? paperMaterialTexture;
+  final ui.Shader? paperMaterialShader;
   final ui.Image crossbar;
   final ui.Image leftSlider;
   final ui.Image rightSlider;
@@ -125,7 +126,7 @@ class PrinterStageImages {
 
   void dispose() {
     background.dispose();
-    paperMaterialTexture.dispose();
+    paperMaterialTexture?.dispose();
     crossbar.dispose();
     leftSlider.dispose();
     rightSlider.dispose();
@@ -239,18 +240,21 @@ class _PrinterStagePainter extends CustomPainter {
 
     // The paper surface is reconstructed from the approved background into
     // a rectified material texture once at load, then projected back by this
-    // measured mesh. At idle it exactly covers the static paper in-place.
-    canvas.save();
-    canvas.clipPath(PrinterPaperSurfaceGrid.boundaryPath);
-    canvas.drawVertices(
-      PrinterPaperSurfaceGrid.surfaceVertices,
-      ui.BlendMode.srcOver,
-      ui.Paint()
-        ..shader = images.paperMaterialShader
-        ..filterQuality = ui.FilterQuality.high
-        ..isAntiAlias = true,
-    );
-    canvas.restore();
+    // measured mesh. Synthetic engine tests may omit this optional material.
+    final paperShader = images.paperMaterialShader;
+    if (paperShader != null) {
+      canvas.save();
+      canvas.clipPath(PrinterPaperSurfaceGrid.boundaryPath);
+      canvas.drawVertices(
+        PrinterPaperSurfaceGrid.surfaceVertices,
+        ui.BlendMode.srcOver,
+        ui.Paint()
+          ..shader = paperShader
+          ..filterQuality = ui.FilterQuality.high
+          ..isAntiAlias = true,
+      );
+      canvas.restore();
+    }
 
     if (frame.showPaperSurfaceDiagnosticGrid) {
       PrinterPaperSurfaceGrid.paintDiagnosticGrid(canvas);

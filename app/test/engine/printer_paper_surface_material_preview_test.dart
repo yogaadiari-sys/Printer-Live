@@ -55,11 +55,16 @@ void main() {
       final output = Directory('build/paper-grid-preview/approach-c');
       output.createSync(recursive: true);
 
+      final materialTexture = images.paperMaterialTexture;
+      if (materialTexture == null) {
+        throw StateError('The runtime paper material texture was not loaded.');
+      }
+
       final captures = await tester.runAsync(() async {
         final full = await boundary.toImage(pixelRatio: 1);
         try {
           final fullData = await full.toByteData(format: ui.ImageByteFormat.png);
-          final materialData = await images.paperMaterialTexture.toByteData(
+          final materialData = await materialTexture.toByteData(
             format: ui.ImageByteFormat.png,
           );
           if (fullData == null || materialData == null) {

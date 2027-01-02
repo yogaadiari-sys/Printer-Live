@@ -12,9 +12,11 @@ void main() {
     try {
       expect(images.background.width, 1536);
       expect(images.background.height, 1536);
-      expect(images.paperMaterialTexture.width, 1536);
+      final materialTexture = images.paperMaterialTexture;
+      expect(materialTexture, isNotNull);
+      expect(materialTexture!.width, 1536);
       expect(
-        images.paperMaterialTexture.height,
+        materialTexture.height,
         PrinterPaperSurfaceGrid.materialHeight,
       );
       expect(PrinterPaperSurfaceGrid.surfaceVertices, isNotNull);
