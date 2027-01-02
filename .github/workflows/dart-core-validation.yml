@@ -62,7 +62,7 @@ jobs:
         run: flutter test --no-pub
 
       - name: Install GIF encoder
-        run: python3 -m pip install --disable-pip-version-check Pillow==11.1.0
+        run: python3 -m pip install --disable-pip-version-check 'Pillow>=12.0.0'
 
       - name: Assemble and validate six animated GIFs
         run: python3 app/tool/create_task1_gifs.py
