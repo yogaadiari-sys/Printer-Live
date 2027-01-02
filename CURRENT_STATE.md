@@ -14,7 +14,7 @@ Tanggal pembaruan: 2 Januari 2027
 
 | Branch/ref | HEAD / SHA | Status |
 |---|---|---|
-| main | f0fdf5414c33357f31fed4f5c7906149df2dfb2a | README dokumentasi diperbarui; source aplikasi M1 tetap tidak berubah. |
+| main | 82e813fa38ba1f3f00f41b29fc2861276e538dac | README status Pendekatan C diperbarui; source aplikasi M1 tetap tidak berubah. |
 | project-notes | Periksa live HEAD | Dokumen status dan keputusan proyek. |
 | m2/task1-grid-canvas2d-clean-20270102 | 826884467a72cf627e6c5b4b949d2344aea39a4d | Implementasi Run #71 ditolak visual; bekukan. |
 | m2/task1-paper-surface-rebuild-20270102 | d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Baseline pemulihan bersih yang dibekukan; jangan commit percobaan. |
