@@ -202,15 +202,15 @@ class PrinterStage extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _PrinterStagePainter(images, frame),
+        painter: PrinterStagePainter(images, frame),
         child: const SizedBox.expand(),
       ),
     );
   }
 }
 
-class _PrinterStagePainter extends CustomPainter {
-  const _PrinterStagePainter(this.images, this.frame);
+class PrinterStagePainter extends CustomPainter {
+  const PrinterStagePainter(this.images, this.frame);
 
   final PrinterStageImages images;
   final PrinterStageFrame frame;
@@ -302,7 +302,7 @@ class _PrinterStagePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PrinterStagePainter oldDelegate) =>
+  bool shouldRepaint(covariant PrinterStagePainter oldDelegate) =>
       !identical(images, oldDelegate.images) ||
       !identical(frame, oldDelegate.frame);
 }
