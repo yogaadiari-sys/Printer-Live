@@ -161,9 +161,17 @@ Arah aktif Task 1 adalah **Pendekatan C: geometri dan material permukaan kertas 
 - Keputusan: idle split belum diterima; jangan turunkan threshold, jangan mulai artwork/feed/underside/motion. Isolasi UV/sampling, alpha/coverage, compositing dan mask sebelum perubahan metode berikutnya.
 - Gaussian sigma5 adalah hipotesis frequency split, bukan albedo fisik. APK tidak dibuat (`BUILD_APK=false`).
 
-## Keputusan aset feed / backing — 2 Januari 2027
+## Checkpoint Run #83 — uji UV feed awal (2 Januari 2027)
 
-- Tidak ada aset backing/clean plate resmi untuk area yang tertutup kertas pada background statis.
-- Background resmi tetap satu-satunya sumber scene dan tidak boleh diedit/diganti.
-- Kandidat gambar meja dengan sudut berbeda dan arsip layer yang dihasilkan model dikeluarkan dari acuan produksi.
-- Tidak boleh menggambar ulang meja, membuat clean plate sintetis, atau mengarang sisi underside yang tidak terlihat. Body asli digunakan sebagai occluder pada batas permukaan yang terukur.
+- Source test commit: `b131afba3737f06848466d9b43992ee9ba1fb619`; workflow Run #83 ID `53295990430` SUCCESS. Actions kemudian membuat commit sinkronisasi formatter-only `b1dc65523c87cd22167cab1117c005c4c0981b1a`, yang kini menjadi HEAD branch C.
+- Formatter, Flutter analyzer, seluruh Flutter tests, dan unggah artifact sukses. `BUILD_APK=false`; APK tidak dibuat. Baseline immutable tetap `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`.
+- Artifact `pfp-m2-visual-previews-83`, ID `18465380596`, berisi 10 PNG 1536×1536: 5 posisi progress (0%, 25%, 50%, 75%, 100%), masing-masing surface dan diagnostic grid.
+- Temuan visual: patch Run #83 hanya menggeser sampling UV material pada screen-space grid yang tetap. Siluet/posisi vertex, boundary, kontur curl dan underside tidak berubah; tidak ada occlusion/feed edge yang bergerak. Grid diagnostik memperlihatkan sebagian garis material bergeser/keluar, tetapi bukan bukti bahwa lembar kertas benar-benar bergerak pada permukaan.
+- Karena itu Run #83 adalah uji teknis awal untuk perpindahan sampling material, **bukan implementasi feed geometris dan bukan penerimaan Tahap 1**. Jangan menyebutnya feed kertas selesai atau menggunakannya sebagai hasil visual final.
+- Kode `paperFeedProgress` pada branch C adalah scaffolding percobaan. Perbaikan selanjutnya harus menghasilkan posisi mesh dan kontur permukaan yang dinamis; jangan sekadar menggeser UV sambil mempertahankan seluruh permukaan statis.
+- Belum ada model underside, lip continuation/occlusion dinamis, atau pembuktian area yang masuk ke belakang body. Jangan membuka meja atau membuat backing/clean plate sintetis.
+- PNG Run #83 diserahkan kepada pengguna untuk inspeksi. Tidak ada persetujuan visual yang diasumsikan dari status CI.
+
+## Evaluasi Run #83 — bukan feed geometris
+
+Uji UV-only tidak memenuhi kebutuhan feed. Seluruh vertex permukaan dan kontur layar tetap statis; hanya koordinat sampling material bergeser. Jangan menganggap CI SUCCESS sebagai penerimaan geometri. Tahap 1 tetap terbuka sampai PNG menunjukkan lembar bergerak kontinu, perubahan kontur curl yang benar, dan bagian kertas menghilang progresif di balik body tanpa clean plate buatan.

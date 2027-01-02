@@ -44,14 +44,17 @@ Preview harus memakai test() async biasa serta PrinterStagePainter produksi di C
 
 Selesaikan satu batch teknis koheren; audit source, asset, tests dan workflow sebelum satu commit dan satu Actions run. PNG-only, BUILD_APK=false, tanpa [device-eval]. CI bukan persetujuan visual dan bukan pengukuran performa.
 
-## Koreksi sumber backing / clean plate — 2 Januari 2027
+## Checkpoint Run #83 — uji UV feed awal (2 Januari 2027)
 
-- Tidak ada aset backing atau clean plate yang disediakan maupun disetujui untuk proyek ini.
-- Satu-satunya background scene resmi adalah `PFP_Printer_Static_Background_With_Paper.png` (1536×1536). File ini wajib dipertahankan utuh dan tidak boleh dihapus kertasnya, diedit, direkonstruksi, atau diganti.
-- `Mekanisme Printer di Atas Meja Kayu.png` bukan backing: sudut kamera/perspektifnya tidak cocok dengan background resmi dan tidak boleh dipaksakan ke runtime.
-- Arsip Library `pfp_paper_surface_layers.zip` dan turunannya ditandai sebagai hasil generasi model, bukan aset yang disetujui. Jangan gunakan `environment.webp`, `paper.webp`, atau `lip.webp` sebagai sumber produksi.
-- Jangan membuat meja, lingkungan, clean plate, atau underside sintetis. Jika geometri nantinya membuka area yang tidak terlihat pada background resmi dan tidak mempunyai referensi asli yang sinkron, biarkan pekerjaan itu sebagai batas yang belum terpecahkan; jangan mengarang visual untuk menutupinya.
+- Source test commit: `b131afba3737f06848466d9b43992ee9ba1fb619`; workflow Run #83 ID `53295990430` SUCCESS. Actions kemudian membuat commit sinkronisasi formatter-only `b1dc65523c87cd22167cab1117c005c4c0981b1a`, yang kini menjadi HEAD branch C.
+- Formatter, Flutter analyzer, seluruh Flutter tests, dan unggah artifact sukses. `BUILD_APK=false`; APK tidak dibuat. Baseline immutable tetap `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`.
+- Artifact `pfp-m2-visual-previews-83`, ID `18465380596`, berisi 10 PNG 1536×1536: 5 posisi progress (0%, 25%, 50%, 75%, 100%), masing-masing surface dan diagnostic grid.
+- Temuan visual: patch Run #83 hanya menggeser sampling UV material pada screen-space grid yang tetap. Siluet/posisi vertex, boundary, kontur curl dan underside tidak berubah; tidak ada occlusion/feed edge yang bergerak. Grid diagnostik memperlihatkan sebagian garis material bergeser/keluar, tetapi bukan bukti bahwa lembar kertas benar-benar bergerak pada permukaan.
+- Karena itu Run #83 adalah uji teknis awal untuk perpindahan sampling material, **bukan implementasi feed geometris dan bukan penerimaan Tahap 1**. Jangan menyebutnya feed kertas selesai atau menggunakannya sebagai hasil visual final.
+- Kode `paperFeedProgress` pada branch C adalah scaffolding percobaan. Perbaikan selanjutnya harus menghasilkan posisi mesh dan kontur permukaan yang dinamis; jangan sekadar menggeser UV sambil mempertahankan seluruh permukaan statis.
+- Belum ada model underside, lip continuation/occlusion dinamis, atau pembuktian area yang masuk ke belakang body. Jangan membuka meja atau membuat backing/clean plate sintetis.
+- PNG Run #83 diserahkan kepada pengguna untuk inspeksi. Tidak ada persetujuan visual yang diasumsikan dari status CI.
 
-## Batas penerapan geometri — 2 Januari 2027
+## Recovery after Run #83
 
-Gunakan hanya siluet dan area kertas yang tampak pada background resmi serta grid referensi yang cocok. Feed material boleh bergerak pada mesh terukur menuju batas bawah yang tertutup body. Jangan membuat geometri underside di area tersembunyi yang tidak memiliki bukti, jangan membuka meja yang tidak tersedia clean plate-nya, dan jangan menggunakan gambar hasil generasi model.
+Do not extend the existing UV-only offset as though it were a geometric feed solution. Preserve the Run #82 idle painter and material compositing. Design the feed surface so screen-space vertices follow a continuous path through the measured transition/curl and disappear beneath the fixed printer body; use only grounded geometry and preserve the static background. Any unobserved underside must remain unresolved rather than fabricated.
