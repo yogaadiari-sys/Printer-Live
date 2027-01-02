@@ -36,6 +36,12 @@
 - Lulus formatter, analyzer, test, atau CI bukan persetujuan visual pengguna. Jangan menyatakan Task 1 diterima sebelum GIF dinilai pengguna.
 - Preview visual tidak memerlukan APK. Jangan membuat APK sampai gate uji gerakan/audio aktual di perangkat memang diperlukan.
 
+## 5. Status penerimaan preview — 2 Januari 2027
+
+Enam GIF T1–T6 pada Run #120 (SHA `23a1e20666fec4623f28e6c30221b7e675978985`, artifact `18474209338`) telah diperiksa dan **diterima pengguna** pada 2 Januari 2027.
+
+Penerimaan berlaku untuk hasil visual whole-sheet curl yang dirinci pada bagian 1–3. Jadikan hasil Run #120 sebagai baseline visual dan jangan mengulang preview/penilaian tanpa bug konkret atau perubahan perilaku visual. Penerimaan GIF **tidak** berarti keseluruhan Task 1 selesai: gerak mekanik saat mencetak, urutan scan/nama/bingkai, return printhead, timeline runtime, audio, dan performa pada perangkat masih berada dalam cakupan pekerjaan M2.
+
 ## 5. Koreksi histori
 
 - Preview Run #89 dan algoritme pada SHA b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5 **tidak diterima dan tidak boleh dijadikan fondasi visual**: implementasinya mentransformasikan slot kartu secara individual, serta memaksa slot terakhir ke curl. Ini penyebab kartu tampak melayang, terlalu kecil, dan tidak mengikuti kontur sebagai satu lembar.

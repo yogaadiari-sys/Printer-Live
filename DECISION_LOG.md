@@ -4,7 +4,7 @@ Dokumen ini berisi keputusan produk yang masih berlaku dan penolakan penting. St
 
 ## 1. Milestone dan arsitektur
 - Urutan proyek: M1 fondasi → M2 mesin cetak/gerak/media → M3 queue/consumer produksi → M4 integrasi LIVE dan pengelolaan video → M5 uji perangkat → M6 APK final.
-- M1 selesai. Fokus aktif M2 Task 1 Free/Gift Small. Task 2 Gift Large+ dan Task 3 Dedication menunggu Task 1 diterima.
+- M1 selesai. Fokus aktif M2 Task 1 Free/Gift Small. Preview visual whole-sheet curl Task 1 telah diterima, tetapi implementasi runtime Task 1 belum selesai. Task 2 Gift Large+ dan Task 3 Dedication tetap menunggu penerimaan Task 1 secara keseluruhan.
 - Satu mesin/Canvas renderer/controller-timebase-Ticker/artwork pipeline/player-decoder/audio manager. Satu queue/consumer produksi saat milestone terkait diaktifkan.
 - Tim memilih detail teknis sederhana dan terukur; jangan meminta pengguna memilih algoritme atau detail implementasi.
 
@@ -40,6 +40,15 @@ Dokumen ini berisi keputusan produk yang masih berlaku dan penolakan penting. St
 - **Preview utama yang wajib dinilai adalah enam GIF animasi T1–T6**, masing-masing dari lembar penuh sampai keadaan akhir curl, memakai artwork V3 nyata dan painter yang digunakan aplikasi. Sertakan still/contact sheet dan README sebagai pendamping. PNG statis bukan pengganti GIF.
 - Preview Run #89 dan implementasi pada SHA `b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5` ditolak secara konsep: tiap slot kartu ditransformasikan terpisah dan slot terakhir dipaksa ke curl. Jangan gunakan ulang algoritme atau asumsi tersebut.
 
+
+## 4.1 Penerimaan preview visual whole-sheet curl — 2 Januari 2027
+
+Pengguna menyatakan setuju terhadap enam GIF T1–T6 yang dihasilkan Run #120 pada SHA `23a1e20666fec4623f28e6c30221b7e675978985`, artifact `18474209338`.
+
+- **Diterima:** satu komposit raster seluruh artwork Free/Small pada satu permukaan global; pelebaran perspektif lembar; kontur curl sesuai background statis; kartu pada posisi atas masih menyisakan bagian terlihat pada muka curl; kartu di bawah tertutup progresif; tidak ada transformasi per kartu.
+- Hasil ini menjadi baseline visual yang diterima. Jangan membuat ulang atau membuka ulang penilaian GIF tanpa bug konkret atau perubahan source yang mengubah perilaku visual tersebut.
+- Penerimaan ini **hanya** mencakup subdeliverable visual artwork-to-curl. Ini bukan penerimaan seluruh Task 1, lintasan/speed/acceleration printhead, gerak crossbar-slider, return, timeline cetak, audio, performa HP, atau APK.
+- Timing GIF 17 frame × 90 ms hanya parameter preview, bukan timing runtime yang disetujui.
 
 ## 5. Validasi, efisiensi Actions, dan APK
 - Preview visual Task 1 wajib enam GIF animasi T1–T6 dari satu komposit artwork lembar pada painter produksi; sertakan still 0/50/100%, contact sheet dan README. Preview ini GIF-only; tidak memerlukan APK.

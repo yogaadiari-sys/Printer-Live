@@ -495,8 +495,8 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 ### 10.5 Cakupan preview artwork M2
 - Review Free/Small mencakup T1–T6 dan beberapa template nyata, bukan satu kartu saja.
 - Preview artwork-to-curl menampilkan enam GIF T1–T6: seluruh komposit artwork lembar mengikuti satu pemetaan kontinu; kartu pada posisi/baris atas tetap terlihat di curl dan kartu di bawahnya tertutup progresif; tidak ada asumsi kartu/slot terakhir.
-- Komposisi statis Large+ dan Dedication yang telah diterima tetap dipertahankan; Task 2/3 menunggu Task 1.
-- Preview statis Run #53 (Actions ID 53171363760, artifact ID 18413843545) telah diterima pada 2 Januari 2027; tidak perlu dibuat ulang hanya untuk menampilkan artifact tersebut.
+- **Penerimaan terbaru:** pengguna menerima enam GIF whole-sheet curl Run #120 pada 2 Januari 2027 (SHA `23a1e20666fec4623f28e6c30221b7e675978985`, artifact `18474209338`). Penerimaan ini hanya untuk subdeliverable visual artwork-to-curl Free/Small T1–T6. Jangan mengulang preview tersebut tanpa bug/perubahan visual konkret. Penerimaan ini tidak menandai keseluruhan Task 1 selesai; integrasi gerakan mekanik/cetak, return, timeline, audio dan review perangkat masih harus dikerjakan.
+- Komposisi statis Large+ dan Dedication yang telah diterima tetap dipertahankan; implementasi geraknya pada Task 2/3 menunggu Task 1 runtime diterima.
 
 ## 11. Kesederhanaan implementasi
 

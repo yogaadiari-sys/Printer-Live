@@ -1,6 +1,6 @@
 # PFP Printer — Peta Mekanik Aset v2
 
-Status: **geometri, posisi standby, dan sambungan mekanik v2 DISETUJUI PENGGUNA 31 Desember 2026**. Dokumen ini menggantikan peta v1. Persetujuan ini mencakup anchor, titik sambungan crossbar ke kuping printhead/lubang slider, dan prinsip mekanis pemanjangan batang saat rakitan turun. Persetujuan ini **tidak** mengesahkan lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, atau reveal runtime. Semua parameter tersebut harus dirancang dari nol, dibahas, dan disetujui pengguna sebelum coding.
+Status: **geometri, posisi standby, dan sambungan mekanik v2 DISETUJUI PENGGUNA 31 Desember 2026**. Dokumen ini menggantikan peta v1. Persetujuan ini mencakup anchor, titik sambungan crossbar ke kuping printhead/lubang slider, dan prinsip mekanis pemanjangan batang saat rakitan turun. Persetujuan geometri ini tidak menetapkan lintasan, urutan fase, speed, acceleration, durasi, jeda, travel/batas gerak, atau reveal runtime. Nilai teknis tersebut adalah tanggung jawab tim implementasi: tentukan dari referensi dan pengukuran, audit serta uji; jangan menyalin angka studi GIF. Minta keputusan pengguna hanya bila perilaku produk yang dimaksud memang belum jelas. Pengguna tidak perlu memilih algoritme, koordinat, atau detail parameter teknis.
 
 ## Aset sumber
 

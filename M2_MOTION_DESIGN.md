@@ -4,7 +4,7 @@ Dokumen ini menyimpan perilaku Task 1 yang telah ditetapkan. Status branch dan p
 
 ## 1. Batas pekerjaan
 - Satu mesin dan satu timeline untuk Task 1 Free/Gift Small, Task 2 Gift Large+, dan Task 3 Dedication.
-- Fokus saat ini hanya Task 1. Jangan mulai Task 2/3 sebelum Task 1 diterima.
+- Fokus saat ini adalah menyelesaikan runtime Task 1. Preview visual whole-sheet curl Run #120 sudah diterima, tetapi Task 1 baru dianggap selesai setelah gerakan cetak, return, timeline, integrasi audio dan review perangkat yang relevan diterima. Jangan mulai Task 2/3 sebelum itu.
 - M2 diuji memakai PrintJob sintetis; tidak mengaktifkan queue/consumer produksi, LIVE, atau auto-print.
 - Semua profil memakai satu Canvas renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager.
 
@@ -47,6 +47,8 @@ Dokumen ini menyimpan perilaku Task 1 yang telah ditetapkan. Status branch dan p
 - Preview wajib enam GIF animasi T1–T6 dari lembar penuh hingga keadaan akhir, dengan frame perantara. GIF berasal dari komposit artwork nyata dan jalur painter yang sama dengan aplikasi. Contact sheet/still pembanding boleh mendampingi, tetapi PNG statis bukan pengganti GIF.
 
 **Implementasi lama Run #89 dibatalkan secara visual:** algoritme pada SHA b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5 mentransformasikan tiap slot terpisah dan memaksa slot terakhir menuju kotak curl. Jangan gunakan sebagai fondasi.
+
+**Status penerimaan subdeliverable visual:** enam GIF T1–T6 pada Run #120 / SHA `23a1e20666fec4623f28e6c30221b7e675978985` telah diterima pengguna pada 2 Januari 2027. Pertahankan whole-sheet mapping tersebut sebagai baseline. Penerimaan ini tidak menghapus pekerjaan printhead, crossbar-slider, reveal, name/frame, return, audio, atau uji perangkat yang tercakup dalam Task 1 secara keseluruhan.
 
 ## 7. Sinkronisasi, video, dan audio
 - Satu timeline mengendalikan printhead, crossbar-slider, reveal foto/ornamen, nama, bingkai, artwork-to-curl, lampu dan suara.

@@ -11,6 +11,7 @@ Repository: https://github.com/yogaadiari-sys/Printer-Live
 4. Bagian terkait pada SPEC.md — kebutuhan produk.
 5. DECISION_LOG.md — keputusan pengguna yang masih berlaku.
 6. M2_MOTION_DESIGN.md dan MECHANISM_MAPPING.md — hanya untuk Task 1 dan geometri mekanisme.
+7. TASK1_FREE_SMALL_CURL_INTERPRETATION.md — spesifikasi otoritatif visual whole-sheet curl.
 
 Dokumen eksperimen lama adalah arsip, bukan instruksi implementasi. Jangan ulang diagnosis atau eksperimen yang sudah dibekukan tanpa bukti baru yang spesifik.
 
@@ -47,6 +48,7 @@ Verifikasi HEAD aktual setiap branch di GitHub saat chat baru dimulai. SHA di AC
 - Jalankan satu workflow gabungan pada satu SHA final; jangan memicu Actions per file atau percobaan kecil. Setelah failure, baca log, perbaiki semua penyebab, audit lokal ulang, baru satu run berikutnya. Jangan rerun SHA yang sama untuk error kode.
 - Perubahan docs-only tidak membutuhkan Actions.
 - Preview visual Task 1 harus berupa enam GIF (T1–T6), dengan frame perantara yang cukup. Sertakan contact sheet/still pembanding dan README. GIF wajib menjadi media utama penilaian gerak.
+- **Status terbaru:** GIF whole-sheet curl T1–T6 Run #120 sudah diterima pengguna. Jangan mengulang preview atau meminta persetujuan visual yang sama. Penerimaan ini hanya mencakup tampilan artwork-to-curl; Task 1 runtime printhead/scan/nama/bingkai/return/timeline/audio masih harus diselesaikan. Lihat ACTIVE_WORK.md.
 - APK **hanya** dibuat saat pengguna perlu meninjau gerakan nyata printer ketika mencetak serta kualitas/sinkronisasi audio di HP. Jangan membuat APK untuk GIF, gambar statis, layout, atau pemeriksaan kode.
 
 ## Urutan otoritas
