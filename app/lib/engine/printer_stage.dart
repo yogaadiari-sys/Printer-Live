@@ -119,6 +119,7 @@ class PrinterStageFrame {
     this.revealClip,
     this.lampGlow,
     this.lampGlowRect,
+    this.lampEnabled = false,
   }) : assert(
          preparedArtworkLayer == null ||
              (preparedArtworkLayer.width == 1536 &&
@@ -134,7 +135,8 @@ class PrinterStageFrame {
       artworkToCurlProgress = 0,
       revealClip = null,
       lampGlow = null,
-      lampGlowRect = null;
+      lampGlowRect = null,
+      lampEnabled = false;
 
   final Rect crossbarRect;
   final Rect leftSliderRect;
@@ -150,9 +152,12 @@ class PrinterStageFrame {
   /// Optional reveal path in 1536 x 1536 artboard coordinates.
   final ui.Path? revealClip;
 
-  /// Optional preprepared lamp glow; no guessed glow geometry is generated.
+  /// Optional preprepared lamp glow. Canvas paints a lightweight glow if absent.
   final ui.Image? lampGlow;
   final Rect? lampGlowRect;
+
+  /// The light is enabled only for an active artwork, name or frame print pass.
+  final bool lampEnabled;
 }
 
 /// One Canvas renderer for standby and every card profile.
@@ -226,14 +231,45 @@ class PrinterStagePainter extends CustomPainter {
     _draw(canvas, images.leftSlider, frame.leftSliderRect);
     _draw(canvas, images.rightSlider, frame.rightSliderRect);
 
-    final lampGlow = frame.lampGlow;
-    final lampGlowRect = frame.lampGlowRect;
-    if (lampGlow != null && lampGlowRect != null) {
-      _draw(canvas, lampGlow, lampGlowRect);
+    if (frame.lampEnabled) {
+      final lampGlow = frame.lampGlow;
+      final lampGlowRect = frame.lampGlowRect ??
+          ui.Rect.fromCenter(
+            center: ui.Offset(
+              frame.printHeadRect.center.dx,
+              frame.printHeadRect.bottom + 18,
+            ),
+            width: frame.printHeadRect.width * 1.42,
+            height: frame.printHeadRect.height * 0.82,
+          );
+      if (lampGlow != null) {
+        _draw(canvas, lampGlow, lampGlowRect);
+      } else {
+        _drawLampGlow(canvas, lampGlowRect);
+      }
     }
 
     _draw(canvas, images.printHead, frame.printHeadRect);
     canvas.restore();
+  }
+
+  void _drawLampGlow(ui.Canvas canvas, ui.Rect rect) {
+    final shader = ui.Gradient.radial(
+      rect.center,
+      rect.shortestSide * 0.72,
+      const [
+        ui.Color(0xA6EAF8FF),
+        ui.Color(0x558FCBE8),
+        ui.Color(0x004C9DBD),
+      ],
+      const [0.0, 0.52, 1.0],
+    );
+    canvas.drawOval(
+      rect,
+      ui.Paint()
+        ..shader = shader
+        ..blendMode = ui.BlendMode.screen,
+    );
   }
 
   void _draw(Canvas canvas, ui.Image image, Rect destination) {

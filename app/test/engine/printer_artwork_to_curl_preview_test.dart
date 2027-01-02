@@ -224,165 +224,170 @@ void main() {
     );
   });
 
-  test('exports six real full-sheet animations from the production Canvas painter', () async {
-    await _loadFonts();
-    final archive = await RuntimeAssetArchive.load();
-    final composer = PrinterArtworkComposer(archive);
-    final stageImages = await PrinterStageImages.load(archive);
-    final avatar = await _avatarFixture();
-    final output = Directory('build/visual-previews');
-    if (output.existsSync()) output.deleteSync(recursive: true);
-    output.createSync(recursive: true);
-    final framesRoot = Directory('${output.path}/frames')
-      ..createSync(recursive: true);
+  test(
+    'exports six real full-sheet animations from the production Canvas painter',
+    () async {
+      await _loadFonts();
+      final archive = await RuntimeAssetArchive.load();
+      final composer = PrinterArtworkComposer(archive);
+      final stageImages = await PrinterStageImages.load(archive);
+      final avatar = await _avatarFixture();
+      final output = Directory('build/visual-previews');
+      if (output.existsSync()) output.deleteSync(recursive: true);
+      output.createSync(recursive: true);
+      final framesRoot = Directory('${output.path}/frames')
+        ..createSync(recursive: true);
 
-    const thumbSize = 512.0;
-    const labelHeight = 32.0;
-    const framesPerTemplate = 17;
-    const keyFrames = <int>[0, 8, 16];
-    final thumbs = <ui.Image>[];
-    final labels = <String>[];
-    const profiles = <String>[
-      '01_free_classic',
-      '02_small_rose',
-      '03_small_ribbon',
-    ];
+      const thumbSize = 512.0;
+      const labelHeight = 32.0;
+      const framesPerTemplate = 17;
+      const keyFrames = <int>[0, 8, 16];
+      final thumbs = <ui.Image>[];
+      final labels = <String>[];
+      const profiles = <String>[
+        '01_free_classic',
+        '02_small_rose',
+        '03_small_ribbon',
+      ];
 
-    try {
-      for (var pattern = 1; pattern <= 6; pattern++) {
-        final sheet = 'T${pattern}';
-        final slotCount = PrinterArtworkToCurl.readSlotCount(archive, sheet);
-        final artwork = await composer.prepareFreeSmallSheet(
-          sheetTemplateId: sheet,
-          cards: [
-            for (var i = 0; i < slotCount; i++)
-              PrinterCardArtworkInput(
-                templateId: profiles[i % profiles.length],
-                avatarBytes: avatar,
-                displayName: 'CONTOH ${i + 1}',
-              ),
-          ],
-        );
-        final templateFrames = Directory('${framesRoot.path}/${sheet}')
-          ..createSync(recursive: true);
+      try {
+        for (var pattern = 1; pattern <= 6; pattern++) {
+          final sheet = 'T${pattern}';
+          final slotCount = PrinterArtworkToCurl.readSlotCount(archive, sheet);
+          final artwork = await composer.prepareFreeSmallSheet(
+            sheetTemplateId: sheet,
+            cards: [
+              for (var i = 0; i < slotCount; i++)
+                PrinterCardArtworkInput(
+                  templateId: profiles[i % profiles.length],
+                  avatarBytes: avatar,
+                  displayName: 'CONTOH ${i + 1}',
+                ),
+            ],
+          );
+          final templateFrames = Directory('${framesRoot.path}/${sheet}')
+            ..createSync(recursive: true);
 
-        try {
-          for (
-            var frameIndex = 0;
-            frameIndex < framesPerTemplate;
-            frameIndex++
-          ) {
-            final progress = frameIndex / (framesPerTemplate - 1);
-            final image = await _renderStage(stageImages, artwork, progress);
-            try {
-              final bytes = await _pngBytes(image);
-              final frameName =
-                  'frame-${frameIndex.toString().padLeft(3, '0')}.png';
-              await File('${templateFrames.path}/${frameName}')
-                  .writeAsBytes(bytes, flush: true);
-
-              if (keyFrames.contains(frameIndex)) {
-                final percent = (progress * 100).round();
-                final stillName =
-                    'free-small-${sheet}-${percent.toString().padLeft(3, '0')}.png';
-                await File('${output.path}/${stillName}')
+          try {
+            for (
+              var frameIndex = 0;
+              frameIndex < framesPerTemplate;
+              frameIndex++
+            ) {
+              final progress = frameIndex / (framesPerTemplate - 1);
+              final image = await _renderStage(stageImages, artwork, progress);
+              try {
+                final bytes = await _pngBytes(image);
+                final frameName =
+                    'frame-${frameIndex.toString().padLeft(3, '0')}.png';
+                await File('${templateFrames.path}/${frameName}')
                     .writeAsBytes(bytes, flush: true);
-                final codec = await ui.instantiateImageCodec(
-                  bytes,
-                  targetWidth: thumbSize.round(),
-                );
-                try {
-                  thumbs.add((await codec.getNextFrame()).image);
-                } finally {
-                  codec.dispose();
+
+                if (keyFrames.contains(frameIndex)) {
+                  final percent = (progress * 100).round();
+                  final stillName =
+                      'free-small-${sheet}-${percent.toString().padLeft(3, '0')}.png';
+                  await File('${output.path}/${stillName}')
+                      .writeAsBytes(bytes, flush: true);
+                  final codec = await ui.instantiateImageCodec(
+                    bytes,
+                    targetWidth: thumbSize.round(),
+                  );
+                  try {
+                    thumbs.add((await codec.getNextFrame()).image);
+                  } finally {
+                    codec.dispose();
+                  }
+                  labels.add('${sheet}  ${percent}%');
                 }
-                labels.add('${sheet}  ${percent}%');
+              } finally {
+                image.dispose();
               }
-            } finally {
-              image.dispose();
             }
+          } finally {
+            artwork.dispose();
+          }
+        }
+
+        final contactRecorder = ui.PictureRecorder();
+        final contactCanvas = ui.Canvas(contactRecorder);
+        contactCanvas.drawColor(const ui.Color(0xFFE9EDF0), ui.BlendMode.src);
+        for (var i = 0; i < thumbs.length; i++) {
+          final column = i % 3;
+          final row = i ~/ 3;
+          final x = column * thumbSize;
+          final y = row * (thumbSize + labelHeight) + labelHeight;
+          contactCanvas.drawImageRect(
+            thumbs[i],
+            ui.Rect.fromLTWH(
+              0,
+              0,
+              thumbs[i].width.toDouble(),
+              thumbs[i].height.toDouble(),
+            ),
+            ui.Rect.fromLTWH(x, y, thumbSize, thumbSize),
+            ui.Paint()..filterQuality = ui.FilterQuality.medium,
+          );
+          final painter = TextPainter(
+            text: TextSpan(
+              text: labels[i],
+              style: const TextStyle(
+                fontFamily: 'Roboto',
+                fontSize: 18,
+                color: ui.Color(0xFF263746),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            textDirection: ui.TextDirection.ltr,
+          )..layout(maxWidth: thumbSize);
+          painter.paint(
+            contactCanvas,
+            ui.Offset(x + 8, row * (thumbSize + labelHeight) + 6),
+          );
+          painter.dispose();
+        }
+
+        final picture = contactRecorder.endRecording();
+        try {
+          final contact = await picture.toImage(
+            1536,
+            (6 * (thumbSize + labelHeight)).round(),
+          );
+          try {
+            await File('${output.path}/preview-contact-sheet.png')
+                .writeAsBytes(await _pngBytes(contact), flush: true);
+          } finally {
+            contact.dispose();
           }
         } finally {
-          artwork.dispose();
+          picture.dispose();
         }
-      }
 
-      final contactRecorder = ui.PictureRecorder();
-      final contactCanvas = ui.Canvas(contactRecorder);
-      contactCanvas.drawColor(const ui.Color(0xFFE9EDF0), ui.BlendMode.src);
-      for (var i = 0; i < thumbs.length; i++) {
-        final column = i % 3;
-        final row = i ~/ 3;
-        final x = column * thumbSize;
-        final y = row * (thumbSize + labelHeight) + labelHeight;
-        contactCanvas.drawImageRect(
-          thumbs[i],
-          ui.Rect.fromLTWH(
-            0,
-            0,
-            thumbs[i].width.toDouble(),
-            thumbs[i].height.toDouble(),
-          ),
-          ui.Rect.fromLTWH(x, y, thumbSize, thumbSize),
-          ui.Paint()..filterQuality = ui.FilterQuality.medium,
+        await File('${output.path}/README.txt').writeAsString(
+          'PFP Printer M2 Task 1 whole-sheet curl preview\n'
+          'Six animated GIFs: Free/Small V3 T1-T6.\n'
+          'Each GIF is generated from 17 full-resolution frames rendered by PrinterStagePainter.\n'
+          '0% shows the full approved sheet; artwork feeds toward the front using the background paper perspective.\n'
+          'The same sheet surface follows the fixed curl contour; upper rows remain visible while lower rows pass behind the body.\n'
+          'GIFs are assembled from frames/ by app/tool/create_task1_gifs.py.\n'
+          'No APK is built for this visual-preview gate.\n',
+          flush: true,
         );
-        final painter = TextPainter(
-          text: TextSpan(
-            text: labels[i],
-            style: const TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 18,
-              color: ui.Color(0xFF263746),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          textDirection: ui.TextDirection.ltr,
-        )..layout(maxWidth: thumbSize);
-        painter.paint(
-          contactCanvas,
-          ui.Offset(x + 8, row * (thumbSize + labelHeight) + 6),
-        );
-        painter.dispose();
-      }
 
-      final picture = contactRecorder.endRecording();
-      try {
-        final contact = await picture.toImage(
-          1536,
-          (6 * (thumbSize + labelHeight)).round(),
+        expect(thumbs.length, 18);
+        expect(
+          framesRoot.listSync(recursive: true).whereType<File>().length,
+          6 * framesPerTemplate,
         );
-        try {
-          await File('${output.path}/preview-contact-sheet.png')
-              .writeAsBytes(await _pngBytes(contact), flush: true);
-        } finally {
-          contact.dispose();
-        }
+        expect(output.listSync().whereType<File>().length, 20);
       } finally {
-        picture.dispose();
+        for (final image in thumbs) {
+          image.dispose();
+        }
+        stageImages.dispose();
       }
-
-      await File('${output.path}/README.txt').writeAsString(
-        'PFP Printer M2 Task 1 whole-sheet curl preview\n'
-        'Six animated GIFs: Free/Small V3 T1-T6.\n'
-        'Each GIF is generated from 17 full-resolution frames rendered by PrinterStagePainter.\n'
-        '0% shows the full approved sheet; artwork feeds toward the front using the background paper perspective.\n'
-        'The same sheet surface follows the fixed curl contour; upper rows remain visible while lower rows pass behind the body.\n'
-        'GIFs are assembled from frames/ by app/tool/create_task1_gifs.py.\n'
-        'No APK is built for this visual-preview gate.\n',
-        flush: true,
-      );
-
-      expect(thumbs.length, 18);
-      expect(
-        framesRoot.listSync(recursive: true).whereType<File>().length,
-        6 * framesPerTemplate,
-      );
-      expect(output.listSync().whereType<File>().length, 20);
-    } finally {
-      for (final image in thumbs) {
-        image.dispose();
-      }
-      stageImages.dispose();
-    }
-  }, timeout: const Timeout(Duration(minutes: 5)));
+    },
+    tags: 'task1-curl-preview',
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
 }

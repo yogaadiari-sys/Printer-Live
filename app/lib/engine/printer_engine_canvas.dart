@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'print_timeline.dart';
 import 'printer_stage.dart';
 import 'synthetic_print_job.dart';
+import 'task1_free_small_runtime.dart';
 
 /// Converts a timeline frame into render inputs for the shared Canvas stage.
 ///
@@ -25,7 +26,35 @@ class PrinterEngineCanvas extends StatefulWidget {
     required this.resolveFrame,
     this.onPhaseStarted,
     this.onCompleted,
+    this.onAwaitingNextCard,
+    this.nextCardSignal = 0,
   });
+
+  /// Connects the Task 1 profile and resolver to the existing single Canvas
+  /// controller. The caller signals a ready next card by incrementing
+  /// [nextCardSignal]; the current Ticker is resumed in place.
+  factory PrinterEngineCanvas.task1FreeSmall({
+    Key? key,
+    required PrinterStageImages images,
+    required SyntheticPrintJob job,
+    required Task1FreeSmallRuntime runtime,
+    ValueChanged<PrinterMotionPhase>? onPhaseStarted,
+    VoidCallback? onCompleted,
+    ValueChanged<int>? onAwaitingNextCard,
+    int nextCardSignal = 0,
+  }) {
+    return PrinterEngineCanvas(
+      key: key,
+      images: images,
+      job: job,
+      profile: runtime.profile,
+      resolveFrame: runtime.resolveFrame,
+      onPhaseStarted: onPhaseStarted,
+      onCompleted: onCompleted,
+      onAwaitingNextCard: onAwaitingNextCard,
+      nextCardSignal: nextCardSignal,
+    );
+  }
 
   final PrinterStageImages images;
   final SyntheticPrintJob job;
@@ -33,6 +62,10 @@ class PrinterEngineCanvas extends StatefulWidget {
   final PrinterStageFrameResolver resolveFrame;
   final ValueChanged<PrinterMotionPhase>? onPhaseStarted;
   final VoidCallback? onCompleted;
+  final ValueChanged<int>? onAwaitingNextCard;
+
+  /// Increment only after the caller has accepted the next expected card.
+  final int nextCardSignal;
 
   @override
   State<PrinterEngineCanvas> createState() => _PrinterEngineCanvasState();
@@ -54,6 +87,7 @@ class _PrinterEngineCanvasState extends State<PrinterEngineCanvas>
       onFrame: _handleFrame,
       onPhaseStarted: _handlePhaseStarted,
       onCompleted: _handleCompleted,
+      onAwaitingNextCard: _handleAwaitingNextCard,
     );
     _startCurrentJob();
     _suppressFrameSetState = false;
@@ -89,6 +123,10 @@ class _PrinterEngineCanvasState extends State<PrinterEngineCanvas>
     if (mounted) widget.onCompleted?.call();
   }
 
+  void _handleAwaitingNextCard(int slotIndex) {
+    if (mounted) widget.onAwaitingNextCard?.call(slotIndex);
+  }
+
   @override
   void didUpdateWidget(covariant PrinterEngineCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -112,6 +150,11 @@ class _PrinterEngineCanvasState extends State<PrinterEngineCanvas>
       if (lastFrame != null) {
         _stageFrame = widget.resolveFrame(widget.job, lastFrame);
       }
+    }
+
+    if (oldWidget.nextCardSignal != widget.nextCardSignal &&
+        _controller.isAwaitingNextCard) {
+      _controller.resumeAfterNextCard();
     }
   }
 

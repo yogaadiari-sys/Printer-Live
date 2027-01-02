@@ -39,6 +39,82 @@ class PrinterDedicationArtworkInput {
   final String recipientName;
 }
 
+class PreparedFreeSmallSheet {
+  PreparedFreeSmallSheet({
+    required this.artwork,
+    required this.expectedSlotCount,
+    required List<PrinterFreeSmallSlotGeometry> slots,
+  }) : slots = List<PrinterFreeSmallSlotGeometry>.unmodifiable(slots) {
+    if (expectedSlotCount <= 0 || this.slots.length > expectedSlotCount) {
+      throw ArgumentError('Invalid physical sheet slot count.');
+    }
+  }
+
+  final ui.Image artwork;
+  final int expectedSlotCount;
+  final List<PrinterFreeSmallSlotGeometry> slots;
+
+  void dispose() => artwork.dispose();
+}
+
+class PrinterFreeSmallSlotGeometry {
+  PrinterFreeSmallSlotGeometry({
+    required this.slotIndex,
+    required this.transform,
+    required List<ui.Offset> targetQuad,
+    required this.frameRect,
+    required this.scanRect,
+    required this.nameRect,
+    this.footerRect,
+    required this.frameStrokeWidth,
+    required this.innerAccentWidth,
+  }) : targetQuad = List<ui.Offset>.unmodifiable(targetQuad) {
+    if (slotIndex < 0 || this.targetQuad.length != 4 || frameRect.isEmpty ||
+        scanRect.isEmpty ||
+        nameRect.isEmpty ||
+        (footerRect?.isEmpty ?? false) ||
+        frameStrokeWidth <= 0 ||
+        innerAccentWidth <= 0) {
+      throw ArgumentError('Invalid Free/Small slot print geometry.');
+    }
+  }
+
+  final int slotIndex;
+  final PrinterProjectiveTransform transform;
+  final List<ui.Offset> targetQuad;
+  final ui.Rect frameRect;
+  final ui.Rect scanRect;
+  final ui.Rect nameRect;
+  final ui.Rect? footerRect;
+  final double frameStrokeWidth;
+  final double innerAccentWidth;
+
+  ui.Offset projectPoint(ui.Offset point) => transform.transformPoint(point);
+
+  ui.Path projectRectPath(ui.Rect rect) {
+    final points = <ui.Offset>[
+      projectPoint(rect.topLeft),
+      projectPoint(rect.topRight),
+      projectPoint(rect.bottomRight),
+      projectPoint(rect.bottomLeft),
+    ];
+    return ui.Path()
+      ..moveTo(points[0].dx, points[0].dy)
+      ..lineTo(points[1].dx, points[1].dy)
+      ..lineTo(points[2].dx, points[2].dy)
+      ..lineTo(points[3].dx, points[3].dy)
+      ..close();
+  }
+
+  /// Full reveal extent includes enabled footer text below the frame.
+  ui.Path get projectedCardPath {
+    final footer = footerRect;
+    final contentRect =
+        footer == null ? frameRect : frameRect.expandToInclude(footer);
+    return projectRectPath(contentRect);
+  }
+}
+
 /// Builds transparent, perspective-projected 1536 x 1536 artwork rasters.
 ///
 /// All JSON reads, image decoding, text layout, avatar masking and projection
@@ -74,11 +150,22 @@ class PrinterArtworkComposer {
     '12_dedication_super',
   };
 
-  /// Composes the filled slots of one approved T1-T6 physical sheet.
-  ///
-  /// [cards] must be in physical slot order. A partially filled sheet is
-  /// allowed; the sheet pattern and each card's template remain independent.
+  /// Composes a full T1-T6 sheet as one raster, preserving its global mapping.
   Future<ui.Image> prepareFreeSmallSheet({
+    required String sheetTemplateId,
+    required List<PrinterCardArtworkInput> cards,
+  }) async {
+    final prepared = await prepareFreeSmallSheetWithGeometry(
+      sheetTemplateId: sheetTemplateId,
+      cards: cards,
+    );
+    return prepared.artwork;
+  }
+
+  /// Prepares the same single sheet raster plus the per-slot print geometry.
+  /// The sheet raster remains global; slot metadata is only for the reveal mask
+  /// and for positioning the printhead over the selected physical slot.
+  Future<PreparedFreeSmallSheet> prepareFreeSmallSheetWithGeometry({
     required String sheetTemplateId,
     required List<PrinterCardArtworkInput> cards,
   }) async {
@@ -122,28 +209,120 @@ class PrinterArtworkComposer {
     );
 
     final layoutCache = <String, Map<String, dynamic>>{};
-    return _rasterizeAsync(stageDimension, stageDimension, (canvas) async {
-      for (var index = 0; index < cards.length; index++) {
-        final card = cards[index];
-        final layout = layoutCache.putIfAbsent(
-          card.templateId,
-          () => archive.readJson(
-            'layout/master/' + card.templateId + '.layout.json',
-          ),
-        );
-        final page = await _composeMainCard(layout, card);
-        try {
+    final geometries = <PrinterFreeSmallSlotGeometry>[];
+    final artwork = await _rasterizeAsync(
+      stageDimension,
+      stageDimension,
+      (canvas) async {
+        for (var index = 0; index < cards.length; index++) {
+          final card = cards[index];
+          final layout = layoutCache.putIfAbsent(
+            card.templateId,
+            () => archive.readJson(
+              'layout/master/' + card.templateId + '.layout.json',
+            ),
+          );
+          final frame = _asMap(layout['frame']);
+          final avatar = _asMap(layout['avatar']);
+          final displayName = _asMap(layout['display_name']);
+          final footer = _asMap(layout['footer']);
+          final frameRect = ui.Rect.fromLTWH(
+            _number(frame['x']),
+            _number(frame['y']),
+            _number(frame['width']),
+            _number(frame['height']),
+          );
+          final avatarCenter = ui.Offset(
+            _number(avatar['cx']),
+            _number(avatar['cy']),
+          );
+          final avatarRadius = _number(avatar['radius_px']);
+          final strokeWidth = _number(frame['stroke_width_px']);
+          final accentWidth = _number(frame['inner_accent_width_px']);
+
+          // Match the same text-zone bounds used in _composeMainCard().
+          final ringBottom = avatarCenter.dy + avatarRadius + 19;
+          final footerTop = footer['enabled'] == true
+              ? _number(footer['y'])
+              : frameRect.bottom;
+          final nameZoneTop = ringBottom + 18;
+          final nameZoneBottom =
+              math.min(frameRect.bottom, footerTop).toDouble() - 18;
+          final frameInset = math
+              .max(24.0, 14 + accentWidth / 2 + 3)
+              .toDouble();
+          final scanRect = ui.Rect.fromLTRB(
+            frameRect.left + frameInset,
+            frameRect.top + frameInset,
+            frameRect.right - frameInset,
+            math
+                .min(nameZoneTop - 12, frameRect.bottom - frameInset)
+                .toDouble(),
+          );
+          final nameHalfWidth = _number(displayName['max_width']) / 2;
+          final nameRect = ui.Rect.fromLTRB(
+            _number(displayName['center_x']) - nameHalfWidth,
+            nameZoneTop,
+            _number(displayName['center_x']) + nameHalfWidth,
+            nameZoneBottom,
+          ).intersect(frameRect.deflate(2));
+          final pageSize = _pageSize(layout, card.templateId);
+          final footerRect = footer['enabled'] == true
+              ? ui.Rect.fromLTRB(
+                  frameRect.left + frameInset,
+                  _number(footer['y']) + 18,
+                  frameRect.right - frameInset,
+                  pageSize.height - 18,
+                )
+              : null;
+          if (frameRect.isEmpty ||
+              scanRect.isEmpty ||
+              nameRect.isEmpty ||
+              (footerRect != null && footerRect.isEmpty) ||
+              strokeWidth <= 0 ||
+              accentWidth <= 0 ||
+              avatarRadius <= 0) {
+            throw FormatException(
+              'Invalid Free/Small print zones for ' + card.templateId + '.',
+            );
+          }
+
           final slot = _asMap(slots[index]);
+          final targetQuad = _readQuad(
+            slot['target_frame_quad_new_background_px'],
+          );
           final transform = PrinterProjectiveTransform.fromRectToQuad(
             sourceFrameRect,
-            _readQuad(slot['target_frame_quad_new_background_px']),
+            targetQuad,
           );
-          _drawProjectedPage(canvas, page, transform.matrix4);
-        } finally {
-          page.dispose();
+          geometries.add(
+            PrinterFreeSmallSlotGeometry(
+              slotIndex: index,
+              transform: transform,
+              targetQuad: targetQuad,
+              frameRect: frameRect,
+              scanRect: scanRect,
+              nameRect: nameRect,
+              footerRect: footerRect,
+              frameStrokeWidth: strokeWidth,
+              innerAccentWidth: accentWidth,
+            ),
+          );
+
+          final page = await _composeMainCard(layout, card);
+          try {
+            _drawProjectedPage(canvas, page, transform.matrix4);
+          } finally {
+            page.dispose();
+          }
         }
-      }
-    });
+      },
+    );
+    return PreparedFreeSmallSheet(
+      artwork: artwork,
+      expectedSlotCount: slots.length,
+      slots: geometries,
+    );
   }
 
   /// Composes one Large+/Very Large/Super standalone gift page.

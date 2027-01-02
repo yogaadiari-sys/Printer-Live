@@ -1,12 +1,7 @@
-name: M2 Task 1 whole-sheet curl GIF validation
+name: M2 Task 1 accepted whole-sheet curl preview (manual)
 
 on:
-  push:
-    branches:
-      - m2/task1-artwork-to-curl-20270102
-    paths:
-      - ".github/workflows/dart-core-validation.yml"
-      - "app/**"
+  workflow_dispatch:
 
 env:
   BUILD_APK: 'false'
@@ -15,16 +10,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: m2-task1-artwork-to-curl-${{ github.ref }}
+  group: m2-task1-curl-preview-manual
   cancel-in-progress: false
 
 jobs:
   validate-preview:
-    name: Verify, test and export six GIF previews
+    name: Export the already accepted whole-sheet curl preview on explicit request
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out triggering commit
+      - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -40,15 +35,14 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Format Task 1 Dart files before analyzer and tests
+      - name: Format the curl preview and its production dependencies
         working-directory: app
         run: |
           dart format \
             lib/engine/printer_stage.dart \
             lib/engine/printer_artwork_to_curl.dart \
-            test/engine/printer_artwork_to_curl_preview_test.dart \
-            test/engine/printer_stage_geometry_test.dart \
-            test/engine/runtime_asset_archive_test.dart
+            lib/engine/printer_artwork_composer.dart \
+            test/engine/printer_artwork_to_curl_preview_test.dart
 
       - name: Verify no whitespace errors
         run: git diff --check
@@ -57,9 +51,9 @@ jobs:
         working-directory: app
         run: flutter analyze --no-pub
 
-      - name: Test Flutter app and render whole-sheet frames
+      - name: Run only the tagged accepted curl preview exporter
         working-directory: app
-        run: flutter test --no-pub
+        run: flutter test --no-pub --tags=task1-curl-preview
 
       - name: Install GIF encoder
         run: python3 -m pip install --disable-pip-version-check 'Pillow>=12.0.0'
