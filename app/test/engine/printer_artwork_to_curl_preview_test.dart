@@ -143,7 +143,7 @@ void main() {
     );
     expect(curlStart.dy, inInclusiveRange(1280, 1300));
     expect(curlEnd, isNotNull);
-    final visibleCurlEnd = curlEnd!;
+    final visibleCurlEnd = curlEnd;
     expect(visibleCurlEnd.dy, inInclusiveRange(1425, 1435));
     expect(visibleCurlEnd.dx, greaterThan(curlStart.dx));
     expect(
