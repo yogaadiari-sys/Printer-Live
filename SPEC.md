@@ -2,7 +2,7 @@
 
 ## 1. Tujuan produk
 
-Membangun aplikasi Android yang menampilkan simulasi printer kartu PFP. Pengguna harus melihat proses cetak yang meyakinkan: printhead bergerak, tinta/ornamen/bingkai muncul sinkron dengan sapuan, lalu artwork kartu yang telah tercetak tampak seolah-olah menggulung menuju area curl depan. **Kertas, curl, background, printer, meja, dan rel tetap diam; hanya artwork kartu yang ditransformasikan untuk menciptakan ilusi visual.**
+Membangun aplikasi Android yang menampilkan simulasi printer kartu PFP. Pengguna harus melihat proses cetak yang meyakinkan: printhead bergerak, tinta/ornamen/bingkai muncul sinkron dengan sapuan, lalu komposit artwork seluruh lembar tampak seolah-olah mengikuti permukaan yang menggulung menuju area curl depan. **Kertas, curl, background, printer, meja, dan rel tetap diam; hanya artwork kartu yang ditransformasikan untuk menciptakan ilusi visual.**
 
 Hasil harus mengutamakan realisme visual, ketepatan artwork, respons yang halus, konsumsi memori yang terkendali, dan implementasi yang sederhana untuk dipelihara.
 
@@ -30,7 +30,7 @@ Aturan:
 - Tampilan printer virtual adalah bagian utama pengalaman aplikasi. Bentuk printer, kepala cetak, rel/penggeser kiri-kanan, batang penghubung, kertas, dan kartu harus mengikuti referensi visual sebelumnya.
 - Posisi standby kepala cetak dan bentuk mekanisme harus dicocokkan dengan referensi lama yang benar, bukan dibuat berdasarkan perkiraan.
 - Lampu di bawah kepala cetak mati ketika standby dan hanya menyala pada waktu pencetakan yang tepat.
-- Gambar latar resmi, bidang kertas, curl, printer, meja, dan rel tetap statis. Setelah seluruh slot sheet selesai dicetak, hanya artwork kartu yang ditransformasikan agar tampak mengikuti permukaan menuju curl; jangan menggerakkan seluruh lembar atau gambar latar.
+- Gambar latar resmi, bidang kertas, curl, printer, meja, dan rel tetap statis. Setelah seluruh slot sheet selesai dicetak, transformasikan satu komposit raster seluruh artwork lembar dengan satu pemetaan global agar tampak mengikuti permukaan menuju curl; jangan menggerakkan kertas atau gambar latar.
 - Jenis kartu, status cetak, dan kontrol aplikasi tetap menggunakan tampilan yang sama; perbedaan perilaku kartu tidak menjadi alasan membuat layar atau mesin baru.
 
 **Batas ingatan yang harus dijaga:** pertahankan tampilan printer, kepala cetak, rel/penggeser, batang penghubung, lampu standby, serta bentuk awal kertas/curl sesuai aset yang disetujui. Klarifikasi terbaru 2 Januari 2027: kertas/background diam; hanya artwork yang dibuat seolah-olah menggulung. Jangan ubah UI/desain yang disetujui berdasarkan perkiraan. Tanyakan hanya jika keputusan produk memang belum jelas, bukan untuk memilih detail teknis.
@@ -157,7 +157,7 @@ Jangan mengasumsikan semua template memiliki ukuran atau urutan layer yang sama.
 - Satu controller/timebase menjadi sumber waktu dan progres seluruh gerak mekanisme, reveal, transformasi artwork-to-curl, lampu, dan event audio.
 - Satu Ticker hanya aktif selama animasi berjalan.
 - Satu Canvas renderer menggambar mekanisme, printhead, artwork/reveal, dan transformasi artwork 2D. Background resmi serta gambar kertas/curl tetap statis.
-- Pada fase artwork-to-curl, hanya raster artwork kartu yang berubah posisi/perspektif dan di-clip/di-occlude. Jangan menggeser atau mendeformasi seluruh gambar latar/kertas.
+- Pada fase artwork-to-curl, satu komposit raster seluruh artwork lembar yang berubah posisi/perspektif melalui pemetaan global dan di-clip/di-occlude. Jangan menggeser atau mendeformasi gambar latar/kertas; jangan transformasikan kartu secara individual.
 - Helper/fungsi boleh dipisah untuk keteraturan kode, tetapi tidak boleh membentuk renderer, ticker, controller, queue, atau consumer paralel.
 
 ## 5. Pipeline artwork dan hasil cetak
@@ -239,26 +239,28 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 - Lampu di bawah printhead mati ketika standby dan menyala hanya pada fase pencetakan yang sesuai.
 - Jangan mengarang geometri mekanis atau mengubah anchor dan ukuran sambungan yang sudah disetujui pada peta v2. GIF studi v2 (65 frame) dan bagian `motion_study_only` pada JSON hanya menjelaskan hubungan mekanik secara ilustratif; durasi 2,13 detik, delta turun, jumlah/laju sapuan, jarak, clearance studi, serta seluruh nilai lain tidak boleh dipakai sebagai parameter gerak runtime. Seluruh lintasan dan parameter runtime dibuat dari nol, diuji melalui APK baru, dan disetujui pengguna sebelum implementasi.
 
-## 7. Ilusi visual artwork-to-curl di atas kertas statis
+## 7. Ilusi visual whole-sheet artwork-to-curl di atas kertas statis
 
-### Arahan pengguna terbaru — hanya artwork yang tampak menggulung (2 Januari 2027)
-- Background resmi PFP_Printer_Static_Background_With_Paper.png (1536×1536) tidak boleh diedit, dihapus, dibuat ulang, atau diganti.
-- Kertas pada gambar, bentuk curl, printer, meja, dan rel pemandu tetap diam. **Tidak ada simulasi kertas bergerak atau deformasi seluruh permukaan kertas.**
-- Setelah semua slot sheet selesai dicetak dan printhead/rakitan kembali standby, jalankan satu fase visual artwork-to-curl. Hanya raster artwork kartu yang ditransformasikan agar tampak seolah-olah mengikuti kertas yang menggulung menuju curl.
-- Transformasi kontinu dari bidang datar melalui zona transisi kira-kira Y=1220–1300, lalu mengikuti muka curl kira-kira Y=1300–1436. Tim menentukan metode teknis dan memvalidasinya; jangan membebankan pilihan algoritme kepada pengguna.
-- Kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl; tepi atas tidak boleh melewati sekitar Y=1300.
-- Kartu sebelumnya yang berada di bawah/di belakang kartu terakhir tertutup badan printer secara progresif, lalu menghilang. Jangan hilangkan semua kartu sekaligus atau kartu terakhir.
-- Artwork harus tampak menyatu dan mengikuti perspektif/kontur curl. Hindari efek stiker yang hanya digeser, melayang, menembus printer, seam, gap, overlap, perubahan lebar, blur, atau patahan perspektif.
-- Gunakan clipping dan occlusion 2D dari bagian body yang benar-benar tampak pada background/aset resmi. Bila diperlukan, siapkan mask/foreground dari piksel aset resmi tanpa mengubah master. Jangan merekonstruksi meja/lingkungan tersembunyi.
-- **Tidak diperlukan clean plate, backing, atau aset lingkungan tambahan.** Jangan gunakan Mekanisme Printer di Atas Meja Kayu.png atau pfp_paper_surface_layers.zip sebagai backing; keduanya model-generated dan tidak disetujui.
+### Arahan pengguna yang berlaku — satu lembar penuh (2 Januari 2027)
+
+**Spesifikasi rinci dan anti-salah-tafsir:** `TASK1_FREE_SMALL_CURL_INTERPRETATION.md` pada branch `project-notes`. Aturan berikut menggantikan semua kalimat lama yang menyebut kartu terakhir atau transformasi per-kartu.
+
+- Free/Gift Small menggunakan template lembar V3 yang disetujui: T1/T2 berisi 4 kartu, T3/T4 berisi 5 kartu, dan T5/T6 berisi 6 kartu.
+- Saat seluruh slot pada satu template terisi dan proses cetak lembar tersebut selesai, semua kartu sudah berada pada posisi, ukuran, gap, orientasi, serta urutan fisik sesuai V3. Animasi curl terjadi satu kali setelah lembar penuh; tidak ada fase curl antar-kartu.
+- Artwork semua kartu harus diperlakukan sebagai **satu komposit raster lembar**. Terapkan satu pemetaan permukaan kontinu/global ke seluruh raster itu. Posisi relatif, ukuran dan susunan kartu tetap terikat pada lembar yang sama.
+- Saat curl mencapai keadaan akhir, kartu-kartu pada posisi/baris atas template yang masih berada pada sisi curl menjadi bagian yang terlihat di muka curl. Kartu-kartu di bawahnya berangsur tertutup/tergulung dan menghilang.
+- Jangan memilih satu kartu berdasarkan slot terakhir atau indeks array. Jangan mentransformasikan, memindahkan, memproyeksikan, atau memberi skala setiap kartu secara terpisah.
+- Perspektif/foreshortening harus berasal dari pemetaan permukaan global yang sama dan mengikuti kontur curl. Pertahankan ukuran dan proporsi kartu semaksimal mungkin; jangan mengecilkan kartu secara arbitrer.
+- Tidak boleh ada kartu melayang di ruang kosong dalam mesin, menembus body printer, terpisah dari lembar, atau berpindah sendiri menuju mulut printer.
+
+### Scene statis dan batas renderer
+- Background resmi `PFP_Printer_Static_Background_With_Paper.png` (1536×1536) tidak boleh diedit, dihapus, dibuat ulang, atau diganti.
+- Gambar kertas/curl yang ada pada background, printer, meja, dan rel tetap diam pada koordinat aslinya. Ini ilusi visual 2D pada artwork, bukan simulasi fisik kertas atau deformasi seluruh lembar statis.
+- Satu Canvas painter menggambar komposit artwork lembar dengan satu pemetaan global. Pemetaan boleh ditessellate menjadi mesh/band ringan, tetapi tessellation hanya bagian dari raster lembar yang sama dan tidak mengikuti batas kartu.
+- Clipping dan occlusion membatasi artwork pada permukaan kertas/curl yang benar. Artwork yang telah melewati sisi lipatan tertutup secara alami; jangan biarkan artwork tampak di ruang mesin.
+- Tidak diperlukan clean plate, backing, atau aset lingkungan tambahan. Jangan gunakan `Mekanisme Printer di Atas Meja Kayu.png` atau `pfp_paper_surface_layers.zip` sebagai backing; keduanya model-generated dan tidak disetujui.
 - Grid referensi 15×11/165 titik tetap berguna sebagai panduan koordinat/area permukaan yang terlihat; bukan alasan menggerakkan paper mesh atau mengukur ulang tanpa bukti spesifik.
-- Decode, komposisi, dan kalkulasi transform artwork dipersiapkan/cache sebelum animasi. Jangan decode atau membuat bitmap besar setiap frame.
-
-### Posisi akhir artwork pada curl — batas wajib
-- Kartu terakhir yang dicetak tetap terlihat di area oranye MUKA CURL / LENGKUNG DEPAN.
-- Muka curl kira-kira Y=1300–1436. Batas atas kartu terakhir sekitar Y=1300; kartu tidak boleh melewati garis atas kotak oranye. Zona transisi Y≈1220–1300 bukan area parkir akhir.
-- Sebagian kartu boleh tertutup bibir curl/body sesuai kontur, tetapi kartu terakhir tidak boleh hilang.
-- Kartu-kartu sebelumnya yang berada di bawah/di belakang kartu terakhir tertutup body secara progresif sampai menghilang.
+- Decode, komposisi, font/layout, dan data kalkulasi statis dipersiapkan/cache sebelum animasi. Jangan decode atau membuat bitmap besar setiap frame.
 
 ### Pemetaan proyeksi geometri awal bidang kertas — hasil ukur 31 Desember 2026
 
@@ -288,7 +290,7 @@ Sumber pengukuran: `/PFP Printer - Aset APK Baru/PFP_Printer_Static_Background_W
 
 Video referensi hanya acuan visual kualitatif tentang bagaimana artwork tampak mengikuti permukaan menuju muka curl dan bagaimana printhead kembali ke parkir. Jangan menafsirkan video sebagai perintah untuk menggerakkan kertas; angka koordinat/timing video tidak dipindahkan ke runtime.
 
-**Batas penggunaan hasil ukur:** peta ini menetapkan area/siluet/proyeksi 2D kertas dan curl pada gambar statis; bukan lintasan gerak fisik atau ukuran 3D. Pemetaan artwork bidang utama ke muka curl harus dirancang dan dibuktikan melalui preview PNG dari painter produksi.
+**Batas penggunaan hasil ukur:** peta ini menetapkan area/siluet/proyeksi 2D kertas dan curl pada gambar statis; bukan lintasan gerak fisik atau ukuran 3D. Pemetaan seluruh komposit artwork lembar ke muka curl harus dirancang dan dibuktikan melalui GIF animasi dari painter produksi.
 
 ### Batas media cetak untuk pemetaan layout template — DIKONFIRMASI PENGGUNA 31 Desember 2026
 
@@ -328,9 +330,10 @@ Sumber: 12 layout JSON dan artwork pada `PFP_Printer_Visual_Motion_Assets_v2.zip
 - Rasio dan koordinat elemen sumber dipertahankan; tidak meregangkan halaman atau memotongnya untuk memenuhi bidang.
 - Pengguna menyetujui hasil pemetaan visual Dedication v2. Jangan mengubah ukuran, proporsi, atau posisinya tanpa instruksi baru.
 
-**Simulasi kartu yang tetap tampak pada curl**
-- Ketika kartu pertama sudah penuh dan lembar yang sama masuk ke zona transisi lengkung, renderer mempertahankan sebagian raster kartu yang sama pada zona y1220–1300 dan memotongnya mengikuti permukaan/occlusion kertas.
-- Bagian ini bukan kartu tambahan dan tidak mempunyai template/job/artwork terpisah.
+**Bagian atas lembar yang tampak pada curl**
+- Saat satu lembar penuh masuk ke fase curl, kartu pada posisi/baris atas layout yang masih berada di permukaan curl tetap terlihat.
+- Kartu yang berada di bawahnya berangsur tertutup oleh permukaan lipatan/badan printer lalu menghilang.
+- Keterlihatan ini berasal dari koordinat dan pemetaan global satu lembar, bukan pemilihan kartu tertentu atau slot terakhir. Ini bukan kartu/job/artwork tambahan.
 
 **Berkas preview dan data**
 - Free/Small v2 (digantikan khusus pada ukuran oleh v3): `PFP_FreeSmall_T1-T6_Layout_Revision_v2.png/.gif`.
@@ -467,24 +470,23 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 - Jalankan formatter, analyzer, dan tes yang relevan sebelum CI. Hasil ini membuktikan aspek teknis yang diuji saja; bukan penerimaan visual, gerakan, atau audio.
 
 ### 10.2 Penilaian visual — preview WAJIB
-- Perubahan yang memerlukan penilaian visual pengguna wajib menghasilkan PNG dari painter produksi.
-- Preview Task 1 harus memuat artwork kartu nyata pada background resmi dengan state transformasi 0%, 25%, 50%, 75%, 100% dari bidang datar menuju curl; sertakan contact sheet dan PNG resolusi penuh.
-- Review Free/Small mencakup beberapa template/layout nyata; target T1–T6 bila aset siap, minimal 4–6 kasus representatif.
-- Tampilkan adegan printer/kertas utuh dan artwork pada posisi benar. Grid/mesh diagnostik hanya lampiran, bukan pengganti preview artwork.
-- GIF/MP4 boleh menjadi bukti tambahan untuk animasi, tetapi PNG state tetap wajib.
-- Data fixture harus diberi label. Jangan menyerahkan placeholder, raster transparan tanpa konteks, screenshot kode, atau tabel koordinat sebagai pengganti preview.
+- Perubahan yang memerlukan penilaian visual pengguna wajib ditunjukkan melalui output dari painter produksi.
+- Preview Task 1 wajib berupa enam GIF animasi terpisah untuk template T1–T6, dari lembar penuh dengan seluruh kartu sesuai layout V3 hingga keadaan akhir curl. Frame perantara harus cukup untuk menilai gerak dan kontinuitas.
+- Sertakan contact sheet/still pembanding untuk 0%, 50%, dan 100% serta README; still PNG hanya pendamping, bukan pengganti GIF.
+- GIF harus menampilkan satu komposit artwork lembar nyata pada background resmi, bukan mockup, grid/mesh kosong, atau transformasi kartu satu per satu.
+- Data fixture harus diberi label. Jangan menyerahkan placeholder tanpa konteks, screenshot kode, atau tabel koordinat sebagai pengganti preview.
 - Preview belum diterima sebelum pengguna menilainya.
 
 ### 10.3 Penilaian gerakan atau audio — APK pada gate uji perangkat
 - APK debug wajib dibuat pada run yang memang disiapkan untuk meminta pengguna menilai gerakan atau audio aktual pada perangkat. APK harus benar-benar dapat dipasang dan memuat jalur uji PrintJob sintetis/kontrol uji; tidak boleh mensyaratkan Gift LIVE produksi, auto-print, atau aset eksternal yang belum tersedia.
-- **Preview artwork-to-curl:** Actions menghasilkan PNG state/contact sheet saja. Jangan membangun APK hanya untuk meminta penilaian visual transformasi artwork.
+- **Preview artwork-to-curl:** Actions menghasilkan enam GIF T1–T6 dan still/contact sheet pendamping. Jangan membangun APK hanya untuk meminta penilaian visual transformasi artwork.
 - **Aturan Task 1 untuk gate uji perangkat:** sebelum pengguna diminta menilai gerakan aktual, satu run yang sama wajib menghasilkan APK debug dan PNG diagnostik yang relevan dari satu committed `VALIDATED_SOURCE_SHA`. APK harus memuat urutan foto lima scan, nama, bingkai, return printhead ke standby, dan fase visual artwork-to-curl.
 - Untuk audio, verifikasi bahwa file suara benar-benar masuk ke APK, dapat dipicu, terdengar pada perangkat, dan sinkron dengan gerakan/timeline yang dimaksud. Lulus compile/analyzer tidak membuktikan audionya terdengar benar.
 - GIF/MP4 rekaman implementasi aktual boleh menjadi bukti tambahan untuk gerakan, tetapi tidak menggantikan APK. Penilaian kualitas gerak/audio pada HP tetap dilakukan melalui APK setelah gate perangkat dimulai.
 
 ### 10.4 Persyaratan pipeline dan penyerahan
 - Tentukan sejak preflight apakah batch memerlukan tes otomatis saja, preview visual, APK, atau keduanya. Semua deliverable yang diwajibkan harus menjadi langkah dalam workflow/run gabungan yang memvalidasi SHA source yang sama.
-- Jika workflow belum menghasilkan deliverable yang sesuai tahapnya, siapkan/perbaiki workflow sebelum memicu run. Preview artwork-to-curl memakai push PNG-only. Gate uji perangkat memakai commit M2 dengan penanda `[device-eval]` agar APK dan PNG dibuat dalam satu run.
+- Jika workflow belum menghasilkan deliverable yang sesuai tahapnya, siapkan/perbaiki workflow sebelum memicu run. Preview artwork-to-curl memakai push GIF-only untuk animasi utama, dengan PNG still/contact sheet sebagai pendamping. Gate uji perangkat memakai commit M2 dengan penanda `[device-eval]` agar APK dan PNG diagnostik dibuat dalam satu run.
 - Hemat Actions dengan menggabungkan perubahan saling terkait dan variasi yang relevan ke satu batch/run. Ini bukan izin build APK untuk perubahan kecil yang tidak perlu penilaian perangkat.
 - Sebelum membagikan, periksa artifact benar-benar ada, dapat diunduh, berisi jenis file yang benar, dan berasal dari SHA yang diuji. Berikan tautan unduhan langsung; tautan halaman Actions/repository saja tidak cukup.
 - Bila deliverable gagal dibuat/diunggah, penilaian belum siap dilakukan. Jelaskan blocker; jangan menggantinya dengan klaim tes otomatis lulus.
@@ -492,7 +494,7 @@ Perangkat sasaran yang pernah tercatat adalah Redmi 13C, Android 15, RAM 6 GB. V
 
 ### 10.5 Cakupan preview artwork M2
 - Review Free/Small mencakup T1–T6 dan beberapa template nyata, bukan satu kartu saja.
-- Preview artwork-to-curl menampilkan lima state transformasi (0/25/50/75/100%) dengan background/kertas statis, kartu terakhir tetap di muka curl, dan kartu sebelumnya tertutup progresif oleh body.
+- Preview artwork-to-curl menampilkan enam GIF T1–T6: seluruh komposit artwork lembar mengikuti satu pemetaan kontinu; kartu pada posisi/baris atas tetap terlihat di curl dan kartu di bawahnya tertutup progresif; tidak ada asumsi kartu/slot terakhir.
 - Komposisi statis Large+ dan Dedication yang telah diterima tetap dipertahankan; Task 2/3 menunggu Task 1.
 - Preview statis Run #53 (Actions ID 53171363760, artifact ID 18413843545) telah diterima pada 2 Januari 2027; tidak perlu dibuat ulang hanya untuk menampilkan artifact tersebut.
 
@@ -803,7 +805,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 - Tidak membundel klip/video produk permanen. Klip fixture hanya untuk tes dan dikeluarkan dari APK rilis.
 - Tidak membuat renderer, player, controller, ticker, atau audio manager paralel.
 
-**Hasil M2:** satu mesin cetak untuk seluruh jenis kartu; timeline fase mekanisme; ilusi visual artwork-to-curl; satu pemutar dan satu audio manager; katalog uji yang dapat memilih default/tier; preview PNG untuk penilaian visual, serta APK debug untuk pengujian gerakan/audio pada perangkat. Preview artwork-to-curl tidak memerlukan APK. APK dibuat pada gate ketika pengguna akan menilai gerakan/audio aktual di perangkat.
+**Hasil M2:** satu mesin cetak untuk seluruh jenis kartu; timeline fase mekanisme; ilusi whole-sheet artwork-to-curl; satu pemutar dan satu audio manager; katalog uji yang dapat memilih default/tier; enam GIF T1–T6 untuk penilaian visual, serta APK debug untuk pengujian gerakan/audio pada perangkat. Preview artwork-to-curl tidak memerlukan APK. APK dibuat pada gate ketika pengguna akan menilai gerakan/audio aktual di perangkat.
 
 **M2 selesai bila:** semua profil kartu yang disepakati dapat dijalankan pada mesin yang sama; gerak dan hasil visual diterima; video fixture jernih/lancar dan perpindahan slot uji benar; suara mekanik final terdengar natural dan sinkron; dan uji bersamaan tidak menyebabkan performa buruk pada perangkat sasaran. UI impor video dan video pribadi pengguna bukan syarat selesai M2.
 
@@ -914,15 +916,3 @@ Riwayat eksperimen hingga 2 Januari 2027 diringkas di ARCHIVE_TASK1_EXPERIMENTS.
 ## 18. Status Task 1
 
 Arah aktif, branch, checkpoint, pekerjaan berikutnya, dan validasi terkini hanya dicatat di ACTIVE_WORK.md. Ikuti klarifikasi terbaru pengguna bila ada perbedaan dengan catatan historis.
-
-
-## 5.3 Koreksi perilaku curl Task 1 Free/Gift Small — 2 Januari 2027
-
-Bagian ini mengikat implementasi Task 1 dan mengoreksi interpretasi yang salah pada preview awal. Baca juga TASK1_FREE_SMALL_CURL_INTERPRETATION.md sebagai rincian perilaku visual.
-
-- Template T1/T2 berisi 4 kartu, T3/T4 5 kartu, dan T5/T6 6 kartu. Semua kartu sudah menempati posisi V3 masing-masing ketika satu lembar penuh selesai dicetak.
-- Yang tampak menggulung adalah satu lembar utuh dengan seluruh artwork terikat pada lembar. Gunakan satu pemetaan permukaan global untuk komposit raster keseluruhan, bukan animasi/transformasi kartu per kartu.
-- Posisi/baris kartu bagian atas yang masih berada pada sisi curl menjadi kartu yang terlihat. Kartu di bawahnya berangsur tertutup/tergulung dan menghilang. Jangan memilih slot terakhir atau satu kartu tertentu secara artifisial.
-- Kartu tidak boleh melayang di dalam mesin. Ukuran dan proporsinya dijaga; perspektif mengikuti kontur curl secara seragam, tanpa pengecilan arbitrer.
-- Background, kertas/curl, printer, meja, dan rel tidak bergerak. Ini ilusi 2D pada artwork, bukan simulasi fisik kertas.
-- Preview penerimaan wajib berupa enam GIF animasi T1–T6 dari painter/artwork nyata. GIF menunjukkan lembar penuh, transisi, dan kondisi akhir. APK tidak diperlukan untuk gate visual.
