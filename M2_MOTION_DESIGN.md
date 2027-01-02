@@ -1,5 +1,18 @@
 # M2 — Rancangan Gerak Printer
 
+> ## Status kerja terkini — 2 Januari 2027: PAPER-FIRST
+>
+> Task 1 wajib diselesaikan dalam dua tahap berurutan. **Tahap A: geometri kertas** adalah satu-satunya fokus saat ini. Tahap B: gerakan mencetak tetap terkunci sampai seluruh subtask A0–A7 dalam TASK1_PAPER_GEOMETRY.md selesai dan PNG-nya disetujui pengguna.
+>
+> Grid utama adalah gambar pengguna di Library /PFP Printer - Aset APK Baru/Task1_Paper_Surface_Grid_Reference.webp (WEBP RGB 1536×1536), bukan model delapan penampang yang dibuat pada percobaan terbaru. Pengguna menduga underside curl pada bagian paling bawah perlu lebih menjorok ke dalam; jangan mengubah dugaan ini menjadi angka tanpa overlay.
+>
+> Artwork/komposisi statis Run #53 tetap dipertahankan. Baseline 40c493 memiliki PrinterArtworkComposer yang membuat raster transparan terpisah dari background dan PrinterStage menggambar keduanya terpisah. Terapkan mesh yang sama kepada kertas dan raster artwork; jangan membuat ulang desain.
+>
+> Catatan implementasi Task 1 pada §8–§11 di bawah adalah sejarah/profil percobaan lama, bukan bukti bahwa gerakan atau mesh kertas saat ini diterima. Sesudah pemulihan baseline, branch M2 tidak boleh dianggap memiliki gerakan cetak Task 1 yang diterima. Ikuti urutan dan gate pada dokumen geometri kertas.
+>
+> Run #64 (53219021836) gagal analyzer sebelum test/PNG; tidak menghasilkan APK maupun PNG valid. Tahap geometri tetap PNG-only. Jangan menjalankan APK atau menambahkan [device-eval] sekarang.
+
+
 **Status Task 1:** alur operasional pengguna tetap dikunci. Evaluasi Run #58 **DITOLAK**. Screenshot perangkat menunjukkan APK dapat dibuka, tetapi tombol simulasi memicu Flutter exception `setState() or markNeedsBuild() called during build`; akar masalahnya adalah callback fase awal memanggil `setState` layar induk ketika descendant `PrinterEngineCanvas` masih dibangun. Perbaikan lifecycle ditambahkan dengan menunda notifikasi fase awal ke post-frame dan menjaga satu controller/Ticker.
 
 Preview PNG Run #58 ditolak karena seam sambungan kertas, proporsi kartu yang ceper/melebar saat feed, dan curl yang terasa seperti tempelan. Occlusion sebagian kartu oleh bibir curl pada tahap akhir justru **disengaja dan diharapkan** bila kontur serta proporsi tetap meyakinkan.

@@ -11,7 +11,7 @@
 1. Periksa branch, HEAD, perubahan terakhir, workflow, dan status Actions secara langsung di GitHub.
 2. Baca `CURRENT_STATE.md`.
 3. Baca hanya bagian `SPEC.md` dan `DECISION_LOG.md` yang berkaitan dengan pekerjaan.
-4. Untuk gerakan printer, baca `M2_MOTION_DESIGN.md`, `MECHANISM_MAPPING.md`, dan `MECHANISM_MAPPING_v2.json`.
+4. Untuk Task 1, baca `TASK1_PAPER_GEOMETRY.md` terlebih dahulu. Tahap kertas adalah prioritas dan menjadi penghalang sebelum gerakan mencetak. Setelah itu baca `M2_MOTION_DESIGN.md`, `MECHANISM_MAPPING.md`, dan `MECHANISM_MAPPING_v2.json` bila relevan.
 5. Audit source, aset, tes, dan workflow yang benar-benar akan disentuh. Dokumentasi tidak membuktikan fitur sudah ada di source.
 
 ## Fungsi tiap catatan
@@ -22,14 +22,14 @@
 - `MECHANISM_MAPPING.md` dan `MECHANISM_MAPPING_v2.json`: geometri mekanik yang disetujui. Gunakan v2; peta v1 sudah salah dan tidak dipakai.
 
 ## Aturan kerja penting
-- Fokus aktif: M2 Task 1 Free/Gift Small. Jangan membuka Task 2, Task 3, M3, atau M4 kecuali diminta.
+- Fokus aktif: M2 Task 1 Free/Gift Small, dengan urutan wajib paper-first. Selesaikan dan dapatkan persetujuan pengguna untuk seluruh subtask A0–A7 pada TASK1_PAPER_GEOMETRY.md sebelum memulai gerakan mencetak. Jangan membuka Task 2, Task 3, M3, atau M4 kecuali diminta.
 - Jangan menanyakan ulang keputusan yang sudah tercatat. Ketidaklengkapan catatan tidak membuktikan pengguna belum pernah menjelaskan sesuatu. Periksa percakapan yang tersedia terlebih dahulu; jangan mengganti penjelasan pengguna dengan rancangan generik.
 - Jangan mengubah layout, artwork, geometri, anchor, atau posisi standby yang sudah disetujui.
 - Semua lintasan dan parameter gerak runtime harus mengikuti arahan pengguna serta dibuat untuk implementasi baru. Angka dari GIF/studi ilustratif atau eksperimen lama bukan parameter runtime.
-- Source M2 memiliki implementasi baseline Task 1, tetapi APK dan preview PNG Run #58 telah DITOLAK pengguna: APK dilaporkan gagal saat dicoba dan PNG dinilai rusak. Jangan menganggap implementasi itu diterima atau memakai preview Run #58 sebagai target visual. Jangan pula membangun ulang seluruh proyek tanpa diagnosis; tunggu penjelasan gejala, cocokkan dengan source/artefak, lalu tentukan perbaikan berdasarkan bukti.
+- Percobaan geometri Task 1 terbaru belum disetujui dan Run #64 gagal analyzer. Jangan menganggap source geometri saat ini final. APK dan preview PNG Run #58 juga telah DITOLAK pengguna: APK dilaporkan gagal saat dicoba dan PNG dinilai rusak. Jangan menganggap implementasi itu diterima atau memakai preview Run #58 sebagai target visual. Jangan pula membangun ulang seluruh proyek tanpa diagnosis; tunggu penjelasan gejala, cocokkan dengan source/artefak, lalu tentukan perbaikan berdasarkan bukti.
 - Pertahankan satu alur mesin cetak: satu queue/consumer saat tahapnya aktif, satu Canvas renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager. Jangan membuat jalur paralel.
 - Kualitas visual dan gerak tidak boleh dikurangi demi menekan RAM/CPU. Ukur performa pada APK dan perangkat sasaran sebelum membuat klaim.
-- Setiap Actions run yang mengubah atau memvalidasi gerakan Task 1 wajib menghasilkan APK debug installable dari satu committed source SHA yang sama dengan tes dan PNG bila visual dinilai. Workflow M2 memformat dan meng-commit source sebelum analyzer/test/build; gunakan `VALIDATED_SOURCE_SHA` (bukan menganggap selalu sama dengan trigger SHA). Perubahan dokumentasi saja tidak memerlukan Actions.
+- Tahap geometri kertas Task 1 memakai PNG-only tanpa APK; tahap ini baru selesai setelah persetujuan visual pengguna. APK hanya dibuat pada gate evaluasi gerakan di perangkat ketika pengguna siap. Workflow M2 memformat dan meng-commit source sebelum analyzer/test/preview; gunakan VALIDATED_SOURCE_SHA untuk seluruh hasil. Perubahan dokumentasi saja tidak memerlukan Actions.
 - Sebelum Actions, audit seluruh batch, format, import, dependensi, tes, dan workflow. Jalankan satu validasi gabungan yang siap; hindari run kecil/duplikat.
 
 ## Checkpoint evaluasi terakhir — Run #58 ditolak pengguna
