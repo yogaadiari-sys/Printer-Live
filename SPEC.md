@@ -215,10 +215,10 @@ Kecepatan sapuan, geometri lintasan, dan ukuran area reveal adalah tiga hal terp
 
 - Semua gerakan mengambil progres dari satu timebase yang sama.
 - Progres dihitung berdasarkan waktu berlalu, bukan jumlah frame yang sudah digambar. Dengan demikian, gerakan tidak bergantung pada frame rate perangkat.
-- Fase scan, jeda, transisi, return, dan feed kertas didefinisikan sebagai data/tahapan dalam satu job dan satu timeline.
-- Posisi printhead, gerakan rakitan crossbar-slider, reveal cetak, feed kertas, pergeseran artwork di atas kertas, dan pencahayaan harus sinkron terhadap timeline yang sama.
+- Fase scan, jeda, transisi, return, dan artwork-to-curl didefinisikan sebagai data/tahapan dalam satu job dan satu timeline.
+- Posisi printhead, gerakan rakitan crossbar-slider, reveal cetak, transformasi artwork-to-curl, dan pencahayaan harus sinkron terhadap timeline yang sama.
 - Tidak boleh ada ticker atau timer khusus kertas/reveal. Ticker tunggal berhenti saat seluruh animasi aktif selesai.
-- Gerakan standby, scan, perpindahan, return, dan feed harus konsisten dan tidak saling melompat.
+- Gerakan standby, scan, perpindahan, return, dan transformasi artwork-to-curl harus konsisten dan tidak saling melompat.
 
 ### Kecepatan sapuan
 
@@ -359,7 +359,7 @@ GIF tersebut hanya pergantian antar-preview layout untuk membandingkan template,
 - Ketika seluruh scene printer diam, ticker tunggal berhenti. Tidak boleh ada repaint periodik saat idle.
 - Fase visual artwork-to-curl berjalan pada ticker/timebase yang sama dengan gerak mekanisme dan reveal; tidak ada ticker tambahan.
 - Ketika mekanisme atau artwork bergerak, renderer menggambar ulang layer yang diperlukan dan memakai raster/cache yang telah disiapkan. Background dan kertas tidak bergerak atau dibuat ulang.
-- Klaim ringan harus dibuktikan melalui APK pada perangkat sasaran (terakhir tercatat Redmi 13C, Android 15, RAM 6 GB; verifikasi saat tes). Ukur kelancaran, frame drop/jank, CPU, dan penggunaan memori ketika gerak printer, feed, video, dan audio berjalan bersama.
+- Klaim ringan harus dibuktikan melalui APK pada perangkat sasaran (terakhir tercatat Redmi 13C, Android 15, RAM 6 GB; verifikasi saat tes). Ukur kelancaran, frame drop/jank, CPU, dan penggunaan memori ketika gerak printer, transform artwork-to-curl, video, dan audio berjalan bersama.
 
 ## 8. Strategi performa dan memori
 
@@ -446,7 +446,7 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 - Video berganti mengikuti gift yang sedang diproses dan kembali ke default setelah cetak selesai.
 - Pengguna dapat menambahkan dan mengatur video melalui Pengaturan.
 - Hanya satu video berjalan; gambar jelas, tidak buram karena diperbesar, dan tidak tersendat pada perangkat sasaran.
-- Suara printhead, proses cetak, dan slider/rel natural serta sinkron dengan gerakan. Suara kertas hanya dipakai bila cocok dengan fase cetak yang disepakati dan tidak menyiratkan gerakan kertas.
+- Suara printhead, proses cetak, dan slider/rel natural serta sinkron dengan gerakan. Jangan menambahkan efek suara feed kertas yang menyiratkan kertas fisik bergerak.
 - Suara berhenti pada akhir fase dan tidak berulang akibat pemanggilan setiap frame.
 - Video, suara, dan animasi bersama-sama tidak membuat aplikasi tersendat atau boros memori secara berlebihan.
 
@@ -791,7 +791,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 
 **Urutan kerja dalam M2:**
 1. Buat satu mesin Canvas 2D, satu controller/timebase, satu ticker, dan satu renderer untuk seluruh profil kartu.
-2. Rancang dan implementasikan gerakan standby, crossbar-slider, printhead, cahaya, scan, jeda, return, reveal, serta fase visual artwork-to-curl. Background/kertas tidak bergerak; hanya artwork yang ditransformasikan. Untuk Task 1, return printhead ke standby wajib termasuk dalam task dan APK uji Task 1. Parameter teknis runtime dipilih oleh tim dan divalidasi lewat preview/pengujian; jangan meminta pengguna memilih detail implementasi. Konfirmasi hanya bila perilaku produk belum jelas. Jangan memakai hasil/run dari akun GitHub yang terkena suspend sebagai referensi.** Geometri, anchor, ukuran aset, dan layout yang telah disetujui tetap dipertahankan; persetujuan gerakan tidak membuka ulang persetujuan desain tersebut.
+2. Rancang dan implementasikan gerakan standby, crossbar-slider, printhead, cahaya, scan, jeda, return, reveal, serta fase visual artwork-to-curl. Background/kertas tidak bergerak; hanya artwork yang ditransformasikan. Untuk Task 1, return printhead ke standby wajib termasuk dalam task dan APK uji Task 1. Parameter teknis runtime dipilih oleh tim dan divalidasi lewat preview/pengujian; jangan meminta pengguna memilih detail implementasi. Konfirmasi hanya bila perilaku produk belum jelas. Jangan memakai hasil/run dari akun GitHub yang terkena suspend sebagai referensi. Geometri, anchor, ukuran aset, dan layout yang telah disetujui tetap dipertahankan; persetujuan gerakan tidak membuka ulang persetujuan desain tersebut.
 3. Tetapkan fase dan event timeline dari gerakan yang benar-benar berjalan; ini menjadi satu-satunya sumber waktu untuk efek audio.
 4. Bangun satu pemutar video 16:9 dengan satu decoder aktif serta kontrak katalog slot default/Small/Large/Very Large/Super. Uji pergantian slot melalui perintah uji dan katalog/klip sementara, bukan melalui UI impor atau queue produksi.
 5. Setelah durasi dan overlap fase mekanik diketahui, pilih/susun sumber efek suara natural dengan hak penggunaan jelas. Integrasikan melalui satu audio manager; uji SoundPool untuk efek pendek yang cocok dan jalur playback yang sesuai untuk efek kontinu/panjang. Sampel sementara hanya untuk tes sinkronisasi, bukan bukti kualitas akhir.
@@ -850,7 +850,7 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 
 **Cakupan:**
 - Buat APK uji yang dapat dipasang dan lakukan tes pada perangkat sasaran (terakhir tercatat Redmi 13C, Android 15, RAM 6 GB; verifikasi saat tes).
-- Uji seluruh profil/layout kartu, gerakan printhead dan return ke standby, feed kertas, kartu mengikuti kertas sampai curl, Dedication, standby, pergantian video, impor/ganti/hapus video, persistensi katalog, codec yang didukung, audio sinkron, audio mute, dan transisi antar-job.
+- Uji seluruh profil/layout kartu, gerakan printhead dan return ke standby, transformasi artwork-to-curl, Dedication, standby, pergantian video, impor/ganti/hapus video, persistensi katalog, codec yang didukung, audio sinkron, audio mute, dan transisi antar-job.
 - Ukur frame drop, latensi pergantian video/audio, CPU, RAM, ukuran file, dan kestabilan setelah penggunaan panjang.
 - Jalankan pemeriksaan identitas/replay/reconnect/reuse yang sebelumnya ditunda hanya pada kondisi APK/perangkat yang sesuai. commonMsgIdVerified tetap false sampai bukti mencukupi dan pengguna menyetujui perubahan gate. Jika gate tidak dapat dibuka, Gift LIVE tetap fail-closed; status tersebut harus dilaporkan, bukan disamarkan sebagai alur Gift produksi selesai.
 - Gabungkan temuan terkait menjadi satu batch perbaikan, audit statis/lokal sebelum satu workflow gabungan bila memang diperlukan, lalu buat APK uji baru untuk satu titik penilaian yang jelas.
@@ -900,7 +900,7 @@ Status branch, kode yang sudah ada, validasi terbaru, artifact, dan pekerjaan ak
 - Workflow `.github/workflows/dart-core-validation.yml` pada branch M2 menjalankan formatter, analyzer, tes, dan mengunggah PNG diagnostik pada push biasa.
 - Push biasa tidak membangun APK. Build APK hanya aktif jika pesan commit pada branch M2 secara eksplisit memuat penanda `[device-eval]`.
 - Gunakan penanda itu hanya untuk satu batch yang memang siap meminta pengguna menilai gerak/audio aktual pada perangkat. Run tersebut menjalankan validasi, build APK debug, dan upload APK bersama PNG diagnostik dari satu `VALIDATED_SOURCE_SHA`.
-- Jangan menambahkan penanda `[device-eval]` pada commit geometri-first/preview-only. Jangan mengubah branch `main`; workflow M2 mengendalikan gate ini sendiri.
+- Jangan menambahkan penanda `[device-eval]` pada commit preview-only. Jangan mengubah branch `main`; workflow M2 mengendalikan gate ini sendiri.
 - Bila build dijalankan, file `app/build/app/outputs/flutter-apk/app-debug.apk` diunggah sebagai artifact bernama `pfp-printer-debug-<run_number>` dengan masa simpan 7 hari. Jangan menyatakan APK tersedia sebelum artifact run diperiksa.
 - Action upload-artifact dipatok ke SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2).
 - Build hanya dilakukan ketika APK dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Pengambilan aset, pembaruan font, dokumentasi, formatter, analyzer, dan tes tidak dengan sendirinya menjadi alasan untuk mengaktifkan build.
