@@ -55,6 +55,7 @@ Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komp
 - Peta mekanisme v2, empat aset, anchor, ukuran, posisi standby, dan sambungan crossbar-slider-printhead tetap disetujui tanpa perubahan.
 - Kertas/curl pada background, printer, meja, dan rel tetap diam. Fase curl adalah ilusi 2D pada satu komposit raster seluruh artwork lembar; tidak ada gerakan fisik kertas.
 - Free/Small menggunakan T1/T2 empat kartu, T3/T4 lima kartu, dan T5/T6 enam kartu. Setelah satu lembar penuh selesai dicetak, semua slot sudah terisi pada posisi V3 yang disetujui.
+- Preview enam GIF whole-sheet curl T1–T6 Run #120 (SHA `23a1e20666fec4623f28e6c30221b7e675978985`, artifact `18474209338`) diterima pengguna pada 2 Januari 2027. Penerimaan ini mencakup visual whole-sheet artwork saja; lintasan dan parameter gerak mekanik tetap menjadi tanggung jawab implementasi M2.
 - Satu pemetaan permukaan kontinu/global berlaku untuk seluruh raster artwork. Kartu pada posisi/baris atas layout tetap terlihat pada curl; kartu di bawahnya berangsur tertutup/tergulung. Tidak ada aturan khusus kartu/slot terakhir dan tidak ada transformasi per kartu.
 - Jangan mengubah ukuran/proporsi kartu secara arbitrer atau membiarkan kartu melayang di dalam printer. Perspektif harus berasal dari pemetaan permukaan yang sama serta mengikuti kontur curl.
 - Persetujuan mapping mekanisme tidak menetapkan parameter speed/timing printhead. Status implementasi hanya dicatat di ACTIVE_WORK.md.
