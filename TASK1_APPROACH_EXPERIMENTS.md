@@ -27,7 +27,8 @@ Dokumen ini mengatur percobaan teknis untuk Task 1 agar pendekatan yang gagal ti
 | Pendekatan | Branch | Base SHA | Status |
 |---|---|---|---|
 | Run #71 — translasi seluruh grid | m2/task1-grid-canvas2d-clean-20270102 | riwayat branch sendiri | Ditolak visual; dibekukan. |
-| B — mesh hanya pada raster artwork | m2/task1-approach-b-artwork-mesh-20270102 | d43810d | Branch dibuat; source belum diubah; belum diuji. |
+| B — mesh hanya pada raster artwork | m2/task1-approach-b-artwork-mesh-20270102 | d43810d | Dihentikan/superseded pada dd8b0d2; Actions 53279546557 gagal analyzer. Jangan port/lanjutkan. |
+| C — paper-surface-first | m2/task1-approach-c-paper-surface-first-20270102 | d43810d | Branch aktif; source belum diubah. Geometri/material kertas dahulu, artwork kemudian. |
 | C — pendekatan alternatif | Belum dibuat | Harus d43810d | Hanya dibuat bila B gagal; tentukan berdasarkan bukti kegagalan B. |
 
 ## Pendekatan B — artwork mesh di atas background statis
@@ -61,3 +62,21 @@ Pendekatan B tidak memerlukan clean plate. Jangan menghapus, memisahkan, mengedi
 - Tahap 1/2 PNG-only: BUILD_APK=false, tanpa [device-eval].
 - Sebelum satu commit: audit import/tipenya, formatter, analyzer, semua test/fixture, manifest/archive aset, integrasi painter, workflow, generator dan semua PNG. Lalu satu Actions validation.
 - Perubahan dokumentasi saja tidak memerlukan Actions. Jangan jalankan Actions untuk sekadar update catatan.
+
+
+## Pendekatan B dihentikan; Pendekatan C menjadi aktif — 2 Januari 2027
+
+Pendekatan B memetakan raster artwork yang sudah diproyeksikan ke artboard melalui mesh. Urutan tersebut dihentikan atas arahan pengguna karena geometri kertas belum selesai. Branch B dibiarkan sebagai rekam jejak dan tidak boleh diperbaiki atau dipakai sebagai sumber kode. Actions 53279546557 berakhir failure pada flutter analyze; test dan preview PNG tidak berjalan.
+
+### Pendekatan C — paper-surface-first
+
+1. Definisikan sistem koordinat lokal/material kertas yang terpisah dari koordinat layar. Gunakan grid 15×11 terukur sebagai acuan awal; setiap node memiliki posisi material/UV dan posisi layar/permukaan.
+2. Selesaikan satu mesh permukaan kertas dari bidang datar melalui transisi, muka curl, underside dan kontur yang berhubungan dengan body. Hindari translasi seragam.
+3. Sumber tekstur adalah media kertas yang terlihat pada background statis resmi. Pada idle, hasil mesh harus cocok dengan posisi, kontur, perspektif dan tonalitas kertas asli tanpa offset, double-paper, ghost atau seam. Background statis tidak diedit.
+4. Tahap 1 memakai tekstur kertas dan grid/pola diagnostik saja; tidak ada raster artwork kartu yang telah diproyeksikan ke artboard.
+5. Pastikan mesh menutup area kertas statis pada background. Jika deformasi membuka area meja yang semula tertutup, jangan mengarang meja. Buktikan kebutuhan layer environment/clean plate dari aset nyata sebelum mengerjakannya.
+6. Ekspor PNG runtime untuk idle, bidang datar, transisi, muka curl, underside, occlusion, dan posisi akhir. Tahap 1 baru diterima setelah penilaian visual pengguna.
+7. Tahap 2 baru dimulai setelah Tahap 1 diterima. Tempatkan artwork Run #53 dalam koordinat material/lokal yang sama, tanpa pre-projection ke artboard dan tanpa redraw. Mesh permukaan yang sama memetakan tekstur kertas dan artwork ke layar.
+8. Kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl (batas atas sekitar Y=1300). Kartu sebelumnya masuk ke balik body dan menghilang progresif.
+
+Tidak menambah engine 3D/physics, renderer, controller atau Ticker kedua. Pertahankan satu Canvas, satu controller/timebase/Ticker dan cache raster/texture. Jika C gagal, bekukan branch C dan mulai pendekatan berikutnya dari SHA baseline d43810d.

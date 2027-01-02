@@ -66,3 +66,18 @@ Gerakan mencetak baru boleh dimulai setelah Tahap 1 dan Tahap 2 diterima.
 - Satu batch koheren → audit source/import/asset/test/workflow/generator/PNG → satu commit → satu Actions validation.
 - Dokumentasi-only tidak memerlukan Actions. Jangan membuat micro-commit atau Actions berulang untuk kesalahan preflight.
 - Jangan mengubah source main, M1, Task 2/3, M3/M4, atau mekanisme standby/anchor v2.
+
+
+## Keputusan terbaru — paper-surface-first (2 Januari 2027)
+
+Arah aktif Task 1 adalah **Pendekatan C: selesaikan geometri dan material permukaan kertas dahulu, baru tempatkan artwork**. Bagian lama dokumen yang menyebut Pendekatan B sebagai kandidat aktif atau mengarahkan pre-projection artwork ke artboard telah superseded oleh keputusan ini.
+
+- Branch aktif: m2/task1-approach-c-paper-surface-first-20270102, dibuat langsung dari SHA baseline d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65. Source branch C belum diubah.
+- Branch baseline m2/task1-paper-surface-rebuild-20270102 tetap di d43810d dan tidak boleh menerima implementasi percobaan.
+- Branch B m2/task1-approach-b-artwork-mesh-20270102 berakhir pada dd8b0d237da589741c84a751c2845e6f64ffeee1 dan dihentikan/superseded. Actions 53279546557 gagal saat flutter analyze; test dan ekspor PNG tidak berjalan. Jangan menambal atau port B ke C.
+- Tahap 1 membangun mesh satu permukaan kertas dalam koordinat material/lokal, dengan UV/material mapping kontinu. Gunakan grid/pola diagnostik dan tekstur kertas saja; jangan gunakan raster artwork yang sudah diproyeksikan ke artboard.
+- Tekstur kertas bersumber dari media kertas pada gambar statis resmi. Gambar background resmi tidak diedit. Mesh harus mereproduksi posisi/kontur/perspektif kertas pada idle dan menutup seluruh area kertas statis tanpa offset, ghost, double-paper atau seam.
+- Jika deformasi membuka meja yang sebelumnya tertutup, jangan mengarang meja. Buktikan dahulu kebutuhan layer environment/clean plate dari aset nyata.
+- Tahap 2 baru dimulai setelah Tahap 1 diterima: tempatkan artwork asli Run #53 pada koordinat material yang sama, tanpa pre-projection ke artboard dan tanpa redraw. Satu mesh permukaan memetakan tekstur kertas dan artwork ke layar.
+- Perilaku akhir tetap: kartu terakhir terlihat dan berhenti di muka curl dalam kotak oranye dengan batas atas sekitar Y=1300; kartu sebelumnya masuk ke balik body dan menghilang progresif.
+- Tetap satu Canvas renderer, satu controller/timebase/Ticker, cache texture, PNG-only, BUILD_APK=false, tanpa [device-eval]. Jika C gagal, bekukan branch dan mulai pendekatan berikutnya dari SHA baseline d43810d.

@@ -18,7 +18,8 @@ Tanggal pembaruan: 2 Januari 2027
 | project-notes | Periksa live HEAD | Dokumen status dan keputusan proyek. |
 | m2/task1-grid-canvas2d-clean-20270102 | 826884467a72cf627e6c5b4b949d2344aea39a4d | Implementasi Run #71 ditolak visual; bekukan. |
 | m2/task1-paper-surface-rebuild-20270102 | d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Baseline pemulihan bersih yang dibekukan; jangan commit percobaan. |
-| m2/task1-approach-b-artwork-mesh-20270102 | d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Branch eksperimen B dari baseline yang sama; source belum diubah. |
+| m2/task1-approach-b-artwork-mesh-20270102 | dd8b0d237da589741c84a751c2845e6f64ffeee1 | Eksperimen B dihentikan/superseded; Actions 53279546557 gagal analyzer. Jangan port. |
+| m2/task1-approach-c-paper-surface-first-20270102 | d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Branch aktif C paper-surface-first; source belum diubah. |
 | Baseline pembanding | 40c493bc9db722150f525aff672908ae596ce8da | Leluhur sebelum helper grid Run #66. |
 | archive/rejected-m2-task1-attempt-20270102 | 4d6e884303bc26dde3867d6463d2ea55daeb7c33 | Arsip percobaan; jangan port implementasi. |
 | m2/engine-player-foundation-20270101 | cd5f5d52ddc61222b4ab3a819a1d17c8b797eb9e | Percobaan lama; jangan port implementasi. |
@@ -74,3 +75,10 @@ Gerakan mencetak tidak dimulai sebelum Tahap 1 dan Tahap 2 diterima. Tahap geome
 - Sebelum commit: audit import, tipe, formatter, analyzer, seluruh tests/fixtures, asset manifest/archive, integrasi painter, workflow dan ekspor PNG.
 - Satu batch implementasi koheren, satu commit, satu Actions validation. Dokumentasi-only tidak memerlukan Actions.
 - Jangan klaim FPS/RAM/APK ringan sebelum pengukuran nyata pada perangkat sasaran.
+
+
+## Keputusan aktif — paper-surface-first (2 Januari 2027)
+
+Arah Task 1 kini Pendekatan C. Selesaikan geometri dan material permukaan kertas terlebih dahulu, menggunakan koordinat material/lokal dan grid/pola diagnostik. Jangan memakai artwork yang sudah diproyeksikan ke artboard pada Tahap 1. Background resmi tidak diedit. Pada posisi idle, mesh kertas harus menutup persis area kertas yang sudah ada pada background agar tidak timbul double-paper/ghost/seam. Jika deformasi membuka meja yang sebelumnya tertutup, jangan mengarang meja; buktikan kebutuhan dan sumber layer lingkungan terlebih dahulu. Artwork Run #53 baru ditempatkan pada koordinat material yang sama setelah geometri disetujui.
+
+Branch aktif C: m2/task1-approach-c-paper-surface-first-20270102 dari d43810d. Branch B: dd8b0d2, eksperimen dihentikan. Actions 53279546557 gagal di flutter analyze; test dan PNG tidak dijalankan. Jangan menambal/port B ke C. Baseline m2/task1-paper-surface-rebuild-20270102 tetap tidak berubah di d43810d.

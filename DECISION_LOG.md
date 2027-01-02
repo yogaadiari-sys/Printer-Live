@@ -127,3 +127,16 @@ Tambahkan entri hanya untuk keputusan baru yang dikonfirmasi pengguna, perubahan
 - Pendekatan B hanya mengubah cara raster artwork transparan dipetakan melalui mesh pada Canvas 2D. Background statis resmi dipertahankan utuh; tidak memerlukan clean plate dan tidak boleh diedit.
 - Pendekatan B masih eksperimen. Tidak ada penerimaan visual/teknis sampai PNG runtime aktual dinilai pengguna. Jangan menganggap pendekatan ini mengubah persyaratan perilaku feed/kartu.
 - Satu Canvas renderer, satu controller/timebase/Ticker, cache raster, dua tahap geometri PNG-only, dan satu batch implementasi/Actions validation tetap berlaku.
+
+
+## Keputusan terbaru — paper-surface-first (2 Januari 2027)
+
+Arah aktif Task 1 adalah **Pendekatan C: geometri dan material permukaan kertas diselesaikan lebih dahulu; artwork ditempatkan kemudian**. Keputusan ini supersedes deskripsi lebih lama yang mengarahkan raster artwork hasil pre-projection untuk diuji pada Tahap 1.
+
+- Branch C aktif: m2/task1-approach-c-paper-surface-first-20270102, dibuat langsung dari SHA baseline d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65; source belum diubah.
+- Baseline m2/task1-paper-surface-rebuild-20270102 harus tetap di d43810d. Branch B m2/task1-approach-b-artwork-mesh-20270102 pada dd8b0d2 dihentikan/superseded. Actions 53279546557 gagal saat flutter analyze; test dan preview tidak berjalan. Jangan lanjutkan, tambal, atau port B.
+- Tahap 1 memakai sistem koordinat material/lokal kertas, mesh/UV kontinu dan tekstur kertas asli dari area kertas pada background resmi. Background tidak diedit. Uji dengan grid/pola diagnostik, tanpa artwork yang sudah diproyeksikan ke artboard.
+- Idle mesh wajib menutup tepat area kertas statis, tanpa double-paper, ghost, offset atau seam. Bila area meja yang tadinya tertutup terekspos oleh deformasi, jangan mengarang meja; buktikan kebutuhan layer lingkungan dari aset asli.
+- Tahap 2 baru setelah Tahap 1 diterima: masukkan artwork Run #53 pada koordinat material yang sama, tanpa pre-projection ke artboard dan tanpa redraw. Kertas dan artwork dipetakan oleh mesh permukaan yang sama.
+- Kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl, batas atas sekitar Y=1300; kartu sebelumnya menghilang progresif di balik body.
+- Satu Canvas, satu controller/timebase/Ticker, cache asset, PNG-only, BUILD_APK=false, tanpa [device-eval]. Jika C gagal, branch C dibekukan dan pendekatan selanjutnya dibuat dari SHA baseline yang sama.
