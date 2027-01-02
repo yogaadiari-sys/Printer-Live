@@ -14,7 +14,7 @@ Tanggal pembaruan: 2 Januari 2027
 
 | Branch/ref | HEAD / SHA | Status |
 |---|---|---|
-| `main` | `af425987886ab975c95d4b1d1b9694a16dcd0b08` | Source M1; jangan ubah source aplikasi. |
+| `main` | `f32b37aca6b1b616ad2e575b2c61530b91cb8288` (README-only docs commit) | Source aplikasi M1 tetap identik dengan tree `af425987886ab975c95d4b1d1b9694a16dcd0b08`; jangan ubah source aplikasi. |
 | `project-notes` | Periksa live HEAD | Branch dokumentasi. |
 | `m2/task1-grid-canvas2d-clean-20270102` | `826884467a72cf627e6c5b4b949d2344aea39a4d` | Berisi implementasi Run #71 yang tidak diterima secara visual. Bekukan; jangan tambal atau lanjutkan. |
 | Checkpoint pre-Run #71 | `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` | Titik pemulihan terpilih; helper grid/tes Run #66 perlu diaudit. |

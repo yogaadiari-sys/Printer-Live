@@ -18,7 +18,7 @@ Repository resmi: `yogaadiari-sys/Printer-Live`.
 
 | Ref | SHA | Makna dan aturan |
 |---|---|---|
-| `main` | `af425987886ab975c95d4b1d1b9694a16dcd0b08` | Source M1; jangan ubah source aplikasi. README boleh diperbarui sebagai dokumentasi saja. |
+| `main` | `f32b37aca6b1b616ad2e575b2c61530b91cb8288` (README-only docs commit) | Source aplikasi M1 tetap identik dengan tree `af425987886ab975c95d4b1d1b9694a16dcd0b08`; jangan ubah source aplikasi. |
 | `project-notes` | verifikasi HEAD live | Branch seluruh catatan proyek. |
 | `m2/task1-grid-canvas2d-clean-20270102` | `826884467a72cf627e6c5b4b949d2344aea39a4d` | Branch implementasi yang berisi perubahan Run #67–#71. Bekukan sebagai rekam jejak hasil yang ditolak; jangan menambah perbaikan di atasnya. |
 | Checkpoint pre-Run #71 | `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` | Titik pemulihan yang dipilih. Ini bukan baseline kosong: berisi helper grid 15×11 dan tes diagnostik dari Run #66. Audit helper dan pengukurannya sebelum dipakai ulang. |
