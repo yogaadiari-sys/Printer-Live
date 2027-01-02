@@ -1,61 +1,74 @@
 # START_HERE — PFP Printer Android
 
-Dokumen pintu masuk untuk chat baru. **Repository adalah sumber kebenaran; jangan mengikuti ringkasan chat yang bertentangan dengan branch dan dokumen aktif.**
+Dokumen pintu masuk untuk chat baru. **Repository adalah sumber kebenaran; ringkasan chat hanya membantu navigasi dan tidak boleh mengalahkan source/dokumen/Actions yang live.**
 
-Repository: https://github.com/yogaadiari-sys/Printer-Live
+Repository resmi: https://github.com/yogaadiari-sys/Printer-Live
 
 ## Urutan baca wajib
-1. README.md pada branch main — status proyek tingkat atas.
-2. START_HERE.md ini — aturan sumber kebenaran dan urutan kerja.
-3. ACTIVE_WORK.md — branch aktif, checkpoint, pekerjaan berikutnya, dan bukti validasi.
-4. Bagian terkait pada SPEC.md — kebutuhan produk.
-5. DECISION_LOG.md — keputusan pengguna yang masih berlaku.
-6. M2_MOTION_DESIGN.md dan MECHANISM_MAPPING.md — hanya untuk Task 1 dan geometri mekanisme.
-7. TASK1_FREE_SMALL_CURL_INTERPRETATION.md — spesifikasi otoritatif visual whole-sheet curl.
 
-Dokumen eksperimen lama adalah arsip, bukan instruksi implementasi. Jangan ulang diagnosis atau eksperimen yang sudah dibekukan tanpa bukti baru yang spesifik.
+1. [README.md pada main](https://github.com/yogaadiari-sys/Printer-Live/blob/main/README.md) — status singkat tingkat atas.
+2. Dokumen ini — aturan sumber kebenaran, branch, dan urutan kerja.
+3. [ACTIVE_WORK.md](ACTIVE_WORK.md) — checkpoint implementasi, SHA, status Actions/artifact, serta langkah berikutnya.
+4. Bagian terkait pada [SPEC.md](SPEC.md) — kebutuhan produk dan roadmap.
+5. [DECISION_LOG.md](DECISION_LOG.md) — keputusan pengguna dan pendekatan yang ditolak.
+6. [M2_MOTION_DESIGN.md](M2_MOTION_DESIGN.md) serta [MECHANISM_MAPPING.md](MECHANISM_MAPPING.md) — rancangan gerak dan geometri.
+7. [TASK1_FREE_SMALL_CURL_INTERPRETATION.md](TASK1_FREE_SMALL_CURL_INTERPRETATION.md) — aturan otoritatif visual whole-sheet curl.
+
+Semua dokumen kanonis berada di **root branch project-notes**. Jangan memakai path project-notes/SPEC.md atau project-notes/ACTIVE_WORK.md; branch ini sendiri bernama project-notes.
 
 ## Peta branch
-| Branch | Peran |
-|---|---|
-| main | Source aplikasi M1; jangan mengerjakan M2 langsung di sini. |
-| m2/task1-artwork-to-curl-20270102 | Workspace M2 Task 1 baru, dibuat dari main; branch kerja aktif. |
-| project-notes | Dokumentasi kanonis di root branch ini. |
-| m2/task1-paper-surface-rebuild-20270102 (d43810d) | Baseline eksperimen lama, immutable. Jangan commit/reset. |
-| m2/task1-approach-c-paper-surface-first-20270102 (b1dc655) | Eksperimen C dibekukan; jangan lanjutkan/port. |
-| Branch B, Run #71, dan archive/rejected | Eksperimen dihentikan/ditolak; jangan lanjutkan/port. |
 
-Verifikasi HEAD aktual setiap branch di GitHub saat chat baru dimulai. SHA di ACTIVE_WORK.md adalah checkpoint, bukan pengganti pemeriksaan live.
+| Branch | Fungsi |
+|---|---|
+| main | Source aplikasi M1; jangan implementasikan M2 di sini. README boleh diperbarui untuk status proyek. |
+| m2/task1-artwork-to-curl-20270102 | Workspace source M2 Task 1; checkpoint terakhir terverifikasi SHA 00775d130609181c9d6d591976cb5d88ec630f00. |
+| project-notes | Dokumentasi kanonis di root branch ini. Selalu periksa HEAD live setelah pembaruan. |
+| m2/task1-paper-surface-rebuild-20270102 @ d43810d | Baseline eksperimen lama, immutable; jangan port. |
+| m2/task1-approach-c-paper-surface-first-20270102 @ b1dc655 | Eksperimen C dibekukan; jangan lanjutkan/port. |
+| Branch B, Run #71, dan archive/rejected | Eksperimen yang ditolak/dihentikan; sejarah saja. |
+
+Branch source M2 dan main berbeda riwayatnya. Jangan merge/rebase main secara otomatis; audit setiap perubahan dan pertahankan source M1.
+
+## Checkpoint pekerjaan saat pindah chat — 3 Januari 2027
+
+- M1 selesai; M2 Task 1 Free/Gift Small aktif.
+- Whole-sheet curl T1–T6 Run #120 telah diterima pengguna. GIF itu tidak perlu dibuat ulang.
+- Runtime Task 1 sudah diimplementasikan pada branch M2.
+- **APK debug untuk review gerakan sudah berhasil dibangun dan diunggah** melalui [Run #5](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53333101571), source SHA 00775d130609181c9d6d591976cb5d88ec630f00.
+- Artifact: [Unduh APK + PNG diagnostik T1–T6](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53333101571/artifacts/18480635975), nama pfp-task1-device-eval-5, ID 18480635975. Tautan kedaluwarsa 9 Januari 2027 17:41:36 UTC.
+- APK itu adalah build debug Device Eval. Belum dibuktikan berjalan di HP pengguna dan gerakannya belum diterima.
+- APK tersebut **tidak memuat integrasi audio printer**. Jangan menyimpulkan audio sudah diuji atau meminta pengguna menilai audio dari APK ini.
+- Task 1 belum selesai; player/decoder 16:9 dan test catalog juga belum selesai. Task 2 Gift Large+ dan Task 3 Dedication belum dimulai.
+
+Rincian teknis, ukuran artifact, dan bukti tes ada di ACTIVE_WORK.md. Chat baru wajib mengecek HEAD live dan status artifact terlebih dahulu.
 
 ## Klarifikasi Task 1 yang wajib diikuti
-**Baca TASK1_FREE_SMALL_CURL_INTERPRETATION.md terlebih dahulu. Dokumen itu adalah spesifikasi visual otoritatif Task 1.**
-- T1/T2 berisi 4 kartu, T3/T4 5 kartu, dan T5/T6 6 kartu. Semua kartu menempati slot V3 yang telah disetujui sebelum satu lembar penuh menjalani fase curl.
-- Yang menggulung secara visual adalah satu lembar beserta satu komposit artwork-nya. Transformasi/pemetaan berlaku ke seluruh raster secara kontinu; bukan loop transformasi untuk setiap kartu.
-- Kartu pada posisi/baris atas layout menjadi yang masih terlihat pada curl; kartu di bawahnya berangsur tertutup dan hilang. Jangan memilih kartu berdasarkan slot terakhir/indeks array.
-- Ukuran dan proporsi kartu dipertahankan semaksimal mungkin; perspektif harus konsisten dengan kontur kertas/curl. Tidak boleh ada kartu melayang atau muncul di dalam mesin.
-- Background, kertas, curl, printer, meja, dan rel tetap diam. Ini ilusi 2D pada artwork, bukan simulasi fisik kertas.
-- Preview wajib berupa enam GIF animasi T1–T6 dari lembar penuh ke akhir curl, dibuat dari artwork dan painter nyata. CI bukan penerimaan visual.
+
+**Baca TASK1_FREE_SMALL_CURL_INTERPRETATION.md.** Dokumen itu mengunci interpretasi visual whole-sheet curl yang telah diterima.
+
+- T1/T2 berisi 4 kartu, T3/T4 5 kartu, T5/T6 6 kartu. Semua kartu mengisi slot V3 yang disetujui sebelum satu lembar penuh memasuki fase curl.
+- Yang mendapat transformasi adalah satu komposit artwork seluruh lembar dengan satu pemetaan global kontinu; bukan transformasi satu per satu untuk setiap kartu.
+- Kartu di posisi/baris atas layout menjadi bagian yang masih terlihat pada muka curl; kartu di bawah tertutup progresif. Jangan memilih kartu berdasarkan slot terakhir atau indeks array.
+- Pertahankan proporsi dan perspektif yang konsisten. Tidak boleh ada kartu melayang atau berpindah sendiri.
+- Background, gambar kertas/curl, printer, meja, dan rel tetap diam. Ini ilusi visual 2D pada artwork, bukan simulasi fisik kertas.
+- GIF whole-sheet curl Run #120 sudah diterima. Jangan mengulang eksport/review GIF tersebut tanpa bug atau perubahan visual konkret.
 
 ## Aturan kerja
-- Jangan mengubah source M1 pada main.
-- Kerjakan M2 hanya pada branch aktif Task 1.
-- Jangan merge seluruh baseline atau branch C. Audit dependensi lalu ambil hanya fondasi M2 yang benar-benar diperlukan.
-- Jangan menambah renderer, controller, ticker, queue, consumer, player, atau audio manager paralel.
-- Tim menentukan detail teknis; jangan membebankan pilihan Canvas/mesh/algoritme kepada pengguna. Tanyakan hanya bila perilaku produk memang belum jelas.
-- Gabungkan perubahan teknis yang saling terkait dalam satu batch yang bisa diuji. Jangan membuat micro-task atau dokumen status baru untuk setiap eksperimen.
-- **Sebelum setiap GitHub Actions run, audit WAJIB seluruh diff dan kode yang dibuat/diubah.** Jalankan `git diff --check`, formatter check, analyzer, tes terdampak (dan seluruh suite bila workflow menjalankannya), serta generator/validasi artifact yang akan dipakai. Periksa khusus import, tipe/null-safety, API, async, lifecycle, koordinat, integrasi antar-file, workflow YAML, path trigger, dan lokasi output.
-- Jika masih ada error source-level yang bisa diketahui/diperbaiki lokal, jangan jalankan Actions. Perbaiki lalu ulangi preflight. Perubahan setelah preflight membatalkan hasil pemeriksaan sebelumnya.
-- Jalankan satu workflow gabungan pada satu SHA final; jangan memicu Actions per file atau percobaan kecil. Setelah failure, baca log, perbaiki semua penyebab, audit lokal ulang, baru satu run berikutnya. Jangan rerun SHA yang sama untuk error kode.
-- Perubahan docs-only tidak membutuhkan Actions.
-- Preview visual Task 1 harus berupa enam GIF (T1–T6), dengan frame perantara yang cukup. Sertakan contact sheet/still pembanding dan README. GIF wajib menjadi media utama penilaian gerak.
-- **Status terbaru:** GIF whole-sheet curl T1–T6 Run #120 sudah diterima pengguna. Baseline runtime Task 1 Free/Small lulus analyzer dan 17 tes pada [Actions run #3](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53331069243), SHA b6160d63e58bf94ee1f16967ba5e603fc33fb958. Workflow menjalankan dart format di workspace runner; artefak formatter belum disalin kembali ke source branch, jadi commit belum dinyatakan strict-format-clean. Ini belum penerimaan visual gerakan printhead/scan/nama/bingkai/return dan belum uji perangkat/audio. Jangan mengulang preview GIF Run #120. Lihat ACTIVE_WORK.md.
-- APK **hanya** dibuat saat pengguna perlu meninjau gerakan nyata printer ketika mencetak serta kualitas/sinkronisasi audio di HP. Jangan membuat APK untuk GIF, gambar statis, layout, atau pemeriksaan kode.
+
+- Jangan mengubah source M1 di main. Implementasi M2 hanya di branch aktif Task 1.
+- Jangan menghidupkan branch/eksperimen yang dibekukan atau menyalin pendekatan yang sudah ditolak.
+- Jangan menambah renderer, controller, ticker, artwork pipeline, player, atau audio manager paralel. Queue/consumer produksi adalah milestone berbeda.
+- Tim menentukan detail teknis berdasarkan spesifikasi, aset, pengukuran, dan tes. Jangan meminta pengguna memilih algoritme, struktur class, lintasan, koordinat, speed, acceleration, atau implementasi Canvas/mesh.
+- Gabungkan pekerjaan teknis yang saling bergantung dalam satu batch. Hindari micro-task/commit/workflow terpisah tanpa alasan teknis.
+- Sebelum GitHub Actions, audit seluruh diff dan semua file yang diubah; periksa import, tipe/null-safety, API, async, lifecycle, koordinat, integrasi file, workflow YAML, trigger, dan lokasi artifact.
+- Jalankan formatter check, analyzer, tes, serta pemeriksaan output lokal bila tool tersedia. Bila Flutter/Dart CLI tidak tersedia, katakan jelas bahwa preflight lokal tidak dilakukan; jangan mengklaim lulus.
+- Docs-only tidak membutuhkan Actions. Untuk perubahan source, satu batch pada satu SHA dan satu run validasi gabungan adalah default. Jika run gagal, baca log dan perbaiki penyebab sebelum run berikutnya.
+- Periksa artifact dan SHA sebelum menyebut deliverable tersedia. CI lulus bukan penerimaan visual/perangkat.
 
 ## Urutan otoritas
+
 1. Instruksi terbaru pengguna yang eksplisit.
 2. SPEC.md dan DECISION_LOG.md.
-3. ACTIVE_WORK.md untuk status implementasi.
-4. Source, tests, workflow, dan Actions aktual pada branch aktif.
-5. Arsip eksperimen dan ringkasan chat.
-
-CI lulus bukan penerimaan visual. Preview statis bukan bukti gerakan sudah benar.
+3. ACTIVE_WORK.md untuk checkpoint status implementasi.
+4. Source, tests, workflow, Actions, dan artifact live pada branch aktif.
+5. Dokumen rancangan/arsip dan ringkasan chat.
