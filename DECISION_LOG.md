@@ -33,7 +33,7 @@ Dokumen ini hanya menyimpan keputusan yang masih berlaku dan penolakan penting. 
 - Bingkai dicetak terakhir: kiri atas → kanan atas → kanan bawah → kiri bawah → kembali kiri atas; cepat dan berkesinambungan tanpa berhenti di sudut.
 - Untuk sheet 4/5/6, urutan slot diacak satu kali sebelum mencetak sheet, setiap slot digunakan tepat sekali, dan posisi fisik template tidak berubah. Contoh: 4 slot 3→2→1→4; 5 slot 4→1→5→2→3; 6 slot 5→2→6→1→4→3. Jangan menyusun ulang slot menjadi urutan terdekat.
 - Kertas tidak bergerak antar-kartu. Setelah semua slot sheet penuh, printhead/rakitan kembali ke posisi standby; baru setelah itu kertas feed sekali. Return dan feed tidak overlap. Satu feed membawa sheet penuh/kartu ke curl dan menyiapkan lembar kosong berikutnya.
-- Kartu harus mengikuti kontur/perspektif curl, berhenti diam dalam kotak oranye muka curl, dan tidak melewati garis atas sekitar Y=1300. Zona transisi sekitar Y=1220–1300 dan muka curl sekitar Y=1300–1436.
+- Kartu terakhir yang dicetak pada lembar aktif harus mengikuti kontur/perspektif curl, tetap terlihat, dan berhenti diam dalam kotak oranye muka curl tanpa melewati batas atas sekitar Y=1300. Kartu-kartu sebelumnya yang berada di bawah/di belakang kartu terakhir masuk ke balik body, tertutup progresif, lalu menghilang. Zona transisi sekitar Y=1220–1300 dan muka curl sekitar Y=1300–1436.
 - Performa ringan adalah syarat mutlak tanpa mengurangi kualitas visual/ketajaman/perspektif/kelancaran. Setiap Actions run yang mengubah atau memvalidasi gerakan Task 1 wajib membuat APK debug installable dari SHA yang sama; PNG juga wajib dalam run yang sama bila visual dinilai.
 - Geometri dan standby tetap mengikuti mapping v2. Video menjadi referensi visual kualitatif; angka lintasan/timing/kecepatan runtime tidak disalin.
 - Titik/koordinat rinci, jarak, timing, akselerasi, micro-stutter, kurva sudut, profil return, serta algoritme deformasi/occlusion belum diputuskan. Usulan 2D Canvas dengan deformasi lokal pernah dibahas, tetapi tidak boleh dianggap persetujuan pengguna atas implementasi spesifik.
@@ -112,8 +112,18 @@ Tambahkan entri hanya untuk keputusan baru yang dikonfirmasi pengguna, perubahan
 - Run #71 lulus CI tetapi preview visual tidak diterima. Implementasi yang menggeser seluruh node mesh secara seragam bukan deformasi permukaan dan tidak boleh menjadi dasar solusi final.
 - Branch `m2/task1-grid-canvas2d-clean-20270102` tetap disimpan pada HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d` sebagai rekam jejak; jangan force-reset, tambahkan patch, atau port kode darinya.
 - Checkpoint pemulihan yang dipilih adalah `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`. SHA ini adalah checkpoint sebelum Run #71, bukan baseline kosong: ia memuat helper grid 15×11/tes Run #66. Data grid harus dicocokkan kembali dengan aset referensi sebelum dipakai. `40c493bc9db722150f525aff672908ae596ce8da` tetap menjadi baseline pembanding.
-- Metode yang dipilih: satu 2.5D textured mesh pada satu Canvas 2D dengan deformasi koordinat titik yang benar-benar mengikuti material. Tidak menambah engine 3D/physics/renderer/controller/Ticker kedua.
-- Kertas harus berlanjut masuk ke belakang body dan menghilang; tidak ada pembalikan ke luar di akhir grid.
+- Pendekatan B yang sedang diuji adalah satu 2.5D textured mesh pada satu Canvas 2D untuk raster artwork transparan di atas background resmi yang tetap utuh. Ini eksperimen, bukan metode final yang sudah disetujui. Tidak menambah engine 3D/physics/renderer/controller/Ticker kedua.
+- Saat satu lembar penuh di-feed, kartu-kartu sebelumnya masuk ke belakang body dan menghilang secara progresif; kartu terakhir tetap terlihat dan berhenti di kotak oranye muka curl dengan batas atas sekitar Y=1300. Tidak ada pembalikan ke luar di akhir grid.
 - Performa ringan adalah syarat. Cache tekstur; hindari decode/komposisi bitmap setiap frame dan efek mahal yang tidak diperlukan. Tidak ada klaim performa sebelum pengukuran di perangkat.
 - Tahap 1 dan 2 tetap PNG-only; satu batch koheren, audit lengkap sebelum satu commit/Actions run. Dokumentasi ini tidak memerlukan Actions.
 - Detail pemulihan, metode, batas performa, dan prompt handoff ada di `TASK1_RECOVERY_PLAN.md`.
+
+
+## Keputusan pengguna — percobaan teknis harus terisolasi pada baseline bersih (2 Januari 2027)
+
+- Pengguna meminta pendekatan eksperimen tidak mencemari kode lain atau baseline. Setiap pendekatan harus dibuat pada branch tersendiri dari checkpoint bersih yang sama.
+- SHA baseline: d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65. Branch m2/task1-paper-surface-rebuild-20270102 dibekukan sebagai penunjuk baseline; jangan commit percobaan ke branch ini.
+- Pendekatan B diuji pada m2/task1-approach-b-artwork-mesh-20270102, dibuat langsung dari baseline. Jika gagal, pertahankan branch B sebagai rekam jejak dan buat pendekatan berikutnya dari SHA baseline yang sama.
+- Pendekatan B hanya mengubah cara raster artwork transparan dipetakan melalui mesh pada Canvas 2D. Background statis resmi dipertahankan utuh; tidak memerlukan clean plate dan tidak boleh diedit.
+- Pendekatan B masih eksperimen. Tidak ada penerimaan visual/teknis sampai PNG runtime aktual dinilai pengguna. Jangan menganggap pendekatan ini mengubah persyaratan perilaku feed/kartu.
+- Satu Canvas renderer, satu controller/timebase/Ticker, cache raster, dua tahap geometri PNG-only, dan satu batch implementasi/Actions validation tetap berlaku.

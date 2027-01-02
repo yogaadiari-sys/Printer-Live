@@ -69,3 +69,8 @@ Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komp
 ## Addendum pemulihan Task 1 — 2 Januari 2027
 
 Peta mekanisme v2 tetap berlaku apa adanya. Persetujuan mekanisme ini tidak membuktikan atau menyetujui geometri kertas/curl Task 1. Implementasi permukaan kertas setelah Run #71 sedang dibangun ulang melalui satu 2.5D textured mesh pada Canvas 2D; lihat `TASK1_RECOVERY_PLAN.md`. Jangan mengubah anchor, asset bounds, posisi standby, atau sambungan v2 ketika memperbaiki geometri kertas.
+
+
+## Klarifikasi hasil akhir feed kartu — 2 Januari 2027
+
+Geometri mekanisme v2 dan posisi standby tidak berubah. Untuk perilaku feed lembar Free/Small: setelah semua slot dicetak dan rakitan kembali standby, satu feed dilakukan. Kartu terakhir yang dicetak tetap terlihat dan berhenti di kotak oranye muka curl (batas atas sekitar Y=1300). Kartu-kartu sebelumnya yang berada di bawah/di belakang kartu terakhir masuk ke balik body, tertutup progresif, lalu menghilang. Jangan menafsirkan bahwa seluruh lembar atau kartu terakhir ikut hilang. Klarifikasi ini hanya menjelaskan perilaku kartu/feed; tidak mengubah anchor, bounds, atau posisi mekanisme v2.

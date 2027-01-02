@@ -55,7 +55,7 @@ Dokumen ini menyimpan keputusan perilaku gerak yang sudah disetujui pengguna. Pa
 
 - Lingkungan printer, meja, dan rel tetap statis.
 - Kertas beserta seluruh artwork/kartu yang sudah dicetak bergerak bersama menuju curl saat feed.
-- Kartu mengikuti kontur dan perspektif permukaan. Hasil akhir kartu berhenti diam di area muka curl dalam batas kotak oranye pengguna; bagian kartu tidak boleh melewati batas atas muka curl sekitar Y=1300.
+- Kartu terakhir yang dicetak pada lembar aktif mengikuti kontur dan perspektif permukaan, tetap terlihat, lalu berhenti diam di area muka curl dalam batas kotak oranye; bagian atasnya tidak boleh melewati batas sekitar Y=1300. Kartu-kartu sebelumnya yang berada di bawah/di belakangnya terus masuk ke balik body dan menghilang progresif.
 - Bibir curl boleh menutupi bagian kartu secara progresif saat kertas masuk. Itu efek yang disengaja, bukan clipping rusak, selama kontur dan proporsi benar.
 - Tidak boleh terlihat seam, gap, overlap, perubahan lebar, tekstur yang tidak menyatu, atau kartu melayang/menembus/terlihat seperti stiker.
 - Semua angka feed, lintasan, timing, speed, acceleration, radius, dan deformasi yang belum disetujui harus dirancang serta diuji dari nol.
@@ -88,14 +88,16 @@ Dokumen ini menyimpan keputusan perilaku gerak yang sudah disetujui pengguna. Pa
 
 - Jangan menambal branch Run #71. Bekukan branch tersebut pada HEAD `8268844`.
 - Bangun ulang pada branch baru dari checkpoint pre-Run #71 `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, setelah audit read-only. Checkpoint ini memuat helper grid 15×11/tes Run #66 dan bukan baseline kosong; validasi titik terukurnya terhadap grid asli. Baseline pembanding `40c493bc9db722150f525aff672908ae596ce8da`.
-- Branch baru yang direncanakan: `m2/task1-paper-surface-rebuild-20270102`; belum dibuat.
+- Branch m2/task1-paper-surface-rebuild-20270102 sudah dibuat dari SHA d43810d sebagai baseline bersih dan dibekukan; jangan commit percobaan ke sana.
+- Branch m2/task1-approach-b-artwork-mesh-20270102 sudah dibuat dari SHA d43810d untuk eksperimen B; belum ada perubahan source.
 - Jangan port kode dari `m2/engine-player-foundation-20270101` atau `archive/rejected-m2-task1-attempt-20270102`.
 
 ## 10. Metode geometri dan batas performa
 
-- Gunakan satu 2.5D textured mesh dalam satu Flutter Canvas 2D yang sudah ada. Mesh harus berubah bentuk melalui pemetaan posisi setiap titik berdasarkan koordinat material; translasi seluruh mesh bukan solusi.
-- Satu permukaan yang sama harus berjalan dari bidang datar ke transisi, muka curl, lalu underside masuk ke belakang printer. Feed terus ke belakang hingga tertutup body; tidak kembali keluar di akhir grid.
-- Layer environment/clean plate, paper texture, dan front-lip/body occluder harus benar-benar mendukung komposit kontinu. Clean plate dari rekonstruksi sintetis Run #71 belum diterima.
+- Pendekatan B yang sedang diuji: satu raster artwork transparan dipetakan melalui satu 2.5D textured mesh pada Flutter Canvas 2D, sedangkan background resmi tetap utuh dan statis. Ini eksperimen, bukan keputusan teknis final.
+- Mesh harus memakai pemetaan koordinat material dan posisi titik yang benar-benar berubah; translasi seragam seluruh raster bukan solusi.
+- Uji apakah artwork dapat tampak tercetak menyatu pada bidang kertas dan mengikuti transisi/muka curl tanpa mengubah background. Occlusion harus membuat kartu-kartu sebelumnya menghilang di balik body, tetapi kartu terakhir tetap terlihat di kotak oranye curl.
+- Tidak diperlukan clean plate pada pendekatan B. Jangan edit, pisahkan atau buat ulang background resmi.
 - Cache gambar/tekstur setelah load/decode. Jangan membuat bitmap, decode asset, atau raster ulang artwork setiap frame. Tidak menambah renderer, controller/timebase/Ticker, physics engine, blur/saveLayer mahal, atau jalur gambar paralel.
 - Pilih kerapatan mesh secukupnya berdasarkan grid asli. Tidak perlu engine 3D atau simulasi fisika penuh.
 - Metode ini dipilih karena berpotensi menjaga biaya rendering tetap rendah, tetapi performa APK **belum terbukti**. Jangan membuat klaim FPS/RAM tanpa pengukuran pada HP.
@@ -116,3 +118,12 @@ Dokumen ini menyimpan keputusan perilaku gerak yang sudah disetujui pengguna. Pa
 - Tahap 2 baru dimulai setelah Tahap 1 diterima; artwork Run #53 harus dipertahankan tanpa redraw.
 - Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima.
 - Urutan gerak, parameter runtime, dan geometri mekanisme yang sudah disetujui tetap mengikuti dokumen ini dan peta mekanisme v2; keputusan teknis baru tidak boleh membuka ulang desain yang sudah diterima.
+
+
+## 13. Isolasi pendekatan eksperimen Task 1
+
+- Baseline bersih d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 ditandai branch m2/task1-paper-surface-rebuild-20270102 dan harus dibiarkan tidak berubah.
+- Eksperimen B hanya di branch m2/task1-approach-b-artwork-mesh-20270102, dibuat langsung dari baseline tersebut. Pendekatan baru setelah B gagal juga harus dibuat dari SHA baseline, bukan dari branch gagal.
+- Pendekatan B memetakan raster artwork transparan dengan mesh di atas background resmi statis; background tidak diubah dan tidak diperlukan clean plate.
+- Kartu terakhir di lembar tetap terlihat dan berhenti di kotak oranye muka curl; kartu sebelumnya yang masuk ke balik body menghilang progresif.
+- Dua tahap geometri tetap PNG-only; Tahap 2 menunggu penerimaan Tahap 1. Gerakan mencetak menunggu kedua tahap diterima.

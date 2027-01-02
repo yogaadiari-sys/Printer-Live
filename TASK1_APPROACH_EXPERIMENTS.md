@@ -1,0 +1,63 @@
+# TASK1_APPROACH_EXPERIMENTS — Isolasi pendekatan geometri Task 1
+
+Tanggal pembaruan: 2 Januari 2027
+
+Dokumen ini mengatur percobaan teknis untuk Task 1 agar pendekatan yang gagal tidak mencemari baseline atau menjadi tambal sulam untuk pendekatan berikutnya.
+
+## Baseline yang tidak boleh diubah
+
+- Baseline SHA: d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65.
+- Branch baseline bernama: m2/task1-paper-surface-rebuild-20270102.
+- Branch baseline harus tetap pada SHA tersebut. Jangan commit source, test, generator, asset, atau workflow percobaan ke sana.
+- Baseline berisi helper grid 15×11 dan tes diagnostik Run #66. Seluruh 165 titik telah dicocokkan terhadap grid asli dan data koordinatnya dapat digunakan. Namun buildVertices(feedOffsetY:) hanya translasi Y seragam dan tidak boleh dianggap deformasi final.
+- Baseline pembanding tanpa helper grid: 40c493bc9db722150f525aff672908ae596ce8da.
+
+## Aturan membuat percobaan baru
+
+1. Buat branch baru langsung dari SHA baseline d43810d, bukan dari percobaan lain.
+2. Satu pendekatan = satu branch, satu set source/test/generator, satu rangkaian bukti.
+3. Lakukan implementasi satu batch koheren pada branch itu. Jangan membuat micro-commit untuk variasi kecil.
+4. Jika pendekatan gagal secara teknis atau visual, bekukan branch tersebut sebagai bukti. Jangan menambal cabang gagal menjadi pendekatan berbeda. Pendekatan berikutnya dimulai dari d43810d.
+5. Hanya kode dari pendekatan yang diterima pengguna secara visual dan lolos audit teknis yang boleh dipertimbangkan untuk integrasi berikutnya. Jangan merge/port sebelum persetujuan.
+6. Jangan menyentuh branch baseline, branch Run #71, source M1/main, branch engine lama, atau arsip rejected.
+7. Pendekatan B yang sekarang diuji bukan keputusan produk atau solusi final. Ia adalah hipotesis implementasi yang harus dibuktikan lewat PNG runtime.
+
+## Daftar percobaan
+
+| Pendekatan | Branch | Base SHA | Status |
+|---|---|---|---|
+| Run #71 — translasi seluruh grid | m2/task1-grid-canvas2d-clean-20270102 | riwayat branch sendiri | Ditolak visual; dibekukan. |
+| B — mesh hanya pada raster artwork | m2/task1-approach-b-artwork-mesh-20270102 | d43810d | Branch dibuat; source belum diubah; belum diuji. |
+| C — pendekatan alternatif | Belum dibuat | Harus d43810d | Hanya dibuat bila B gagal; tentukan berdasarkan bukti kegagalan B. |
+
+## Pendekatan B — artwork mesh di atas background statis
+
+Hipotesis: kartu dapat terlihat seperti benar-benar dicetak dan mengikuti curl dengan memetakan satu raster artwork transparan 1536×1536 melalui 2.5D textured mesh pada satu Flutter Canvas 2D, sementara background resmi (printer, meja, kertas, curl) tetap utuh dan statis.
+
+Yang berubah: hanya cara raster artwork transparan dipetakan/ditampilkan pada koordinat material yang berbeda.
+
+Yang tidak berubah: background resmi; geometri printer/meja/rel; layout dan artwork Run #53; mekanisme v2; satu Canvas renderer; satu controller/timebase/Ticker; pipeline cache raster.
+
+Batas jujur eksperimen: pendekatan ini adalah ilusi komposit artwork di atas permukaan kertas/curl yang telah tampak pada background statis. Ia bukan simulasi fisik bahwa bitmap seluruh lembar kertas berubah bentuk. Apakah ilusi ini cukup meyakinkan harus dibuktikan visual. Bila tidak, tolak B dan mulai C dari baseline yang sama.
+
+Pendekatan B tidak memerlukan clean plate. Jangan menghapus, memisahkan, mengedit, atau membuat ulang background resmi.
+
+### Urutan pembuktian B
+
+1. Verifikasi grid dan koordinat material dari helper.
+2. Gunakan raster diagnostik transparan (garis grid, batas kartu, dan pola yang membuat stretch terlihat); jangan integrasikan ulang artwork Run #53 pada Tahap 1.
+3. Petakan raster melalui satu mesh; jangan gunakan offset seragam atau sekadar transformasi global.
+4. Pertahankan perspektif/lebar permukaan, bentuk tepi kartu, garis/frame, dan keterbacaan. Tidak boleh tampak seperti stiker, melayang, menembus atau terdistorsi berlebihan.
+5. Uji feed: kartu-kartu sebelumnya masuk ke balik body dan menghilang progresif; kartu terakhir tetap terlihat serta berhenti di kotak oranye muka curl, tepi atas sekitar Y=1300 atau lebih rendah.
+6. Ekspor PNG dari painter runtime aktual: idle, grid, transisi, curl, beberapa posisi feed, occlusion, serta posisi akhir. Inspeksi setiap PNG, bukan hanya contact sheet.
+7. Minta penilaian pengguna untuk Tahap 1. Jangan mulai Tahap 2 sebelum diterima.
+
+## Performa dan Actions
+
+- Gunakan 165 titik helper sebagai kandidat resolusi awal, bukan alasan menambah titik tanpa bukti visual.
+- Load/decode raster sekali dan cache; artwork disiapkan sebelum animasi. Jangan decode, parse JSON, generate bitmap, atau compose ulang setiap frame.
+- Per-frame hanya hitung posisi mesh dan lakukan operasi gambar yang perlu.
+- Tidak menambah engine 3D/physics penuh, renderer, controller, ticker, atau jalur render kedua.
+- Tahap 1/2 PNG-only: BUILD_APK=false, tanpa [device-eval].
+- Sebelum satu commit: audit import/tipenya, formatter, analyzer, semua test/fixture, manifest/archive aset, integrasi painter, workflow, generator dan semua PNG. Lalu satu Actions validation.
+- Perubahan dokumentasi saja tidak memerlukan Actions. Jangan jalankan Actions untuk sekadar update catatan.

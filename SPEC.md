@@ -243,21 +243,22 @@ Ukur atau kalibrasi kecepatan secara terpisah dari bentuk lintasan. Jangan menya
 
 ### Arahan pengguna terbaru — feed kertas dan kartu menuju curl wajib
 
-- Gambar `PFP_Printer_Static_Background_With_Paper.png` (1536 × 1536) tetap menjadi sumber tampilan awal yang telah disetujui; jangan mengganti atau mendesain ulang printer, meja, kertas, atau curl.
-- Ketika fase feed berlangsung, lembar bergerak mengikuti perilaku pada video referensi. Artwork kartu yang sudah tercetak tetap melekat pada lembar dan bergerak bersama kertas hingga masuk ke zona curl. Jangan membuat kartu baru atau membuat artwork menghilang mendadak di batas bidang datar.
-- Lingkungan printer, meja, dan rel pemandu tetap diam. Feed kertas, artwork yang ikut bergerak, serta occlusion/curl harus menjadi bagian dari satu timeline dan satu Canvas renderer; jangan membuat ticker atau renderer khusus kertas.
-- Hasil komposit pada keadaan awal harus tetap cocok dengan background dan preview yang telah diterima. Pemisahan layer atau geometri baru hanya boleh menjadi sarana teknis untuk gerak, bukan perubahan tampilan.
-- Fakta source saat checkpoint ini: background runtime masih menyatukan bidang kertas dan curl dalam satu bitmap. Pemisahan layer lingkungan, bidang kertas, dan penutup/occlusion curl perlu diaudit. Metode final untuk membentuk tekukan harus dipilih berdasarkan kesetiaan visual dan uji performa; belum dianggap disetujui hanya karena dicatat di sini.
-- Kertas dan kartu harus mengikuti perspektif bidang utama dan lengkungan. Menggeser raster kartu datar saja boleh ditolak bila terlihat mengambang, menembus, atau tidak menyatu dengan permukaan.
-- **Klarifikasi penerimaan 2 Januari 2027:** ketika lembar masuk ke curl, bibir curl memang diharapkan menutupi sebagian kartu secara progresif sehingga kartu tampak menggulung dan masuk ke balik lengkungan. Ini bukan kesalahan clipping. Penilaian harus membedakan occlusion yang mengikuti kontur kertas dari potongan yang salah. Proporsi/ukuran kartu harus tetap meyakinkan pada permukaan, sedangkan bagian kartu yang tertutup harus mengikuti batas bibir curl yang benar.
-- Gambar latar dan semua layer yang disiapkan harus dimuat/didekode sekali lalu digunakan ulang; jangan decode ulang atau membangun bitmap besar pada setiap frame.
+- Gambar PFP_Printer_Static_Background_With_Paper.png (1536×1536) adalah background resmi dan tidak boleh diedit, dihapus kertasnya, dibuat ulang, atau diganti.
+- Setelah semua slot satu lembar aktif selesai dicetak, printhead/rakitan kembali ke standby. Setelah return selesai, kertas feed satu kali; artwork yang telah dicetak tetap mengikuti permukaan menuju curl.
+- Lingkungan printer, meja, dan rel pemandu tetap diam. Semua rendering tetap dalam satu Canvas renderer dan satu timeline/controller/Ticker.
+- Hasil idle harus tetap cocok dengan background resmi dan komposisi statis Run #53. Teknik geometri hanya sarana visual, bukan alasan mengubah desain.
+- Perilaku akhir: kartu terakhir yang dicetak pada lembar aktif tetap terlihat dan berhenti di area muka curl dalam kotak oranye, dengan tepi atas tidak melewati batas atas kotak (sekitar Y=1300). Kartu-kartu sebelumnya yang berada di bawah/di belakang kartu terakhir masuk ke balik body, tertutup secara progresif, lalu menghilang.
+- Jangan membuat seluruh lembar/kartu menghilang sekaligus. Jangan menghilangkan kartu terakhir. Tidak ada lengkungan balik keluar di ujung jalur.
+- Kartu harus terlihat seperti hasil cetak yang menyatu dengan kertas, mengikuti perspektif dan kontur curl. Hindari kesan stiker, melayang, menembus, seam, overlap atau distorsi tidak wajar.
+- Metode teknis geometri belum diterima secara visual. Percobaan B memetakan raster artwork saja dengan mesh di atas background statis; ini eksperimen, bukan persetujuan produk. Detail isolasi branch ada di TASK1_APPROACH_EXPERIMENTS.md.
+- Semua raster/texture harus di-load/decode satu kali lalu di-cache. Jangan decode ulang atau membangun bitmap besar setiap frame.
 
 ### Posisi akhir kartu tergulung — batas wajib dari peta pengguna 2 Januari 2027
 
-- Setelah tergulung, kartu berhenti dan diam di area oranye bertanda `MUKA CURL / LENGKUNG DEPAN` pada gambar peta geometri 1536×1536.
-- Muka curl berada kira-kira pada rentang Y=1300–1436. Batas tertinggi posisi akhir adalah garis oranye paling atas kotak muka curl (sekitar Y=1300); kartu tidak boleh melewati garis itu ke arah atas. Zona transisi lengkung Y≈1220–1300 berada di atas muka curl dan bukan area parkir akhir.
-- Seluruh kartu harus mengikuti kontur, perspektif, dan permukaan curl secara realistis, tidak terlihat seperti stiker/gambar datar yang ditempel, melayang, menembus kertas, terdistorsi tidak wajar, atau keluar dari bidang oranye.
-- Setelah mencapai posisi akhir, kartu diam di curl dan tidak terus feed melewati area tersebut atau menghilang di balik badan printer. Batas ini berlaku untuk hasil akhir dari seluruh profil kartu.
+- Kartu terakhir yang dicetak pada lembar aktif berhenti dan tetap terlihat di area oranye MUKA CURL / LENGKUNG DEPAN.
+- Muka curl berada kira-kira pada rentang Y=1300–1436. Batas tertinggi kartu terakhir adalah garis oranye paling atas kotak muka curl (sekitar Y=1300); kartu tidak boleh melewati garis itu ke arah atas. Zona transisi Y≈1220–1300 bukan area parkir akhir.
+- Kartu terakhir mengikuti kontur dan perspektif curl serta harus tetap terlihat pada keadaan akhir. Sebagian boleh tertutup sesuai kontur bibir curl, tetapi kartu tersebut tidak boleh hilang di balik body.
+- Kartu-kartu sebelumnya bergerak terus ke belakang dan tertutup body secara progresif sampai menghilang.
 
 ### Pemetaan proyeksi geometri awal bidang kertas — hasil ukur 31 Desember 2026
 
@@ -348,7 +349,7 @@ GIF tersebut hanya pergantian antar-preview layout untuk membandingkan template,
 
 - Artwork kartu harus tampak tercetak pada bidang kertas yang terlihat di latar, bukan seperti gambar yang melayang atau ditempel sebagai kartu datar di atas foto.
 - Posisi, ukuran, perspektif, dan batas kartu harus mengikuti bidang kertas serta lengkungan depan yang sudah tampak pada gambar latar.
-- Saat hasil cetak mencapai area lengkungan, tampilannya harus menyesuaikan bentuk permukaan. Jangan hanya menggeser gambar kartu datar melewati lengkungan karena itu akan terlihat mengambang atau menembus kertas.
+- Saat hasil cetak mencapai area lengkungan, tampilannya harus menyesuaikan bentuk permukaan. Pendekatan B yang diuji memetakan raster artwork transparan dengan mesh sementara background resmi tetap statis; ia hanya diterima bila visualnya meyakinkan dan kartu terakhir tetap terlihat.
 - Perubahan bentuk hanya diterapkan sejauh diperlukan pada area lengkung. Jaga artwork, bingkai, dan teks tetap terbaca serta tidak tampak melebar, menebal, terpotong, atau berubah proporsi secara tidak wajar.
 - Siapkan geometri atau parameter yang diperlukan sebelum animasi bila memungkinkan. Gunakan cara Canvas 2D paling sederhana yang menghasilkan tampilan meyakinkan; hindari simulasi fisika penuh, decode ulang, atau pembuatan bitmap besar setiap frame.
 - Area hitam dan tepi depan latar/kertas harus dihormati sebagai batas perspektif. Jangan menggambar bagian kartu di luar permukaan kertas.
@@ -435,7 +436,7 @@ Satu implementasi tidak dianggap selesai hanya karena analyzer atau unit test lu
 ### Kertas, curl, dan mekanik
 
 - Gambar latar resmi adalah sumber bentuk awal. Saat fase feed, kertas serta artwork yang telah tercetak bergerak menuju curl; lingkungan dan rel tetap diam.
-- Kartu yang tergulung harus berhenti dan diam di kotak oranye `MUKA CURL / LENGKUNG DEPAN`; posisi akhir tidak boleh melewati garis oranye atas area muka curl.
+- Kartu terakhir yang dicetak pada lembar aktif harus berhenti dan tetap terlihat di kotak oranye MUKA CURL / LENGKUNG DEPAN; posisi akhirnya tidak boleh melewati garis oranye atas area muka curl. Kartu-kartu sebelumnya tertutup body dan menghilang secara progresif.
 - Kartu tampak menyatu dengan permukaan kertas, mengikuti perspektif dan lengkungan tanpa efek melayang, menembus, atau berubah bentuk secara aneh. Kartu tergulung diam di dalam batas kotak oranye muka curl dan tidak melewati batas atasnya.
 - Rol horizontal paling atas yang menyatu pada latar tetap diam. Crossbar lintang kedua masuk ke lubang besar bagian dalam pada kedua slider dan terpasang pada dua kuping hitam printhead. Crossbar dan kedua slider bergerak naik-turun bersama mengikuti rel statis; panjang batang menyesuaikan jarak lubang slider yang melebar ke arah bawah. Printhead bergerak kiri-kanan di sepanjang batang crossbar.
 - Tidak ada latar/bercak transparansi yang kotor di PNG komponen dinamis.
@@ -908,3 +909,12 @@ Status branch, kode yang sudah ada, validasi terbaru, artifact, dan pekerjaan ak
 ## 17. Catatan pemulihan implementasi Task 1
 
 Persyaratan produk dan urutan dua tahap Task 1 tidak berubah. Status implementasi setelah Run #71, checkpoint pemulihan, metode 2.5D textured mesh Canvas 2D, batas performa, dan aturan penghematan Actions dirinci dalam `TASK1_RECOVERY_PLAN.md` dan `TASK1_PAPER_GEOMETRY.md`. Dokumen ini tetap menjadi spesifikasi produk/roadmap; jangan memperlakukan kegagalan implementasi Run #71 sebagai perubahan kebutuhan produk.
+
+
+## 18. Isolasi percobaan geometri Task 1
+
+- Baseline seluruh pendekatan adalah checkpoint d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65, ditandai oleh branch bersih m2/task1-paper-surface-rebuild-20270102. Branch baseline tidak boleh menerima commit percobaan.
+- Setiap pendekatan wajib memiliki branch yang dibuat langsung dari SHA baseline tersebut. Bila percobaan gagal, bekukan branch gagal dan buat pendekatan berikutnya dari baseline, bukan dari branch gagal.
+- Pendekatan B (m2/task1-approach-b-artwork-mesh-20270102) adalah eksperimen artwork-mesh di atas background resmi statis. Ia belum menjadi keputusan teknis final atau penerimaan visual. Jangan mengedit/menghapus background atau membuat clean plate untuk eksperimen ini.
+- Tujuan Tahap 1 adalah membuktikan grid/mapping/occlusion dengan PNG runtime aktual. Tahap 2 baru mengintegrasikan artwork Run #53 setelah Tahap 1 diterima.
+- Detail branch, prosedur uji, dan kriteria penolakan ada di TASK1_APPROACH_EXPERIMENTS.md. Perubahan dokumen ini tidak mengubah kontrak produk lain.

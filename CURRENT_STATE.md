@@ -4,60 +4,73 @@ Tanggal pembaruan: 2 Januari 2027
 
 ## Status utama
 
-- Repository: `yogaadiari-sys/Printer-Live`.
+- Repository resmi: yogaadiari-sys/Printer-Live.
 - M1 selesai. M2 Task 1 Free/Gift Small aktif.
-- Tahap 1 geometri kertas **belum selesai dan belum diterima pengguna**. Tahap 2 artwork belum dimulai. Gerakan mencetak belum dimulai.
-- Status pemulihan setelah Run #71: keputusan sudah disetujui pengguna dan dicatat di `TASK1_RECOVERY_PLAN.md`; branch pemulihan baru belum dibuat.
-- Branch `main` tidak berubah pada source aplikasi selama Run #67–#71.
+- Task 1 Tahap 1 belum selesai/diterima. Tahap 2 belum dimulai. Gerakan mencetak belum boleh dimulai.
+- Run #71 lulus formatter/analyzer/30 tes, tetapi hasil visual ditolak. Tidak ada APK atau pengukuran perangkat dari run tersebut.
+- Dokumentasi eksperimen dan baseline diselaraskan. Tidak ada perubahan source aplikasi, commit implementasi, atau Actions akibat pembaruan dokumentasi ini.
 
-## Branch dan checkpoint — diverifikasi 2 Januari 2027
+## Branch dan checkpoint
 
 | Branch/ref | HEAD / SHA | Status |
 |---|---|---|
-| `main` | `f32b37aca6b1b616ad2e575b2c61530b91cb8288` (README-only docs commit) | Source aplikasi M1 tetap identik dengan tree `af425987886ab975c95d4b1d1b9694a16dcd0b08`; jangan ubah source aplikasi. |
-| `project-notes` | Periksa live HEAD | Branch dokumentasi. |
-| `m2/task1-grid-canvas2d-clean-20270102` | `826884467a72cf627e6c5b4b949d2344aea39a4d` | Berisi implementasi Run #71 yang tidak diterima secara visual. Bekukan; jangan tambal atau lanjutkan. |
-| Checkpoint pre-Run #71 | `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65` | Titik pemulihan terpilih; helper grid/tes Run #66 perlu diaudit. |
-| Baseline pembanding | `40c493bc9db722150f525aff672908ae596ce8da` | Leluhur dua commit dari checkpoint; tanpa helper grid Run #66. |
-| `archive/rejected-m2-task1-attempt-20270102` | `4d6e884303bc26dde3867d6463d2ea55daeb7c33` | Arsip percobaan terdahulu; berbeda dari branch Run #71. |
-| `m2/engine-player-foundation-20270101` | `cd5f5d52ddc61222b4ab3a819a1d17c8b797eb9e` | Percobaan lama; jangan port implementasinya. |
+| main | f32b37aca6b1b616ad2e575b2c61530b91cb8288 | Source aplikasi M1 tidak diubah. README boleh memuat status proyek; source M1 jangan disentuh. |
+| project-notes | Periksa live HEAD | Dokumen status dan keputusan proyek. |
+| m2/task1-grid-canvas2d-clean-20270102 | 826884467a72cf627e6c5b4b949d2344aea39a4d | Implementasi Run #71 ditolak visual; bekukan. |
+| m2/task1-paper-surface-rebuild-20270102 | d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Baseline pemulihan bersih yang dibekukan; jangan commit percobaan. |
+| m2/task1-approach-b-artwork-mesh-20270102 | d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Branch eksperimen B dari baseline yang sama; source belum diubah. |
+| Baseline pembanding | 40c493bc9db722150f525aff672908ae596ce8da | Leluhur sebelum helper grid Run #66. |
+| archive/rejected-m2-task1-attempt-20270102 | 4d6e884303bc26dde3867d6463d2ea55daeb7c33 | Arsip percobaan; jangan port implementasi. |
+| m2/engine-player-foundation-20270101 | cd5f5d52ddc61222b4ab3a819a1d17c8b797eb9e | Percobaan lama; jangan port implementasi. |
 
-## Run #71 — status teknis dan visual terpisah
+## Audit grid dan source
 
-- Workflow run ID `53267999723`, [GitHub Actions Run #71](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53267999723).
-- Source commit pemicu: `398a683bcdf719bf48252d25279b4309da4028`.
-- Hasil Actions: **SUCCESS** — formatter, analyzer, dan 30 Flutter tests lulus.
-- Sesudah run, workflow membuat auto-sync commit `826884467a72cf627e6c5b4b949d2344aea39a4d`; itulah HEAD branch saat ini.
-- Artifact: `pfp-m2-visual-previews-71`, ID `18453297723`, 32 PNG, ZIP sekitar 31,7 MB. Artifact dipakai dan seluruh preview penting telah diperiksa.
-- Visual **tidak diterima**. Mesh menggeser semua titik secara seragam, bukan mendeformasi permukaan menjadi transisi/curl/underside. Preview hanya menunjukkan pergeseran kertas dan occlusion, bukan permukaan kontinu yang benar-benar masuk ke belakang body.
-- Layer hasil Run #71 juga belum dianggap final: clean plate meja dibuat dengan rekonstruksi sintetis yang belum terbukti menyatu, sementara front-lip/occlusion masih didekati dengan crop, bukan layer/mask independen yang mengikuti geometri.
-- `BUILD_APK=false`; tidak ada APK dan tidak ada tes performa pada perangkat.
+- File acuan: Library /PFP Printer - Aset APK Baru/Task1_Paper_Surface_Grid_Reference.webp, WEBP RGB 1536×1536.
+- Seluruh 165 titik helper grid 15×11 telah diperiksa overlay terhadap titik persilangan garis pada gambar asli. Data koordinat helper pada checkpoint dapat dipertahankan.
+- Tes lama memeriksa jumlah titik, triangle winding, corner lookup, dan pembuatan vertices. Tes tersebut tidak membuktikan deformasi final atau perilaku feed.
+- PrinterPaperSurfaceGrid.buildVertices() pada checkpoint hanya memberi translasi Y seragam; jangan gunakan sebagai deformasi final.
+- PrinterArtworkComposer sudah dapat menyiapkan satu raster artwork transparan 1536×1536 sebelum animasi.
+- PrinterStage masih menggambar artwork dengan drawImageRect secara datar; mesh artwork belum terintegrasi.
+- PrinterEngineCanvas memiliki satu SingleTickerPrintController/Ticker, tetapi masih memerlukan resolver frame. Jangan menambah controller/Ticker kedua.
+- main.dart pada branch M2 saat ini membuka layar pengaturan antrean; stage/engine belum terintegrasi ke layar aplikasi utama.
+- Background runtime resmi tetap satu bitmap yang menyatukan printer, meja, kertas, dan curl. Pendekatan B tidak memerlukan clean plate dan tidak boleh mengedit background ini.
 
-**Makna:** Run #71 lulus pemeriksaan kode/tes, tetapi gagal sebagai bukti geometri visual Tahap 1. Jangan menganggap Actions SUCCESS sebagai persetujuan visual.
+## Run #71
 
-## Titik pemulihan
+- Workflow run ID 53267999723; hasil teknis SUCCESS untuk formatter/analyzer/30 tes.
+- Source commit pemicu 398a683bcdf719bfbb48252d25279b4309da4028; workflow auto-sync final HEAD 826884467a72cf627e6c5b4b949d2344aea39a4d.
+- Artifact pfp-m2-visual-previews-71, ID 18453297723, berisi 32 PNG.
+- Visual ditolak: implementasi hanya menggeser seluruh titik dengan offset Y seragam; tidak membentuk permukaan kontinu. Rekonstruksi meja sintetis dan crop occlusion juga tidak diterima.
+- Jangan menambal, melanjutkan, cherry-pick, atau force-reset branch Run #71.
 
-- Pilihan yang disetujui: mulai ulang Task 1 pada branch baru dari `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, bukan menambal HEAD Run #71.
-- SHA `d43810d` merupakan checkpoint tepat sebelum Run #71, bukan baseline kosong. Perbandingan terhadap `40c493b` menunjukkan dua commit pre-Run #71: helper measured grid/tes pada `a53783f` dan auto-format/build-input sync pada `d43810d`.
-- Helper 15×11 pada checkpoint hanya kandidat data pengukuran. Audit terhadap file grid referensi pengguna sebelum reuse. Jika pengukurannya keliru, bangun ulang dari data acuan; gunakan `40c493b` sebagai pembanding, bukan memaksa mempertahankan helper yang salah.
-- Branch baru yang direncanakan: `m2/task1-paper-surface-rebuild-20270102`. Belum dibuat oleh pembaruan dokumentasi ini.
-- Biarkan branch Run #71 pada HEAD `8268844` untuk rekam jejak. Jangan force-reset atau menghapus branch.
+## Perilaku feed/kartu yang benar
 
-## Metode implementasi yang dipilih
+- Setelah semua slot satu lembar aktif selesai dicetak, printhead/rakitan kembali ke standby. Setelah return selesai, satu feed dilakukan.
+- Kartu terakhir yang dicetak pada lembar aktif tetap terlihat dan berhenti di muka curl dalam kotak oranye, dengan batas atas maksimal sekitar Y=1300.
+- Kartu-kartu sebelumnya yang berada di bawah/di belakang kartu terakhir ikut bergerak menuju body, tertutup progresif, lalu menghilang di balik body.
+- Bukan seluruh lembar/kartu yang langsung hilang. Kartu terakhir tidak boleh ikut menghilang. Tidak ada balik keluar di ujung jalur.
+- Kartu harus tampak tercetak menyatu dengan kertas dan mengikuti kontur/perspektif curl.
 
-Gunakan satu 2.5D textured mesh di dalam Canvas 2D yang sama. Pemetaan koordinat material harus kontinu; posisi node mesh berubah secara nonlinier mengikuti bidang datar → transisi (sekitar Y=1220–1300) → curl face (sekitar Y=1300–1436) → underside masuk ke belakang printer. Seluruh lembar tetap kontinu dan tertutup body hingga hilang; jangan membalikkan kertas keluar di baris terakhir.
+## Strategi eksperimen terisolasi
 
-Tidak boleh menambah engine 3D, physics engine penuh, renderer/controller/timebase/Ticker kedua. Load/decode texture satu kali dan cache; jangan membuat bitmap/texture baru atau mengomposisi ulang artwork setiap frame. Hindari blur/saveLayer/allocations mahal yang tidak diperlukan. Gunakan titik mesh secukupnya; 15×11 bukan angka final wajib sebelum dicocokkan dengan grid asli.
+- Baseline untuk seluruh pendekatan: SHA d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65. Branch m2/task1-paper-surface-rebuild-20270102 menjadi salinan bernama untuk baseline dan harus tetap bersih.
+- Eksperimen B hanya dikerjakan pada m2/task1-approach-b-artwork-mesh-20270102, yang dibuat langsung dari SHA baseline.
+- B adalah eksperimen, belum diputuskan berhasil/diterima. PNG Tahap 1 harus menilai apakah ilusi artwork yang tercetak pada kertas dan mengikuti curl cukup realistis, termasuk kartu terakhir tetap terlihat dan kartu sebelumnya menghilang di balik body.
+- Bila B gagal, biarkan branch B sebagai arsip percobaan dan buat branch pendekatan lain langsung dari SHA baseline yang sama. Jangan menambal B untuk mengubahnya menjadi pendekatan lain.
+- Semua implementasi tetap pada branch eksperimen terpisah; tidak mengubah main, M1, baseline, Run #71, atau branch eksperimen lama.
 
-Run #71 menggunakan rekonstruksi sintetis meja yang belum tervalidasi. Clean plate harus diturunkan dari aset nyata dan diperiksa terhadap seam/tekstur/cahaya. Front-lip/body occlusion harus dapat dikontrol sebagai layer/mask yang benar, bukan crop tetap yang tidak mengikuti bentuk.
+## Dua tahap dan gate
 
-## Dua tahap geometri yang tetap berlaku
+1. Tahap 1: validasi grid, mapping permukaan dan curl, mesh artwork diagnostik, perspektif, kontinuitas visual, clipping/occlusion, serta posisi feed sampai kondisi akhir. PNG wajib dari painter runtime aktual.
+2. Tahap 2: setelah Tahap 1 diterima, integrasikan artwork statis Run #53 tanpa menggambar ulang desain. Gunakan mapping yang telah diterima dan verifikasi proporsi, tekstur, curl, serta occlusion.
 
-1. **Tahap 1:** rekonstruksi grid dan pembentukan permukaan kontinu, termasuk layer environment/paper/front-lip, material mapping, transisi, curl face, underside, dan occlusion. PNG aktual dari painter runtime wajib.
-2. **Tahap 2:** integrasi artwork statis Run #53 tanpa menggambar ulang; gunakan mapping yang sama dan verifikasi artwork/paper pada beberapa posisi feed.
+Gerakan mencetak tidak dimulai sebelum Tahap 1 dan Tahap 2 diterima. Tahap geometri PNG-only: BUILD_APK=false, tanpa [device-eval].
 
-Tahap 2 baru dimulai setelah Tahap 1 diterima. Gerakan mencetak baru dimulai setelah kedua tahap diterima.
+## Performa dan Actions
 
-## Satu langkah berikutnya
-
-Lakukan audit read-only terhadap `d43810d`, `8268844`, grid reference, helper, sumber gambar, assets, tests, dan workflow. Tentukan bagian checkpoint yang benar-benar dapat dipertahankan. Setelah audit, buat branch pemulihan baru dari `d43810d` bila helper/data valid, atau gunakan `40c493b` sebagai titik dasar jika tidak. Implementasikan Tahap 1 sebagai satu batch koheren, audit semua sumber kesalahan yang dapat ditemukan sebelum commit, lalu satu Actions run. Jangan mulai Tahap 2, gerakan mencetak, APK, atau ubah `main`.
+- Pertahankan satu Canvas renderer, satu controller/timebase/Ticker, satu jalur render. Load/decode dan cache raster/texture sebelum animasi.
+- Tidak ada decode, pembuatan bitmap, atau komposisi ulang artwork setiap frame.
+- Tidak menambah engine 3D, physics penuh, renderer/controller/Ticker kedua, blur/saveLayer atau efek mahal tanpa kebutuhan terukur.
+- Sebelum commit: audit import, tipe, formatter, analyzer, seluruh tests/fixtures, asset manifest/archive, integrasi painter, workflow dan ekspor PNG.
+- Satu batch implementasi koheren, satu commit, satu Actions validation. Dokumentasi-only tidak memerlukan Actions.
+- Jangan klaim FPS/RAM/APK ringan sebelum pengukuran nyata pada perangkat sasaran.
