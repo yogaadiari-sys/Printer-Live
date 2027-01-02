@@ -4,7 +4,7 @@ Dokumen ini menyimpan perilaku Task 1 yang telah ditetapkan. Status branch dan p
 
 ## 1. Batas pekerjaan
 - Satu mesin dan satu timeline untuk Task 1 Free/Gift Small, Task 2 Gift Large+, dan Task 3 Dedication.
-- Fokus saat ini adalah review visual dan kalibrasi runtime Task 1. Baseline runtime Free/Small sudah diimplementasikan pada SHA b6160d63e58bf94ee1f16967ba5e603fc33fb958 dan lulus [Actions run #3](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53331069243): analyzer tanpa isu dan 17 tes berhasil. Ini belum penerimaan visual/performa perangkat. Preview whole-sheet curl Run #120 tetap diterima. Task 1 baru selesai setelah lintasan cetak, return, integrasi audio, player/catalog M2, dan review perangkat relevan diterima. Jangan mulai Task 2/3 sebelum itu.
+- Fokus aktif adalah review gerakan runtime Task 1 pada perangkat dan penyelesaian audio/player M2. Runtime dasar Free/Small telah diimplementasikan pada SHA 00775d130609181c9d6d591976cb5d88ec630f00 dan lulus [Actions run #5](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53333101571): analyzer bersih, 17 tes engine, 1 tes diagnostik T1–T6, debug APK, pemeriksaan aset, serta upload artifact berhasil. APK masih menunggu review HP pengguna. Audio belum diintegrasikan; player/decoder 16:9 dan test catalog M2 belum selesai. Task 1 belum diterima penuh; jangan mulai Task 2/3.
 - M2 diuji memakai PrintJob sintetis; tidak mengaktifkan queue/consumer produksi, LIVE, atau auto-print.
 - Semua profil memakai satu Canvas renderer, satu controller/timebase/Ticker, satu player/decoder, dan satu audio manager.
 
@@ -19,17 +19,18 @@ Dokumen ini menyimpan perilaku Task 1 yang telah ditetapkan. Status branch dan p
 - Nama setelah foto/ornamen, kiri→kanan, sedikit tersendat seperti tulisan; progres monoton mengikuti printhead.
 - Bingkai terakhir mengitari perimeter clockwise, cepat dan berkesinambungan tanpa jeda di sudut.
 
-## 3.1 Implementasi runtime Task 1 — status awal
+## 3.1 Implementasi runtime Task 1 — baseline terintegrasi, menunggu review perangkat
 
-Baseline runtime awal berada di branch M2 pada SHA b6160d63e58bf94ee1f16967ba5e603fc33fb958. Implementasi menghubungkan satu timeline ke satu controller/Ticker, satu Canvas renderer, dan satu raster sheet global.
+Baseline runtime berada di branch M2 pada SHA 00775d130609181c9d6d591976cb5d88ec630f00.
 
 - Fase artwork berisi lima sapuan aktif L→R, R→L, L→R, R→L, L→R; printhead berpindah turun bertahap di antara sapuan tanpa sapuan balik kosong.
 - Nama dan footer di-reveal L→R dengan stutter ringan. Frame di-reveal terakhir dan dilalui clockwise.
 - Batas antar-kartu adalah event awaitingNextCard: Ticker yang sama berhenti dan dilanjutkan ketika pemanggil memberi sinyal kartu berikutnya. Tidak ada timer tunggu tetap atau curl antar-kartu.
 - Setelah semua slot penuh, return berjalan dua tahap: naik mengikuti rel, lalu bergerak ke tengah standby. Hanya setelah return selesai satu fase whole-sheet curl dijalankan.
-- Reveal memakai klip geometri slot pada raster global. Tidak ada komposisi artwork atau decode aset per frame. Lampu mati pada positioning/transfer/wait/return/curl dan aktif hanya pada sapuan cetak.
-- Actions run #3 lulus analyzer dan 17 tes. Ini bukti integrasi kode/tes, bukan penerimaan visual gerak atau performa HP. Durasi dan rail slope masih kalibrasi awal sampai ditinjau melalui preview runtime/perangkat.
-- Audio manager, player/decoder 16:9, test catalog, dan gate [device-eval] belum diimplementasikan. Jangan membuat APK atau memulai Task 2/3 pada tahap ini.
+- Reveal memakai klip geometri slot pada raster global. Tidak ada komposisi artwork atau decode aset per frame. Lampu mati pada positioning/transfer/wait/return/curl dan aktif hanya pada fase cetak.
+- Actions run #5 lulus analyzer dan 17 tes engine; satu tes diagnostik khusus merender contact sheet T1–T6; APK debug dibuat dan diverifikasi bersama runtime asset archive dari SHA yang sama. Ini bukti validasi kode/deliverable, bukan penerimaan gerak atau performa HP.
+- APK tersedia untuk penilaian gerakan di HP, tetapi belum diuji/dinyatakan diterima pada perangkat. Durasi dan rail slope masih harus dinilai dari hasil gerak nyata, bukan dari lulusnya CI.
+- Audio manager, audio natural final, player/decoder 16:9, dan test catalog belum diimplementasikan. Gate [device-eval] sudah diterapkan dan berhasil dipakai pada Run #5. APK Run #5 tidak memuat integrasi audio.
 
 ## 4. Template dan siklus sheet
 - T1/T2 untuk sheet 4 kartu; T3/T4 untuk 5; T5/T6 untuk 6.
