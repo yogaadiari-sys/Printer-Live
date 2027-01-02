@@ -362,18 +362,25 @@ class PrinterStagePainter extends CustomPainter {
           ..filterQuality = ui.FilterQuality.high
           ..isAntiAlias = true,
       );
-      // drawVertices.blendMode only mixes vertex colours with the shader;
-      // this mesh has no vertex colours. Paint.blendMode performs the actual
-      // source/destination multiplication against the base pass in the layer.
+      // First rasterize all illumination triangles into their own opaque
+      // layer using src. Shared mesh vertices can therefore overwrite rather
+      // than multiply the same pixel more than once. The layer is then
+      // modulated against the complete base image exactly once on restore.
+      canvas.saveLayer(
+        paperBoundary.getBounds(),
+        ui.Paint()..blendMode = ui.BlendMode.modulate,
+      );
       canvas.drawVertices(
         PrinterPaperSurfaceGrid.surfaceVertices,
         ui.BlendMode.src,
         ui.Paint()
           ..shader = illuminationShader
-          ..blendMode = ui.BlendMode.modulate
           ..filterQuality = ui.FilterQuality.high
           ..isAntiAlias = false,
       );
+      canvas.restore();
+      // The outer layer reverses the base-map storage encoding after the
+      // illumination/base composite has been performed once per pixel.
       canvas.restore();
     }
     canvas.restore();
