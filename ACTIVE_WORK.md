@@ -75,7 +75,7 @@ HEAD branch M2: b6160d63e58bf94ee1f16967ba5e603fc33fb958. Implementasi awal Task
 - Flutter 3.50.4, flutter pub get, dart format, git diff --check, dan flutter analyze --no-pub lulus; analyzer melaporkan No issues found.
 - flutter test --no-pub --exclude-tags=task1-curl-preview: 17 tests passed. Exporter GIF Run #120 sengaja dikecualikan.
 - Run sebelumnya: 53330426329 berhenti pada formatter; 53330802243 menemukan impor dart:typed_data yang tidak diperlukan. Penyebab diperbaiki sebelum run #3; jangan ulang SHA gagal.
-- Artifact format runner: pfp-task1-runtime-formatted-sources-3, ID 18478353550. Karena Flutter/Dart CLI tidak tersedia lokal, dart format dijalankan pada workspace runner sebelum analyzer/tes; artefak menyimpan snapshot sumber setelah formatter. Formatter mengubah empat dari enam file yang diproses. Jangan mengklaim formatter lokal lulus.
+- Artifact format runner: pfp-task1-runtime-formatted-sources-3, ID 18478353550. Karena Flutter/Dart CLI tidak tersedia lokal, dart format dijalankan pada workspace runner sebelum analyzer/tes; artefak menyimpan snapshot sumber setelah formatter. Formatter mengubah empat dari enam file yang diproses. Jangan mengklaim formatter lokal lulus. Snapshot hasil formatter tersebut belum disalin kembali ke blob source branch; commit source saat ini belum dinyatakan strict-format-clean.
 - Semua run runtime memakai BUILD_APK=false. Tidak ada APK dibuat.
 
 ### Yang belum selesai / belum diterima
