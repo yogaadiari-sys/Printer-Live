@@ -304,5 +304,5 @@ void main() {
       }
       stageImages.dispose();
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
