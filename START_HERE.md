@@ -42,8 +42,12 @@ Verifikasi HEAD aktual setiap branch di GitHub saat chat baru dimulai. SHA di AC
 - Jangan menambah renderer, controller, ticker, queue, consumer, player, atau audio manager paralel.
 - Tim menentukan detail teknis; jangan membebankan pilihan Canvas/mesh/algoritme kepada pengguna. Tanyakan hanya bila perilaku produk memang belum jelas.
 - Gabungkan perubahan teknis yang saling terkait dalam satu batch yang bisa diuji. Jangan membuat micro-task atau dokumen status baru untuk setiap eksperimen.
+- **Sebelum setiap GitHub Actions run, audit WAJIB seluruh diff dan kode yang dibuat/diubah.** Jalankan `git diff --check`, formatter check, analyzer, tes terdampak (dan seluruh suite bila workflow menjalankannya), serta generator/validasi artifact yang akan dipakai. Periksa khusus import, tipe/null-safety, API, async, lifecycle, koordinat, integrasi antar-file, workflow YAML, path trigger, dan lokasi output.
+- Jika masih ada error source-level yang bisa diketahui/diperbaiki lokal, jangan jalankan Actions. Perbaiki lalu ulangi preflight. Perubahan setelah preflight membatalkan hasil pemeriksaan sebelumnya.
+- Jalankan satu workflow gabungan pada satu SHA final; jangan memicu Actions per file atau percobaan kecil. Setelah failure, baca log, perbaiki semua penyebab, audit lokal ulang, baru satu run berikutnya. Jangan rerun SHA yang sama untuk error kode.
+- Perubahan docs-only tidak membutuhkan Actions.
 - Preview visual Task 1 harus berupa enam GIF (T1–T6), dengan frame perantara yang cukup. Sertakan contact sheet/still pembanding dan README. GIF wajib menjadi media utama penilaian gerak.
-- Jangan buat APK hanya untuk preview visual; APK diperlukan nanti saat pengguna diminta menguji gerakan/audio aktual di perangkat.
+- APK **hanya** dibuat saat pengguna perlu meninjau gerakan nyata printer ketika mencetak serta kualitas/sinkronisasi audio di HP. Jangan membuat APK untuk GIF, gambar statis, layout, atau pemeriksaan kode.
 
 ## Urutan otoritas
 1. Instruksi terbaru pengguna yang eksplisit.
