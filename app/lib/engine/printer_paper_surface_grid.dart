@@ -1,4 +1,39 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
+
+/// Material/local-space data for the measured paper surface.
+/// The screen nodes are measured from the approved reference image; material
+/// nodes form a rectified sheet texture that can be mapped back onto the same
+/// surface without first projecting card artwork into screen coordinates.
+class PrinterPaperSurfaceMaterialMesh {
+  const PrinterPaperSurfaceMaterialMesh({
+    required this.materialPositions,
+    required this.sourceTextureCoordinates,
+    required this.surfacePositions,
+    required this.surfaceTextureCoordinates,
+    required this.indices,
+  });
+
+  final List<ui.Offset> materialPositions;
+  final List<ui.Offset> sourceTextureCoordinates;
+  final List<ui.Offset> surfacePositions;
+  final List<ui.Offset> surfaceTextureCoordinates;
+  final List<int> indices;
+
+  ui.Vertices get unwrapVertices => ui.Vertices(
+    ui.VertexMode.triangles,
+    materialPositions,
+    textureCoordinates: sourceTextureCoordinates,
+    indices: indices,
+  );
+
+  ui.Vertices get surfaceVertices => ui.Vertices(
+    ui.VertexMode.triangles,
+    surfacePositions,
+    textureCoordinates: surfaceTextureCoordinates,
+    indices: indices,
+  );
+}
 
 /// Measured 2D control grid from the user's 1536 x 1536 reference.
 /// This is a lightweight Canvas mesh; it is not a 3D renderer or physics model.
@@ -10,6 +45,8 @@ class PrinterPaperSurfaceGrid {
   static const int rowCount = 15;
   static const int columnCount = 11;
   static const int cellCount = (rowCount - 1) * (columnCount - 1);
+  static const int materialWidth = 1536;
+  static const int materialHeight = 1187;
 
   static const List<double> rowY = [
     250.50,
@@ -82,6 +119,118 @@ class PrinterPaperSurfaceGrid {
 
   static double _lerp(double a, double b, double t) => a + (b - a) * t;
 
+  /// Rectified paper-material coordinates, with equal local-space columns
+  /// and rows. The source texture samples the untouched official background.
+  static final List<ui.Offset> materialPositions =
+      List<ui.Offset>.unmodifiable([
+        for (var row = 0; row < rowCount; row++)
+          for (var column = 0; column < columnCount; column++)
+            ui.Offset(
+              column * (materialWidth - 1) / (columnCount - 1),
+              row * (materialHeight - 1) / (rowCount - 1),
+            ),
+      ]);
+
+  /// Builds both directions of the paper material mapping:
+  /// source photo -> rectified material image, then material -> screen surface.
+  static final PrinterPaperSurfaceMaterialMesh materialMesh =
+      PrinterPaperSurfaceMaterialMesh(
+        materialPositions: materialPositions,
+        sourceTextureCoordinates: points,
+        surfacePositions: points,
+        surfaceTextureCoordinates: materialPositions,
+        indices: triangleIndices,
+      );
+
+  /// Prebuilt mesh buffers; created once and reused by every paint.
+  static final ui.Vertices unwrapVertices = materialMesh.unwrapVertices;
+  static final ui.Vertices surfaceVertices = materialMesh.surfaceVertices;
+
+  /// Converts one measured screen coordinate back to material-local pixels.
+  /// This inverse lookup is used later to place artwork in paper space.
+  static ui.Offset materialCoordinateAtScreenPoint(ui.Offset point) {
+    if (!point.dx.isFinite || !point.dy.isFinite) {
+      throw ArgumentError.value(point, 'point');
+    }
+
+    for (var index = 0; index < triangleIndices.length; index += 3) {
+      final ia = triangleIndices[index];
+      final ib = triangleIndices[index + 1];
+      final ic = triangleIndices[index + 2];
+      final a = points[ia];
+      final b = points[ib];
+      final c = points[ic];
+      final denominator =
+          (b.dy - c.dy) * (a.dx - c.dx) +
+          (c.dx - b.dx) * (a.dy - c.dy);
+      if (denominator.abs() < 1e-9) continue;
+
+      final wa =
+          ((b.dy - c.dy) * (point.dx - c.dx) +
+              (c.dx - b.dx) * (point.dy - c.dy)) /
+          denominator;
+      final wb =
+          ((c.dy - a.dy) * (point.dx - c.dx) +
+              (a.dx - c.dx) * (point.dy - c.dy)) /
+          denominator;
+      final wc = 1 - wa - wb;
+      const tolerance = 1e-6;
+      if (wa < -tolerance || wb < -tolerance || wc < -tolerance) continue;
+
+      final ma = materialPositions[ia];
+      final mb = materialPositions[ib];
+      final mc = materialPositions[ic];
+      return ui.Offset(
+        ma.dx * wa + mb.dx * wb + mc.dx * wc,
+        ma.dy * wa + mb.dy * wb + mc.dy * wc,
+      );
+    }
+
+    throw RangeError('Point lies outside the measured paper surface: $point');
+  }
+
+  /// Unwraps the paper pixels from the static background into local material
+  /// space once. The returned image is cached by PrinterStageImages and reused.
+  static Future<ui.Image> prepareMaterialTexture(ui.Image background) async {
+    if (background.width != artboardWidth ||
+        background.height != artboardHeight) {
+      throw ArgumentError.value(
+        background,
+        'background',
+        'Expected the approved 1536 x 1536 background.',
+      );
+    }
+
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    final shader = ui.ImageShader(
+      background,
+      ui.TileMode.decal,
+      ui.TileMode.decal,
+      Float64List.fromList(const <double>[
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1,
+      ]),
+    );
+    canvas.drawVertices(
+      unwrapVertices,
+      ui.BlendMode.src,
+      ui.Paint()
+        ..shader = shader
+        ..filterQuality = ui.FilterQuality.high
+        ..isAntiAlias = true,
+    );
+
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(materialWidth, materialHeight);
+    } finally {
+      picture.dispose();
+    }
+  }
+
   /// Bilinear lookup using normalized paper-material coordinates.
   static ui.Offset pointAt({required double u, required double v}) {
     if (!u.isFinite || u < 0 || u > 1) {
@@ -115,22 +264,10 @@ class PrinterPaperSurfaceGrid {
     );
   }
 
-  /// Generates the 2D triangle mesh. The image texture coordinates stay
-  /// attached to the paper while the screen positions move during feed.
-  static ui.Vertices buildVertices({double feedOffsetY = 0}) {
-    if (!feedOffsetY.isFinite) {
-      throw ArgumentError.value(feedOffsetY, 'feedOffsetY');
-    }
-    return ui.Vertices(
-      ui.VertexMode.triangles,
-      [for (final point in points) ui.Offset(point.dx, point.dy + feedOffsetY)],
-      textureCoordinates: points,
-      indices: triangleIndices,
-    );
-  }
+  /// Measured closed outline, cached once for the renderer.
+  static final ui.Path boundaryPath = _buildBoundaryPath();
 
-  /// Measured closed outline, including the visible lower curl portion.
-  static ui.Path get boundaryPath {
+  static ui.Path _buildBoundaryPath() {
     final path = ui.Path()..moveTo(rowX[0][0], rowY[0]);
     for (var row = 1; row < rowCount; row++) {
       path.lineTo(rowX[row][0], rowY[row]);

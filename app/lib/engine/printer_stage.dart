@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +62,8 @@ class PrinterStageGeometry {
 class PrinterStageImages {
   const PrinterStageImages({
     required this.background,
+    required this.paperMaterialTexture,
+    required this.paperMaterialShader,
     required this.crossbar,
     required this.leftSlider,
     required this.rightSlider,
@@ -68,6 +71,8 @@ class PrinterStageImages {
   });
 
   final ui.Image background;
+  final ui.Image paperMaterialTexture;
+  final ui.Shader paperMaterialShader;
   final ui.Image crossbar;
   final ui.Image leftSlider;
   final ui.Image rightSlider;
@@ -83,17 +88,44 @@ class PrinterStageImages {
       archive.decodeImage('mechanism/03_slider_right.png'),
       archive.decodeImage('mechanism/04_print_head.png'),
     ]);
-    return PrinterStageImages(
-      background: images[0],
-      crossbar: images[1],
-      leftSlider: images[2],
-      rightSlider: images[3],
-      printHead: images[4],
-    );
+    ui.Image? paperMaterial;
+    try {
+      final paperTexture = await PrinterPaperSurfaceGrid.prepareMaterialTexture(
+        images[0],
+      );
+      paperMaterial = paperTexture;
+      final shader = ui.ImageShader(
+        paperTexture,
+        ui.TileMode.decal,
+        ui.TileMode.decal,
+        Float64List.fromList(const <double>[
+          1, 0, 0, 0,
+          0, 1, 0, 0,
+          0, 0, 1, 0,
+          0, 0, 0, 1,
+        ]),
+      );
+      return PrinterStageImages(
+        background: images[0],
+        paperMaterialTexture: paperTexture,
+        paperMaterialShader: shader,
+        crossbar: images[1],
+        leftSlider: images[2],
+        rightSlider: images[3],
+        printHead: images[4],
+      );
+    } catch (_) {
+      paperMaterial?.dispose();
+      for (final image in images) {
+        image.dispose();
+      }
+      rethrow;
+    }
   }
 
   void dispose() {
     background.dispose();
+    paperMaterialTexture.dispose();
     crossbar.dispose();
     leftSlider.dispose();
     rightSlider.dispose();
@@ -103,10 +135,11 @@ class PrinterStageImages {
 
 /// One immutable set of inputs for the single Canvas painter.
 ///
-/// [preparedArtworkLayer], when present, is a fully composed and projected
-/// transparent 1536 x 1536 scene raster. It is prepared before animation and
-/// reused during frames. [revealClip] is expressed in the same artboard
-/// coordinates. The caller owns the lifetime of all supplied images and paths.
+/// [preparedArtworkLayer] is a legacy artboard-space overlay for older paths.
+/// It must not be used for Task 1's paper-surface-first artwork path; that path
+/// must compose into local paper-material coordinates and use the paper mesh.
+/// [revealClip] is expressed in artboard coordinates. The caller owns the
+/// lifetime of all supplied images and paths.
 class PrinterStageFrame {
   PrinterStageFrame({
     required this.crossbarRect,
@@ -115,6 +148,7 @@ class PrinterStageFrame {
     required this.printHeadRect,
     this.preparedArtworkLayer,
     this.revealClip,
+    this.showPaperSurfaceDiagnosticGrid = false,
     this.lampGlow,
     this.lampGlowRect,
   }) : assert(
@@ -123,7 +157,7 @@ class PrinterStageFrame {
                  preparedArtworkLayer.height == 1536),
        );
 
-  const PrinterStageFrame.standby()
+  const PrinterStageFrame.standby({this.showPaperSurfaceDiagnosticGrid = false})
     : crossbarRect = PrinterStageGeometry.crossbarRect,
       leftSliderRect = PrinterStageGeometry.leftSliderRect,
       rightSliderRect = PrinterStageGeometry.rightSliderRect,
@@ -143,6 +177,9 @@ class PrinterStageFrame {
 
   /// Optional reveal path in 1536 x 1536 artboard coordinates.
   final ui.Path? revealClip;
+
+  /// Debug-only grid overlay; uses the same runtime painter and surface mesh.
+  final bool showPaperSurfaceDiagnosticGrid;
 
   /// Optional preprepared lamp glow; no guessed glow geometry is generated.
   final ui.Image? lampGlow;
@@ -199,6 +236,25 @@ class _PrinterStagePainter extends CustomPainter {
 
     const artboardRect = Rect.fromLTWH(0, 0, 1536, 1536);
     _draw(canvas, images.background, artboardRect);
+
+    // The paper surface is reconstructed from the approved background into
+    // a rectified material texture once at load, then projected back by this
+    // measured mesh. At idle it exactly covers the static paper in-place.
+    canvas.save();
+    canvas.clipPath(PrinterPaperSurfaceGrid.boundaryPath);
+    canvas.drawVertices(
+      PrinterPaperSurfaceGrid.surfaceVertices,
+      ui.BlendMode.srcOver,
+      ui.Paint()
+        ..shader = images.paperMaterialShader
+        ..filterQuality = ui.FilterQuality.high
+        ..isAntiAlias = true,
+    );
+    canvas.restore();
+
+    if (frame.showPaperSurfaceDiagnosticGrid) {
+      PrinterPaperSurfaceGrid.paintDiagnosticGrid(canvas);
+    }
 
     final artwork = frame.preparedArtworkLayer;
     if (artwork != null) {
