@@ -14,7 +14,7 @@ Checkpoint dokumentasi: 2 Januari 2027. Repository dan branch aktif adalah sumbe
 |---|---|---|
 | Repository | yogaadiari-sys/Printer-Live | Repository resmi. |
 | Source M1 | main @ d588b510fdca233ef6fb659fe047720992bd9477 | Jangan mengubah source aplikasi M1. Perubahan README boleh dokumentasi saja. |
-| Branch kerja | m2/task1-artwork-to-curl-20270102 @ b338cd55b8879c92b610e6ac7b3ba5dfb4916ed5 | Dibuat dari main. Source yang ada sekarang adalah kandidat yang perlu diganti pada artwork-to-curl; jangan menganggap implementasinya sudah benar. |
+| Branch kerja | m2/task1-artwork-to-curl-20270102 @ 2cc9818df8d145b21cec48abda6155df73e2c006 | Workspace M2 dari main. Transformasi slot-per-slot sudah diganti dengan satu pemetaan whole-sheet global; Run #111 memvalidasi kurva global terbaru. |
 | Branch docs | project-notes | Dokumen otoritatif berada di root branch ini. |
 | Spesifikasi koreksi | TASK1_FREE_SMALL_CURL_INTERPRETATION.md | Prioritas tertinggi untuk perilaku curl Task 1. |
 | Baseline lama | m2/task1-paper-surface-rebuild-20270102 @ d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65 | Immutable. Jangan port eksperimen 15×11/165 titik. |
@@ -22,6 +22,10 @@ Checkpoint dokumentasi: 2 Januari 2027. Repository dan branch aktif adalah sumbe
 | Run #82 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53290243791 | Validasi idle teknis saja; bukan penerimaan Task 1. |
 | Run #83 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53295990430 | UV-only pada mesh tetap; bukan solusi artwork-to-curl. |
 | Run #89 | https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53305107533 | Formatter/analyzer/11 test sukses, tetapi preview dan algoritme ditolak karena kartu ditransformasikan per slot dan slot terakhir dipaksa ke curl. Artefak hanya arsip histori. |
+
+- Run #110: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53309476995 — formatter, analyzer, 12 tes, ekspor 6 GIF T1–T6, pemeriksaan GIF, dan unggah artifact sukses. Artifact ID 18469588957. Ini preview awal sebelum perubahan kurva terbaru; gunakan hanya sebagai pembanding, bukan GIF final.
+- Run #111: https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53311686227 — memvalidasi formula kurva quarter-arc terbaru pada SHA 2cc9818df8d145b21cec48abda6155df73e2c006. Status terakhir ketika catatan dibuat: berjalan; cek Actions untuk kesimpulan dan artifact.
+- Run #89 tetap ditolak secara konsep seperti dijelaskan di atas.
 
 Branch B, Run #71, branch archive/rejected, baseline lama, dan eksperimen C dipertahankan sebagai sejarah; jangan hapus, reset, lanjutkan, atau port. Verifikasi HEAD branch langsung di GitHub sebelum coding. Main/M1 harus tetap tidak berubah.
 
@@ -44,9 +48,9 @@ Baca dokumen lengkap **TASK1_FREE_SMALL_CURL_INTERPRETATION.md** dan bagian 6 pa
 - Jangan mengaktifkan queue/consumer produksi, media bridge, audio manager, player, atau APK sebelum milestone/gate yang relevan.
 
 ## Pekerjaan aktif dan urutan berikutnya
-1. Ganti algoritme slot-per-slot dengan pemetaan permukaan global untuk satu raster artwork seluruh lembar. Satu mapping harus mengontrol transformasi, perspektif, batas curl, dan hilangnya kartu-kartu bawah secara kontinu.
-2. Bangun enam GIF animasi T1–T6 dari artwork nyata melalui painter Canvas yang sama dengan aplikasi. Setiap GIF harus memperlihatkan lembar penuh pada awal, transisi perantara yang mulus, dan kondisi akhir curl. Sertakan contact sheet/still pembanding dan README.
-3. Audit semua GIF untuk layout tetap, kartu atas yang terlihat di curl, kartu bawah yang menghilang progresif, kontur/perspektif, ukuran kartu, paper clipping, dan tidak adanya artwork di ruang mesin.
+1. Gunakan satu komposit raster artwork seluruh lembar dan satu pemetaan permukaan global. Implementasi awal whole-sheet sudah ada; formula kurva terbaru menggunakan quarter-arc untuk mempertahankan skala lokal dekat garis singgung dan memforeshorten secara progresif menuju bibir curl. Jangan mengembalikan transformasi per-kartu.
+2. Bangun enam GIF animasi T1–T6 dari artwork nyata melalui painter Canvas yang sama dengan aplikasi. Run #110 sudah membuktikan jalur ekspor enam GIF berhasil; validasi ulang GIF dari kurva terbaru pada Run #111 dan periksa frame awal/tengah/akhir sebelum dibagikan.
+3. Audit semua GIF untuk layout tetap, kartu atas yang terlihat di curl, kartu bawah yang menghilang progresif, kontur/perspektif, ukuran kartu, paper clipping, dan tidak adanya artwork di ruang mesin. Pastikan kurva tidak meratakan kartu secara seragam atau mengubah proporsi secara arbitrer.
 4. Jalankan formatter, analyzer, test, dan upload GIF dalam satu Actions run untuk satu SHA. BUILD_APK=false.
 5. Minta penilaian visual pengguna. Jangan menyatakan Task 1 selesai berdasarkan CI.
 6. Sesudah Task 1 diterima, lanjutkan integrasi gerak printhead/return/timeline Task 1. Jangan mulai Task 2 atau Task 3 lebih awal.
