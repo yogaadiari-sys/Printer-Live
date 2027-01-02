@@ -7,17 +7,29 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'official background yields one cached local-space paper material',
+    'official background yields two cached local-space paper maps',
     () async {
       final archive = await RuntimeAssetArchive.load();
       final images = await PrinterStageImages.load(archive);
       try {
         expect(images.background.width, 1536);
         expect(images.background.height, 1536);
-        final materialTexture = images.paperMaterialTexture;
-        expect(materialTexture, isNotNull);
-        expect(materialTexture!.width, 1536);
-        expect(materialTexture.height, PrinterPaperSurfaceGrid.materialHeight);
+        final base = images.paperBaseTexture;
+        final illumination = images.paperIlluminationTexture;
+        expect(base, isNotNull);
+        expect(illumination, isNotNull);
+        final baseTexture = base!;
+        final illuminationTexture = illumination!;
+        expect(baseTexture.width, 1536);
+        expect(
+          baseTexture.height,
+          PrinterPaperSurfaceGrid.materialHeight,
+        );
+        expect(illuminationTexture.width, 1536);
+        expect(
+          illuminationTexture.height,
+          PrinterPaperSurfaceGrid.materialHeight,
+        );
         expect(PrinterPaperSurfaceGrid.surfaceVertices, isNotNull);
         expect(PrinterPaperSurfaceGrid.unwrapVertices, isNotNull);
       } finally {

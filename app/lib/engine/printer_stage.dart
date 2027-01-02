@@ -63,8 +63,10 @@ class PrinterStageGeometry {
 class PrinterStageImages {
   const PrinterStageImages({
     required this.background,
-    this.paperMaterialTexture,
-    this.paperMaterialShader,
+    this.paperBaseTexture,
+    this.paperIlluminationTexture,
+    this.paperBaseShader,
+    this.paperIlluminationShader,
     required this.crossbar,
     required this.leftSlider,
     required this.rightSlider,
@@ -72,12 +74,35 @@ class PrinterStageImages {
   });
 
   final ui.Image background;
-  final ui.Image? paperMaterialTexture;
-  final ui.Shader? paperMaterialShader;
+  final ui.Image? paperBaseTexture;
+  final ui.Image? paperIlluminationTexture;
+  final ui.Shader? paperBaseShader;
+  final ui.Shader? paperIlluminationShader;
   final ui.Image crossbar;
   final ui.Image leftSlider;
   final ui.Image rightSlider;
   final ui.Image printHead;
+
+  static Float64List _identityTransform() => Float64List.fromList(
+    const <double>[
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+    ],
+  );
 
   static Future<PrinterStageImages> load(RuntimeAssetArchive archive) async {
     final images = await Future.wait<ui.Image>([
@@ -89,46 +114,41 @@ class PrinterStageImages {
       archive.decodeImage('mechanism/03_slider_right.png'),
       archive.decodeImage('mechanism/04_print_head.png'),
     ]);
-    ui.Image? paperMaterial;
+    ui.Image? paperBase;
+    ui.Image? paperIllumination;
     try {
-      final paperTexture = await PrinterPaperSurfaceGrid.prepareMaterialTexture(
-        images[0],
+      final materialTextures =
+          await PrinterPaperSurfaceGrid.prepareMaterialTextures(images[0]);
+      final baseTexture = materialTextures.baseTexture;
+      final illuminationTexture = materialTextures.illuminationTexture;
+      paperBase = baseTexture;
+      paperIllumination = illuminationTexture;
+      final baseShader = ui.ImageShader(
+        baseTexture,
+        ui.TileMode.decal,
+        ui.TileMode.decal,
+        _identityTransform(),
       );
-      paperMaterial = paperTexture;
-      final shader = ui.ImageShader(
-        paperTexture,
+      final illuminationShader = ui.ImageShader(
+        illuminationTexture,
         ui.TileMode.decal,
         ui.TileMode.decal,
-        Float64List.fromList(const <double>[
-          1,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          1,
-        ]),
+        _identityTransform(),
       );
       return PrinterStageImages(
         background: images[0],
-        paperMaterialTexture: paperTexture,
-        paperMaterialShader: shader,
+        paperBaseTexture: baseTexture,
+        paperIlluminationTexture: illuminationTexture,
+        paperBaseShader: baseShader,
+        paperIlluminationShader: illuminationShader,
         crossbar: images[1],
         leftSlider: images[2],
         rightSlider: images[3],
         printHead: images[4],
       );
     } catch (_) {
-      paperMaterial?.dispose();
+      paperBase?.dispose();
+      paperIllumination?.dispose();
       for (final image in images) {
         image.dispose();
       }
@@ -138,7 +158,8 @@ class PrinterStageImages {
 
   void dispose() {
     background.dispose();
-    paperMaterialTexture?.dispose();
+    paperBaseTexture?.dispose();
+    paperIlluminationTexture?.dispose();
     crossbar.dispose();
     leftSlider.dispose();
     rightSlider.dispose();
@@ -227,6 +248,30 @@ class PrinterStagePainter extends CustomPainter {
   final PrinterStageImages images;
   final PrinterStageFrame frame;
 
+  static final ui.ColorFilter _paperSurfaceCompositeGain =
+      ui.ColorFilter.matrix(<double>[
+        255 / PrinterPaperSurfaceGrid.baseEncodingMidpoint[0],
+        0,
+        0,
+        0,
+        0,
+        0,
+        255 / PrinterPaperSurfaceGrid.baseEncodingMidpoint[1],
+        0,
+        0,
+        0,
+        0,
+        0,
+        255 / PrinterPaperSurfaceGrid.baseEncodingMidpoint[2],
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+      ]);
+
   @override
   void paint(Canvas canvas, Size size) {
     final fitted = applyBoxFit(
@@ -250,21 +295,38 @@ class PrinterStagePainter extends CustomPainter {
     const artboardRect = Rect.fromLTWH(0, 0, 1536, 1536);
     _draw(canvas, images.background, artboardRect);
 
-    // The paper surface is reconstructed from the approved background into
-    // a rectified material texture once at load, then projected back by this
-    // measured mesh. Synthetic engine tests may omit this optional material.
-    final paperShader = images.paperMaterialShader;
-    if (paperShader != null) {
+    // Rebuild the source appearance from two cached material-space maps:
+    // fine paper detail and the low-frequency illumination/shadow field.
+    // Both use the same mesh. The layer gain reverses the storage scaling used
+    // to leave headroom in the 8-bit base texture; it is not a colour grade.
+    final baseShader = images.paperBaseShader;
+    final illuminationShader = images.paperIlluminationShader;
+    if (baseShader != null && illuminationShader != null) {
       canvas.save();
       canvas.clipPath(PrinterPaperSurfaceGrid.boundaryPath);
+      canvas.saveLayer(
+        PrinterPaperSurfaceGrid.boundaryPath.getBounds(),
+        ui.Paint()..colorFilter = _paperSurfaceCompositeGain,
+      );
       canvas.drawVertices(
         PrinterPaperSurfaceGrid.surfaceVertices,
-        ui.BlendMode.srcOver,
+        ui.BlendMode.src,
         ui.Paint()
-          ..shader = paperShader
+          ..shader = baseShader
           ..filterQuality = ui.FilterQuality.high
           ..isAntiAlias = true,
       );
+      canvas.drawVertices(
+        PrinterPaperSurfaceGrid.surfaceVertices,
+        ui.BlendMode.modulate,
+        ui.Paint()
+          ..shader = illuminationShader
+          ..filterQuality = ui.FilterQuality.high
+          // This pass changes colour only; edge coverage belongs to the
+          // base mesh pass and the enclosing paper-boundary clip.
+          ..isAntiAlias = false,
+      );
+      canvas.restore();
       canvas.restore();
     }
 

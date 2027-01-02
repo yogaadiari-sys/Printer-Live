@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -33,6 +34,22 @@ class PrinterPaperSurfaceMaterialMesh {
     textureCoordinates: surfaceTextureCoordinates,
     indices: indices,
   );
+}
+
+/// Two cached maps produced from the official paper pixels in material space.
+///
+/// [baseTexture] retains the fine-frequency paper detail. [illuminationTexture]
+/// contains the low-frequency colour, lighting and shadow field. This is an
+/// image-domain frequency split, not a claim that physical albedo can be
+/// recovered uniquely from one photograph.
+class PrinterPaperSurfaceMaterialTextures {
+  const PrinterPaperSurfaceMaterialTextures({
+    required this.baseTexture,
+    required this.illuminationTexture,
+  });
+
+  final ui.Image baseTexture;
+  final ui.Image illuminationTexture;
 }
 
 /// Measured 2D control grid from the user's 1536 x 1536 reference.
@@ -241,6 +258,149 @@ class PrinterPaperSurfaceGrid {
     } finally {
       picture.dispose();
     }
+  }
+
+  /// Encoding midpoint is only storage headroom for the frequency split;
+  /// it is not an inferred paper albedo or a measured material colour.
+  static const List<int> baseEncodingMidpoint = [220, 210, 190];
+  static const double illuminationBlurSigma = 5;
+
+  /// Separates fine paper detail from the low-frequency image appearance once
+  /// at asset-load time. Both maps remain in the same rectified material space
+  /// and are sampled by the same cached surface mesh.
+  static Future<PrinterPaperSurfaceMaterialTextures> prepareMaterialTextures(
+    ui.Image background,
+  ) async {
+    final materialImage = await prepareMaterialTexture(background);
+    ui.Image? material = materialImage;
+    ui.Image? blurred;
+    ui.Image? base;
+    ui.Image? illumination;
+    try {
+      final blurredImage = await _blurMaterialTexture(materialImage);
+      blurred = blurredImage;
+      final materialData = await materialImage.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      );
+      final blurredData = await blurredImage.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      );
+      if (materialData == null || blurredData == null) {
+        throw StateError('Could not read paper material pixels.');
+      }
+
+      final sourcePixels = materialData.buffer.asUint8List(
+        materialData.offsetInBytes,
+        materialData.lengthInBytes,
+      );
+      final blurredPixels = blurredData.buffer.asUint8List(
+        blurredData.offsetInBytes,
+        blurredData.lengthInBytes,
+      );
+
+      // The pixel buffers are independent snapshots. Release their source
+      // images before decoding the two output maps to reduce peak GPU memory.
+      materialImage.dispose();
+      material = null;
+      blurredImage.dispose();
+      blurred = null;
+
+      {
+        final basePixels = Uint8List(sourcePixels.length);
+        for (var offset = 0; offset < sourcePixels.length; offset += 4) {
+          for (var channel = 0; channel < 3; channel++) {
+            final lowFrequency = blurredPixels[offset + channel];
+            final denominator = lowFrequency == 0 ? 1 : lowFrequency;
+            basePixels[offset + channel] =
+                (sourcePixels[offset + channel] *
+                        baseEncodingMidpoint[channel] /
+                        denominator)
+                    .round()
+                    .clamp(0, 255)
+                    .toInt();
+          }
+          // Both factor maps stay opaque. The projected mesh and its boundary
+          // clip provide edge coverage exactly once during composition.
+          basePixels[offset + 3] = 255;
+        }
+        final baseImage = await _decodeMaterialPixels(basePixels);
+        base = baseImage;
+      }
+
+      {
+        final illuminationPixels = Uint8List(blurredPixels.length);
+        for (var offset = 0; offset < blurredPixels.length; offset += 4) {
+          illuminationPixels[offset] = blurredPixels[offset];
+          illuminationPixels[offset + 1] = blurredPixels[offset + 1];
+          illuminationPixels[offset + 2] = blurredPixels[offset + 2];
+          illuminationPixels[offset + 3] = 255;
+        }
+        final illuminationImage = await _decodeMaterialPixels(
+          illuminationPixels,
+        );
+        illumination = illuminationImage;
+      }
+
+      final baseImage = base;
+      final illuminationImage = illumination;
+      final result = PrinterPaperSurfaceMaterialTextures(
+        baseTexture: baseImage,
+        illuminationTexture: illuminationImage,
+      );
+      base = null;
+      illumination = null;
+      return result;
+    } finally {
+      material?.dispose();
+      blurred?.dispose();
+      base?.dispose();
+      illumination?.dispose();
+    }
+  }
+
+  static Future<ui.Image> _blurMaterialTexture(ui.Image source) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    final bounds = ui.Rect.fromLTWH(
+      0,
+      0,
+      materialWidth.toDouble(),
+      materialHeight.toDouble(),
+    );
+    canvas.saveLayer(
+      bounds,
+      ui.Paint()
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: illuminationBlurSigma,
+          sigmaY: illuminationBlurSigma,
+          tileMode: ui.TileMode.clamp,
+        ),
+    );
+    canvas.drawImage(
+      source,
+      ui.Offset.zero,
+      ui.Paint()..filterQuality = ui.FilterQuality.none,
+    );
+    canvas.restore();
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(materialWidth, materialHeight);
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  static Future<ui.Image> _decodeMaterialPixels(Uint8List pixels) {
+    final completer = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      pixels,
+      materialWidth,
+      materialHeight,
+      ui.PixelFormat.rgba8888,
+      completer.complete,
+      rowBytes: materialWidth * 4,
+    );
+    return completer.future;
   }
 
   /// Bilinear lookup using normalized paper-material coordinates.
