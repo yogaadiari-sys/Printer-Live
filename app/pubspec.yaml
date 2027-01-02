@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  archive: ^4.8.3
   material_ui: ^1.14.0
   pfp_printer:
     path: ../
@@ -21,3 +22,22 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/pfp_m2_runtime_assets_bundle.zip
+    - assets/fonts/roboto/OFL.txt
+    - assets/fonts/roboto_serif/OFL.txt
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/Roboto[wdth,wght].ttf
+          weight: 400
+        - asset: assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf
+          weight: 400
+          style: italic
+    - family: Roboto Serif
+      fonts:
+        - asset: assets/fonts/roboto_serif/RobotoSerif[GRAD,opsz,wdth,wght].ttf
+          weight: 400
+        - asset: assets/fonts/roboto_serif/RobotoSerif-Italic[GRAD,opsz,wdth,wght].ttf
+          weight: 400
+          style: italic
