@@ -76,45 +76,43 @@ Dokumen ini menyimpan keputusan perilaku gerak yang sudah disetujui pengguna. Pa
 - Efek suara harus dipicu pada transisi fase melalui satu audio manager, bukan dipanggil tiap frame. Suara printer final yang natural/realistis belum tersedia; audio insidental dari screen recording LIVE bukan aset efek printer dan bukan alasan menghentikan pekerjaan geometri.
 - Tidak ada video pendamping maupun aset audio efek printer final saat ini. Video pendamping nantinya diimpor/dikelola pengguna melalui Pengaturan M4, bukan dibundel sebagai konten permanen.
 
-## 8. Status source dan implementasi aktual — 2 Januari 2027
+## 8. Status implementasi terbaru — 2 Januari 2027
 
-### Branch dan validasi terakhir
+- Branch `m2/task1-grid-canvas2d-clean-20270102` mencapai HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d` setelah Run #71.
+- Run #71 (ID `53267999723`) PASS formatter, analyzer, dan 30 Flutter tests; artifact `pfp-m2-visual-previews-71` (ID `18453297723`) berisi 32 PNG.
+- Preview Run #71 sudah diperiksa dan **tidak diterima**. Mesh memakai translasi vertikal seragam; permukaan tidak benar-benar berubah menjadi transisi, curl face, dan underside kontinu yang masuk ke balik body.
+- Run #71 juga menggunakan clean plate meja sintetis yang belum divalidasi dan pendekatan crop untuk front-lip/occlusion. Jangan jadikan implementasi tersebut basis final.
+- Tidak ada APK dan belum ada hasil pengukuran perangkat.
 
-- Branch kerja aktif: `m2/task1-grid-canvas2d-clean-20270102`, berdasarkan baseline bersih `40c493bc9db722150f525aff672908ae596ce8da`.
-- Source yang memicu Actions Run #66: `a53783f10af16a04c4eee4422dd1ede7a38a6238`. Run #66 (ID `53226829983`) SUCCESS: formatter, Flutter analyze, seluruh Flutter tests, dan ekspor PNG berhasil. APK dilewati karena `BUILD_APK=false`.
-- Workflow menyinkronkan formatter/build inputs setelah tes; HEAD branch terakhir diverifikasi `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`.
-- Perbandingan baseline ke HEAD hanya menunjukkan perubahan workflow, helper grid, dan dua tes grid. Tidak ada perubahan ke painter `PrinterStage`, runtime asset archive, atau registrasi asset Flutter.
+## 9. Pemulihan yang disetujui
 
-### Yang sudah ada
+- Jangan menambal branch Run #71. Bekukan branch tersebut pada HEAD `8268844`.
+- Bangun ulang pada branch baru dari checkpoint pre-Run #71 `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, setelah audit read-only. Checkpoint ini memuat helper grid 15×11/tes Run #66 dan bukan baseline kosong; validasi titik terukurnya terhadap grid asli. Baseline pembanding `40c493bc9db722150f525aff672908ae596ce8da`.
+- Branch baru yang direncanakan: `m2/task1-paper-surface-rebuild-20270102`; belum dibuat.
+- Jangan port kode dari `m2/engine-player-foundation-20270101` atau `archive/rejected-m2-task1-attempt-20270102`.
 
-- Helper `app/lib/engine/printer_paper_surface_grid.dart` menyimpan 15 baris × 11 kolom (165 titik), 140 sel, dan 840 indeks segitiga pada artboard 1536×1536.
-- Helper menyediakan bilinear material lookup, outline path, triangle mesh, dan diagnostic grid painter.
-- Tes struktur grid serta tes ekspor PNG diagnostik lulus pada Run #66.
+## 10. Metode geometri dan batas performa
 
-### Yang belum ada
+- Gunakan satu 2.5D textured mesh dalam satu Flutter Canvas 2D yang sudah ada. Mesh harus berubah bentuk melalui pemetaan posisi setiap titik berdasarkan koordinat material; translasi seluruh mesh bukan solusi.
+- Satu permukaan yang sama harus berjalan dari bidang datar ke transisi, muka curl, lalu underside masuk ke belakang printer. Feed terus ke belakang hingga tertutup body; tidak kembali keluar di akhir grid.
+- Layer environment/clean plate, paper texture, dan front-lip/body occluder harus benar-benar mendukung komposit kontinu. Clean plate dari rekonstruksi sintetis Run #71 belum diterima.
+- Cache gambar/tekstur setelah load/decode. Jangan membuat bitmap, decode asset, atau raster ulang artwork setiap frame. Tidak menambah renderer, controller/timebase/Ticker, physics engine, blur/saveLayer mahal, atau jalur gambar paralel.
+- Pilih kerapatan mesh secukupnya berdasarkan grid asli. Tidak perlu engine 3D atau simulasi fisika penuh.
+- Metode ini dipilih karena berpotensi menjaga biaya rendering tetap rendah, tetapi performa APK **belum terbukti**. Jangan membuat klaim FPS/RAM tanpa pengukuran pada HP.
+- Dua tahap geometri tetap PNG-only; APK/device evaluation dilakukan hanya pada tahap yang sudah mengizinkannya.
 
-- Mesh belum terintegrasi ke `PrinterStage`; painter masih menggunakan satu background gabungan yang sudah berisi printer dan kertas.
-- Belum ada runtime layer terpisah untuk environment tanpa kertas, tekstur kertas, serta front-lip occlusion.
-- `buildVertices(feedOffsetY)` baru menerapkan translasi vertikal seragam. Deformasi transisi, muka curl, underside yang masuk ke dalam, sambungan segmen kertas, dan occlusion dinamis belum selesai.
-- Tidak ada PNG render aktual dari painter yang membuktikan permukaan/feed pada beberapa posisi. Run #66 hanya validasi implementasi helper dan preview diagnostik.
-- Karena itu Tahap 1 belum selesai/diterima. Tahap 2 belum dimulai.
+## 11. Validasi dan efisiensi Actions
 
-## 9. Gate validasi dan kriteria penerimaan
+- PNG harus berasal dari painter runtime aktual pada beberapa posisi feed dan diperiksa seluruhnya sebelum dikirim kepada pengguna.
+- CI SUCCESS dan tes otomatis tidak menggantikan penerimaan visual.
+- Satu batch implementasi koheren → audit source/import/assets/tests/workflow → satu commit → satu Actions run. Hindari micro-commit dan run untuk masalah yang dapat ditangkap sebelum push.
+- Jangan mengubah konfigurasi concurrency workflow untuk mengatasi eksperimen yang saling tumpang tindih.
+- `BUILD_APK=false`, tanpa `[device-eval]` selama Tahap 1/2.
+- Status rinci, branch/checkpoint, dan urutan langkah berikutnya berada pada `CURRENT_STATE.md` dan `TASK1_RECOVERY_PLAN.md`.
 
-- Dua tahap geometri memakai PNG-only; jangan mengaktifkan `[device-eval]` dan jangan membangun APK.
-- Penilaian harus memakai PNG aktual dari painter yang akan dijalankan aplikasi, bukan overlay statis terpisah atau hasil komposit yang tidak memakai implementasi runtime.
-- Inspeksi keseluruhan gambar dan crop penting sebelum meminta penilaian pengguna. Jelaskan source SHA/run yang menghasilkan bukti.
-- CI SUCCESS, analyzer, dan unit tests tidak menggantikan pemeriksaan visual atau persetujuan pengguna.
-- Satu batch yang saling terkait → audit source/test/import/workflow → satu commit koheren → satu Actions run. Jangan gunakan Actions untuk mencoba-coba kesalahan yang dapat ditangkap sebelum push.
-- APK baru dibutuhkan ketika gerakan aktual siap dinilai di HP. Jika tahap itu tiba, APK debug dan PNG yang relevan harus berasal dari source tervalidasi yang sama.
+## 12. Gerbang penerimaan yang tetap berlaku
 
-## 10. Hasil lama yang ditolak atau tidak menjadi acuan
-
-- Run #58 menghasilkan APK dan preview yang kemudian ditolak pengguna. APK dilaporkan gagal saat dicoba; PNG dinilai rusak/tidak layak. Jangan gunakan hasil tersebut sebagai referensi visual, parameter, atau dasar kalibrasi.
-- Run #64 gagal analyzer pada branch percobaan Task 1 lama; tidak menghasilkan validasi visual yang sah.
-- Branch `m2/engine-player-foundation-20270101` adalah jalur percobaan lama, bukan basis source aktif. Jangan port model delapan penampang atau pendekatan yang telah ditinggalkan.
-- Run #53 tetap diterima khusus untuk komposisi artwork statis. Penerimaan tersebut tidak mengesahkan gerakan, geometri feed, curl, atau performa perangkat.
-
-## 11. Titik sambung pekerjaan berikutnya
-
-Lanjutkan integrasi Tahap 1 di branch aktif. Audit grid helper dan source baseline, lalu bangun pemisahan layer dan painter Canvas 2D yang benar-benar merender kertas serta permukaan kontinu. Hasilkan PNG aktual pada beberapa posisi feed dan periksa perspektif, sambungan, tekstur, curl, underside, dan occlusion. Jangan mulai Tahap 2 sampai Tahap 1 diterima; jangan mulai gerakan mencetak sampai kedua tahap diterima. Perbarui `CURRENT_STATE.md` setelah source dan bukti terbaru terverifikasi.
+- Tahap 1 diterima hanya setelah grid, komposit idle, transisi, curl, underside, arah feed, dan occlusion terlihat benar dalam PNG dari painter runtime aktual.
+- Tahap 2 baru dimulai setelah Tahap 1 diterima; artwork Run #53 harus dipertahankan tanpa redraw.
+- Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima.
+- Urutan gerak, parameter runtime, dan geometri mekanisme yang sudah disetujui tetap mengikuti dokumen ini dan peta mekanisme v2; keputusan teknis baru tidak boleh membuka ulang desain yang sudah diterima.

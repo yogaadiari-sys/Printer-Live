@@ -104,3 +104,16 @@ Tambahkan entri hanya untuk keputusan baru yang dikonfirmasi pengguna, perubahan
 - Tahap 2: integrasi artwork Run #53 tanpa membuat ulang, pemetaan artwork/kertas bersama, verifikasi sambungan/proporsi/curl/occlusion, dan PNG sampai pengguna menyetujui hasilnya.
 - Gerakan mencetak baru dimulai setelah kedua tahap geometri diterima pengguna.
 - Rincian pemeriksaan adalah checklist internal, bukan subtask terpisah, commit kecil, atau rangkaian approval tambahan.
+
+
+## 5. Keputusan pemulihan Task 1 setelah Run #71 — 2 Januari 2027
+
+- Pengguna telah menyetujui pembangunan ulang Task 1 dari checkpoint pre-Run #71, bukan tambal sulam pada branch implementasi Run #71.
+- Run #71 lulus CI tetapi preview visual tidak diterima. Implementasi yang menggeser seluruh node mesh secara seragam bukan deformasi permukaan dan tidak boleh menjadi dasar solusi final.
+- Branch `m2/task1-grid-canvas2d-clean-20270102` tetap disimpan pada HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d` sebagai rekam jejak; jangan force-reset, tambahkan patch, atau port kode darinya.
+- Checkpoint pemulihan yang dipilih adalah `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`. SHA ini adalah checkpoint sebelum Run #71, bukan baseline kosong: ia memuat helper grid 15×11/tes Run #66. Data grid harus dicocokkan kembali dengan aset referensi sebelum dipakai. `40c493bc9db722150f525aff672908ae596ce8da` tetap menjadi baseline pembanding.
+- Metode yang dipilih: satu 2.5D textured mesh pada satu Canvas 2D dengan deformasi koordinat titik yang benar-benar mengikuti material. Tidak menambah engine 3D/physics/renderer/controller/Ticker kedua.
+- Kertas harus berlanjut masuk ke belakang body dan menghilang; tidak ada pembalikan ke luar di akhir grid.
+- Performa ringan adalah syarat. Cache tekstur; hindari decode/komposisi bitmap setiap frame dan efek mahal yang tidak diperlukan. Tidak ada klaim performa sebelum pengukuran di perangkat.
+- Tahap 1 dan 2 tetap PNG-only; satu batch koheren, audit lengkap sebelum satu commit/Actions run. Dokumentasi ini tidak memerlukan Actions.
+- Detail pemulihan, metode, batas performa, dan prompt handoff ada di `TASK1_RECOVERY_PLAN.md`.

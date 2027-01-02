@@ -904,3 +904,7 @@ Status branch, kode yang sudah ada, validasi terbaru, artifact, dan pekerjaan ak
 - Build hanya dilakukan ketika APK dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Pengambilan aset, pembaruan font, dokumentasi, formatter, analyzer, dan tes tidak dengan sendirinya menjadi alasan untuk mengaktifkan build.
 - Dokumentasi pada branch `project-notes` dan README tidak boleh memicu workflow aplikasi. Perubahan workflow dan dokumentasi di sesi koreksi ini memakai `[skip ci]`; tidak diperlukan build untuk memeriksa dokumentasi.
 - Jangan mengubah aturan produk/milestone lain hanya karena kebijakan workflow ini diperbarui.
+
+## 17. Catatan pemulihan implementasi Task 1
+
+Persyaratan produk dan urutan dua tahap Task 1 tidak berubah. Status implementasi setelah Run #71, checkpoint pemulihan, metode 2.5D textured mesh Canvas 2D, batas performa, dan aturan penghematan Actions dirinci dalam `TASK1_RECOVERY_PLAN.md` dan `TASK1_PAPER_GEOMETRY.md`. Dokumen ini tetap menjadi spesifikasi produk/roadmap; jangan memperlakukan kegagalan implementasi Run #71 sebagai perubahan kebutuhan produk.

@@ -64,3 +64,8 @@ Ini masih studi komposisi gambar, bukan integrasi APK. Saat coding, seluruh komp
 - Persetujuan peta mekanisme v2 tetap berlaku dan terpisah dari pekerjaan permukaan kertas.
 - Grid helper pada branch Task 1 saat ini belum mengubah anchor, posisi standby, atau empat aset mekanik ini.
 - Persetujuan mekanisme v2 tidak berarti grid kertas, deformasi curl, feed, maupun occlusion sudah terimplementasi atau diterima. Status implementasi tersebut hanya dicatat di `CURRENT_STATE.md` dan `TASK1_PAPER_GEOMETRY.md`.
+
+
+## Addendum pemulihan Task 1 — 2 Januari 2027
+
+Peta mekanisme v2 tetap berlaku apa adanya. Persetujuan mekanisme ini tidak membuktikan atau menyetujui geometri kertas/curl Task 1. Implementasi permukaan kertas setelah Run #71 sedang dibangun ulang melalui satu 2.5D textured mesh pada Canvas 2D; lihat `TASK1_RECOVERY_PLAN.md`. Jangan mengubah anchor, asset bounds, posisi standby, atau sambungan v2 ketika memperbaiki geometri kertas.
