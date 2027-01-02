@@ -144,7 +144,7 @@ void main() {
     expect(curlStart.dy, inInclusiveRange(1280, 1300));
     expect(curlEnd, isNotNull);
     expect(curlEnd!.dy, inInclusiveRange(1425, 1435));
-    expect(curlEnd.dx, greaterThan(curlStart.dx));
+    expect(curlEnd!.dx, greaterThan(curlStart.dx));
     expect(
       PrinterArtworkToCurl.mapSheetPoint(
         const ui.Offset(400, 390),
