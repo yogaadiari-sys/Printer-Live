@@ -21,7 +21,8 @@ Future<ui.Image> _makeImage(int colorValue) async {
 }
 
 Future<PrinterStageImages> _makeStageImages() async => PrinterStageImages(
-  background: await _makeImage(0xFFFFFFFF),
+  environmentWithoutPaper: await _makeImage(0xFFFFFFFF),
+  paperTexture: await _makeImage(0xFFFFFFFF),
   crossbar: await _makeImage(0xFF000000),
   leftSlider: await _makeImage(0xFF111111),
   rightSlider: await _makeImage(0xFF222222),
