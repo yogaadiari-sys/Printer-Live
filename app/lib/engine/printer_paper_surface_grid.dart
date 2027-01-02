@@ -12,9 +12,21 @@ class PrinterPaperSurfaceGrid {
   static const int cellCount = (rowCount - 1) * (columnCount - 1);
 
   static const List<double> rowY = [
-    250.50, 320.50, 396.50, 476.50, 560.50,
-    653.50, 749.50, 854.50, 967.50, 1091.50,
-    1220.50, 1298.50, 1367.50, 1417.50, 1436.50,
+    250.50,
+    320.50,
+    396.50,
+    476.50,
+    560.50,
+    653.50,
+    749.50,
+    854.50,
+    967.50,
+    1091.50,
+    1220.50,
+    1298.50,
+    1367.50,
+    1417.50,
+    1436.50,
   ];
 
   // Each string stores the 11 measured X coordinates for one grid row.
@@ -91,11 +103,7 @@ class PrinterPaperSurfaceGrid {
         : columnCount - 2;
     final columnT = columnPosition - column;
 
-    final topX = _lerp(
-      rowX[row][column],
-      rowX[row][column + 1],
-      columnT,
-    );
+    final topX = _lerp(rowX[row][column], rowX[row][column + 1], columnT);
     final bottomX = _lerp(
       rowX[row + 1][column],
       rowX[row + 1][column + 1],
@@ -115,10 +123,7 @@ class PrinterPaperSurfaceGrid {
     }
     return ui.Vertices(
       ui.VertexMode.triangles,
-      [
-        for (final point in points)
-          ui.Offset(point.dx, point.dy + feedOffsetY),
-      ],
+      [for (final point in points) ui.Offset(point.dx, point.dy + feedOffsetY)],
       textureCoordinates: points,
       indices: triangleIndices,
     );
