@@ -362,11 +362,15 @@ class PrinterStagePainter extends CustomPainter {
           ..filterQuality = ui.FilterQuality.high
           ..isAntiAlias = true,
       );
+      // drawVertices.blendMode only mixes vertex colours with the shader;
+      // this mesh has no vertex colours. Paint.blendMode performs the actual
+      // source/destination multiplication against the base pass in the layer.
       canvas.drawVertices(
         PrinterPaperSurfaceGrid.surfaceVertices,
-        ui.BlendMode.modulate,
+        ui.BlendMode.src,
         ui.Paint()
           ..shader = illuminationShader
+          ..blendMode = ui.BlendMode.modulate
           ..filterQuality = ui.FilterQuality.high
           ..isAntiAlias = false,
       );

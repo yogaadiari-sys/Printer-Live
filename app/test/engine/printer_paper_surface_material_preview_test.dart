@@ -253,6 +253,21 @@ void main() {
       await File(output.path + '/paper-diagnostic-mask.png')
           .writeAsBytes(await _encodePng(maskImage), flush: true);
 
+      final compositeMetrics = _measure(
+        pixelBuffers['composite']!,
+        reference,
+        mask,
+        firstY: 350,
+        endY: _height,
+      );
+      report
+        ..writeln('[composite pixel-difference gate]')
+        ..write(compositeMetrics);
+      expect(compositeMetrics.meanAbsoluteError, lessThan(1.5));
+      expect(compositeMetrics.p95, lessThanOrEqualTo(4));
+      expect(compositeMetrics.p99, lessThanOrEqualTo(8));
+      expect(compositeMetrics.maximum, lessThanOrEqualTo(32));
+
       const locations = <({String name, double u, double v})>[
         (name: 'flat-upper', u: 0.50, v: 0.10),
         (name: 'flat-middle', u: 0.50, v: 0.30),
