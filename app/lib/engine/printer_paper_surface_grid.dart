@@ -136,6 +136,34 @@ class PrinterPaperSurfaceGrid {
 
   static double _lerp(double a, double b, double t) => a + (b - a) * t;
 
+  /// One feed advances material by the measured transition/front-curl span.
+  /// This is a normalized geometric position, not a duration or speed.
+  static const double maximumFeedTravelPixels = 216.0;
+
+  static double feedOffsetPixels(double progress) {
+    if (!progress.isFinite || progress < 0 || progress > 1) {
+      throw RangeError.range(progress, 0, 1, 'progress');
+    }
+    return progress * maximumFeedTravelPixels;
+  }
+
+  /// Keeps the measured paper surface in place while the material advances
+  /// toward the lower body occlusion. The same cached illumination map remains
+  /// screen-anchored, and the original body pixels cover material at the edge.
+  static ui.Vertices surfaceVerticesForFeed(double progress) {
+    if (progress == 0) return surfaceVertices;
+    final offset = feedOffsetPixels(progress);
+    return ui.Vertices(
+      ui.VertexMode.triangles,
+      points,
+      textureCoordinates: [
+        for (final coordinate in materialPositions)
+          ui.Offset(coordinate.dx, coordinate.dy - offset),
+      ],
+      indices: triangleIndices,
+    );
+  }
+
   /// Rectified paper-material coordinates, with equal local-space columns
   /// and rows. The source texture samples the untouched official background.
   static final List<ui.Offset> materialPositions = List<ui.Offset>.unmodifiable(
@@ -454,7 +482,11 @@ class PrinterPaperSurfaceGrid {
   }
 
   /// Exports the measured grid over the approved static background for review.
-  static void paintDiagnosticGrid(ui.Canvas canvas) {
+  static void paintDiagnosticGrid(
+    ui.Canvas canvas, {
+    double feedProgress = 0,
+  }) {
+    final offset = feedOffsetPixels(feedProgress);
     final horizontal = ui.Paint()
       ..color = const ui.Color(0xFFE84436)
       ..style = ui.PaintingStyle.stroke
@@ -466,17 +498,41 @@ class PrinterPaperSurfaceGrid {
       ..strokeWidth = 2
       ..isAntiAlias = true;
 
+    // Material rows travel down the measured surface. Rows passing the
+    // lower body boundary leave the visible sheet instead of folding back.
     for (var row = 0; row < rowCount; row++) {
-      final path = ui.Path()..moveTo(rowX[row][0], rowY[row]);
+      final materialY = materialPositions[row * columnCount].dy;
+      final screenY = materialY + offset;
+      if (screenY > materialHeight - 1) continue;
+      final v = screenY / (materialHeight - 1);
+      final first = pointAt(u: 0, v: v);
+      final path = ui.Path()..moveTo(first.dx, first.dy);
       for (var column = 1; column < columnCount; column++) {
-        path.lineTo(rowX[row][column], rowY[row]);
+        final point = pointAt(
+          u: column / (columnCount - 1),
+          v: v,
+        );
+        path.lineTo(point.dx, point.dy);
       }
       canvas.drawPath(path, horizontal);
     }
+
+    // Width-direction markers share the material motion. The entering top
+    // band stays unmarked; columns end as they pass behind the lower body.
     for (var column = 0; column < columnCount; column++) {
-      final path = ui.Path()..moveTo(rowX[0][column], rowY[0]);
+      final u = column / (columnCount - 1);
+      final firstV = offset / (materialHeight - 1);
+      final first = pointAt(u: u, v: firstV);
+      final path = ui.Path()..moveTo(first.dx, first.dy);
       for (var row = 1; row < rowCount; row++) {
-        path.lineTo(rowX[row][column], rowY[row]);
+        final materialY = materialPositions[row * columnCount].dy;
+        final screenY = materialY + offset;
+        if (screenY > materialHeight - 1) break;
+        final point = pointAt(
+          u: u,
+          v: screenY / (materialHeight - 1),
+        );
+        path.lineTo(point.dx, point.dy);
       }
       canvas.drawPath(path, vertical);
     }

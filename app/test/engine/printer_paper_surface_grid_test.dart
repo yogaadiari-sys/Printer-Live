@@ -62,6 +62,25 @@ void main() {
       );
     });
 
+    test('feed distance uses the measured transition and curl span', () {
+      expect(PrinterPaperSurfaceGrid.feedOffsetPixels(0), 0);
+      expect(
+        PrinterPaperSurfaceGrid.feedOffsetPixels(1),
+        PrinterPaperSurfaceGrid.rowY.last -
+            PrinterPaperSurfaceGrid.rowY[10],
+      );
+      expect(
+        () => PrinterPaperSurfaceGrid.feedOffsetPixels(-0.01),
+        throwsRangeError,
+      );
+      expect(
+        () => PrinterPaperSurfaceGrid.feedOffsetPixels(1.01),
+        throwsRangeError,
+      );
+      expect(PrinterPaperSurfaceGrid.surfaceVerticesForFeed(0), isNotNull);
+      expect(PrinterPaperSurfaceGrid.surfaceVerticesForFeed(1), isNotNull);
+    });
+
     test(
       'material mesh separates local coordinates from screen projection',
       () {

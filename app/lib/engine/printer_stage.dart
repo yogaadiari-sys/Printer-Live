@@ -66,6 +66,7 @@ class PrinterStageImages {
     this.paperBaseTexture,
     this.paperIlluminationTexture,
     this.paperBaseShader,
+    this.paperBaseFeedShader,
     this.paperIlluminationShader,
     required this.crossbar,
     required this.leftSlider,
@@ -77,6 +78,7 @@ class PrinterStageImages {
   final ui.Image? paperBaseTexture;
   final ui.Image? paperIlluminationTexture;
   final ui.Shader? paperBaseShader;
+  final ui.Shader? paperBaseFeedShader;
   final ui.Shader? paperIlluminationShader;
   final ui.Image crossbar;
   final ui.Image leftSlider;
@@ -112,6 +114,12 @@ class PrinterStageImages {
         ui.TileMode.decal,
         _identityTransform(),
       );
+      final baseFeedShader = ui.ImageShader(
+        baseTexture,
+        ui.TileMode.clamp,
+        ui.TileMode.clamp,
+        _identityTransform(),
+      );
       final illuminationShader = ui.ImageShader(
         illuminationTexture,
         ui.TileMode.decal,
@@ -123,6 +131,7 @@ class PrinterStageImages {
         paperBaseTexture: baseTexture,
         paperIlluminationTexture: illuminationTexture,
         paperBaseShader: baseShader,
+        paperBaseFeedShader: baseFeedShader,
         paperIlluminationShader: illuminationShader,
         crossbar: images[1],
         leftSlider: images[2],
@@ -172,6 +181,7 @@ class PrinterStageFrame {
     required this.printHeadRect,
     this.preparedArtworkLayer,
     this.revealClip,
+    this.paperFeedProgress = 0,
     this.showPaperSurfaceDiagnosticGrid = false,
     this.paperSurfaceDiagnosticMode =
         PrinterPaperSurfaceDiagnosticMode.composite,
@@ -182,9 +192,11 @@ class PrinterStageFrame {
          preparedArtworkLayer == null ||
              (preparedArtworkLayer.width == 1536 &&
                  preparedArtworkLayer.height == 1536),
-       );
+       ),
+       assert(paperFeedProgress >= 0 && paperFeedProgress <= 1);
 
   const PrinterStageFrame.standby({
+    this.paperFeedProgress = 0,
     this.showPaperSurfaceDiagnosticGrid = false,
     this.paperSurfaceDiagnosticMode =
         PrinterPaperSurfaceDiagnosticMode.composite,
@@ -208,6 +220,10 @@ class PrinterStageFrame {
 
   /// Optional reveal path in 1536 x 1536 artboard coordinates.
   final ui.Path? revealClip;
+
+  /// Normalized material-feed position (0=idle, 1=one measured
+  /// transition/front-curl span). This is not a duration or speed.
+  final double paperFeedProgress;
 
   /// Debug-only grid overlay; uses the same runtime painter and surface mesh.
   final bool showPaperSurfaceDiagnosticGrid;
@@ -304,9 +320,15 @@ class PrinterStagePainter extends CustomPainter {
     // diagnostic modes only select an already prepared layer; they do not add
     // another renderer or perform per-frame texture decoding.
     final mode = frame.paperSurfaceDiagnosticMode;
-    final baseShader = images.paperBaseShader;
+    final feedProgress = frame.paperFeedProgress;
+    final baseShader = feedProgress > 0
+        ? images.paperBaseFeedShader ?? images.paperBaseShader
+        : images.paperBaseShader;
     final illuminationShader = images.paperIlluminationShader;
     final diagnosticShader = frame.paperSurfaceDiagnosticShader;
+    final baseVertices = PrinterPaperSurfaceGrid.surfaceVerticesForFeed(
+      feedProgress,
+    );
     final paperBoundary = PrinterPaperSurfaceGrid.boundaryPath;
     canvas.save();
     canvas.clipPath(paperBoundary);
@@ -314,7 +336,7 @@ class PrinterStagePainter extends CustomPainter {
     if (mode == PrinterPaperSurfaceDiagnosticMode.unwrappedSingle) {
       if (diagnosticShader != null) {
         canvas.drawVertices(
-          PrinterPaperSurfaceGrid.surfaceVertices,
+          baseVertices,
           ui.BlendMode.src,
           ui.Paint()
             ..shader = diagnosticShader
@@ -329,7 +351,7 @@ class PrinterStagePainter extends CustomPainter {
           ui.Paint()..colorFilter = _paperSurfaceCompositeGain,
         );
         canvas.drawVertices(
-          PrinterPaperSurfaceGrid.surfaceVertices,
+          baseVertices,
           ui.BlendMode.src,
           ui.Paint()
             ..shader = baseShader
@@ -355,7 +377,7 @@ class PrinterStagePainter extends CustomPainter {
         ui.Paint()..colorFilter = _paperSurfaceCompositeGain,
       );
       canvas.drawVertices(
-        PrinterPaperSurfaceGrid.surfaceVertices,
+        baseVertices,
         ui.BlendMode.src,
         ui.Paint()
           ..shader = baseShader
@@ -386,7 +408,10 @@ class PrinterStagePainter extends CustomPainter {
     canvas.restore();
 
     if (frame.showPaperSurfaceDiagnosticGrid) {
-      PrinterPaperSurfaceGrid.paintDiagnosticGrid(canvas);
+      PrinterPaperSurfaceGrid.paintDiagnosticGrid(
+        canvas,
+        feedProgress: feedProgress,
+      );
     }
 
     final artwork = frame.preparedArtworkLayer;
