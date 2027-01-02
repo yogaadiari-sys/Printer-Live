@@ -897,17 +897,46 @@ Urutan milestone tetap M1 → M2 → M3 → M4 → M5 → M6. Revisi ini memperj
 Status branch, kode yang sudah ada, validasi terbaru, artifact, dan pekerjaan aktif hanya dicatat di `ACTIVE_WORK.md` agar tidak ada tabel status yang cepat usang di dalam spesifikasi.
 
 
-## 16. Kebijakan workflow validasi dan build APK
+## 16. Kebijakan wajib efisiensi GitHub Actions dan build APK
 
-- Workflow `.github/workflows/dart-core-validation.yml` pada branch M2 menjalankan formatter, analyzer, tes, dan mengunggah PNG diagnostik pada push biasa.
-- Push biasa tidak membangun APK. Build APK hanya aktif jika pesan commit pada branch M2 secara eksplisit memuat penanda `[device-eval]`.
-- Gunakan penanda itu hanya untuk satu batch yang memang siap meminta pengguna menilai gerak/audio aktual pada perangkat. Run tersebut menjalankan validasi, build APK debug, dan upload APK bersama PNG diagnostik dari satu `VALIDATED_SOURCE_SHA`.
-- Jangan menambahkan penanda `[device-eval]` pada commit preview-only. Jangan mengubah branch `main`; workflow M2 mengendalikan gate ini sendiri.
-- Bila build dijalankan, file `app/build/app/outputs/flutter-apk/app-debug.apk` diunggah sebagai artifact bernama `pfp-printer-debug-<run_number>` dengan masa simpan 7 hari. Jangan menyatakan APK tersedia sebelum artifact run diperiksa.
-- Action upload-artifact dipatok ke SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2).
-- Build hanya dilakukan ketika APK dibutuhkan untuk evaluasi perangkat, diminta pengguna, atau menjadi deliverable tahap tersebut. Pengambilan aset, pembaruan font, dokumentasi, formatter, analyzer, dan tes tidak dengan sendirinya menjadi alasan untuk mengaktifkan build.
-- Dokumentasi pada branch `project-notes` dan README tidak boleh memicu workflow aplikasi. Perubahan workflow dan dokumentasi di sesi koreksi ini memakai `[skip ci]`; tidak diperlukan build untuk memeriksa dokumentasi.
-- Jangan mengubah aturan produk/milestone lain hanya karena kebijakan workflow ini diperbarui.
+### 16.1. Audit kode WAJIB sebelum setiap workflow run
+
+GitHub Actions adalah gerbang validasi akhir untuk satu batch kode yang sudah diperiksa, **bukan tempat untuk menemukan kesalahan kode yang sebenarnya bisa ditemukan sebelum push**. Aturan ini wajib dan tidak boleh dilewati.
+
+Sebelum membuat commit pemicu atau menjalankan workflow, tim WAJIB:
+
+1. Membaca ulang seluruh diff dan setiap file yang dibuat/diubah, bukan hanya potongan terakhir. Cocokkan hasilnya dengan SPEC, keputusan pengguna, kontrak komponen, serta perilaku yang dimaksud.
+2. Memeriksa kesalahan yang dapat diprediksi dari kode: import/path, tipe dan null-safety, akses nullable, signature API, async/await, lifecycle/disposal, batas indeks/ukuran, transformasi koordinat, konsistensi data, dan kompatibilitas antar-file. Tes `expect(value, isNotNull)` tidak otomatis mempromosikan tipe nullable; kode harus memakai pemeriksaan atau penanganan null yang benar.
+3. Menjalankan pemeriksaan lokal pada kode final yang akan dikirim:
+   - `git diff --check`;
+   - formatter dalam mode pemeriksaan (`dart format --output=none --set-exit-if-changed` untuk file Dart yang terdampak);
+   - `flutter analyze --no-pub`;
+   - tes yang terkait, lalu seluruh `flutter test --no-pub` bila workflow menjalankan seluruh suite;
+   - generator/ekspor preview yang akan dijalankan workflow, lalu memeriksa jumlah file, format, dimensi, frame, animasi, dan lokasi output.
+4. Memeriksa workflow YAML dan pemicunya: branch/path filter, kondisi job/step, perintah shell, working directory, nama/lokasi artifact, serta kesesuaian artifact dengan SHA yang divalidasi. Pastikan perubahan kode tidak bergantung pada efek samping format atau langkah runner yang baru diketahui ketika Actions berjalan.
+5. Menilai ulang hasil pemeriksaan setelah setiap perbaikan. Kode yang berubah setelah pemeriksaan harus diperiksa ulang; hasil pemeriksaan pada versi sebelumnya tidak berlaku untuk diff baru.
+
+**Jangan menjalankan GitHub Actions bila masih ada kegagalan source-level yang dapat diperbaiki atau diuji secara lokal.** Perbaiki dahulu, ulangi audit lokal, kemudian kirim satu batch koheren. Jika alat lokal tertentu benar-benar tidak tersedia, lakukan audit statis dan semua validasi alternatif yang dapat dilakukan, nyatakan pemeriksaan yang belum terbukti, dan jangan mengklaim preflight lulus. Validasi hosted-only boleh dilakukan sebagai satu gerbang akhir setelah tidak ada masalah yang sudah diketahui dan dapat dicegah.
+
+### 16.2. Satu batch, satu SHA, satu run yang diperlukan
+
+- Gabungkan perubahan yang saling terkait menjadi satu batch yang siap divalidasi. Jangan membuat commit terpisah untuk setiap file atau setiap percobaan bila itu memicu workflow berulang.
+- Jalankan satu workflow gabungan pada satu SHA final setelah preflight di atas lulus. Pastikan formatter, analyzer, tes, generator preview, dan unggah artifact yang diperlukan berada dalam rangkaian validasi batch tersebut.
+- Perubahan docs-only pada branch `project-notes` atau README yang tidak masuk path trigger aplikasi tidak membutuhkan Actions. Jangan menjalankan workflow untuk sekadar mencatat status atau menguji dokumentasi.
+- Jangan memakai Actions untuk mencoba hipotesis visual kecil yang dapat diperiksa dari matematika, fixture, tes terarah, atau render lokal.
+- Bila run gagal, baca log dan tentukan penyebabnya terlebih dahulu. Jangan mengulang run pada SHA yang sama untuk kesalahan kode. Perbaiki seluruh penyebab yang diketahui, audit dan uji ulang secara lokal, lalu lakukan paling banyak satu run baru untuk batch perbaikan tersebut. Retry tanpa perubahan hanya layak untuk kegagalan infrastruktur/transien yang terbukti.
+- Keberhasilan CI hanya membuktikan pemeriksaan otomatis pada SHA tersebut; bukan penerimaan visual pengguna atau bukti performa perangkat.
+- Artifact wajib diperiksa: keberadaan, isi, tipe file, jumlah/dimensi/frame, kemampuan diunduh, serta kecocokan SHA. Jangan menyebut preview/APK tersedia sebelum pemeriksaan ini selesai.
+
+### 16.3. Batas APK — hanya untuk review gerakan cetak dan audio di HP
+
+- APK debug **hanya dibuat ketika pengguna memang perlu menilai gerakan aktual printer saat proses mencetak dan kualitas/sinkronisasi audio melalui HP**. Inilah alasan penggunaan APK pada gate M2; bukan untuk preview artwork statis, GIF, contact sheet, pemeriksaan kode, analyzer, atau sekadar melihat layout.
+- Preview artwork-to-curl Task 1 wajib menggunakan enam GIF animasi T1–T6 dari painter produksi, dengan still 0/50/100%, contact sheet, dan README sebagai pendamping. Gate ini GIF-only dan tidak membangun APK.
+- Jangan membangun APK untuk alasan lain atau sebagai kebiasaan pada setiap workflow. APK bukan keluaran otomatis setiap milestone kecil.
+- Ketika review gerakan cetak dan audio di HP memang siap dilakukan, gabungkan validasi akhir, build APK debug, PNG diagnostik relevan, dan upload dalam satu run dari satu `VALIDATED_SOURCE_SHA`. Jangan memisah build dan validasi ke run berbeda.
+- Workflow M2 yang diperiksa pada 2 Januari 2027 masih menetapkan `BUILD_APK: 'false'` dan belum memiliki kondisi build berdasarkan `[device-eval]`. Karena itu, penanda commit tersebut **belum mengaktifkan build APK** pada workflow saat ini. Gate APK harus diimplementasikan dan diperiksa secara eksplisit sebelum review perangkat itu dijadwalkan; jangan menganggap fitur itu sudah tersedia hanya karena tertulis di pesan commit.
+- Jika kelak diaktifkan untuk gate yang tepat, artifact debug yang diharapkan adalah `app/build/app/outputs/flutter-apk/app-debug.apk`, dengan nama artifact yang mencantumkan run number dan masa simpan 7 hari. Jangan menyatakan APK tersedia sebelum artifact run diperiksa.
+- Action upload-artifact dipatok ke SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2). Jangan mengubah branch `main`; workflow M2 mengendalikan gate-nya sendiri.
 
 ## 17. Riwayat implementasi Task 1
 
