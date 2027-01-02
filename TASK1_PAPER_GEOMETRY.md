@@ -2,6 +2,17 @@
 
 Tanggal pembaruan: 2 Januari 2027
 
+
+## Keputusan terbaru — baseline bersih dan grid final pengguna (2 Januari 2027)
+
+- Branch kerja baru: `m2/task1-grid-canvas2d-clean-20270102`, dibuat langsung dari commit bersih `40c493bc9db722150f525aff672908ae596ce8da`. Perbandingan GitHub menunjukkan branch baru **identik** dengan baseline (0 commit di depan/belakang).
+- Branch lama `m2/engine-player-foundation-20270101` berisi 4 commit percobaan Task 1 di atas baseline, termasuk geometri 8 penampang, modifikasi workflow, serta tes terkait. Jangan menambal atau melanjutkan source percobaan itu. Biarkan branch lama sebagai riwayat; implementasi Task 1 yang baru dimulai dari branch bersih.
+- Source pada branch bersih belum diubah dan GitHub Actions belum dijalankan. File `printer_paper_surface_geometry.dart` dari percobaan lama tidak ada pada branch bersih.
+- Grid pada gambar yang pengguna unggah adalah acuan final. Gunakan grid itu apa adanya; jangan menggantinya dengan overlay/mesh draft buatan asisten dari percobaan sebelumnya. Draft vektor/JSON/preview sebelumnya tidak disetujui sebagai pengganti grid pengguna.
+- Permukaan kertas dan seluruh artwork bergerak mengikuti grid tersebut melalui **satu Flutter Canvas 2D**. Tidak boleh menambah renderer 3D, physics engine, controller/Ticker, atau jalur render paralel.
+- Arah feed/curl yang benar: kertas terus masuk ke belakang printer dan tertutup bodi secara bertahap sampai menghilang. Tidak ada pembalikan keluar ke sisi depan.
+- Hindari tambal-sulam: jangan memperbaiki commit percobaan satu per satu. Lakukan audit baseline bersih, rancang satu implementasi utuh, audit statis dan tes secara menyeluruh, lalu satu commit koheren dan satu validasi PNG-only.
+
 Task 1 Free/Gift Small dikerjakan dalam **dua tahap geometri saja**, kemudian gerakan mencetak baru dimulai setelah kedua tahap itu diterima pengguna.
 
 ## Tahap 1 — Rekonstruksi grid dan pembentukan permukaan kertas
@@ -13,7 +24,7 @@ Acuan utama:
 - Baseline bersih: `40c493bc9db722150f525aff672908ae596ce8da`.
 - Background printer resmi 1536×1536.
 - Grid pengguna adalah acuan visual utama; jangan menggantinya dengan model delapan penampang atau grid seragam yang tidak mengikuti perspektif.
-- Pengguna menduga bagian paling bawah curl mungkin perlu lebih menjorok ke dalam. Periksa secara visual; jangan mengarang kedalaman atau koordinat yang belum terukur.
+- Arah visual yang dikunci pengguna: grid pada gambar digunakan apa adanya; kertas terus masuk ke belakang printer dan tertutup sampai menghilang. Jangan membuat bagian bawah berbalik keluar.
 
 Pekerjaan dalam satu tahap ini:
 - Rekonstruksi seluruh garis horizontal/vertikal, batas kertas, dan titik perpotongannya dari gambar aktual. Pertahankan perubahan jarak grid dan perspektif.
@@ -33,16 +44,13 @@ Bukti visual tahap ini:
 
 Jangan mengunci mesh runtime hanya karena angka sudah ditulis ke source. Periksa overlay terlebih dahulu dan tunjukkan kepada pengguna.
 
-## Checkpoint rekonstruksi grid — 2 Januari 2027 (DRAFT, menunggu pemeriksaan pengguna)
+## Catatan hasil analisis grid sebelumnya — bukan implementasi yang diterima
 
-- Grid dari gambar pengguna telah diekstrak sebagai kandidat jaringan kontrol **11 garis vertikal × 15 garis horizontal** (10 kolom × 14 baris bidang), total **165 titik persilangan / 140 sel**.
-- Pusat garis vektor hasil rekonstruksi umumnya berada dalam sekitar 1 piksel dari garis referensi. Semua 140 sel mempunyai orientasi yang sama; belum ditemukan foldover pada proyeksi 2D.
-- Batas luar grid cocok dengan batas kertas pada background resmi dalam 2 piksel maksimum di 12 baris yang dapat diperiksa langsung (rata-rata selisih absolut sekitar 0,83 px).
-- Koordinat tersebut masih **DRAFT 2D**, bukan ukuran 3D atau geometri runtime yang disetujui. Overlay penuh, tampilan 165 control point, crop curl, comparison, dan JSON draft telah dibuat pada chat 2 Januari 2027 sebagai paket `task1_stage1_grid_review_bundle.zip`.
-- Bagian paling bawah grid berhenti pada baris R14 sekitar Y=1436,47. Gambar referensi menunjukkan bidang depan yang menyempit ke bawah, tetapi tidak menunjukkan jalur permukaan yang kembali berbelok ke bawah/belakang setelah R14. Jangan mengarang underside itu atau menganggapnya selesai.
-- Audit aset: paket `PFP_Printer_Dynamic_Transparent_v4.zip` hanya berisi crossbar, slider kiri/kanan, dan printhead transparan; tidak ada layer kertas atau background printer tanpa kertas. Pemisahan layer kertas masih harus dibangun dari background resmi.
-- **Belum ada perubahan source runtime, belum ada commit source, dan tidak ada GitHub Actions baru.** Model delapan penampang `e49d863/c7b5dc4` tetap belum disetujui.
-- Status saat ini: rekonstruksi 2D awal tersedia untuk pemeriksaan; Tahap 1 belum selesai karena geometri underside dan pemisahan layer belum difinalkan.
+- Pernah dibuat ekstraksi kandidat 11 garis vertikal × 15 garis horizontal (165 persilangan / 140 sel), overlay, dan JSON mesh. Hasil turunan asisten tersebut bukan acuan final dan tidak boleh menggantikan gambar grid asli pengguna.
+- Pengguna secara eksplisit memilih untuk menggunakan gambar grid yang diunggah apa adanya. Pertahankan bentuk/perspektif grid dari sumber; jangan mengubahnya menjadi grid seragam atau menyimpulkan bentuk berbeda dari overlay draft.
+- Klaim lama bahwa referensi tidak menunjukkan lanjutan underside setelah R14 tidak boleh dijadikan batas desain. Arah yang sudah dikunci adalah kertas terus masuk ke belakang printer dan tertutup bodi hingga menghilang.
+- Percobaan geometri pada branch lama tidak diteruskan. Branch kerja bersih dibuat dari commit `40c493bc9db722150f525aff672908ae596ce8da`; jangan menambal source atau workflow dari percobaan lama.
+- Renderer tetap Flutter Canvas 2D. Tidak membuat renderer 3D atau physics engine. Tahap 1 harus dikerjakan sebagai satu implementasi terintegrasi pada branch bersih.
 
 ## Tahap 2 — Integrasi artwork Run #53 dan verifikasi geometri menyeluruh
 
