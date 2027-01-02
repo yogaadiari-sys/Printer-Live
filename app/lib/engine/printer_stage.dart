@@ -174,6 +174,13 @@ class PrinterStageImages {
 /// must compose into local paper-material coordinates and use the paper mesh.
 /// [revealClip] is expressed in artboard coordinates. The caller owns the
 /// lifetime of all supplied images and paths.
+enum PrinterPaperSurfaceDiagnosticMode {
+  composite,
+  unwrappedSingle,
+  baseOnly,
+  illuminationOnly,
+}
+
 class PrinterStageFrame {
   PrinterStageFrame({
     required this.crossbarRect,
@@ -183,6 +190,9 @@ class PrinterStageFrame {
     this.preparedArtworkLayer,
     this.revealClip,
     this.showPaperSurfaceDiagnosticGrid = false,
+    this.paperSurfaceDiagnosticMode =
+        PrinterPaperSurfaceDiagnosticMode.composite,
+    this.paperSurfaceDiagnosticShader,
     this.lampGlow,
     this.lampGlowRect,
   }) : assert(
@@ -191,15 +201,19 @@ class PrinterStageFrame {
                  preparedArtworkLayer.height == 1536),
        );
 
-  const PrinterStageFrame.standby({this.showPaperSurfaceDiagnosticGrid = false})
-    : crossbarRect = PrinterStageGeometry.crossbarRect,
-      leftSliderRect = PrinterStageGeometry.leftSliderRect,
-      rightSliderRect = PrinterStageGeometry.rightSliderRect,
-      printHeadRect = PrinterStageGeometry.printHeadRect,
-      preparedArtworkLayer = null,
-      revealClip = null,
-      lampGlow = null,
-      lampGlowRect = null;
+  const PrinterStageFrame.standby({
+    this.showPaperSurfaceDiagnosticGrid = false,
+    this.paperSurfaceDiagnosticMode =
+        PrinterPaperSurfaceDiagnosticMode.composite,
+    this.paperSurfaceDiagnosticShader,
+  }) : crossbarRect = PrinterStageGeometry.crossbarRect,
+       leftSliderRect = PrinterStageGeometry.leftSliderRect,
+       rightSliderRect = PrinterStageGeometry.rightSliderRect,
+       printHeadRect = PrinterStageGeometry.printHeadRect,
+       preparedArtworkLayer = null,
+       revealClip = null,
+       lampGlow = null,
+       lampGlowRect = null;
 
   final Rect crossbarRect;
   final Rect leftSliderRect;
@@ -214,6 +228,14 @@ class PrinterStageFrame {
 
   /// Debug-only grid overlay; uses the same runtime painter and surface mesh.
   final bool showPaperSurfaceDiagnosticGrid;
+
+  /// Selects one of the material-space paper layers for diagnosis. The default
+  /// is the production two-map composite.
+  final PrinterPaperSurfaceDiagnosticMode paperSurfaceDiagnosticMode;
+
+  /// Test/diagnostic-only shader for the single unwrapped source comparison.
+  /// The owner of the shader's image retains and disposes that image.
+  final ui.Shader? paperSurfaceDiagnosticShader;
 
   /// Optional preprepared lamp glow; no guessed glow geometry is generated.
   final ui.Image? lampGlow;
@@ -295,17 +317,58 @@ class PrinterStagePainter extends CustomPainter {
     const artboardRect = Rect.fromLTWH(0, 0, 1536, 1536);
     _draw(canvas, images.background, artboardRect);
 
-    // Rebuild the source appearance from two cached material-space maps:
-    // fine paper detail and the low-frequency illumination/shadow field.
-    // Both use the same mesh. The layer gain reverses the storage scaling used
-    // to leave headroom in the 8-bit base texture; it is not a colour grade.
+    // All modes use the production paper mesh and material-local UVs. The
+    // diagnostic modes only select an already prepared layer; they do not add
+    // another renderer or perform per-frame texture decoding.
+    final mode = frame.paperSurfaceDiagnosticMode;
     final baseShader = images.paperBaseShader;
     final illuminationShader = images.paperIlluminationShader;
-    if (baseShader != null && illuminationShader != null) {
-      canvas.save();
-      canvas.clipPath(PrinterPaperSurfaceGrid.boundaryPath);
+    final diagnosticShader = frame.paperSurfaceDiagnosticShader;
+    final paperBoundary = PrinterPaperSurfaceGrid.boundaryPath;
+    canvas.save();
+    canvas.clipPath(paperBoundary);
+
+    if (mode == PrinterPaperSurfaceDiagnosticMode.unwrappedSingle) {
+      if (diagnosticShader != null) {
+        canvas.drawVertices(
+          PrinterPaperSurfaceGrid.surfaceVertices,
+          ui.BlendMode.src,
+          ui.Paint()
+            ..shader = diagnosticShader
+            ..filterQuality = ui.FilterQuality.high
+            ..isAntiAlias = true,
+        );
+      }
+    } else if (mode == PrinterPaperSurfaceDiagnosticMode.baseOnly) {
+      if (baseShader != null) {
+        canvas.saveLayer(
+          paperBoundary.getBounds(),
+          ui.Paint()..colorFilter = _paperSurfaceCompositeGain,
+        );
+        canvas.drawVertices(
+          PrinterPaperSurfaceGrid.surfaceVertices,
+          ui.BlendMode.src,
+          ui.Paint()
+            ..shader = baseShader
+            ..filterQuality = ui.FilterQuality.high
+            ..isAntiAlias = true,
+        );
+        canvas.restore();
+      }
+    } else if (mode == PrinterPaperSurfaceDiagnosticMode.illuminationOnly) {
+      if (illuminationShader != null) {
+        canvas.drawVertices(
+          PrinterPaperSurfaceGrid.surfaceVertices,
+          ui.BlendMode.src,
+          ui.Paint()
+            ..shader = illuminationShader
+            ..filterQuality = ui.FilterQuality.high
+            ..isAntiAlias = true,
+        );
+      }
+    } else if (baseShader != null && illuminationShader != null) {
       canvas.saveLayer(
-        PrinterPaperSurfaceGrid.boundaryPath.getBounds(),
+        paperBoundary.getBounds(),
         ui.Paint()..colorFilter = _paperSurfaceCompositeGain,
       );
       canvas.drawVertices(
@@ -322,13 +385,11 @@ class PrinterStagePainter extends CustomPainter {
         ui.Paint()
           ..shader = illuminationShader
           ..filterQuality = ui.FilterQuality.high
-          // This pass changes colour only; edge coverage belongs to the
-          // base mesh pass and the enclosing paper-boundary clip.
           ..isAntiAlias = false,
       );
       canvas.restore();
-      canvas.restore();
     }
+    canvas.restore();
 
     if (frame.showPaperSurfaceDiagnosticGrid) {
       PrinterPaperSurfaceGrid.paintDiagnosticGrid(canvas);
