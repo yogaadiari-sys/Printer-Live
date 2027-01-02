@@ -2,48 +2,44 @@
 
 Repository resmi: https://github.com/yogaadiari-sys/Printer-Live
 
-**Status 2 Januari 2027:** M1 selesai. M2 Task 1 Free/Gift Small aktif. Run #71 ditolak secara visual. Pendekatan B dihentikan. Pendekatan C (paper-surface-first) aktif di branch `m2/task1-approach-c-paper-surface-first-20270102`.
+**Checkpoint 2 Januari 2027:** M1 selesai. M2 Task 1 Free/Gift Small aktif. Pendekatan C (paper-surface-first) aktif; Tahap 1 belum diterima dan Tahap 2 belum dimulai.
 
 ## Sumber kebenaran dan branch
 
-- `main` berisi source aplikasi M1. README ini adalah catatan proyek; source M1 tidak diubah.
-- `project-notes` berisi spesifikasi, keputusan, status, dan instruksi kerja.
-- Run #71 `m2/task1-grid-canvas2d-clean-20270102` dibekukan pada HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d`; jangan menambal atau melanjutkan.
-- Baseline bersih: `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`. Branch `m2/task1-paper-surface-rebuild-20270102` tetap di SHA tersebut dan tidak boleh menerima eksperimen.
-- Pendekatan B `m2/task1-approach-b-artwork-mesh-20270102` dihentikan/superseded pada `dd8b0d2`; jangan port kodenya.
-- Pendekatan C aktif: `m2/task1-approach-c-paper-surface-first-20270102`, HEAD tervalidasi `fd22b43388493118bb545e5e60d3a683ae2e9cdc`, dibuat langsung dari baseline `d43810d`.
-- Baseline pembanding sebelum helper grid: `40c493bc9db722150f525aff672908ae596ce8da`.
+- `main`: source aplikasi M1; README ini adalah status proyek, bukan perubahan source M1.
+- `project-notes`: spesifikasi, keputusan, status dan panduan handoff.
+- Baseline bersih immutable: `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`, branch `m2/task1-paper-surface-rebuild-20270102`.
+- Pendekatan B `m2/task1-approach-b-artwork-mesh-20270102` dihentikan pada `dd8b0d2`; jangan dilanjutkan/port.
+- Pendekatan C aktif: `m2/task1-approach-c-paper-surface-first-20270102`, HEAD `fd22b43388493118bb545e5e60d3a683ae2e9cdc`.
+- Run #71 `m2/task1-grid-canvas2d-clean-20270102`, HEAD `826884467a72cf627e6c5b4b949d2344aea39a4d`, ditolak visual dan dibekukan.
 
-Untuk chat baru, ikuti `START_HERE.md` dan `CURRENT_STATE.md` pada branch project-notes:
-https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/START_HERE.md
-https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/CURRENT_STATE.md
+Baca sebelum melanjutkan chat:
+- [START_HERE](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/START_HERE.md)
+- [CURRENT_STATE](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/CURRENT_STATE.md)
+- [TASK1_APPROACH_EXPERIMENTS](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/TASK1_APPROACH_EXPERIMENTS.md)
+- [TASK1_RECOVERY_PLAN](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/TASK1_RECOVERY_PLAN.md)
+- [TASK1_PAPER_GEOMETRY](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/TASK1_PAPER_GEOMETRY.md)
+- [SPEC](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/SPEC.md)
+- [DECISION_LOG](https://github.com/yogaadiari-sys/Printer-Live/blob/project-notes/DECISION_LOG.md)
 
-## Perilaku feed/kartu yang benar
+## Hasil Run #76
 
-Setelah seluruh slot satu lembar selesai dicetak, printhead/rakitan kembali standby lalu satu feed berlangsung. **Kartu terakhir yang dicetak tetap terlihat dan berhenti di muka curl dalam kotak oranye**, dengan batas atas sekitar Y=1300. Kartu-kartu sebelumnya yang berada di bawah/di belakangnya masuk ke balik body, tertutup progresif, lalu menghilang. Jangan membuat seluruh lembar atau kartu terakhir ikut hilang.
+Run #76 ID `53282350372` SUCCESS: formatter, analyzer, 33 tests. Artifact `pfp-m2-visual-previews-76`, ID `18458094821`, berisi tiga PNG paper-surface: idle grid, unwrapped texture, curl detail. [Buka run](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53282350372).
 
-## Pendekatan C — paper-surface-first
+Idle mesh tampak selaras dengan kertas pada background resmi. Namun unwrapped texture masih membawa gradien pencahayaan/bayangan foto di area bawah/curl; ini bukan tekstur dasar/albedo kertas yang bersih. Belum ada feed/occlusion dinamis yang dibuktikan. APK tidak dibuat (`BUILD_APK=false`).
 
-Pendekatan aktif menyelesaikan geometri dan material permukaan kertas terlebih dahulu. Tahap 1 memakai koordinat material/lokal, mesh/UV kontinu dan grid/pola diagnostik; belum ada artwork kartu di jalur geometri ini. Gambar background resmi tidak diedit.
+## Pekerjaan berikutnya
 
-Fondasi awal C memisahkan koordinat material dari koordinat layar, membuat tekstur lokal dari area kertas background resmi sekali saat load, lalu memetakannya kembali melalui satu mesh pada Canvas 2D. Tes dan preview memakai `test()` async biasa serta `PrinterStagePainter` produksi langsung, bukan `testWidgets` untuk ekspor PNG.
+Pisahkan/estimasi base paper texture dari illumination/shadow baked-in pada foto, lalu rekonstruksi tampilan idle terhadap background resmi. Verifikasi warna/grain dan pixel-difference di mask kertas. Setelah idle dapat direproduksi tanpa ghost/seam/blur/repetisi, lanjutkan deformasi material, perubahan shading curl, underside, feed dan body occlusion tanpa artwork. Jangan memulai artwork sebelum Tahap 1 diterima.
 
-**Run #76 SUCCESS:** formatter, analyzer dan 33 tests lulus; artifact preview ID `18458094821`. APK tidak dibangun. Preview idle menunjukkan overlay mesh selaras secara visual dengan area kertas asli. Tekstur lokal masih membawa gradien pencahayaan curl dari foto, sehingga belum dianggap material/albedo final. Tahap 1 belum selesai/diterima; posisi feed, underside dinamis, dan occlusion feed masih perlu dibuktikan.
+Satu foto tidak memisahkan albedo dan illumination secara unik tanpa asumsi. Gunakan piksel aset asli dan metode terukur; jangan mengarang material atau membuat texture/background via image generation.
 
-Detail lengkap ada di `TASK1_APPROACH_EXPERIMENTS.md`, `TASK1_RECOVERY_PLAN.md` dan `TASK1_PAPER_GEOMETRY.md` di project-notes.
+## Aturan kerja
 
-## Dua tahap geometri
-
-1. Tahap 1: geometri permukaan, grid, mapping material/UV, tekstur, transisi, muka curl, underside, serta occlusion. PNG berasal dari painter runtime aktual.
-2. Tahap 2: integrasi artwork statis Run #53 tanpa menggambar ulang desain; hanya setelah Tahap 1 diterima.
-
-Gerakan mencetak baru dimulai setelah kedua tahap diterima. Kedua tahap PNG-only, `BUILD_APK=false`, tanpa `[device-eval]`.
-
-## Performa dan batas proyek
-
-- Satu Canvas renderer, satu controller/timebase/Ticker, satu jalur render; cache texture/image sebelum animasi.
-- Tidak menambah engine 3D, physics penuh, renderer/controller/Ticker kedua, atau bitmap baru setiap frame.
-- Jangan klaim performa APK ringan/lancar sebelum pengukuran nyata pada perangkat sasaran.
-- Pertahankan komposisi statis Run #53, layout T1–T6 V3, Gift Large+ V2, Dedication V2, background resmi, dan mekanisme/anchor v2.
-- `commonMsgIdVerified=false`; Gift LIVE produksi dan auto-print tetap fail-closed.
-- Task 2/3, M3, M4 bukan cakupan aktif.
+- Setiap metode eksperimen dibuat langsung dari baseline `d43810d`; jangan menambal branch metode yang gagal.
+- Satu Canvas renderer, satu controller/timebase/Ticker, satu pipeline render, cache aset; tidak ada decode/komposisi bitmap besar per frame.
+- Tes preview/komposisi/geometri menggunakan `test()` async biasa dan painter produksi melalui `Canvas(PictureRecorder)`. Jangan `testWidgets` atau `tester.runAsync` untuk ekspor PNG.
+- Dua tahap geometri PNG-only: `BUILD_APK=false`, tanpa `[device-eval]`. CI lulus bukan persetujuan visual atau bukti performa perangkat.
+- Pertahankan background resmi, komposisi Run #53, layout T1–T6 V3, Large+ V2, Dedication V2 serta mekanisme/anchor v2.
+- Setelah semua slot satu lembar selesai, printhead kembali standby lalu satu feed. Kartu terakhir tetap terlihat di kotak oranye muka curl (batas atas sekitar Y=1300); kartu sebelumnya tertutup progresif sampai masuk ke balik body. Tidak ada curl balik keluar.
+- Gerakan mencetak baru dimulai setelah Tahap 1 dan 2 diterima.
