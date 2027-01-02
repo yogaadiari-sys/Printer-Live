@@ -2,11 +2,11 @@
 
 Repository resmi: https://github.com/yogaadiari-sys/Printer-Live
 
-**Status 2 Januari 2027:** M1 selesai. M2 aktif pada branch kerja terpisah \`m2/task1-artwork-to-curl-20270102\`; source aplikasi M1 di \`main\` tetap dipertahankan. Dokumentasi kanonis berada pada branch \`project-notes\`.
+**Status 2 Januari 2027:** M1 selesai. M2 aktif pada branch kerja terpisah `m2/task1-artwork-to-curl-20270102`; source aplikasi M1 di `main` tetap dipertahankan. Dokumentasi kanonis berada pada branch `project-notes`.
 
 ## Status pekerjaan saat ini
 
-- **Task 1 Free/Gift Small — visual whole-sheet curl diterima pengguna.** Enam GIF T1–T6 Run #120 pada SHA \`23a1e20666fec4623f28e6c30221b7e675978985\` telah diterima pada 2 Januari 2027. [Run #120](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747) · [Artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747/artifacts/18474209338).
+- **Task 1 Free/Gift Small — visual whole-sheet curl diterima pengguna.** Enam GIF T1–T6 Run #120 pada SHA `23a1e20666fec4623f28e6c30221b7e675978985` telah diterima pada 2 Januari 2027. [Run #120](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747) · [Artifact](https://github.com/yogaadiari-sys/Printer-Live/actions/runs/53321306747/artifacts/18474209338).
 - Penerimaan tersebut **hanya** mencakup tampilan satu lembar artwork yang mengikuti satu pemetaan perspektif dan kontur curl: posisi relatif kartu tetap, bagian kartu atas masih terlihat pada muka curl, bagian bawah tertutup progresif.
 - **Task 1 secara keseluruhan belum selesai.** Implementasi gerak mekanik saat mencetak, lima sapuan aktif, nama, bingkai, return ke standby, timeline runtime, sinkronisasi audio, dan review perangkat masih perlu diselesaikan.
 - Task 2 Gift Large+ dan Task 3 Dedication belum dimulai; jangan mulai sebelum Task 1 runtime diterima penuh.
@@ -21,11 +21,11 @@ Spesifikasi: [TASK1_FREE_SMALL_CURL_INTERPRETATION](https://github.com/yogaadiar
 
 ## Branch
 
-- \`main\`: source aplikasi M1; jangan mengerjakan M2 di sini. README ini hanya catatan dokumentasi.
-- \`m2/task1-artwork-to-curl-20270102\`: workspace source M2 Task 1.
-- \`project-notes\`: dokumentasi kanonis.
-- \`m2/task1-paper-surface-rebuild-20270102\` @ \`d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65\`: baseline eksperimen lama, immutable.
-- \`m2/task1-approach-c-paper-surface-first-20270102\` @ \`b1dc65523c87cd22167cab1117c005c4c0981b1a\`: eksperimen dibekukan; jangan port.
+- `main`: source aplikasi M1; jangan mengerjakan M2 di sini. README ini hanya catatan dokumentasi.
+- `m2/task1-artwork-to-curl-20270102`: workspace source M2 Task 1.
+- `project-notes`: dokumentasi kanonis.
+- `m2/task1-paper-surface-rebuild-20270102` @ `d43810dc1cf1eacbaeb17efb5ec14c58d73eeb65`: baseline eksperimen lama, immutable.
+- `m2/task1-approach-c-paper-surface-first-20270102` @ `b1dc65523c87cd22167cab1117c005c4c0981b1a`: eksperimen dibekukan; jangan port.
 - Branch B, Run #71, dan arsip eksperimen lain yang ditolak hanya sejarah; jangan hidupkan kembali.
 
 ## Pekerjaan berikutnya
@@ -47,7 +47,7 @@ Lanjutkan **sisa implementasi Task 1**, bukan mengulang pembuatan GIF:
 - Sebelum setiap GitHub Actions run, audit seluruh diff/source dan lakukan formatter, analyzer, tes, dan validasi output lokal bila tool tersedia. Jangan gunakan Actions untuk menemukan kesalahan source-level yang bisa dicegah.
 - Gabungkan perubahan terkait menjadi satu batch dan satu SHA; docs-only tidak membutuhkan Actions. Jika run gagal, baca log dan perbaiki penyebab sebelum menjalankan run baru.
 - **APK hanya dibuat saat perlu review gerakan printer ketika mencetak dan audio melalui HP.** APK tidak digunakan untuk preview GIF atau gambar statis.
-- Workflow M2 saat ini belum mengimplementasikan gate \`[device-eval]\`; jangan menganggap marker commit sudah menghasilkan APK.
+- Workflow M2 saat ini belum mengimplementasikan gate `[device-eval]`; jangan menganggap marker commit sudah menghasilkan APK.
 
 ## Dokumen proyek
 
