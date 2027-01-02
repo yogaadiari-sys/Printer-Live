@@ -36,7 +36,12 @@ void main() {
       const size = 1536.0;
       final boundaryKey = GlobalKey();
       final output = Directory('build/paper-grid-preview');
-      await output.create(recursive: true);
+      final directoryReady = await tester.runAsync(
+        () => output.create(recursive: true),
+      );
+      if (directoryReady == null) {
+        throw StateError('Paper preview output directory was not created.');
+      }
 
       Future<Uint8List> capture({
         double feedOffsetY = 0,
@@ -95,10 +100,15 @@ void main() {
       }
 
       Future<void> save(String name, Uint8List bytes) async {
-        await File('${output.path}/$name').writeAsBytes(
-          bytes,
-          flush: true,
+        final saved = await tester.runAsync(
+          () => File('${output.path}/$name').writeAsBytes(
+            bytes,
+            flush: true,
+          ),
         );
+        if (saved == null) {
+          throw StateError('Could not save paper preview: $name');
+        }
       }
 
       Future<Uint8List> crop(
@@ -208,17 +218,22 @@ void main() {
         feedPngs[1480]!,
       );
 
-      await File('${output.path}/README.txt').writeAsString(
-        'Task 1 Tahap 1 — actual PrinterStage Canvas 2D captures\n'
-        'All PNG files were captured from the application PrinterStage painter.\n'
-        'The mesh keeps the measured 15x11 grid and adds hidden continuations under '
-        'the upper roller and lower housing: 17x11 vertices, 160 cells, '
-        '960 triangle indices.\n'
-        'Feed snapshots use positive Y offsets so the same connected sheet follows '
-        'the curl/underside path and is progressively hidden by the lower body.\n'
-        'No Run #53 artwork, print animation, APK, or device-eval is included.\n',
-        flush: true,
+      final readmeSaved = await tester.runAsync(
+        () => File('${output.path}/README.txt').writeAsString(
+          'Task 1 Tahap 1 — actual PrinterStage Canvas 2D captures\n'
+          'All PNG files were captured from the application PrinterStage painter.\n'
+          'The mesh keeps the measured 15x11 grid and adds hidden continuations under '
+          'the upper roller and lower housing: 17x11 vertices, 160 cells, '
+          '960 triangle indices.\n'
+          'Feed snapshots use positive Y offsets so the same connected sheet follows '
+          'the curl/underside path and is progressively hidden by the lower body.\n'
+          'No Run #53 artwork, print animation, APK, or device-eval is included.\n',
+          flush: true,
+        ),
       );
+      if (readmeSaved == null) {
+        throw StateError('Could not write the paper preview README.');
+      }
 
       expect(
         File('${output.path}/task1-idle-composite.png').lengthSync(),
