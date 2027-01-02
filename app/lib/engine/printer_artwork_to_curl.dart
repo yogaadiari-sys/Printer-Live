@@ -70,7 +70,9 @@ class PrinterArtworkToCurl {
     if (source.dy > curlEndSourceY) return null;
 
     final v = ((source.dy - foldY) / curlSourceSpan).clamp(0.0, 1.0).toDouble();
-    final arc = 0.65 * v + 0.35 * math.sin(v * math.pi / 2);
+    // A quarter-arc projection keeps the sheet close to its natural scale
+    // at the tangent, then progressively foreshortens it toward the front lip.
+    final arc = math.sin(v * math.pi / 2);
     final sideCompression =
         1 - (1 - paperWidthScaleAtBottom) * math.sin(v * math.pi / 2);
 
