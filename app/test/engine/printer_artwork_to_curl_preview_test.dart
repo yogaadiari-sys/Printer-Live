@@ -100,48 +100,79 @@ Future<Uint8List> _pngBytes(ui.Image image) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('one continuous whole-sheet mapping preserves slot relationships', () {
+  test('maps the whole sheet through paper perspective and the fixed curl', () {
     final initial = PrinterArtworkToCurl.mapSheetPoint(
       const ui.Offset(510, 420),
       0,
     );
     expect(initial, const ui.Offset(510, 420));
-    final lowerAtRest = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(510, 1400),
+
+    final originalLeft = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(400, 268),
       0,
-    );
-    expect(lowerAtRest, const ui.Offset(510, 1400));
-
-    final upperLeft = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(400, 300),
+    )!;
+    final originalRight = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(600, 268),
+      0,
+    )!;
+    final middleLeft = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(400, 268),
+      0.5,
+    )!;
+    final middleRight = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(600, 268),
+      0.5,
+    )!;
+    final curlStart = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(400, 268),
       1,
-    );
-    final upperRight = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(600, 300),
-      1,
-    );
-    final lowerRow = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(600, 700),
-      1,
-    );
-    final topRowBottom = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(600, 530),
-      1,
-    );
-    final topRowTop = PrinterArtworkToCurl.mapSheetPoint(
-      const ui.Offset(600, 266),
+    )!;
+    final curlEnd = PrinterArtworkToCurl.mapSheetPoint(
+      const ui.Offset(400, 380),
       1,
     );
 
-    expect(upperLeft, isNotNull);
-    expect(upperRight, isNotNull);
-    expect(lowerRow, isNull);
-    expect(topRowBottom, isNotNull);
-    expect(topRowTop, isNotNull);
-    expect(upperRight!.dx - upperLeft!.dx, greaterThan(190));
-    expect(topRowBottom!.dy - topRowTop!.dy, inInclusiveRange(110, 135));
-    expect(topRowTop.dy, greaterThanOrEqualTo(1300));
-    expect(topRowBottom.dy, lessThanOrEqualTo(1435));
+    expect(middleLeft.dy, greaterThan(650));
+    expect(
+      middleRight.dx - middleLeft.dx,
+      greaterThan(originalRight.dx - originalLeft.dx),
+    );
+    expect(
+      middleRight.dx - middleLeft.dx,
+      greaterThan(230),
+    );
+    expect(curlStart.dy, inInclusiveRange(1280, 1300));
+    expect(curlEnd, isNotNull);
+    expect(curlEnd!.dy, inInclusiveRange(1425, 1435));
+    expect(curlEnd.dx, greaterThan(curlStart.dx));
+    expect(
+      PrinterArtworkToCurl.mapSheetPoint(
+        const ui.Offset(400, 390),
+        1,
+      ),
+      isNull,
+    );
+    expect(
+      PrinterArtworkToCurl.mapSheetPoint(
+        const ui.Offset(600, 700),
+        1,
+      ),
+      isNull,
+    );
+    expect(
+      PrinterArtworkToCurl.mapSheetPoint(
+            const ui.Offset(400, 268),
+            1,
+          )!
+          .dx,
+      lessThan(
+        PrinterArtworkToCurl.mapSheetPoint(
+              const ui.Offset(600, 268),
+              1,
+            )!
+            .dx,
+      ),
+    );
   });
 
   test('exports six real full-sheet animations from the production Canvas painter', () async {
